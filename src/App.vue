@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import HelloWorld from './components/HelloWorld.vue'
 </script>
 
 <template>
@@ -11,7 +10,14 @@ import HelloWorld from './components/HelloWorld.vue'
       <img src="./assets/vue.svg" class="logo vue" alt="Vue logo" />
     </a>
   </div>
-  <HelloWorld msg="Vite + Vue" />
+  <nav>
+    <router-link to="/">首页</router-link> |
+    <router-link to="/about">关于</router-link> |
+    <router-link to="/hello">Hello World</router-link>
+  </nav>
+  <router-view v-slot="{ Component }">
+    <component :is="Component" :msg="'Vite + Vue'" v-if="Component" />
+  </router-view>
 </template>
 
 <style scoped>
@@ -26,5 +32,14 @@ import HelloWorld from './components/HelloWorld.vue'
 }
 .logo.vue:hover {
   filter: drop-shadow(0 0 2em #42b883aa);
+}
+nav {
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+nav a {
+  font-weight: bold;
+  color: #2c3e50;
+  margin: 0 10px;
 }
 </style>

@@ -1,46 +1,79 @@
 <script setup lang="ts">
+import { ref } from 'vue'
+import TreeView from './components/TreeView.vue'
+import CodeEditor from './components/CodeEditor.vue'
+import GraphDisplay from './components/GraphDisplay.vue'
+
+const syntaxTree = ref([
+  {
+    name: 'root',
+    children: [
+      { name: 'child1', children: [
+        { name: 'grandchild1' },
+        { name: 'grandchild2' }
+      ]},
+      { name: 'child2' }
+    ]
+  }
+])
 </script>
 
 <template>
-  <div>
-    <a href="https://vite.dev" target="_blank">
-      <img src="/vite.svg" class="logo" alt="Vite logo" />
-    </a>
-    <a href="https://vuejs.org/" target="_blank">
-      <img src="./assets/vue.svg" class="logo vue" alt="Vue logo" />
-    </a>
+  <div class="main-container">
+    <div class="tree-view">
+      <TreeView :node="syntaxTree[0]" />
+    </div>
+    <div class="code-editor">
+      <CodeEditor />
+    </div>
+    <div class="graph-display">
+      <GraphDisplay />
+    </div>
   </div>
-  <nav>
-    <router-link to="/">首页</router-link> |
-    <router-link to="/about">关于</router-link> |
-    <router-link to="/hello">Hello World</router-link> |
-    <router-link to="/designer">设计器</router-link>
-  </nav>
-  <router-view v-slot="{ Component }">
-    <component :is="Component" :msg="'Vite + Vue'" v-if="Component" />
-  </router-view>
 </template>
 
-<style scoped>
-.logo {
-  height: 6em;
-  padding: 1.5em;
-  will-change: filter;
-  transition: filter 300ms;
+<style>
+:root {
+  --primary-color: #3498db;
+  --secondary-color: #2ecc71;
+  --background-color: #ecf0f1;
+  --text-color: #34495e;
+  --border-color: #bdc3c7;
 }
-.logo:hover {
-  filter: drop-shadow(0 0 2em #646cffaa);
+
+body {
+  font-family: 'Roboto', sans-serif;
+  background-color: var(--background-color);
+  color: var(--text-color);
 }
-.logo.vue:hover {
-  filter: drop-shadow(0 0 2em #42b883aa);
+
+.main-container {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
 }
-nav {
-  margin-top: 20px;
-  margin-bottom: 20px;
+
+.tree-view > div, .code-editor, .graph-display {
+  padding: 20px;
 }
-nav a {
-  font-weight: bold;
-  color: #2c3e50;
-  margin: 0 10px;
+
+.code-editor, .graph-display {
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.tree-view {
+  flex: 1;
+  background-color: #f8f9fa;
+}
+
+.code-editor {
+  flex: 2;
+  border-right: 1px solid var(--border-color);
+  background-color: #ffffff;
+}
+
+.graph-display {
+  flex: 1;
+  background-color: #ffffff;
 }
 </style>

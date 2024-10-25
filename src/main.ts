@@ -4,6 +4,7 @@ import App from './App.vue'
 import router from './router'
 
 // 添加全局样式
+//test
 const style = document.createElement('style')
 style.textContent = `
   body, html {

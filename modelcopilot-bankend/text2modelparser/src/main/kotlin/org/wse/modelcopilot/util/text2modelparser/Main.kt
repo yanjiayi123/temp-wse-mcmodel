@@ -1,4 +1,4 @@
-package org.wse.modelcopilot.text2modelparser
+package org.wse.modelcopilot.util.text2modelparser
 
 class Main {
     companion object {

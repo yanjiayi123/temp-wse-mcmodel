@@ -1,3 +1,5 @@
+<!--npm install monaco-editor-->
+<!--npm install monaco-editor-webpack-plugin &#45;&#45;save-dev-->
 <template>
   <div ref="editorContainer" class="editor-container"></div>
 </template>

@@ -14,9 +14,10 @@
     <packaging>pom</packaging>
 
     <modules>
-        <module>text2modelparser</module>
-        <module>model2diagramgenerator</module>
+        <module>text2model-parser</module>
+        <module>model2diagram-generator</module>
         <module>metamodel</module>
+        <module>modellanguage-handling</module>
         <module>controllerapi</module>
     </modules>
 

@@ -1,4 +1,4 @@
-package org.wse.modelcopilot.model2diagramgenerator
+package org.wse.modelcopilot.util.model2diagramgenerator
 
 class Main {
     companion object {

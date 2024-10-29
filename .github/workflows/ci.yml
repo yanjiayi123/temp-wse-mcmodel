@@ -16,7 +16,7 @@ env:
   wse-modelcopilot-version: 1.0.0
   release-jdk: 21
   latest-jdk: 21
-  build-jdk: 1.8
+  build-jdk: 17
   retention-days: 5
   debug: false
   debugTestName: "FooTest"

@@ -27,19 +27,20 @@ export default defineComponent({
         // 将光标移到第一行的起始位置
         editor.setPosition({ lineNumber: 1, column: 1 });
 
-        // 监听用户输入，当检测到有输入时，删除占位符
-        const model = editor.getModel();
         let isPlaceholderRemoved = false;
 
-        editor.onDidChangeModelContent(() => {
-          const currentValue = model?.getValue();
+        // 监听编辑器获得焦点时的事件
+        editor.onDidFocusEditorText(() => {
+          if (!isPlaceholderRemoved && editor) {
+            const model = editor.getModel();
+            const currentValue = model?.getValue();
 
-          // 当内容包含占位符并且还没有被删除时，清除占位符并保留用户输入的字符
-          if (!isPlaceholderRemoved && currentValue && currentValue.includes(placeholder)) {
-            const newValue = currentValue.replace(placeholder, ''); // 去除占位符
-            model?.setValue(newValue); // 设置新的内容，保留用户输入
-            editor?.setPosition({ lineNumber: 1, column: 2 }); // 将光标移动到第一行
-            isPlaceholderRemoved = true;  // 标记占位符已被删除
+            if (currentValue === placeholder) {
+              // 清除占位符
+              model?.setValue('');
+              editor?.setPosition({ lineNumber: 1, column: 1 });
+              isPlaceholderRemoved = true;
+            }
           }
         });
 
@@ -95,12 +96,28 @@ export default defineComponent({
                   '@default': { token: 'def-identifier', next: '@pop' }, // 遇到非 defKeywords，标记下一个标识符
                 }
               }],
+              // 支持引号包裹的高亮
+              [/"([^"\\]|\\.)*$/, 'def-identifier'], // 非闭合的字符串
+              [/"/, { token: 'def-identifier', bracket: '@open', next: '@quotedIdentifier' }], // 进入字符串高亮
+              [/'([^'\\]|\\.)*$/, 'def-identifier'], // 非闭合的字符串
+              [/'/, { token: 'def-identifier', bracket: '@open', next: '@quotedIdentifier' }], // 进入字符串高亮
               [/\s+/, 'white'],
               ['', '', '@pop'], // 退出状态
+            ],
+            quotedIdentifier: [
+              [/[^\\'"]+/, 'def-identifier'], // 标记字符串为 def-identifier 类型
+              [/\\./, 'string.escape'],
+              [/["']/, { token: 'def-identifier', bracket: '@close', next: '@pop' }], // 关闭字符串
             ],
             whitespace: [
               [/[ \t\r\n]+/, ''],
               [/\/\/.*$/, 'comment'],
+              [/\/\*/, 'comment', '@comment'], // 支持多行注释
+            ],
+            comment: [
+              [/[^*]+/, 'comment'],
+              [/\*\//, 'comment', '@pop'],
+              [/[*]/, 'comment'],
             ],
             string: [
               [/[^\\"]+/, 'string'],
@@ -114,12 +131,6 @@ export default defineComponent({
         monaco.editor.defineTheme('vs-dark', {
           base: 'vs-dark',
           inherit: true,
-          // rules: [
-          //   { token: 'keyword', foreground: '569CD6' },
-          //   { token: 'def-keyword', foreground: '569CD6' }, // def关键词高亮
-          //   { token: 'def-identifier', foreground: 'DCDCAA', fontStyle: 'bold' }, // def后的第一个标识符高亮
-          //   { token: 'bracket', foreground: '#00FF00' }, // 设置所有括号为绿色
-          // ],
           rules: [
             { token: 'keyword', foreground: '#008000', fontStyle: 'bold' }, // keywords 加粗并为绿色
             { token: 'def-keyword', foreground: '#008000', fontStyle: 'bold' }, // def关键词高亮
@@ -141,6 +152,7 @@ export default defineComponent({
         monaco.languages.setLanguageConfiguration('sysml', {
           comments: {
             lineComment: '//', // 单行注释
+            blockComment: ['/*', '*/'], // 多行注释
           },
           brackets: [
             ['{', '}'],
@@ -153,6 +165,7 @@ export default defineComponent({
             { open: '(', close: ')' },
             { open: '"', close: '"' },
             { open: "'", close: "'" },
+            { open: '/*', close: '*/' }, // 自动补全多行注释
           ],
           surroundingPairs: [
             { open: '{', close: '}' },
@@ -160,6 +173,7 @@ export default defineComponent({
             { open: '(', close: ')' },
             { open: '"', close: '"' },
             { open: "'", close: "'" },
+            { open: '/*', close: '*/' }, // 自动包裹多行注释
           ],
           indentationRules: {
             increaseIndentPattern: /([{\[(])/,

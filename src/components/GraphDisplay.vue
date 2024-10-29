@@ -14,40 +14,11 @@
 
       <!-- 根据选择的格式展示对应的图像 -->
       <div v-if="selectedFormat === 'svg'" class="image-container">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 350" width="100%" height="100%">
-          <!-- Initial node -->
-          <circle cx="50" cy="50" r="15" fill="black" />
-          <text x="20" y="45" fill="black">Initial</text>
-
-          <!-- Action nodes -->
-          <rect x="100" y="40" width="120" height="30" fill="lightblue" stroke="black" />
-          <text x="110" y="60" fill="black">Initialize System</text>
-
-          <rect x="100" y="100" width="120" height="30" fill="lightblue" stroke="black" />
-          <text x="110" y="120" fill="black">Check Status</text>
-
-          <rect x="100" y="160" width="120" height="30" fill="lightblue" stroke="black" />
-          <text x="110" y="180" fill="black">Complete Setup</text>
-
-          <!-- Decision node -->
-          <polygon points="160,220 180,240 160,260 140,240" fill="yellow" stroke="black" />
-          <text x="120" y="245" fill="black">Decision</text>
-
-          <!-- End node -->
-          <circle cx="50" cy="300" r="15" fill="black" />
-          <text x="20" y="305" fill="black">End</text>
-
-          <!-- Control Flows -->
-          <line x1="65" y1="50" x2="100" y2="55" stroke="black" />
-          <line x1="160" y1="70" x2="160" y2="100" stroke="black" />
-          <line x1="160" y1="130" x2="160" y2="160" stroke="black" />
-          <line x1="160" y1="190" x2="160" y2="220" stroke="black" />
-          <line x1="160" y1="260" x2="65" y2="290" stroke="black" />
-        </svg>
+        <img src="../assets/test.svg" alt="示例 SVG 图像" />
       </div>
 
       <div v-else class="image-container">
-        <!-- 示例的 PNG 图像（需要替换为实际 PNG 图像的 URL） -->
+        <!-- 示例的 PNG 图像 -->
         <img src="../assets/test.png" alt="示例 PNG 图像" style="max-width: 100%; height: auto;" />
       </div>
     </div>

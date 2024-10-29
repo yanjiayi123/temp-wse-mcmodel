@@ -51,4 +51,4 @@ jobs:
         env:
           CI_env: GithubAction
         run: mvn test -Dtest=${{env.debugTestName}} -Dsurefire.failIfNoSpecifiedTests=false  -DredirectTestOutputToFile=false
-          working-directory: ./modelcopilot-bankend
+        working-directory: ./modelcopilot-bankend

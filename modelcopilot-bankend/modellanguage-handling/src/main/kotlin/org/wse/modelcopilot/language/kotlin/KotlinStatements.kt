@@ -29,8 +29,8 @@ class KotlinStatements : Statements {
         return "${methodKeyword()} (${variables.joinToString(variableSeparatorInMethod())}) ${if (returnType == null) "" else ": $returnType"}"
     }
 
-    override fun declareVariable(isFinal: Boolean, name: String, datatype: String): String {
-        return "${variableKeyword(isFinal)} $name : $datatype"
+    override fun declareVariable(isFinal: Boolean, name: String, datatype: String, isNullable: Boolean): String {
+        return "${variableKeyword(isFinal)} $name : $datatype${if (isNullable) nullableToken() else ""}"
     }
 
     override fun primitiveString(): String  = "String"

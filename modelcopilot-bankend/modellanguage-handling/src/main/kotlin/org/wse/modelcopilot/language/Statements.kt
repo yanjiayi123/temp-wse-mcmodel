@@ -41,13 +41,13 @@ interface Statements {
 
     fun declareDataClass(name: String) : String = keywordPlusName(dataClassKeyword(), name)
 
-    fun declareAbstractClass(classKeyword: String, name: String) : String = keywordPlusName(abstractKeyword(), "$classKeyword $name")
+    fun declareAbstractClass(classKeyword: String = classKeyword(), name: String) : String = keywordPlusName(abstractKeyword(), "$classKeyword $name")
 
     fun declareImport(path: String) : String = keywordPlusName(importKeyword(), path)
 
     fun declareMethod(name: String, variables: List<String>, returnType: String?) : String
 
-    fun declareVariable(isFinal: Boolean, name: String, datatype: String) : String
+    fun declareVariable(isFinal: Boolean, name: String, datatype: String, isNullable: Boolean = false) : String
 
     // primitives
 

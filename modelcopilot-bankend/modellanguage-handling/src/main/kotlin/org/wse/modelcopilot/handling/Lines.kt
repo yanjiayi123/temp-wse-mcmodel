@@ -73,6 +73,14 @@ class Lines {
             }
     }
 
+    override fun toString(): String {
+        return StringBuffer().apply {
+            buffer.forEach {l->
+                append(l.toString())
+                append(System.lineSeparator())
+            }
+        }.toString()
+    }
 
 
 }

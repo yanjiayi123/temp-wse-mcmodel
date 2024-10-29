@@ -1,15 +1,16 @@
 name: CI with Maven
 
 on:
-  branches:
-    - "**"
-  tags-ignore:
-    - '**'
-  paths:
-    - "**"
-    - '!README.md'
-    - '!LICENSE'
-    - '!.gitignore'
+  push:
+    branches:
+      - "**"
+    tags-ignore:
+      - '**'
+    paths:
+      - "**"
+      - '!README.md'
+      - '!LICENSE'
+      - '!.gitignore'
 
 env:
   wse-modelcopilot-version: 1.0.0

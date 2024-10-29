@@ -14,15 +14,13 @@ class Lines {
         add(statement)
     }
 
-    fun block(indentention: Int = 1, expression: () -> Any){
+    fun block(startToken: String = "{", endToken: String="}", indentention: Int = 1, expression: () -> Any){
 
-        append(" {")
-        add(Line.emptyLine())
+        append(startToken)
 
         indented(indentention, expression)
 
-        add(Line.emptyLine())
-        add(Line("}"))
+        add(Line(endToken))
     }
 
 
@@ -30,7 +28,7 @@ class Lines {
         if (buffer.isEmpty())
             add(Line(token))
         else
-            buffer[buffer.lastIndex].append(token)
+            buffer[buffer.lastIndex].append(if (token.startsWith(" ")) token else " $token")
     }
 
 
@@ -58,7 +56,7 @@ class Lines {
     }
 
     fun add(line: Line) {
-        buffer.add(line.apply { indentation + lineIndentation })
+        buffer.add(line.apply { indent(lineIndentation) })
     }
 
     fun addEmptyLine(times: Int = 1) {
@@ -72,6 +70,13 @@ class Lines {
                 add(Line.emptyLine())
             }
     }
+
+    fun size() : Int = buffer.size
+
+    /**
+     * sub lines fromIndex (include) toIndex(exclude)
+     */
+    fun subLines(fromIndex: Int, toIndex: Int) = buffer.subList(fromIndex, toIndex).toList()
 
     override fun toString(): String {
         return StringBuffer().apply {

@@ -76,10 +76,11 @@ jobs:
         working-directory: ./modelcopilot-bankend
         env:
           CI_env: GithubAction
-      - name: Publish Test Report
-        if: success() || failure()
-        uses: mikepenz/action-junit-report@v4
-        env:
-          NODE_OPTIONS: "--max_old_space_size=6144"
-        with:
-          report_paths: '**/target/surefire-reports/TEST-*.xml'
+#          enable once it is open-sourced
+#      - name: Publish Test Report
+#        if: success() || failure()
+#        uses: mikepenz/action-junit-report@v4
+#        env:
+#          NODE_OPTIONS: "--max_old_space_size=6144"
+#        with:
+#          report_paths: '**/target/surefire-reports/TEST-*.xml'

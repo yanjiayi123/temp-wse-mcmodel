@@ -27,7 +27,10 @@ class Lines {
 
 
     fun append(token: String) {
-        buffer[buffer.lastIndex].append(token)
+        if (buffer.isEmpty())
+            add(Line(token))
+        else
+            buffer[buffer.lastIndex].append(token)
     }
 
 

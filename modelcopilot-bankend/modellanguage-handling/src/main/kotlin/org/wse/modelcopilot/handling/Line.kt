@@ -15,6 +15,8 @@ class Line(
 
     companion object{
 
+        private const val INDENT = "    "
+
         fun emptyLine() : Line = Line(code = System.lineSeparator())
 
     }
@@ -59,7 +61,7 @@ class Line(
             throw IllegalArgumentException("padding n must be greater than zero")
         }
 
-        return StringBuilder().apply{ repeat(n) { append(" ") } }.toString()
+        return StringBuilder().apply{ repeat(n) { append(INDENT) } }.toString()
     }
 
 }

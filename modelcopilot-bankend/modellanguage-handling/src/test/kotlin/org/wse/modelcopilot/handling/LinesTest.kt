@@ -23,9 +23,9 @@ class LinesTest {
         }
 
         assertEquals("{${System.lineSeparator()}" +
-                " first line${System.lineSeparator()}" +
-                "  second line${System.lineSeparator()}" +
-                "   third line${System.lineSeparator()}" +
+                "    first line${System.lineSeparator()}" +
+                "        second line${System.lineSeparator()}" +
+                "            third line${System.lineSeparator()}" +
                 "}${System.lineSeparator()}", lines.toString())
     }
 
@@ -49,9 +49,9 @@ class LinesTest {
         }
 
         assertEquals("class foo (${System.lineSeparator()}" +
-                " var x : String,${System.lineSeparator()}" +
-                " var y : Int,${System.lineSeparator()}" +
-                " var z : Double${System.lineSeparator()}" +
+                "    var x : String,${System.lineSeparator()}" +
+                "    var y : Int,${System.lineSeparator()}" +
+                "    var z : Double${System.lineSeparator()}" +
                 ")${System.lineSeparator()}", lines.toString())
     }
 }

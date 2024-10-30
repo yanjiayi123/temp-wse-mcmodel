@@ -2,6 +2,8 @@ package org.wse.modelcopilot.handling
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.wse.modelcopilot.handling.output.Line
+import org.wse.modelcopilot.handling.output.Lines
 
 class LinesTest {
 

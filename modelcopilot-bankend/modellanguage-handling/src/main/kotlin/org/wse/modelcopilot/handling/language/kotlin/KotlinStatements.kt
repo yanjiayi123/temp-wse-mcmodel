@@ -35,6 +35,10 @@ class KotlinStatements : Statements {
         return "${variableKeyword(isFinal)} $name : $datatype${if (isNullable) nullableToken() else ""}"
     }
 
+    override fun declareArgument(name: String, datatype: String, isNullable: Boolean): String {
+        return "$name : $datatype${if (isNullable) nullableToken() else ""}"
+    }
+
     override fun declareNullableType(typeAsString: String): String {
         return "$typeAsString ${nullableToken()}"
     }

@@ -7,7 +7,10 @@ class Main {
 
         @JvmStatic
         fun main(args: Array<String>) {
-
+            if (args.size == 1)
+                SysMLV2SchemaHandler.generateModelElementClasses(
+                    dirToSave = args[0]
+                )
         }
     }
 }

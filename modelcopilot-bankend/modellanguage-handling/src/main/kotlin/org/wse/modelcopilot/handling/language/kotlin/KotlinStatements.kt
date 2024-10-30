@@ -35,6 +35,10 @@ class KotlinStatements : Statements {
         return "${variableKeyword(isFinal)} $name : $datatype${if (isNullable) nullableToken() else ""}"
     }
 
+    override fun declareNullableType(typeAsString: String): String {
+        return "$typeAsString ${nullableToken()}"
+    }
+
     override fun primitiveString(): String  = "String"
 
     override fun primitiveInt(): String  = "Int"
@@ -50,7 +54,7 @@ class KotlinStatements : Statements {
     override fun primitiveNull(): String = "null"
 
     override fun datatypeMutableList(generic: String?): String {
-        return "MutableList${if (generic == null) "" else "<$generic>"}()"
+        return "MutableList${if (generic == null) "" else "<$generic>"}"
     }
 
 

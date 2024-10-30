@@ -92,7 +92,7 @@ class Lines(
             if (Files.notExists(dirPath))
                 Files.createDirectories(dirPath)
 
-            val file = Files.createFile(Paths.get(dirToSave, "$fileName.$fileSuffix"))
+            val file = Files.createFile(Paths.get(dirToSave, "$fileName$fileSuffix"))
             Files.write(file, toString().toByteArray())
         }else{
             throw IllegalStateException("Cannot write to file if dirToSave or fileName or fileSuffix is null")

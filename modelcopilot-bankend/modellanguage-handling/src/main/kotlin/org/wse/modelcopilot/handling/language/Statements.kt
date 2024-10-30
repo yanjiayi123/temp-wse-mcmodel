@@ -52,6 +52,8 @@ interface Statements {
 
     fun declareVariable(isFinal: Boolean, name: String, datatype: String, isNullable: Boolean = false) : String
 
+    fun declareNullableType(typeAsString: String) : String
+
     // primitives
 
     fun primitiveString() : String

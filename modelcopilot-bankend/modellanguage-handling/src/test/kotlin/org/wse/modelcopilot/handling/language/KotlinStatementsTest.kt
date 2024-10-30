@@ -23,6 +23,6 @@ class KotlinStatementsTest {
         assertEquals("val y : Double", language.declareVariable(true, "y", language.primitiveDouble()))
         assertEquals("var z : Long", language.declareVariable(false, "z", language.primitiveLong()))
         assertEquals("var n : Int?", language.declareVariable(false, "n", language.primitiveInt(), true))
-        assertEquals("var l : MutableList<Foo>()", language.declareVariable(false, "l", language.datatypeMutableList("Foo")))
+        assertEquals("var l : MutableList<Foo>", language.declareVariable(false, "l", language.datatypeMutableList("Foo")))
     }
 }

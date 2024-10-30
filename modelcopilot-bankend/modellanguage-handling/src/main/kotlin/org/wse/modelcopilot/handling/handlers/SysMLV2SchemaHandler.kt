@@ -2,7 +2,7 @@ package org.wse.modelcopilot.handling.handlers
 
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
-import org.wse.modelcopilot.WSEModelConfig
+import org.wse.modelcopilot.metamodel.WSEModelConfig
 import org.wse.modelcopilot.handling.output.Line
 import org.wse.modelcopilot.handling.output.Lines
 import org.wse.modelcopilot.handling.language.kotlin.KotlinStatements
@@ -50,7 +50,7 @@ object SysMLV2SchemaHandler {
 
 
     fun generateModelElementClasses(dirToSave: String, fileSuffix: String = MODEL_ELEMENT_CLASS_FILE_SUFFIX) {
-        val packageInfo = WSEModelConfig.sysmlv2Path
+        val packageInfo = WSEModelConfig.sysmlv2ElementsPath
         validatePackageInfo(packageInfo)
 
         removeFilesIfExists(dirToSave, packageInfo)

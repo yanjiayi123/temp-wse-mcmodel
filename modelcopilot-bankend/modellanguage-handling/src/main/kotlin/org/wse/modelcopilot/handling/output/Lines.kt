@@ -34,8 +34,12 @@ class Lines(
     fun append(token: String) {
         if (buffer.isEmpty())
             add(Line(token))
-        else
-            buffer[buffer.lastIndex].append(if (token.startsWith(" ")) token else " $token")
+        else{
+            val lastLine =  buffer[buffer.lastIndex]
+            if (lastLine.isBlank()) lastLine.append(token)
+            else lastLine.append(if (token.startsWith(" ")) token else " $token")
+        }
+
     }
 
 
@@ -76,6 +80,18 @@ class Lines(
             repeat(times){
                 add(Line.emptyLine())
             }
+    }
+
+    fun addSingleLineWithStartToken(startToken: String, line: String) {
+        add(Line("$startToken $line"))
+    }
+
+    fun addLinesWithStartToken(startTokenAtBegin: String, startTokenInMiddle: String, startTokenAtEnd: String, lines: List<String>) {
+        block(startToken = startTokenAtBegin, endToken = startTokenAtEnd, indentention = 0) {
+            lines.forEach { line->
+                addSingleLineWithStartToken(startTokenInMiddle, line)
+            }
+        }
     }
 
     fun size() : Int = buffer.size

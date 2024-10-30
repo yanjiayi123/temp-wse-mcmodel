@@ -9,6 +9,7 @@ import org.wse.modelcopilot.handling.language.kotlin.KotlinStatements
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Paths
+import java.time.LocalDateTime
 
 object SysMLV2SchemaHandler {
 
@@ -23,7 +24,11 @@ object SysMLV2SchemaHandler {
 
     private const val SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH = "properties"
 
+    private const val MODEL_ELEMENT_ID_PATH = "\$id"
+
+
     private const val MODEL_ELEMENT_CLASS_FILE_SUFFIX = ".kt"
+
     private const val MODEL_ELEMENT_PROPERTY_TYPE_PATH = "type"
     private const val MODEL_ELEMENT_PROPERTY_REF_PATH = "\$ref"
     private const val MODEL_ELEMENT_PROPERTY_ARRAY_ITEMS_PATH = "items"
@@ -124,6 +129,18 @@ object SysMLV2SchemaHandler {
         // imports
 
 
+        // add comments
+        lines.addEmptyLine()
+        lines.addLinesWithStartToken(
+            startTokenAtBegin = language.blockCommentStartToken(),
+            startTokenInMiddle = language.blockCommentMiddleToken(),
+            startTokenAtEnd = language.blockCommentEndToken(),
+            lines = listOf(
+                "This class namely $className is automatically generated at ${LocalDateTime.now()}",
+                "More info can be conducted with ${getModelElementID(modelElement)}"
+            )
+        )
+
         // data class
         // add
         lines.addEmptyLine()
@@ -146,6 +163,11 @@ object SysMLV2SchemaHandler {
         }
 
         lines.writeToFile()
+    }
+
+    private fun getModelElementID(modelElement: JsonObject) : String{
+        if (modelElement.has(MODEL_ELEMENT_ID_PATH)) return modelElement.get(MODEL_ELEMENT_ID_PATH).asString
+        return "NOT FOUND"
     }
 
     private fun handleRequiredTokenInJson(propertyName: String): String {

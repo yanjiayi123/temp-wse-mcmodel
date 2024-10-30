@@ -27,6 +27,8 @@ class Line(
     var indentation: Int = indentation
         private set
 
+    fun isBlank() : Boolean = code.isBlank()
+
     fun append(token: String) {
         code += token
         validate()

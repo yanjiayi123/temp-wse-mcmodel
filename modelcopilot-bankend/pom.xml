@@ -14,10 +14,10 @@
     <packaging>pom</packaging>
 
     <modules>
-        <module>text2model-parser</module>
-        <module>model2diagram-generator</module>
         <module>metamodel</module>
         <module>modellanguage-handling</module>
+        <module>text2model-parser</module>
+        <module>model2diagram-generator</module>
         <module>controllerapi</module>
     </modules>
 
@@ -104,8 +104,29 @@
             <!-- Internal  -->
             <dependency>
                 <groupId>org.wse.modelcopilot</groupId>
-                <artifactId>text2modelparser</artifactId>
+                <artifactId>modelcopilot-metamodel</artifactId>
                 <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.wse.modelcopilot</groupId>
+                <artifactId>modelcopilot-modellanguage-handling</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.wse.modelcopilot</groupId>
+                <artifactId>modelcopilot-text2modelparser</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.wse.modelcopilot</groupId>
+                <artifactId>modelcopilot-model2diagram-generator</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.wse.modelcopilot</groupId>
+                <artifactId>modelcopilot-controllerapi</artifactId>
+                <version>1.0-SNAPSHOT</version>
             </dependency>
 
             <!-- Kotlin -->

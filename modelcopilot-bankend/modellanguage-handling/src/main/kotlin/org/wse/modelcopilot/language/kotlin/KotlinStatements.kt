@@ -11,6 +11,8 @@ class KotlinStatements : Statements {
 
     override fun abstractKeyword(): String = "abstract"
 
+    override fun packageKeyword(): String  = "package"
+
     override fun importKeyword(): String  = "import"
 
     override fun methodKeyword(): String  = "fun"

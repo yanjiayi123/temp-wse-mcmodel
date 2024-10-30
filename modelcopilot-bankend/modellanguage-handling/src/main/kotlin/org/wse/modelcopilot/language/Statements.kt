@@ -10,6 +10,9 @@ interface Statements {
         const val COMMENTS_JOIN_SEPARATOR = ";"
     }
 
+    fun packageKeyword() : String
+
+    fun importKeyword() : String
 
     fun interfaceKeyword() : String
 
@@ -18,8 +21,6 @@ interface Statements {
     fun dataClassKeyword() : String
 
     fun abstractKeyword() : String
-
-    fun importKeyword() : String
 
     fun methodKeyword() : String
 
@@ -34,6 +35,8 @@ interface Statements {
 
     // declare
     fun keywordPlusName(keyword: String, name: String) : String = "$keyword $name"
+
+    fun definePackage(path: String) : String = keywordPlusName(packageKeyword(), path)
 
     fun declareInterface(name:  String) : String = keywordPlusName(interfaceKeyword(), name)
 

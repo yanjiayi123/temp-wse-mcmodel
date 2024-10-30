@@ -11,10 +11,12 @@
 hs_err_pid*
 
 
-# Ignore build output directories
-/modelcopilot-bankend/text2modelparser/target/
-
 ## Java template
 *.class
 .DS_Store
+<<<<<<< Updated upstream
+=======
+
+# Ignore build output directories
+/modelcopilot-bankend/text2modelparser/target/
 /modelcopilot-bankend/modellanguage-handling/target/

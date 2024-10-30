@@ -1,9 +1,14 @@
 package org.wse.modelcopilot.handling
 
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.Paths
+
 /**
  * this is used to write model element class
  */
-class Lines {
+class Lines(val fileName: String? = null,
+            val fileSuffix: String? = null) {
 
 
     private val buffer: MutableList<Line> = mutableListOf()
@@ -77,6 +82,16 @@ class Lines {
      * sub lines fromIndex (include) toIndex(exclude)
      */
     fun subLines(fromIndex: Int, toIndex: Int) = buffer.subList(fromIndex, toIndex).toList()
+
+
+    fun writeToFile(dir: String, fileName: String, fileSuffix: String){
+        val dirPath = Paths.get(dir)
+        if (Files.notExists(dirPath))
+            Files.createDirectories(dirPath)
+
+        val file = Files.createFile(Paths.get(dir, "$fileName.$fileSuffix"))
+        Files.write(file, toString().toByteArray())
+    }
 
     override fun toString(): String {
         return StringBuffer().apply {

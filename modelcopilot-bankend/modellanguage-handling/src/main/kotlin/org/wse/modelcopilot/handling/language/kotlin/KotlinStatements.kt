@@ -28,7 +28,7 @@ class KotlinStatements : Statements {
     override fun variableSeparatorInMethod(): String = ","
 
     override fun declareMethod(name: String, variables: List<String>, returnType: String?): String {
-        return "${methodKeyword()} (${variables.joinToString(variableSeparatorInMethod())}) ${if (returnType == null) "" else ": $returnType"}"
+        return "${methodKeyword()} $name (${variables.joinToString(variableSeparatorInMethod())}) ${if (returnType == null) "" else ": $returnType"}"
     }
 
     override fun declareVariable(isFinal: Boolean, name: String, datatype: String, isNullable: Boolean): String {

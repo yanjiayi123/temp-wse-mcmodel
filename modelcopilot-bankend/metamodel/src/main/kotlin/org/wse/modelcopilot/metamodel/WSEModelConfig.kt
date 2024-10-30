@@ -10,6 +10,7 @@ class WSEModelConfig {
 
         var sysmlv2ConverterPath = "$generatedMetamodelPath.sysmlv2.converter"
 
+        var ast2SysMLV2ModelConverterName = "AST2SysMLV2Converter"
     }
 
 }

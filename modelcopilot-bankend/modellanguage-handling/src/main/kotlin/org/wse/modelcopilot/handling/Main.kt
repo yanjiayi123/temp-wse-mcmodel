@@ -7,10 +7,23 @@ class Main {
 
         @JvmStatic
         fun main(args: Array<String>) {
-            if (args.size == 1)
-                SysMLV2SchemaHandler.generateModelElementClasses(
-                    dirToSave = args[0]
-                )
+            if (args.size in 1..2) {
+                val type = if (WSEGenerationType.values().any { it.name == args[1] })
+                    WSEGenerationType.valueOf(args[1])
+                else
+                    null
+
+                if (type != null)
+                    SysMLV2SchemaHandler.generate(
+                        dirToSave = args[0],
+                        genType = type
+                    )
+                else
+                    SysMLV2SchemaHandler.generate(
+                        dirToSave = args[0]
+                    )
+            }
+
         }
     }
 }

@@ -2,6 +2,7 @@ package org.wse.modelcopilot.handling.handlers
 
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonObject
+import org.wse.modelcopilot.handling.WSEGenerationType
 import org.wse.modelcopilot.metamodel.WSEModelConfig
 import org.wse.modelcopilot.handling.output.Line
 import org.wse.modelcopilot.handling.output.Lines
@@ -43,25 +44,99 @@ object SysMLV2SchemaHandler {
     private const val MODEL_ELEMENT_PROPERTY_TYPE_NUMBER_VALUE = "number"
     private const val MODEL_ELEMENT_PROPERTY_TYPE_NULL_VALUE = "null"
 
+    private const val REQUIRED_AST_NODE_ANTLR4 = "org.antlr.v4.runtime.RuleContext"
 
     private val builder = GsonBuilder().create()
 
     private val language = KotlinStatements()
 
 
-    fun generateModelElementClasses(dirToSave: String, fileSuffix: String = MODEL_ELEMENT_CLASS_FILE_SUFFIX) {
-        val packageInfo = WSEModelConfig.sysmlv2ElementsPath
+
+    fun generate(dirToSave: String, fileSuffix: String = MODEL_ELEMENT_CLASS_FILE_SUFFIX, genType: WSEGenerationType = WSEGenerationType.GENERATE_METAMODEL_CLASSES) {
+
+        val packageInfo = when(genType){
+            WSEGenerationType.GENERATE_METAMODEL_CLASSES -> WSEModelConfig.sysmlv2ElementsPath
+            WSEGenerationType.GENERATE_AST_TO_MODEL_CONVERTOR -> WSEModelConfig.sysmlv2ConverterPath
+        }
         validatePackageInfo(packageInfo)
 
         removeFilesIfExists(dirToSave, packageInfo)
 
+        val jsonSchema = loadSysMLV2JsonSchema()
+
+        when(genType){
+            WSEGenerationType.GENERATE_METAMODEL_CLASSES -> generate(jsonSchema, packageInfo, dirToSave, fileSuffix)
+            WSEGenerationType.GENERATE_AST_TO_MODEL_CONVERTOR -> generateConverterHandler(jsonSchema, packageInfo, dirToSave, fileSuffix,WSEModelConfig.ast2SysMLV2ModelConverterName)
+        }
+
+    }
+
+    private fun loadSysMLV2JsonSchema() : JsonObject{
         val jsonSchemaAsString = (this::class.java.classLoader.getResourceAsStream(SYSMLV2_METAMODEL_JSON)
             ?: throw IllegalStateException("Cannot find SysML V2 schema with the given path $SYSMLV2_METAMODEL_JSON")).bufferedReader()
             .use { it.readText() }
 
-        val jsonSchema = loadSysMLV2JsonSchema(jsonSchemaAsString)
+        return loadSysMLV2JsonSchema(jsonSchemaAsString)
+    }
 
-        generateModelElementClasses(jsonSchema, packageInfo, dirToSave, fileSuffix)
+
+    fun generateConverterHandler(
+        schemaObject: JsonObject,
+        packageInfo: String,
+        dirToSave: String,
+        fileSuffix: String,
+        converterName : String
+    ) {
+
+        val dirToSaveClass = getDirToSaveClass(dirToSave, packageInfo)
+        val lines = Lines(dirToSave = dirToSaveClass, fileName = converterName, fileSuffix = fileSuffix)
+
+
+        // package
+        lines.add(Line(language.definePackage(packageInfo)))
+
+        // imports
+//        lines.addEmptyLine()
+//        lines.add(Line(language.declareImport(REQUIRED_AST_NODE_ANTLR4)))
+//        lines.add(Line(language.declareImport("${WSEModelConfig.sysmlv2ElementsPath}.*")))
+
+        // add comments
+        lines.addEmptyLine()
+        lines.addLinesWithStartToken(
+            startTokenAtBegin = language.blockCommentStartToken(),
+            startTokenInMiddle = language.blockCommentMiddleToken(),
+            startTokenAtEnd = language.blockCommentEndToken(),
+            lines = listOf(
+                "This converter namely $converterName is automatically generated at ${LocalDateTime.now()}",
+                "This provides a list of methods which are needed to implement for facilitating transformation from antlr4 AST to SysMLV2 model"
+            )
+        )
+
+        // add interface
+        lines.addEmptyLine()
+        lines.add(Line(language.declareInterface(converterName)))
+
+        lines.block {
+
+            val nodeDataType = REQUIRED_AST_NODE_ANTLR4.split(".").last()
+
+            schemaObject
+                .get(SYSMLV2_METAMODEL_JSON_DEF_PATH)
+                .asJsonObject
+                .entrySet()
+                .forEach { e ->
+                    // add fun
+                    lines.addEmptyLine()
+                    lines.add(Line(language.declareMethod(
+                        name = "node2${e.key}",
+                        variables = listOf(language.declareArgument(name = "node", datatype = REQUIRED_AST_NODE_ANTLR4)),
+                        returnType = "${WSEModelConfig.sysmlv2ElementsPath}.${e.key}",
+                    )))
+                }
+        }
+
+
+        lines.writeToFile()
     }
 
 
@@ -77,7 +152,7 @@ object SysMLV2SchemaHandler {
         return builder.fromJson(jsonSchema, JsonObject::class.java)
     }
 
-    fun generateModelElementClasses(
+    fun generate(
         schemaObject: JsonObject,
         packageInfo: String,
         dirToSave: String,

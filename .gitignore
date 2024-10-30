@@ -17,7 +17,7 @@ hs_err_pid*
 
 
 # Ignore build output directories
-/modelcopilot-bankend/text2modelparser/target/
+/modelcopilot-bankend/text2model-parser/target/
 /modelcopilot-bankend/modellanguage-handling/target/
 /modelcopilot-bankend/metamodel/target/
 /modelcopilot-bankend/model2diagram-generator/target/

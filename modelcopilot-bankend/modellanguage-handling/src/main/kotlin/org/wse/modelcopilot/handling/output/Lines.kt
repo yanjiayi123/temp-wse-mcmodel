@@ -1,14 +1,16 @@
-package org.wse.modelcopilot.handling
+package org.wse.modelcopilot.handling.output
 
 import java.nio.file.Files
-import java.nio.file.Path
 import java.nio.file.Paths
 
 /**
  * this is used to write model element class
  */
-class Lines(val fileName: String? = null,
-            val fileSuffix: String? = null) {
+class Lines(
+    val dirToSave: String? = null,
+    val fileName: String? = null,
+    val fileSuffix: String? = null
+) {
 
 
     private val buffer: MutableList<Line> = mutableListOf()
@@ -84,13 +86,17 @@ class Lines(val fileName: String? = null,
     fun subLines(fromIndex: Int, toIndex: Int) = buffer.subList(fromIndex, toIndex).toList()
 
 
-    fun writeToFile(dir: String, fileName: String, fileSuffix: String){
-        val dirPath = Paths.get(dir)
-        if (Files.notExists(dirPath))
-            Files.createDirectories(dirPath)
+    fun writeToFile(){
+        if (dirToSave != null && fileName != null && fileSuffix != null){
+            val dirPath = Paths.get(dirToSave)
+            if (Files.notExists(dirPath))
+                Files.createDirectories(dirPath)
 
-        val file = Files.createFile(Paths.get(dir, "$fileName.$fileSuffix"))
-        Files.write(file, toString().toByteArray())
+            val file = Files.createFile(Paths.get(dirToSave, "$fileName.$fileSuffix"))
+            Files.write(file, toString().toByteArray())
+        }else{
+            throw IllegalStateException("Cannot write to file if dirToSave or fileName or fileSuffix is null")
+        }
     }
 
     override fun toString(): String {

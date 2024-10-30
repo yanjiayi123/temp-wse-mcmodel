@@ -1,6 +1,6 @@
-package org.wse.modelcopilot.language.kotlin
+package org.wse.modelcopilot.handling.language.kotlin
 
-import org.wse.modelcopilot.language.Statements
+import org.wse.modelcopilot.handling.language.Statements
 
 class KotlinStatements : Statements {
     override fun interfaceKeyword(): String  = "interface"

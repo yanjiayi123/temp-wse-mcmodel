@@ -1,8 +1,8 @@
-package org.wse.modelcopilot.language
+package org.wse.modelcopilot.handling.language
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import org.wse.modelcopilot.language.kotlin.KotlinStatements
+import org.wse.modelcopilot.handling.language.kotlin.KotlinStatements
 
 class KotlinStatementsTest {
 

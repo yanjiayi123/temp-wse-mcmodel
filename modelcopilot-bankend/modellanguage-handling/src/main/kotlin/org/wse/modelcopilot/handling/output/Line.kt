@@ -1,4 +1,4 @@
-package org.wse.modelcopilot.handling
+package org.wse.modelcopilot.handling.output
 
 
 class Line(

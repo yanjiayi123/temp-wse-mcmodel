@@ -1,4 +1,4 @@
-package org.wse.modelcopilot.language
+package org.wse.modelcopilot.handling.language
 
 
 /**

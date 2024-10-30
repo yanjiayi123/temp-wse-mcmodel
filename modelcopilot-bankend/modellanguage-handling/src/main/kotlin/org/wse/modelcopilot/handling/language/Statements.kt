@@ -54,6 +54,8 @@ interface Statements {
 
     fun declareNullableType(typeAsString: String) : String
 
+    fun declareArgument(name: String, datatype: String, isNullable: Boolean = false) : String
+
     // primitives
 
     fun primitiveString() : String

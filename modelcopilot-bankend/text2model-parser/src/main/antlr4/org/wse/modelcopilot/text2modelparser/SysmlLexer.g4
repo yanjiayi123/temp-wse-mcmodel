@@ -9,7 +9,9 @@ PACKAGE: 'package';
 
 // Names
 UNRESTRICTED_NAME
-    :   '\'' //TODO
+    : '\'' (~['\\] | '\\' .)* '\''
+
+    //TODO
     ;
 
 ID: [a-zA-Z_] [a-zA-Z0-9_]*;

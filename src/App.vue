@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import TreeView from './components/TreeView.vue'
 import CodeEditor from './components/CodeEditor.vue'
 import GraphDisplay from './components/GraphDisplay.vue'
+import HelloWorld from "./components/HelloWorld.vue";
 
 const syntaxTree = ref([
   {
@@ -28,6 +29,9 @@ const syntaxTree = ref([
     </div>
     <div class="graph-display">
       <GraphDisplay />
+    </div>
+    <div>
+      <HelloWorld  msg="接口测试"/>
     </div>
   </div>
 </template>

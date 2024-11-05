@@ -1,0 +1,44 @@
+describe('API测试', () => {
+  beforeEach(() => {
+    jest.resetModules(); // 重置所有模块
+    jest.clearAllMocks();
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('fetchData1', () => {
+    it('成功获取数据时应返回正确的响应', async () => {
+        const mockData = { message: '测试数据1' };
+        const mockResponse = {
+          data: mockData,
+          status: 200,
+          statusText: 'OK'
+        };
+        // 包装模拟数据
+        jest.mock('axios', () => ({
+          create: () => ({
+            get: () => Promise.resolve(mockResponse)
+          })
+        }));
+        // 每次测试单独引入以更新mock缓存
+        const { fetchData1 } = require('./api');
+        const result = await fetchData1();
+        expect(result).toEqual(mockData);
+    });
+
+    it('请求失败时应抛出错误', async () => {
+      const mockError = new Error('Network Error');
+      // 包装模拟数据
+      jest.mock('axios', () => ({
+        create: () => ({
+          get: () => Promise.reject(mockError)
+        })
+      }));
+      // 每次测试单独引入以更新mock缓存
+      const { fetchData1 } = require('./api');
+      await expect(fetchData1()).rejects.toThrow(mockError);
+    });
+  });
+}); 

@@ -3,11 +3,6 @@ import { API_BASE_URL } from './config';
 
 const axiosInstance = axios.create({
   baseURL: API_BASE_URL,
-  withCredentials: true, // 如果需要发送cookies
-  headers: {
-    'Content-Type': 'application/json',
-    'Accept': 'application/json',
-  }
 });
 
 export const fetchData1 = async () => {

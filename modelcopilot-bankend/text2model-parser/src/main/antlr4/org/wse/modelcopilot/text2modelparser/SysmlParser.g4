@@ -79,7 +79,7 @@ metadataUsage
     ;
 
 metadataUsageDeclaration
-    : ( identification? definedByKeyword )? ownedRelationship = metadataTyping*
+    : ( identification? 'definedByKeyword' )? ownedRelationship = metadataTyping*
     ;
 
 metadataBody
@@ -105,6 +105,8 @@ metadataBodyUsageMember
 
 //------usage-------
 usageExtensionKeyword//todo
+    :
+    ;
 
 //--------package-----------
 packageBodyElement//TODO

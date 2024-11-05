@@ -14,6 +14,99 @@ rootNamespace
     : packageBodyElement*
     ;
 
+//------Annotation---------
+
+annotation
+    : annotatedElement = qualifiedName // discussion
+    ;
+
+ownedAnnotation
+    : ownedRelatedElement = annotatingElement*
+    ;
+
+annotatingMember
+    : ownedRelatedElement = annotatingElement*
+    ;
+
+annotatingElement
+    : comment|documentation|textualRepresentation|metadataUsage
+    ;
+
+
+//------comment-----------
+comment
+    : ( COMMENT identification?
+      	  (ABOUT ownedRelationship = annotation*
+      	     ( COMMA ownedRelationship = annotation* )* )?
+      	)?
+      	( LOCALE locale = STRING_VALUE )?
+      	body = REGULAR_COMMENT
+    ;
+
+documentation
+    : Doc identification?
+    (LOCALE locale = STRING_VALUE)?
+    body = REGULAR_COMMENT
+    ;
+
+//-------Textual Representation------
+textualRepresentation
+    :  ( REP identification? )?
+          LANGUAGE language = STRING_VALUE
+          body = REGULAR_COMMENT
+    ;
+
+//------Metadata----------
+metadataKeyword
+    : METADATA
+    ;
+
+metadataUsageKeyword
+    : MetadataKeyword | AT
+    ;
+
+metadataTyping
+    : type = qualifiedName //SysML::Metaclass
+    ;
+
+metadataUsage
+    : usageExtensionKeyword*
+      	metadataUsageKeyword metadataUsageDeclaration
+      	( ABOUT ownedRelationship = annotation*
+      		( COMMA ownedRelationship = annotation* )*
+      	)?
+      	metadataBody
+    ;
+
+metadataUsageDeclaration
+    : ( identification? 'definedByKeyword' )? ownedRelationship = metadataTyping*
+    ;
+
+metadataBody
+    : SEMI
+    | LBRACE ( ownedRelationship = DefinitionMember*
+        | ownedRelationship = metadataBodyUsageMember*
+        | ownedRelationship = AliasMember*
+     	| ownedRelationship = Import*
+     	      )*
+     RBRACE
+    ;
+
+metadataBodyUsage
+    : REF? ( ':>>' | REDEFINES )? ownedRelationship = ( OwnedRedefinition
+      	FeatureSpecializationPart? valuePart?
+      	metadataBody)*
+      ;
+
+metadataBodyUsageMember
+    : ownedRelatedElement = metadataBodyUsage*
+    ;
+
+
+//------usage-------
+usageExtensionKeyword//todo
+    :
+    ;
 
 //--------package-----------
 packageBodyElement//TODO
@@ -183,6 +276,18 @@ identification
 
 name
     : ID | UNRESTRICTED_NAME
+    ;
+
+relationshipBody
+    : SEMI | LBRACE( ownedRelationship = ownedAnnotation* )* RBRACE
+    ;
+
+qualifiedName
+    : qualification? name
+    ;
+
+qualification
+    : ( name '::' )+
     ;
 
 //-----------Kerml Expressions------------

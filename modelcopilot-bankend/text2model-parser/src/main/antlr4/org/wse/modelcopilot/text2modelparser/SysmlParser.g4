@@ -46,9 +46,13 @@ packageBody //TODO
 definitionElement//TODO
     : package
     | partDefinition
+    | enumerationDefinition
     ;
 
-usageElement: 'usage';//TODO
+usageElement
+    : nonOccurrenceUsageElement
+    | occurrenceUsageElement
+    ;
 
 
 //---------parts-------------
@@ -98,8 +102,53 @@ valuePart
     : featureValue
     ;
 
-featureValue//TODO
-    : 'featureValue'?
+featureValue
+    : (EQL | ASSIGN | DEFAULT (EQL | ASSIGN)) ownedExpression
+    ;
+
+//------------Body Elements-----------
+nonOccurrenceUsageElement//TODO
+    : enumerationUsage
+    ;
+
+occurrenceUsageElement//TODO
+    : structureUsageElement
+    ;
+
+structureUsageElement//TODO
+    : partUsage
+    ;
+
+//------------Enumerations------------
+enumerationDefKeyword
+    : ENUM DEF
+    ;
+
+enumerationUsageKeyword
+    : ENUM
+    ;
+
+enumerationDefinition
+    : enumerationDefKeyword definitionDeclaration enumerationBody
+    ;
+
+enumerationBody//TODO
+    : SEMI
+    | LBRACE
+      enumerationUsageMember*
+      RBRACE
+    ;
+
+enumerationUsageMember
+    : memberPrefix enumeratedValue
+    ;
+
+enumeratedValue//TODO
+    : enumerationUsageKeyword? usage
+    ;
+
+enumerationUsage//TODO
+    : 'usagePrefix'* enumerationUsageKeyword usage
     ;
 
 //------------Occurrences-------------
@@ -134,4 +183,9 @@ identification
 
 name
     : ID | UNRESTRICTED_NAME
+    ;
+
+//-----------Kerml Expressions------------
+ownedExpression//TODO
+    : 'ownedExpression'?
     ;

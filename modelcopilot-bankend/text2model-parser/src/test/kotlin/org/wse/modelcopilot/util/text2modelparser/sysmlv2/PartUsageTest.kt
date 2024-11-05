@@ -22,11 +22,9 @@ class PartUsageTest {
         val tokens = CommonTokenStream(lexer)
         val parser = SysmlParserParser(tokens)
         val partUsageNode = parser.partUsage()
-        if (partUsageNode is PartUsageContext) {
-            assertEquals("", partUsageNode.occurrenceUsagePrefix().text)
-            assertEquals("part", partUsageNode.partUsageKeyword().text)
-            val usageNode = partUsageNode.children[2]
-            assert(usageNode is UsageContext)
-        }
+        assertEquals("", partUsageNode.occurrenceUsagePrefix().text)
+        assertEquals("part", partUsageNode.partUsageKeyword().text)
+        val usageNode = partUsageNode.children[2]
+        assert(usageNode is UsageContext)
     }
 }

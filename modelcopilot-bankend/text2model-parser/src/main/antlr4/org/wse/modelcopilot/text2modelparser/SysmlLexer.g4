@@ -7,6 +7,8 @@ PROTECTED: 'protected';
 PACKAGE: 'package';
 PART: 'part';
 DEF: 'def';
+DEFAULT: 'default';
+ENUM: 'enum';
 
 
 // Names
@@ -28,6 +30,8 @@ SEMI: ';';
 // Operators
 GT : '>';
 LT : '<';
+EQL: '=';
+ASSIGN: ':=';
 
 
 WS: [ \t\r\n]+ -> skip;

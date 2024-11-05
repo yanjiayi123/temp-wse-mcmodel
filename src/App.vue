@@ -1,37 +1,19 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import TreeView from './components/TreeView.vue'
 import CodeEditor from './components/CodeEditor.vue'
 import GraphDisplay from './components/GraphDisplay.vue'
-import HelloWorld from "./components/HelloWorld.vue";
-
-const syntaxTree = ref([
-  {
-    name: 'root',
-    children: [
-      { name: 'child1', children: [
-        { name: 'grandchild1' },
-        { name: 'grandchild2' }
-      ]},
-      { name: 'child2' }
-    ]
-  }
-])
 </script>
 
 <template>
   <div class="main-container">
     <div class="tree-view">
-      <TreeView :node="syntaxTree[0]" />
+      <TreeView />
     </div>
     <div class="code-editor">
       <CodeEditor />
     </div>
     <div class="graph-display">
       <GraphDisplay />
-    </div>
-    <div>
-      <HelloWorld  msg="接口测试"/>
     </div>
   </div>
 </template>

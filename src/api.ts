@@ -24,3 +24,33 @@ export const fetchData2 = async () => {
     throw error;
   }
 };
+
+export const fetchFiles = async () => {
+  try {
+    const response = await axiosInstance.get('/files');
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching files:', error);
+    throw error;
+  }
+};
+
+export const fetchImg = async () => {
+  try {
+    const response = await axiosInstance.get('/img');
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching img:', error);
+    throw error;
+  }
+};
+
+export const fetchModels = async () => {
+  try {
+    const response = await axiosInstance.get('/models');
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching models:', error);
+    throw error;
+  }
+}

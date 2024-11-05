@@ -17,7 +17,7 @@ rootNamespace
 
 //--------package-----------
 packageBodyElement//TODO
-    : packageMember
+    : packageMember+
     ;
 
 packageMember
@@ -36,15 +36,44 @@ packageDeclaration
 
 packageBody //TODO
     : SEMI
+    | (LBRACE
+        packageMember
+    RBRACE)
     ;
 
 
 //------package elements-----------
 definitionElement//TODO
     : package
+    | partDefinition
     ;
 
 usageElement: 'usage';//TODO
+
+
+//---------parts-------------
+partDefinition
+    : occurrenceDefinitionPrefix PART DEF definition
+    ;
+
+
+//-----------Definitions-----------
+definition
+    : definitionDeclaration definitionBody
+    ;
+
+definitionDeclaration//TODO
+    : identification?
+    ;
+
+definitionBody//TODO
+    : SEMI
+    ;
+
+//------------Occurrences-------------
+occurrenceDefinitionPrefix//TODO
+    : 'occurrenceDefinitionPrefix'?
+    ;
 
 
 //----------basic elements----------

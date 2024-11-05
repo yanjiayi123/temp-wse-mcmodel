@@ -1,0 +1,17 @@
+PUBLIC=1
+PRIVATE=2
+PROTECTED=3
+PACKAGE=4
+UNRESTRICTED_NAME=5
+ID=6
+SEMI=7
+GT=8
+LT=9
+WS=10
+'public'=1
+'private'=2
+'protected'=3
+'package'=4
+';'=7
+'>'=8
+'<'=9

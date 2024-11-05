@@ -5,6 +5,9 @@ PUBLIC: 'public';
 PRIVATE: 'private';
 PROTECTED: 'protected';
 PACKAGE: 'package';
+COMMENT: 'comment';
+ABOUT: 'about';
+LOCALE: 'locale';
 
 
 // Names

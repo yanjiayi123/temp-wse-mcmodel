@@ -1,5 +1,7 @@
 package org.wse.modelcopilot.util.text2modelparser
 
+import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
+
 class Main {
     companion object {
 
@@ -10,7 +12,8 @@ class Main {
          */
         @JvmStatic
         fun main(args: Array<String>) {
-
+            val parser = SysMLV2CodeParser()
+            parser.text2Model("package test;")
         }
     }
 }

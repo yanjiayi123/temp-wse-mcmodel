@@ -1,9 +1,10 @@
 grammar lxj;
 
 import SysmlLexer;
+import Sysmlparser;
 
 relationshipBody
-    : ';'|'{'( ownedRelationship += ownedAnnotation )* '}'
+    : SEMI | LBRACE( ownedRelationship = ownedAnnotation* )* RBRACE
     ;
 
 
@@ -11,28 +12,51 @@ relationshipBody
 //------Annotation---------
 
 annotation
-    : annotatedElement = []
+    : annotatedElement = qualifiedName // discussion
     ;
 
-owenedAnnotation
-    : ownedRelatedElement += annotatingElement
+ownedAnnotation
+    : ownedRelatedElement = annotatingElement*
     ;
 
 annotatingMember
-    : ownedRelatedElement += annotatingElement
+    : ownedRelatedElement = annotatingElement*
     ;
 
 annotatingElement
     : comment|documentation|textualRepresentation|metadataUsage
-
+    ;
 
 
 //------comment-----------
 comment
     : ( COMMENT identification?
-      	  (ABOUT ownedRelationship += annotation
-      	     ( ',' ownedRelationship += annotation )* )?
+      	  (ABOUT ownedRelationship = annotation*
+      	     ( COMMA ownedRelationship = annotation* )* )?
       	)?
       	( LOCALE locale = STRING_VALUE )?
       	body = REGULAR_COMMENT
     ;
+
+documentation
+    : Doc identification?
+    (LOCALE locale = STRING_VALUE)?
+    body = REGULAR_COMMENT
+    ;
+
+//-------Textual Representation------
+textualRepresentation
+    :  ( REP identification? )?
+          LANGUAGE language = STRING_VALUE
+          body = REGULAR_COMMENT
+    ;
+
+// ±äÁ¿Ãû
+qualifiedName
+    : qualification? name
+    ;
+
+qualification
+    : ( name '::' )+
+    ;
+

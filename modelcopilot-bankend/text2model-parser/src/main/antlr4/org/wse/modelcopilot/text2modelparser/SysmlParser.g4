@@ -56,6 +56,13 @@ partDefinition
     : occurrenceDefinitionPrefix PART DEF definition
     ;
 
+partUsage
+    : occurrenceUsagePrefix partUsageKeyword usage
+    ;
+
+partUsageKeyword
+    : PART
+    ;
 
 //-----------Definitions-----------
 definition
@@ -70,11 +77,44 @@ definitionBody//TODO
     : SEMI
     ;
 
+//--------------Usages----------------
+usage
+    : usageDeclaration? usageCompletion
+    ;
+
+usageDeclaration
+    : featureDeclaration
+    ;
+
+usageCompletion
+    : valuePart? usageBody
+    ;
+
+usageBody
+    : definitionBody
+    ;
+
+valuePart
+    : featureValue
+    ;
+
+featureValue//TODO
+    : 'featureValue'?
+    ;
+
 //------------Occurrences-------------
 occurrenceDefinitionPrefix//TODO
     : 'occurrenceDefinitionPrefix'?
     ;
 
+occurrenceUsagePrefix//TODO
+    : 'occurrenceUsagePrefix'?
+    ;
+
+//------------Features-------------
+featureDeclaration//TODO
+    : identification
+    ;
 
 //----------basic elements----------
 // 可见性前缀

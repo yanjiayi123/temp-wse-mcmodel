@@ -18,6 +18,7 @@ REF: 'ref';
 REDEFINES: 'redefines';
 DEFAULT: 'default';
 ENUM: 'enum';
+PORT: 'port';
 
 
 // Names

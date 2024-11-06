@@ -21,11 +21,11 @@ annotation
     ;
 
 ownedAnnotation
-    : ownedRelatedElement = annotatingElement*
+    : ownedRelatedElement = annotatingElement+
     ;
 
 annotatingMember
-    : ownedRelatedElement = annotatingElement*
+    : ownedRelatedElement = annotatingElement+
     ;
 
 annotatingElement
@@ -36,8 +36,8 @@ annotatingElement
 //------comment-----------
 comment
     : ( COMMENT identification?
-      	  (ABOUT ownedRelationship = annotation*
-      	     ( COMMA ownedRelationship = annotation* )* )?
+      	  (ABOUT ownedRelationship = annotation+
+      	     ( COMMA ownedRelationship = annotation+ )* )?
       	)?
       	( LOCALE locale = STRING_VALUE )?
       	body = REGULAR_COMMENT
@@ -72,40 +72,47 @@ metadataTyping
 metadataUsage
     : usageExtensionKeyword*
       	metadataUsageKeyword metadataUsageDeclaration
-      	( ABOUT ownedRelationship = annotation*
-      		( COMMA ownedRelationship = annotation* )*
+      	( ABOUT ownedRelationship = annotation+
+      		( COMMA ownedRelationship = annotation+ )*
       	)?
       	metadataBody
     ;
 
 metadataUsageDeclaration
-    : ( identification? 'definedByKeyword' )? ownedRelationship = metadataTyping*
+    : ( identification? 'definedByKeyword' )? ownedRelationship = metadataTyping+
     ;
 
 metadataBody
     : SEMI
-    | LBRACE ( ownedRelationship = DefinitionMember*
-        | ownedRelationship = metadataBodyUsageMember*
-        | ownedRelationship = AliasMember*
-     	| ownedRelationship = Import*
+    | LBRACE ('DefinitionMember'+
+        |  metadataBodyUsageMember+
+        | 'AliasMember'+
+     	| 'Import'+
      	      )*
      RBRACE
     ;
 
 metadataBodyUsage
-    : REF? ( ':>>' | REDEFINES )? ownedRelationship = ( OwnedRedefinition
-      	FeatureSpecializationPart? valuePart?
-      	metadataBody)*
+    : REF? ( ':>>' | REDEFINES )? ownedRelationship =  'OwnedRedefinition'+
+      	'FeatureSpecializationPart'? valuePart?
+      	metadataBody
       ;
 
 metadataBodyUsageMember
-    : ownedRelatedElement = metadataBodyUsage*
+    : ownedRelatedElement = metadataBodyUsage+
     ;
 
+prefixMetadataMember
+    : '#' ownedRelatedElement = prefixMetadataUsage+
+    ;
+
+prefixMetadataUsage
+    : ownedRelationship = metadataTyping+
+    ;
 
 //------usage-------
 usageExtensionKeyword//todo
-    :
+    : '123'
     ;
 
 //--------package-----------
@@ -162,6 +169,18 @@ partUsageKeyword
     ;
 
 //-----------Definitions-----------
+basicDefinitionPrefix
+    :
+    ;
+
+definitionExtensionKeyword
+    : ownedRelationship = prefixMetadataMember+
+    ;
+
+definitionPrefix
+    : basicDefinitionPrefix? definitionExtensionKeyword*
+    ;
+
 definition
     : definitionDeclaration definitionBody
     ;
@@ -174,6 +193,10 @@ definitionBody//TODO
     : SEMI
     ;
 
+definitionMember
+    : memberPrefix
+      ownedRelatedElement = definitionElement*
+    ;
 //--------------Usages----------------
 usage
     : usageDeclaration? usageCompletion
@@ -197,6 +220,47 @@ valuePart
 
 featureValue
     : (EQL | ASSIGN | DEFAULT (EQL | ASSIGN)) ownedExpression
+    ;
+
+
+//------Ports------
+
+portDefKeyword
+    : PORT DEF
+    ;
+
+portDefinition
+    : definitionPrefix portDefKeyword definition ownedRelationship = conjugatedPortDefinitionMember+
+    ;
+
+conjugatedPortDefinitionMember
+    : ownedRelatedElement = conjugatedPortDefinition+
+    ;
+
+conjugatedPortDefinition
+    : ownedRelationship = portConjugation+
+    ;
+
+portConjugation
+    : '123'//todo
+    ;
+
+conjugatedPortTyping
+    : conjugatedQualifiedName
+    ;
+
+conjugatedQualifiedName
+    : '~' qualifiedName
+    ;
+
+
+//------Port Usages------
+portUsageKeyword
+    : PORT
+    ;
+
+portUsage
+    : occurrenceUsagePrefix portUsageKeyword usage
     ;
 
 //------------Body Elements-----------
@@ -279,7 +343,7 @@ name
     ;
 
 relationshipBody
-    : SEMI | LBRACE( ownedRelationship = ownedAnnotation* )* RBRACE
+    : SEMI | LBRACE( ownedRelationship = ownedAnnotation+ )* RBRACE
     ;
 
 qualifiedName

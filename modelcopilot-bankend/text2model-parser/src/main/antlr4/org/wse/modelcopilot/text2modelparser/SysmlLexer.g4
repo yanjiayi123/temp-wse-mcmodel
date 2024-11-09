@@ -20,6 +20,8 @@ DEFAULT: 'default';
 ENUM: 'enum';
 PORT: 'port';
 SPECIALIZES: 'specializes';
+STANDARD: 'standard';
+LIBRARY: 'library';
 
 
 // Names

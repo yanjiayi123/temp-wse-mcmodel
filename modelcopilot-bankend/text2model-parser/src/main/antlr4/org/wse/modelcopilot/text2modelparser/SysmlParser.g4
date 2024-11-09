@@ -125,7 +125,13 @@ packageMember
     ;
 
 package
-    :
+    : prefixMetadataMember*
+    packageDeclaration packageBody
+    ;
+
+libraryPackage
+    : (isStandard = STANDARD)? LIBRARY
+    prefixMetadataMember*
     packageDeclaration packageBody
     ;
 
@@ -145,6 +151,7 @@ packageBody //TODO
 //------package elements-----------
 definitionElement//TODO
     : package
+    | libraryPackage
     | partDefinition
     | enumerationDefinition
     ;

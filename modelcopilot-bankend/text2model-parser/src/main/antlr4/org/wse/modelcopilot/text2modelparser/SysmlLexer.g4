@@ -19,6 +19,7 @@ REDEFINES: 'redefines';
 DEFAULT: 'default';
 ENUM: 'enum';
 PORT: 'port';
+SPECIALIZES: 'specializes';
 
 
 // Names
@@ -44,6 +45,7 @@ GT : '>';
 LT : '<';
 EQL: '=';
 ASSIGN: ':=';
+SPECIALIZATION: ':>';
 
 
 WS: [ \t\r\n]+ -> skip;

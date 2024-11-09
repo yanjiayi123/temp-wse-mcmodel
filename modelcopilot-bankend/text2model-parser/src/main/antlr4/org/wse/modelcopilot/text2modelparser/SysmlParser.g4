@@ -155,6 +155,21 @@ usageElement
     ;
 
 
+//----------classifier-------------
+subclassificationPart
+    : specializesKeyword ownedSubclassification+
+    ( ',' ownedSubclassification+ )*
+    ;
+
+specializesKeyword
+    : SPECIALIZES | SPECIALIZATION
+    ;
+
+ownedSubclassification
+    : superclassifier = qualifiedName
+    ;
+
+
 //---------parts-------------
 partDefinition
     : occurrenceDefinitionPrefix PART DEF definition
@@ -185,17 +200,22 @@ definition
     : definitionDeclaration definitionBody
     ;
 
-definitionDeclaration//TODO
-    : identification?
+definitionDeclaration
+    : identification? subclassificationPart?
     ;
 
-definitionBody//TODO
+definitionBody
     : SEMI
+    | (LBRACE definitionBodyItem* RBRACE)
+    ;
+
+definitionBodyItem //TODO
+    : definitionMember+
     ;
 
 definitionMember
     : memberPrefix
-      ownedRelatedElement = definitionElement*
+      definitionElement+
     ;
 //--------------Usages----------------
 usage

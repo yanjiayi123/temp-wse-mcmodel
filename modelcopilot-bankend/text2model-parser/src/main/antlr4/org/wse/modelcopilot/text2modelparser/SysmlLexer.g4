@@ -22,11 +22,8 @@ PORT: 'port';
 
 
 // Names
-UNRESTRICTED_NAME
-    : '\'' (~['\\] | '\\' .)* '\''
-
-    //TODO
-    ;
+UNRESTRICTED_NAME // 匹配单引号中任意字符
+    : '\'' (~['\\] | '\\' .)* '\'';
 
 ID: [a-zA-Z_] [a-zA-Z0-9_]*;
 

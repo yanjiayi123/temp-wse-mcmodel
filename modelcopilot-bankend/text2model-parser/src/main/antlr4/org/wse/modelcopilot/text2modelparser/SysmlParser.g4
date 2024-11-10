@@ -117,11 +117,11 @@ usageExtensionKeyword//todo
 
 //--------package-----------
 packageBodyElement//TODO
-    : packageMember+
+    : packageMember
     ;
 
 packageMember
-    : memberPrefix (definitionElement | usageElement)+
+    : memberPrefix (definitionElement | usageElement)
     ;
 
 package
@@ -143,7 +143,9 @@ packageDeclaration
 packageBody //TODO
     : SEMI
     | (LBRACE
+        (
         packageMember
+        )*
     RBRACE)
     ;
 
@@ -152,6 +154,7 @@ packageBody //TODO
 definitionElement//TODO
     : package
     | libraryPackage
+    | itemDefinition
     | partDefinition
     | enumerationDefinition
     ;
@@ -164,8 +167,8 @@ usageElement
 
 //----------classifier-------------
 subclassificationPart
-    : specializesKeyword ownedSubclassification+
-    ( ',' ownedSubclassification+ )*
+    : specializesKeyword ownedSubclassification
+    ( ',' ownedSubclassification )*
     ;
 
 specializesKeyword
@@ -174,6 +177,28 @@ specializesKeyword
 
 ownedSubclassification
     : superclassifier = qualifiedName
+    ;
+
+
+//---------items------------
+itemKeyword
+    : ITEM
+    ;
+
+itemDefKeyword
+    : ITEM DEF
+    ;
+
+itemUsageKeyword
+    : itemKeyword
+    ;
+
+itemDefinition
+    : occurrenceDefinitionPrefix itemDefKeyword definition
+    ;
+
+itemUsage
+    : occurrenceUsagePrefix itemUsageKeyword usage
     ;
 
 
@@ -217,12 +242,11 @@ definitionBody
     ;
 
 definitionBodyItem //TODO
-    : definitionMember+
+    : definitionMember
     ;
 
 definitionMember
-    : memberPrefix
-      definitionElement+
+    : memberPrefix definitionElement
     ;
 //--------------Usages----------------
 usage
@@ -301,6 +325,7 @@ occurrenceUsageElement//TODO
 
 structureUsageElement//TODO
     : partUsage
+    | itemUsage
     ;
 
 //------------Enumerations------------

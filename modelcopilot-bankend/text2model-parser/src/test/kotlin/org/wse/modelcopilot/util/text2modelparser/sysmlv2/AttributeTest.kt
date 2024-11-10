@@ -9,17 +9,17 @@ import org.wse.modelcopilot.text2modelparser.SysmlParserParser
 import java.nio.file.Files
 import java.nio.file.Paths
 
-class partTest {
+class AttributeTest {
     @Test
-    fun partDefTest() {
-        val resource = javaClass.classLoader.getResource("part/partDef.sysml")
+    fun attributeDefTest() {
+        val resource = javaClass.classLoader.getResource("attribute/attributeDef.sysml")
         val path = Paths.get(resource.toURI())
         val sysmlText = Files.readString(path)
 
         val lexer = SysmlParserLexer(CharStreams.fromString(sysmlText))
         val tokens = CommonTokenStream(lexer)
         val parser = SysmlParserParser(tokens)
-        val partNode = parser.partDefinition()
-        assertEquals("testPart", partNode.definition().definitionDeclaration().identification().text)
+        val attributeDefNode = parser.attributeDefinition()
+        assertEquals("test", attributeDefNode.definition().definitionDeclaration().identification().text)
     }
 }

@@ -23,6 +23,15 @@ SPECIALIZES: 'specializes';
 STANDARD: 'standard';
 LIBRARY: 'library';
 ITEM: 'item';
+ATTRIBUTE: 'attribute';
+ABSTRACT: 'abstract';
+VARIATION: 'variation';
+READONLY: 'readonly';
+DERIVED: 'derived';
+END: 'end';
+IN: 'in';
+OUT: 'out';
+INOUT: 'inout';
 
 
 // Names
@@ -47,6 +56,7 @@ AT: '@';
 GT : '>';
 LT : '<';
 EQL: '=';
+COLON: ':';
 ASSIGN: ':=';
 SPECIALIZATION: ':>';
 

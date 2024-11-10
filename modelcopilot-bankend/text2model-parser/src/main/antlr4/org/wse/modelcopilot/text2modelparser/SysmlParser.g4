@@ -110,10 +110,6 @@ prefixMetadataUsage
     : ownedRelationship = metadataTyping+
     ;
 
-//------usage-------
-usageExtensionKeyword//todo
-    : '123'
-    ;
 
 //--------package-----------
 packageBodyElement//TODO
@@ -177,6 +173,28 @@ specializesKeyword
 
 ownedSubclassification
     : superclassifier = qualifiedName
+    ;
+
+
+//---------attributes-----------
+attributeKeyword
+    : ATTRIBUTE
+    ;
+
+attributeDefKeyword
+    : ATTRIBUTE DEF
+    ;
+
+attributeUsageKeyword
+    : attributeKeyword
+    ;
+
+attributeDefinition
+    : definitionPrefix attributeDefKeyword definition
+    ;
+
+attributeUsage
+    : usagePrefix attributeUsageKeyword usage
     ;
 
 
@@ -249,6 +267,32 @@ definitionMember
     : memberPrefix definitionElement
     ;
 //--------------Usages----------------
+featureDirection
+    : in = IN
+    | out = OUT
+    | inout = INOUT
+    ;
+
+refPrefix
+    : (direction = featureDirection)?
+    (isAbstract = ABSTRACT | isVariation = VARIATION)?
+    (isReadOnly = READONLY)?
+    (isDerived = DERIVED)?
+    (isEnd = END)?
+    ;
+
+basicUsagePrefix
+    : refPrefix (isReference = REF)?
+    ;
+
+usageExtensionKeyword//todo
+    : '123'
+    ;
+
+usagePrefix
+    : basicUsagePrefix usageExtensionKeyword*
+    ;
+
 usage
     : usageDeclaration? usageCompletion
     ;

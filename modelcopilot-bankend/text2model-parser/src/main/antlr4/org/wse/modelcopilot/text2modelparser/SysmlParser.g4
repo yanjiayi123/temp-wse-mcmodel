@@ -6,6 +6,8 @@ import SysmlLexer;
     tokenVocab = SysmlLexer;
 }*/
 
+//------ROOT NAMESPACE---------
+
 root
     : rootNamespace
     ;
@@ -14,7 +16,45 @@ rootNamespace
     : packageBodyElement*
     ;
 
-//------Annotation---------
+//----------BASIC ELEMENTS----------
+// 可见性前缀
+memberPrefix
+    : visibilityIndicator?
+    ;
+
+visibilityIndicator
+    : PUBLIC | PRIVATE | PROTECTED
+    ;
+
+// 变量名
+identification
+    :LT declaredShortName = name GT ( declaredName = name )?
+    | declaredName = name
+    ;
+
+name
+    : ID | UNRESTRICTED_NAME
+    ;
+
+relationshipBody
+    : SEMI | LBRACE( ownedRelationship = ownedAnnotation+ )* RBRACE
+    ;
+
+qualifiedName
+    : qualification? name
+    ;
+
+qualification
+    : ( name '::' )+
+    ;
+
+//------DEPENDENCIES---------
+
+dependency//TODO
+    : 'dependency'
+    ;
+
+//------ANNOTATIONS---------
 
 annotation
     : annotatedElement = qualifiedName // discussion
@@ -33,7 +73,7 @@ annotatingElement
     ;
 
 
-//------comment-----------
+//------Comments-----------
 comment
     : ( COMMENT identification?
       	  (ABOUT ownedRelationship = annotation+
@@ -61,8 +101,16 @@ metadataKeyword
     : METADATA
     ;
 
+metadataDefKeyword//TODO
+    : 'metadataDefKeyword'
+    ;
+
 metadataUsageKeyword
     : MetadataKeyword | AT
+    ;
+
+metadataDefinition//TODO
+    : 'metadataDefinition'
     ;
 
 metadataTyping
@@ -110,15 +158,12 @@ prefixMetadataUsage
     : ownedRelationship = metadataTyping+
     ;
 
-
-//--------package-----------
-packageBodyElement//TODO
-    : packageMember
+prefixMetadataAnnotation//TODO
+    : 'prefixMetadataAnnotation'
     ;
 
-packageMember
-    : memberPrefix (definitionElement | usageElement)
-    ;
+//--------PACKAGES-----------
+//--------Packages-----------
 
 package
     : prefixMetadataMember*
@@ -145,6 +190,67 @@ packageBody //TODO
     RBRACE)
     ;
 
+//------Package Bodies-----------
+
+packageBodyElement//TODO
+    : 'packageBodyElement'
+    ;
+
+packageMember
+    : memberPrefix (definitionElement | usageElement)
+    ;
+
+elementFilterMember//TODO
+    : 'elementFilterMember'
+    ;
+
+aliasMember//TODO
+    : 'aliasMember'
+    ;
+
+importPrefix//TODO
+    : 'importPrefix'
+    ;
+
+Import//TODO
+    : 'import'
+    ;
+
+membershipImport//TODO
+    : 'membershipImport'
+    ;
+
+importedMembership//TODO
+    : 'importedMembership'
+    ;
+
+namespaceImport//TODO
+    : 'namespaceImport'
+    ;
+
+importedNamespace//TODO
+    : 'importedNamespace'
+    ;
+
+filterPackage//TODO
+    : 'filterPackage'
+    ;
+
+filterPackageImport//TODO
+    : 'filterPackageImport'
+    ;
+
+filterPackageMembershipImport//TODO
+    : 'filterPackageMembershipImport'
+    ;
+
+filterPackageNamespaceImport//TODO
+    : 'filterPackageNamespaceImport'
+    ;
+
+filterPackageMember//TODO
+    : 'filterPackageMember'
+    ;
 
 //------package elements-----------
 definitionElement//TODO
@@ -161,8 +267,9 @@ usageElement
     | occurrenceUsageElement
     ;
 
+//----------CLASSIFIERS-------------
 
-//----------classifier-------------
+//----------Subclassification-------------
 subclassificationPart
     : specializesKeyword ownedSubclassification
     ( ',' ownedSubclassification )*
@@ -176,65 +283,106 @@ ownedSubclassification
     : superclassifier = qualifiedName
     ;
 
+//----------FEATURES-------------
 
-//---------attributes-----------
-attributeKeyword
-    : ATTRIBUTE
+//------------Features-------------
+
+featureDeclaration//TODO
+    : identification
     ;
 
-attributeDefKeyword
-    : ATTRIBUTE DEF
+featureSpecializationPart//TODO
+    : 'featureSpecializationPart'
     ;
 
-attributeUsageKeyword
-    : attributeKeyword
+multiplicityPart//TODO
+    : 'multiplicityPart'
     ;
 
-attributeDefinition
-    : definitionPrefix attributeDefKeyword definition
+featureSpecialization//TODO
+    : 'featureSpecialization'
     ;
 
-attributeUsage
-    : usagePrefix attributeUsageKeyword usage
+typings//TODO
+    : 'typings'
     ;
 
-
-//---------items------------
-itemKeyword
-    : ITEM
+typedBy//TODO
+    : 'typedBy'
     ;
 
-itemDefKeyword
-    : ITEM DEF
+definedByKeyword//TODO
+    : 'definedByKeyword'
     ;
 
-itemUsageKeyword
-    : itemKeyword
+subsettings//TODO
+    : 'subsettings'
     ;
 
-itemDefinition
-    : occurrenceDefinitionPrefix itemDefKeyword definition
+subsets//TODO
+    : 'subsets'
     ;
 
-itemUsage
-    : occurrenceUsagePrefix itemUsageKeyword usage
+subsetsKeyword//TODO
+    : 'subsetsKeyword'
     ;
 
-
-//---------parts-------------
-partDefinition
-    : occurrenceDefinitionPrefix PART DEF definition
+references//TODO
+    : 'references'
     ;
 
-partUsage
-    : occurrenceUsagePrefix partUsageKeyword usage
+referencesKeyword//TODO
+    : 'referencesKeyword'
     ;
 
-partUsageKeyword
-    : PART
+redefinitions//TODO
+    : 'redefinitions'
     ;
+
+redefines//TODO
+    : 'redefines'
+    ;
+
+redefinesKeyword//TODO
+    : 'redefinesKeyword'
+    ;
+
+//---------Feature Typing  Subsetting and Redefinition-----------
+
+featureTyping//TODO
+    : 'featureTyping'
+    ;
+
+ownedSubsetting//TODO
+    : 'ownedSubsetting'
+    ;
+
+ownedReferenceSubsetting//TODO
+    : 'ownedReferenceSubsetting'
+    ;
+
+ownedRedefinition//TODO
+    : 'ownedRedefinition'
+    ;
+
+//---------Multiplicity-----------
+
+ownedMultiplicity//TODO
+    : 'ownedMultiplicity'
+    ;
+
+multiplicityRange//TODO
+    : 'multiplicityRange'
+    ;
+
+multiplicityExpressionMember//TODO
+    : 'multiplicityExpressionMember'
+    ;
+
+//-----------DEFINITION AND USAGE-----------
 
 //-----------Definitions-----------
+
 basicDefinitionPrefix
     :
     ;
@@ -267,7 +415,29 @@ definitionBodyItem //TODO
 definitionMember
     : memberPrefix definitionElement
     ;
+
+variantUsageMember//TODO
+    : 'variantUsageMember'
+    ;
+
+nonOccurrenceUsageMember//TODO
+    : 'nonOccurrenceUsageMember'
+    ;
+
+occurrenceUsageMember//TODO
+    : 'occurrenceUsageMember'
+    ;
+
+structureUsageMember//TODO
+    : 'structureUsageMember'
+    ;
+
+behaviorUsageMember//TODO
+    : 'behaviorUsageMember'
+    ;
+
 //--------------Usages----------------
+
 featureDirection
     : in = IN
     | out = OUT
@@ -318,46 +488,29 @@ featureValue
     : (EQL | ASSIGN | DEFAULT (EQL | ASSIGN)) ownedExpression
     ;
 
+//---------Reference Usages----------
 
-//------Ports------
-
-portDefKeyword
-    : PORT DEF
+referenceKeyword//TODO
+    : 'referenceKeyword'
     ;
 
-portDefinition
-    : definitionPrefix portDefKeyword definition ownedRelationship = conjugatedPortDefinitionMember+
+referenceUsageKeyword//TODO
+    : 'referenceUsageKeyword'
     ;
 
-conjugatedPortDefinitionMember
-    : ownedRelatedElement = conjugatedPortDefinition+
+defaultReferenceUsage//TODO
+    : 'defaultReferenceUsage'
     ;
 
-conjugatedPortDefinition
-    : ownedRelationship = portConjugation+
+referenceUsage//TODO
+    : 'referenceUsage'
     ;
 
-portConjugation
-    : '123'//todo
+variantReference//TODO
+    : 'variantReference'
     ;
 
-conjugatedPortTyping
-    : conjugatedQualifiedName
-    ;
-
-conjugatedQualifiedName
-    : '~' qualifiedName
-    ;
-
-
-//------Port Usages------
-portUsageKeyword
-    : PORT
-    ;
-
-portUsage
-    : occurrenceUsagePrefix portUsageKeyword usage
-    ;
+//---------Body Elements-----------
 
 //------------Body Elements-----------
 nonOccurrenceUsageElement//TODO
@@ -373,7 +526,47 @@ structureUsageElement//TODO
     | itemUsage
     ;
 
-//------------Enumerations------------
+behaviorUsageElement//TODO
+    : 'behaviorUsageElement'
+    ;
+
+variantUsageElement//TODO
+    : 'variantUsageElement'
+    ;
+
+
+//---------EXTENSION-----------
+
+extendedDefinition//TODO
+    : 'extendedDefinition'
+    ;
+
+extendedUsage//TODO
+    : 'extendedUsage'
+    ;
+
+//---------ATTRIBUTES-----------
+attributeKeyword
+    : ATTRIBUTE
+    ;
+
+attributeDefKeyword
+    : ATTRIBUTE DEF
+    ;
+
+attributeUsageKeyword
+    : attributeKeyword
+    ;
+
+attributeDefinition
+    : definitionPrefix attributeDefKeyword definition
+    ;
+
+attributeUsage
+    : usagePrefix attributeUsageKeyword usage
+    ;
+
+//------------ENUMERATIONS------------
 enumerationDefKeyword
     : ENUM DEF
     ;
@@ -405,50 +598,461 @@ enumerationUsage//TODO
     : 'usagePrefix'* enumerationUsageKeyword usage
     ;
 
-//------------Occurrences-------------
+//------------OCCURRENCES-------------
+
+//------------Occurrence Definitions-------------
+
+occurrenceKeyword//TODO
+    : 'occurrenceKeyword'
+    ;
+
+occurrenceDefKeyword//TODO
+    : 'occurrenceDefKeyword'
+    ;
+
 occurrenceDefinitionPrefix//TODO
-    : 'occurrenceDefinitionPrefix'?
+    : 'occurrenceDefinitionPrefix'
+    ;
+
+occurrenceDefinition//TODO
+    : 'occurrenceDefinition'
+    ;
+
+individualDefinition//TODO
+    : 'individualDefinition'
+    ;
+
+lifeClassMembership//TODO
+    : 'lifeClassMembership'
+    ;
+
+lifeClass//TODO
+    : 'lifeClass'
+    ;
+
+//------------Occurrence Usages-------------
+
+occurrenceUsageKeyword//TODO
+    : 'occurrenceUsageKeyword'
     ;
 
 occurrenceUsagePrefix//TODO
-    : 'occurrenceUsagePrefix'?
+    : 'occurrenceUsagePrefix'
     ;
 
-//------------Features-------------
-featureDeclaration//TODO
-    : identification
+occurrenceUsage//TODO
+    : 'occurrenceUsage'
     ;
 
-//----------basic elements----------
-// 可见性前缀
-memberPrefix
-    : visibilityIndicator?
+individualUsage//TODO
+    : 'individualUsage'
     ;
 
-visibilityIndicator
-    : PUBLIC | PRIVATE | PROTECTED
+portionUsage//TODO
+    : 'portionUsage'
     ;
 
-// 变量名
-identification
-    :LT declaredShortName = name GT ( declaredName = name )?
-    | declaredName = name
+eventOccurrenceUsage//TODO
+    : 'eventOccurrenceUsage'
     ;
 
-name
-    : ID | UNRESTRICTED_NAME
+//---------Occurrence Successions------------
+
+emptySuccessionMember//TODO
+    : 'emptySuccessionMember'
     ;
 
-relationshipBody
-    : SEMI | LBRACE( ownedRelationship = ownedAnnotation+ )* RBRACE
+emptySuccession//TODO
+    : 'emptySuccession'
     ;
 
-qualifiedName
-    : qualification? name
+multiplicitySourceEndMember//TODO
+    : 'multiplicitySourceEndMember'
     ;
 
-qualification
-    : ( name '::' )+
+multiplicitySourceEnd//TODO
+    : 'multiplicitySourceEnd'
+    ;
+
+emptyTargetEndMember//TODO
+    : 'emptyTargetEndMember'
+    ;
+
+emptyTargetEnd//TODO
+    : 'emptyTargetEnd'
+    ;
+
+//---------ITEMS------------
+
+itemKeyword
+    : ITEM
+    ;
+
+itemDefKeyword
+    : ITEM DEF
+    ;
+
+itemUsageKeyword
+    : itemKeyword
+    ;
+
+itemDefinition
+    : occurrenceDefinitionPrefix itemDefKeyword definition
+    ;
+
+itemUsage
+    : occurrenceUsagePrefix itemUsageKeyword usage
+    ;
+
+//---------PARTS-------------
+partDefinition
+    : occurrenceDefinitionPrefix PART DEF definition
+    ;
+
+partUsage
+    : occurrenceUsagePrefix partUsageKeyword usage
+    ;
+
+partUsageKeyword
+    : PART
+    ;
+
+//------PORTS------
+
+//------Port Definitions------
+
+portDefKeyword
+    : PORT DEF
+    ;
+
+portDefinition
+    : definitionPrefix portDefKeyword definition ownedRelationship = conjugatedPortDefinitionMember+
+    ;
+
+conjugatedPortDefinitionMember
+    : ownedRelatedElement = conjugatedPortDefinition+
+    ;
+
+conjugatedPortDefinition
+    : ownedRelationship = portConjugation+
+    ;
+
+portConjugation
+    : '123'//todo
+    ;
+
+conjugatedPortTyping
+    : conjugatedQualifiedName
+    ;
+
+conjugatedQualifiedName
+    : '~' qualifiedName
+    ;
+
+//------Port Usages------
+portUsageKeyword
+    : PORT
+    ;
+
+portUsage
+    : occurrenceUsagePrefix portUsageKeyword usage
+    ;
+
+//---------CONNECTIONS-------------
+
+//---------Connectors-------------
+
+connectorEndMember//TODO
+    : 'connectorEndMember'
+    ;
+
+connectorEnd//TODO
+    : 'connectorEnd'
+    ;
+
+//---------Binding Connectors-------------
+
+bindingKeyword//TODO
+    : 'bindingKeyword'
+    ;
+
+bindingConnectorAsUsage//TODO
+    : 'bindingConnectorAsUsage'
+    ;
+
+//---------Successions-------------
+
+successionKeyword//TODO
+    : 'successionKeyword'
+    ;
+
+successionAsUsage//TODO
+    : 'successionAsUsage'
+    ;
+
+//---------Connection Definitions-------------
+
+connectionKeyword//TODO
+    : 'connectionKeyword'
+    ;
+
+connectionDefKeyword//TODO
+    : 'connectionDefKeyword'
+    ;
+
+connectionDefinition//TODO
+    : 'connectionDefinition'
+    ;
+
+//---------Connection Usages-------------
+
+connectorKeyword//TODO
+    : 'connectorKeyword'
+    ;
+
+connectionUsageKeyword//TODO
+    : 'connectionUsageKeyword'
+    ;
+
+connectionUsage//TODO
+    : 'connectionUsage'
+    ;
+
+connectorPart//TODO
+    : 'connectorPart'
+    ;
+
+binaryConnectorPart//TODO
+    : 'binaryConnectorPart'
+    ;
+
+naryConnectorPart//TODO
+    : 'naryConnectorPart'
+    ;
+
+emptySourceEndMember//TODO
+    : 'emptySourceEndMember'
+    ;
+
+emptySourceEnd//TODO
+    : 'emptySourceEnd'
+    ;
+
+//---------FLOW CONNECTIONS-------------
+
+//---------Flow Connection Definitions-------------
+
+flowConnectionKeyword//TODO
+    : 'flowConnectionKeyword'
+    ;
+
+flowConnectionDefKeyword//TODO
+    : 'flowConnectionDefKeyword'
+    ;
+
+flowConnectionDefinition//TODO
+    : 'flowConnectionDefinition'
+    ;
+
+//---------Messages-------------
+
+messageKeyword//TODO
+    : 'messageKeyword'
+    ;
+
+message//TODO
+    : 'message'
+    ;
+
+messageDeclaration//TODO
+    : 'messageDeclaration'
+    ;
+
+messageEventMember//TODO
+    : 'messageEventMember'
+    ;
+
+messageEvent//TODO
+    : 'messageEvent'
+    ;
+
+//---------Flow Connection Usages-------------
+
+
+flowConnectionUsage//TODO
+    : 'flowConnectionUsage'
+    ;
+
+successionFlowConnectionKeyword//TODO
+    : 'successionFlowConnectionKeyword'
+    ;
+
+successionFlowConnectionUsage//TODO
+    : 'successionFlowConnectionUsage'
+    ;
+
+flowConnectionDeclaration//TODO
+    : 'flowConnectionDeclaration'
+    ;
+
+
+//---------Flow Members-------------
+
+
+itemFeatureMember//TODO
+    : 'itemFeatureMember'
+    ;
+
+itemFeature//TODO
+    : 'itemFeature'
+    ;
+
+payloadFeature//TODO
+    : 'payloadFeature'
+    ;
+
+payloadFeatureSpecializationPart//TODO
+    : 'payloadFeatureSpecializationPart'
+    ;
+
+flowEndMember//TODO
+    : 'flowEndMember'
+    ;
+
+flowEnd//TODO
+    : 'flowEnd'
+    ;
+
+flowEndSubsetting//TODO
+    : 'flowEndSubsetting'
+    ;
+
+featureChainPrefix//TODO
+    : 'featureChainPrefix'
+    ;
+
+flowFeatureMember//TODO
+    : 'flowFeatureMember'
+    ;
+
+flowFeature//TODO
+    : 'flowFeature'
+    ;
+
+flowRedefinition//TODO
+    : 'flowRedefinition'
+    ;
+
+/* INTERFACES */
+
+/* Interface Definitions */
+
+interfaceKeyword//TODO
+    : 'interfaceKeyword'
+    ;
+
+interfaceDefKeyword//TODO
+    : 'interfaceDefKeyword'
+    ;
+
+interfaceDefinition//TODO
+    : 'interfaceDefinition'
+    ;
+
+interfaceBody//TODO
+    : 'interfaceBody'
+    ;
+
+interfaceBodyItem//TODO
+    : 'interfaceBodyItem'
+    ;
+
+interfaceNonOccurrenceUsageMember//TODO
+    : 'interfaceNonOccurrenceUsageMember'
+    ;
+
+interfaceNonOccurrenceUsageElement//TODO
+    : 'interfaceNonOccurrenceUsageElement'
+    ;
+
+interfaceOccurrenceUsageMember//TODO
+    : 'interfaceOccurrenceUsageMember'
+    ;
+
+interfaceOccurrenceUsageElement//TODO
+    : 'interfaceOccurrenceUsageElement'
+    ;
+
+defaultInterfaceEnd//TODO
+    : 'defaultInterfaceEnd'
+    ;
+
+/* Interface Usages */
+
+interfaceUsageKeyword//TODO
+    : 'interfaceUsageKeyword'
+    ;
+
+interfaceUsage//TODO
+    : 'interfaceUsage'
+    ;
+
+interfaceUsageDeclaration//TODO
+    : 'interfaceUsageDeclaration'
+    ;
+
+interfacePart//TODO
+    : 'interfacePart'
+    ;
+
+binaryInterfacePart//TODO
+    : 'binaryInterfacePart'
+    ;
+
+naryInterfacePart//TODO
+    : 'naryInterfacePart'
+    ;
+
+interfaceEndMember//TODO
+    : 'interfaceEndMember'
+    ;
+
+interfaceEnd//TODO
+    : 'interfaceEnd'
+    ;
+
+/* ALLOCATIONS */
+
+/* Allocation Definitions */
+
+allocationKeyword//TODO
+    : 'allocationKeyword'
+    ;
+
+allocationDefKeyword//TODO
+    : 'allocationDefKeyword'
+    ;
+
+allocationDefinition//TODO
+    : 'allocationDefinition'
+    ;
+
+/* AllocationUsage Usages */
+
+allocationUsageKeyword//TODO
+    : 'allocationUsageKeyword'
+    ;
+
+allocateKeyword//TODO
+    : 'allocateKeyword'
+    ;
+
+allocationUsage//TODO
+    : 'allocationUsage'
+    ;
+
+allocationUsageDeclaration//TODO
+    : 'allocationUsageDeclaration'
     ;
 
 //---------ACTION-------------
@@ -827,6 +1431,440 @@ transitionSuccessionMember//TODO
     ;
 transitionSuccession//TODO
     : 'transitionSuccession'
+    ;
+
+/* CALCULATIONS */
+
+/* Calculation Definitions */
+
+calculationKeyword//TODO
+    : 'calculationKeyword'
+    ;
+
+calculationDefKeyword//TODO
+    : 'calculationDefKeyword'
+    ;
+
+calculationDefinition//TODO
+    : 'calculationDefinition'
+    ;
+
+calculationBody//TODO
+    : 'calculationBody'
+    ;
+
+calculationBodyPart//TODO
+    : 'calculationBodyPart'
+    ;
+
+calculationBodyItem//TODO
+    : 'calculationBodyItem'
+    ;
+
+returnParameterMember//TODO
+    : 'returnParameterMember'
+    ;
+
+resultExpressionMember//TODO
+    : 'resultExpressionMember'
+    ;
+
+/* Calculation Usages */
+
+calculationUsageKeyword//TODO
+    : 'calculationUsageKeyword'
+    ;
+
+calculationUsage//TODO
+    : 'calculationUsage'
+    ;
+
+/* CONSTRAINTS */
+
+/* Constraint Definitions */
+
+constraintKeyword//TODO
+    : 'constraintKeyword'
+    ;
+
+constraintDefKeyword//TODO
+    : 'constraintDefKeyword'
+    ;
+
+constraintDefinition//TODO
+    : 'constraintDefinition'
+    ;
+
+/* Constraint Usages */
+
+constraintUsageKeyword//TODO
+    : 'constraintUsageKeyword'
+    ;
+
+constraintUsage//TODO
+    : 'constraintUsage'
+    ;
+
+assertConstraintUsage//TODO
+    : 'assertConstraintUsage'
+    ;
+
+constraintUsageDeclaration//TODO
+    : 'constraintUsageDeclaration'
+    ;
+
+/* REQUIREMENTS */
+
+/* Requirement Definitions */
+
+requirementKeyword//TODO
+    : 'requirementKeyword'
+    ;
+
+requirementDefKeyword//TODO
+    : 'requirementDefKeyword'
+    ;
+
+requirementDefinition//TODO
+    : 'requirementDefinition'
+    ;
+
+requirementBody//TODO
+    : 'requirementBody'
+    ;
+
+requirementBodyItem//TODO
+    : 'requirementBodyItem'
+    ;
+
+subjectMember//TODO
+    : 'subjectMember'
+    ;
+
+subjectUsage//TODO
+    : 'subjectUsage'
+    ;
+
+requirementConstraintMember//TODO
+    : 'requirementConstraintMember'
+    ;
+
+requirementConstraintUsage//TODO
+    : 'requirementConstraintUsage'
+    ;
+
+framedConcernMember//TODO
+    : 'framedConcernMember'
+    ;
+
+framedConcernUsage//TODO
+    : 'framedConcernUsage'
+    ;
+
+actorMember//TODO
+    : 'actorMember'
+    ;
+
+actorUsage//TODO
+    : 'actorUsage'
+    ;
+
+stakeholderMember//TODO
+    : 'stakeholderMember'
+    ;
+
+stakeholderUsage//TODO
+    : 'stakeholderUsage'
+    ;
+
+/* Requirement Usages */
+
+requirementUsageKeyword//TODO
+    : 'requirementUsageKeyword'
+    ;
+
+requirementUsage//TODO
+    : 'requirementUsage'
+    ;
+
+satisfyRequirementUsage//TODO
+    : 'satisfyRequirementUsage'
+    ;
+
+satisfactionSubjectMember//TODO
+    : 'satisfactionSubjectMember'
+    ;
+
+satisfactionParameter//TODO
+    : 'satisfactionParameter'
+    ;
+
+satisfactionFeatureValue//TODO
+    : 'satisfactionFeatureValue'
+    ;
+
+satisfactionReferenceExpression//TODO
+    : 'satisfactionReferenceExpression'
+    ;
+
+/* CONCERNS */
+
+/* Concern Definitions */
+
+concernKeyword//TODO
+    : 'concernKeyword'
+    ;
+
+concernDefKeyword//TODO
+    : 'concernDefKeyword'
+    ;
+
+concernDefinition//TODO
+    : 'concernDefinition'
+    ;
+
+concernUsageKeyword//TODO
+    : 'concernUsageKeyword'
+    ;
+
+concernUsage//TODO
+    : 'concernUsage'
+    ;
+
+/* CASES */
+
+/* Case Definitions */
+
+caseKeyword//TODO
+    : 'caseKeyword'
+    ;
+
+caseDefKeyword//TODO
+    : 'caseDefKeyword'
+    ;
+
+caseDefinition//TODO
+    : 'caseDefinition'
+    ;
+
+caseBody//TODO
+    : 'caseBody'
+    ;
+
+caseBodyItem//TODO
+    : 'caseBodyItem'
+    ;
+
+objectiveMember//TODO
+    : 'objectiveMember'
+    ;
+
+objectiveRequirementUsage//TODO
+    : 'objectiveRequirementUsage'
+    ;
+
+/* Case Usages */
+
+caseUsageKeyword//TODO
+    : 'caseUsageKeyword'
+    ;
+
+caseUsage//TODO
+    : 'caseUsage'
+    ;
+
+/* ANALYSIS CASES */
+
+analysisCaseKeyword//TODO
+    : 'analysisCaseKeyword'
+    ;
+
+analysisCaseDefKeyword//TODO
+    : 'analysisCaseDefKeyword'
+    ;
+
+analysisCaseUsageKeyword//TODO
+    : 'analysisCaseUsageKeyword'
+    ;
+
+analysisCaseDefinition//TODO
+    : 'analysisCaseDefinition'
+    ;
+
+analysisCaseUsage//TODO
+    : 'analysisCaseUsage'
+    ;
+
+/* VERIFICATION CASES */
+
+verificationCaseKeyword//TODO
+    : 'verificationCaseKeyword'
+    ;
+
+verificationCaseDefKeyword//TODO
+    : 'verificationCaseDefKeyword'
+    ;
+
+verificationCaseUsageKeyword//TODO
+    : 'verificationCaseUsageKeyword'
+    ;
+
+verificationCaseDefinition//TODO
+    : 'verificationCaseDefinition'
+    ;
+
+verificationCaseUsage//TODO
+    : 'verificationCaseUsage'
+    ;
+
+requirementVerificationMember//TODO
+    : 'requirementVerificationMember'
+    ;
+
+requirementVerificationUsage//TODO
+    : 'requirementVerificationUsage'
+    ;
+
+/* USE CASES */
+
+useCaseKeyword//TODO
+    : 'useCaseKeyword'
+    ;
+
+useCaseDefKeyword//TODO
+    : 'useCaseDefKeyword'
+    ;
+
+useCaseUsageKeyword//TODO
+    : 'useCaseUsageKeyword'
+    ;
+
+useCaseDefinition//TODO
+    : 'useCaseDefinition'
+    ;
+
+useCaseUsage//TODO
+    : 'useCaseUsage'
+    ;
+
+includeUseCaseUsage//TODO
+    : 'includeUseCaseUsage'
+    ;
+
+/* VIEWS */
+
+/* View Definitions */
+
+viewKeyword//TODO
+    : 'viewKeyword'
+    ;
+
+viewDefKeyword//TODO
+    : 'viewDefKeyword'
+    ;
+
+viewDefinition//TODO
+    : 'viewDefinition'
+    ;
+
+viewDefinitionBody//TODO
+    : 'viewDefinitionBody'
+    ;
+
+viewDefinitionBodyItem//TODO
+    : 'viewDefinitionBodyItem'
+    ;
+
+viewRenderingMember//TODO
+    : 'viewRenderingMember'
+    ;
+
+viewRenderingUsage//TODO
+    : 'viewRenderingUsage'
+    ;
+
+/* View Usages */
+
+viewUsageKeyword//TODO
+    : 'viewUsageKeyword'
+    ;
+
+viewUsage//TODO
+    : 'viewUsage'
+    ;
+
+viewBody//TODO
+    : 'viewBody'
+    ;
+
+viewBodyItem//TODO
+    : 'viewBodyItem'
+    ;
+
+exposePrefix//TODO
+    : 'exposePrefix'
+    ;
+
+expose//TODO
+    : 'expose'
+    ;
+
+membershipExpose//TODO
+    : 'membershipExpose'
+    ;
+
+namespaceExpose//TODO
+    : 'namespaceExpose'
+    ;
+
+/* VIEWPOINTS */
+
+viewpointKeyword//TODO
+    : 'viewpointKeyword'
+    ;
+
+viewpointDefKeyword//TODO
+    : 'viewpointDefKeyword'
+    ;
+
+viewpointUsageKeyword//TODO
+    : 'viewpointUsageKeyword'
+    ;
+
+viewpointDefinition//TODO
+    : 'viewpointDefinition'
+    ;
+
+viewpointUsage//TODO
+    : 'viewpointUsage'
+    ;
+
+/* RENDERINGS */
+
+renderingKeyword//TODO
+    : 'renderingKeyword'
+    ;
+
+renderingDefKeyword//TODO
+    : 'renderingDefKeyword'
+    ;
+
+renderingDefinition//TODO
+    : 'renderingDefinition'
+    ;
+
+renderingUsageKeyword//TODO
+    : 'renderingUsageKeyword'
+    ;
+
+renderingUsage//TODO
+    : 'renderingUsage'
+    ;
+
+/* EXPRESSIONS */
+
+expressionBody//TODO
+    : 'expressionBody'
     ;
 
 //-----------Kerml Expressions------------

@@ -1,3 +1,30 @@
+# back
+/.idea/
+.idea/
+*.iml
+
+# Package Files #
+*.jar
+*.war
+*.ear
+
+# Get from EvoMaster, virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+hs_err_pid*
+
+
+## Java template
+*.class
+.DS_Store
+
+
+# Ignore build output directories
+/modelcopilot-bankend/text2model-parser/target/
+/modelcopilot-bankend/modellanguage-handling/target/
+/modelcopilot-bankend/metamodel/target/
+/modelcopilot-bankend/model2diagram-generator/target/
+/modelcopilot-bankend/controllerapi/target/
+
+# front
 # Logs
 logs
 *.log
@@ -16,7 +43,6 @@ dist-ssr
 .vscode/*
 !.vscode/extensions.json
 .idea
-.DS_Store
 *.suo
 *.ntvs*
 *.njsproj

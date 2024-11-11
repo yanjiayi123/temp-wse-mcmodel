@@ -193,7 +193,7 @@ packageBody //TODO
 //------Package Bodies-----------
 
 packageBodyElement//TODO
-    : 'packageBodyElement'
+    : packageMember
     ;
 
 packageMember
@@ -611,7 +611,7 @@ occurrenceDefKeyword//TODO
     ;
 
 occurrenceDefinitionPrefix//TODO
-    : 'occurrenceDefinitionPrefix'
+    : 'occurrenceDefinitionPrefix'?
     ;
 
 occurrenceDefinition//TODO
@@ -637,7 +637,7 @@ occurrenceUsageKeyword//TODO
     ;
 
 occurrenceUsagePrefix//TODO
-    : 'occurrenceUsagePrefix'
+    : 'occurrenceUsagePrefix'?
     ;
 
 occurrenceUsage//TODO

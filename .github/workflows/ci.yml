@@ -34,38 +34,41 @@ jobs:
 
   frontend-test:
     runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        node-version: [ 18.x ]
-
-    # 检查代码
+    needs: setup
+    if: needs.setup.outputs.debug == 'false'
     steps:
       - uses: actions/checkout@v4
-
       # 使用指定版本的 Node.js
-      - name: Use Node.js ${{ matrix.node-version }}
+      - name: Setup Node.js ${{ env.node-version }}
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
-
+          node-version: ${{ env.node-version }}
+      # 缓存加速
+      - name: Cache npm packages
+        uses: actions/cache@v3
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: ${{ runner.os }}-node-
       # 安装依赖
-      - name: Install dependencies
+      - name: Install Dependencies
         run: npm ci
-
+        working-directory: ./modelcopilot-frontend
       # 运行测试
-      - name: Run tests
+      - name: Run Tests
         run: npm test
-
+        working-directory: ./modelcopilot-frontend
       # 覆盖率报告
       - name: Generate coverage report
         run: npm test -- --coverage
-
+        working-directory: ./modelcopilot-frontend
+      # 输出报告
       - name: Upload coverage reports
         uses: actions/upload-artifact@v4
         with:
-          name: coverage-report
-          path: coverage/
+          name: frontend-coverage-report
+          path: modelcopilot-frontend/coverage/
+          retention-days: ${{ env.retention-days }}
 
   backend-debug:
     runs-on: ubuntu-latest

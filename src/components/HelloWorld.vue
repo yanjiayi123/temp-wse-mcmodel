@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { fetchData1, fetchData2 } from '../api'
+import { fetchData1 } from '../api'
 
 defineProps<{ msg: string }>()
 
 const count = ref(0)
 const result1 = ref('')
-const result2 = ref('')
 
 const handleFetchData1 = async () => {
   try {
@@ -14,15 +13,6 @@ const handleFetchData1 = async () => {
     result1.value = JSON.stringify(data)
   } catch (error) {
     result1.value = '获取数据1失败'
-  }
-}
-
-const handleFetchData2 = async () => {
-  try {
-    const data = await fetchData2()
-    result2.value = JSON.stringify(data)
-  } catch (error) {
-    result2.value = '获取数据2失败'
   }
 }
 </script>
@@ -41,11 +31,6 @@ const handleFetchData2 = async () => {
   <div class="card">
     <button @click="handleFetchData1">获取数据1</button>
     <p>结果1: {{ result1 }}</p>
-  </div>
-
-  <div class="card">
-    <button @click="handleFetchData2">获取数据2</button>
-    <p>结果2: {{ result2 }}</p>
   </div>
 
   <p>

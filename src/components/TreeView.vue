@@ -131,7 +131,6 @@ const currentPath = computed(() => {
 onMounted(async () => {
   if (props.isRoot && (!props.initialNode || props.initialNode.name === 'root')) {
     try {
-      const files = await fetchFiles()
       const modelData = await fetchModels()
       
       if (modelData) {

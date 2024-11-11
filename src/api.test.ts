@@ -41,4 +41,55 @@ describe('API测试', () => {
       await expect(fetchData1()).rejects.toThrow(mockError);
     });
   });
+
+  describe('fetchModels', () => {
+    it('成功获取模型数据时应返回正确的响应', async () => {
+      const mockData = {
+        name: 'root',
+        children: [
+          {
+            name: 'branch-0',
+            children: [
+              { name: '0-0-leaf-42' }
+            ]
+          },
+          {
+            name: 'branch-1',
+            children: [
+              { name: '1-0-leaf-89' }
+            ]
+          }
+        ]
+      };
+
+      const mockResponse = {
+        data: mockData,
+        status: 200,
+        statusText: 'OK'
+      };
+
+      jest.mock('axios', () => ({
+        create: () => ({
+          get: () => Promise.resolve(mockResponse)
+        })
+      }));
+
+      const { fetchModels } = require('./api');
+      const result = await fetchModels();
+      expect(result).toEqual(mockData);
+    });
+
+    it('请求失败时应抛出错误', async () => {
+      const mockError = new Error('获取模型数据失败');
+      
+      jest.mock('axios', () => ({
+        create: () => ({
+          get: () => Promise.reject(mockError)
+        })
+      }));
+
+      const { fetchModels } = require('./api');
+      await expect(fetchModels()).rejects.toThrow(mockError);
+    });
+  });
 }); 

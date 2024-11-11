@@ -3,8 +3,13 @@ import './style.css'
 import App from './App.vue'
 import router from './router'
 
+// 在开发环境下引入 mock
+if (import.meta.env.DEV) {
+  await import('./mock');
+  console.log('Mock system initialized');
+}
+
 // 添加全局样式
-//test
 const style = document.createElement('style')
 style.textContent = `
   body, html {
@@ -22,7 +27,5 @@ style.textContent = `
   }
 `
 document.head.appendChild(style)
-
-
 
 createApp(App).use(router).mount('#app')

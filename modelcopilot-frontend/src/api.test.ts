@@ -1,4 +1,4 @@
-describe('API测试', () => {
+describe('手写API测试', () => {
   beforeEach(() => {
     jest.resetModules(); // 重置所有模块
     jest.clearAllMocks();

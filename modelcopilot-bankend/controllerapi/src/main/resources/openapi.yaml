@@ -1,0 +1,40 @@
+# 此接口为前端测试使用
+openapi: 3.0.3
+info:
+  title: ModelCopilot API
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: 开发环境
+
+paths:
+  /models:
+    get:
+      summary: 获取树图数据
+      operationId: fetchModels
+      responses:
+        '200':
+          description: 成功获取模型列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Model'
+        '500':
+          description: 服务器错误
+
+components:
+  schemas:
+    Model:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/Model' 

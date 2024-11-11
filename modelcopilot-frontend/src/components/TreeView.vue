@@ -37,6 +37,7 @@
 <script setup lang="ts">
 import { onMounted, ref, computed, provide, inject } from 'vue'
 import { fetchFiles, fetchModels } from '../api'
+import {apiService} from "../services/api.service.ts";
 
 // 定义树节点接口
 interface TreeNode {
@@ -131,8 +132,11 @@ const currentPath = computed(() => {
 onMounted(async () => {
   if (props.isRoot && (!props.initialNode || props.initialNode.name === 'root')) {
     try {
-      const modelData = await fetchModels()
-      
+      // generated-api 自动生成接口
+      const modelData = await apiService.getModels();
+      // 手写接口
+      // const modelData = await fetchModels()
+
       if (modelData) {
         currentNode.value = processTreeData(modelData)
       }

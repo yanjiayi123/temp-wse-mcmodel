@@ -32,6 +32,12 @@ END: 'end';
 IN: 'in';
 OUT: 'out';
 INOUT: 'inout';
+STATE: 'state';
+PARALLEL: 'parallel';
+ENTRY: 'entry';
+DO: 'do';
+EXIT: 'exit';
+THEN: 'then';
 
 
 // Names

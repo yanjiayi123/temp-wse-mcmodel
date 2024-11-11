@@ -153,6 +153,7 @@ definitionElement//TODO
     | itemDefinition
     | partDefinition
     | enumerationDefinition
+    | stateDefinition
     ;
 
 usageElement
@@ -448,6 +449,384 @@ qualifiedName
 
 qualification
     : ( name '::' )+
+    ;
+
+//---------ACTION-------------
+
+//---------Action Definitions-------------
+
+actionKeyword//TODO
+    : 'actionKeyword'
+    ;
+actionDefKeyword//TODO
+    : 'actionDefKeyword'
+    ;
+actionDefinition//TODO
+    : 'actionDefinition'
+    ;
+actionBody//TODO
+    : 'actionBody'
+    ;
+actionBodyItem//TODO
+    : 'actionBodyItem'
+    ;
+initialNodeMember//TODO
+    : 'initialNodeMember'
+    ;
+actionNodeMember//TODO
+    : 'actionNodeMember'
+    ;
+targetSuccessionMember//TODO
+    : 'targetSuccessionMember'
+    ;
+guardedSuccessionMember//TODO
+    : 'guardedSuccessionMember'
+    ;
+
+//---------Action Usages-------------
+
+actionUsageKeyword//TODO
+    : 'actionUsageKeyword'
+    ;
+actionUsage//TODO
+    : 'actionUsage'
+    ;
+performActionUsage//TODO
+    : 'performActionUsage'
+    ;
+performActionUsageDeclaration//TODO
+    : 'performActionUsageDeclaration'
+    ;
+actionUsageDeclaration//TODO
+    : 'actionUsageDeclaration'
+    ;
+
+//---------Action Nodes-------------
+
+actionNode//TODO
+    : 'actionNode'
+    ;
+actionNodeUsageDeclaration//TODO
+    : 'actionNodeUsageDeclaration'
+    ;
+actionNodePrefix//TODO
+    : 'actionNodePrefix'
+    ;
+acceptNode//TODO
+    : 'acceptNode'
+    ;
+acceptNodeDeclaration//TODO
+    : 'acceptNodeDeclaration'
+    ;
+acceptParameterPart//TODO
+    : 'acceptParameterPart'
+    ;
+payloadParameterMember//TODO
+    : 'payloadParameterMember'
+    ;
+payloadParameter//TODO
+    : 'payloadParameter'
+    ;
+triggerValuePart//TODO
+    : 'triggerValuePart'
+    ;
+triggerFeatureValue//TODO
+    : 'triggerFeatureValue'
+    ;
+triggerExpression//TODO
+    : 'triggerExpression'
+    ;
+timeTriggerKind//TODO
+    : 'timeTriggerKind'
+    ;
+changeTriggerKind//TODO
+    : 'changeTriggerKind'
+    ;
+argumentExpressionMember//TODO
+    : 'argumentExpressionMember'
+    ;
+argumentExpression//TODO
+    : 'argumentExpression'
+    ;
+argumentExpressionValue//TODO
+    : 'argumentExpressionValue'
+    ;
+sendNode//TODO
+    : 'sendNode'
+    ;
+sendNodeDeclaration//TODO
+    : 'sendNodeDeclaration'
+    ;
+nodeParameterMember//TODO
+    : 'nodeParameterMember'
+    ;
+nodeParameter//TODO
+    : 'nodeParameter'
+    ;
+featureBinding//TODO
+    : 'featureBinding'
+    ;
+assignmentNode//TODO
+    : 'assignmentNode'
+    ;
+assignmentNodeDeclaration//TODO
+    : 'assignmentNodeDeclaration'
+    ;
+assignmentTargetMember//TODO
+    : 'assignmentTargetMember'
+    ;
+targetParameter//TODO
+    : 'targetParameter'
+    ;
+targetFeatureMember//TODO
+    : 'targetFeatureMember'
+    ;
+targetFeature//TODO
+    : 'targetFeature'
+    ;
+targetAccessedFeatureMember//TODO
+    : 'targetAccessedFeatureMember'
+    ;
+targetBinding//TODO
+    : 'targetBinding'
+    ;
+targetExpression//TODO
+    : 'targetExpression'
+    ;
+expressionParameterMember//TODO
+    : 'expressionParameterMember'
+    ;
+ifNode//TODO
+    : 'ifNode'
+    ;
+actionBodyParameterMember//TODO
+    : 'actionBodyParameterMember'
+    ;
+actionBodyParameter//TODO
+    : 'actionBodyParameter'
+    ;
+ifNodeParameterMember//TODO
+    : 'ifNodeParameterMember'
+    ;
+whileLoopNode//TODO
+    : 'whileLoopNode'
+    ;
+forLoopNode//TODO
+    : 'forLoopNode'
+    ;
+forVariableDeclarationMember//TODO
+    : 'forVariableDeclarationMember'
+    ;
+forVariableDeclaration//TODO
+    : 'forVariableDeclaration'
+    ;
+controlNode//TODO
+    : 'controlNode'
+    ;
+controlNodePrefix//TODO
+    : 'controlNodePrefix'
+    ;
+mergeNode//TODO
+    : 'mergeNode'
+    ;
+decisionNode//TODO
+    : 'decisionNode'
+    ;
+joinNode//TODO
+    : 'joinNode'
+    ;
+forkNode//TODO
+    : 'forkNode'
+    ;
+actionNodeBody//TODO
+    : 'actionNodeBody'
+    ;
+emptyParameterMember//TODO
+    : 'emptyParameterMember'
+    ;
+emptyUsage//TODO
+    : 'emptyUsage'
+    ;
+
+//---------Action Successions-------------
+
+actionTargetSuccession//TODO
+    : 'actionTargetSuccession'
+    ;
+targetSuccession//TODO
+    : 'targetSuccession'
+    ;
+guardedTargetSuccession//TODO
+    : 'guardedTargetSuccession'
+    ;
+defaultTargetSuccession//TODO
+    : 'defaultTargetSuccession'
+    ;
+guardedSuccession//TODO
+    : 'guardedSuccession'
+    ;
+
+//---------STATES-------------
+
+//---------State Definitions-------------
+
+stateKeyword
+    : STATE
+    ;
+
+stateDefKeyword
+    : stateKeyword DEF
+    ;
+
+stateDefinition
+    : occurrenceDefinitionPrefix stateDefKeyword definitionDeclaration stateDefBody
+    ;
+
+stateDefBody
+// ';' | ( isParallel ?= 'parallel' )? '{' StateBodyPart '}'
+    : SEMI | PARALLEL? LBRACE stateBodyPart RBRACE
+    ;
+
+stateBodyPart
+// => StateBodyItem*
+    : stateBodyItem*
+    ;
+
+stateBodyItem//TODO
+    : 'Import'
+    | 'AliasMember'
+    | definitionMember
+    | 'VariantUsageMember'
+    | 'NonOccurrenceUsageMember'
+    | 'emptySuccessionMember'?
+      'structureUsageMember'
+    | 'emptySuccessionMember'?
+      'behaviorUsageMember'
+      targetTransitionUsageMember*
+    | transitionUsageMember
+    | entryActionMember
+      entryTransitionMember*
+    | doActionMember
+    | exitActionMember
+    ;
+
+entryActionMember
+// MemberPrefix kind = EntryActionKind ownedRelatedElement += StateActionUsage
+    : memberPrefix entryActionKind stateActionUsage
+    ;
+
+entryActionKind
+    : ENTRY
+    ;
+
+doActionMember
+// MemberPrefix kind = DoActionKind ownedRelatedElement += StateActionUsage
+    : memberPrefix doActionKind stateActionUsage
+    ;
+
+doActionKind
+    : DO
+    ;
+
+exitActionMember
+// MemberPrefix kind = ExitActionKind ownedRelatedElement += StateActionUsage
+    : memberPrefix exitActionKind stateActionUsage
+    ;
+
+exitActionKind
+    : EXIT
+    ;
+
+entryTransitionMember
+/*	MemberPrefix
+	( ownedRelatedElement += GuardedTargetSuccession
+	| 'then' ownedRelatedElement += TransitionSuccession
+	) ';'*/
+    : memberPrefix
+      (guardedTargetSuccession | THEN transitionSuccession)
+      SEMI
+    ;
+
+stateActionUsage
+    : emptyActionUsage SEMI
+    | performActionUsage actionBody
+    ;
+
+emptyActionUsage//TODO
+//{SysML::ActionUsage}
+    : 'emptyActionUsgae'
+    ;
+
+performedActionUsage
+/*	  {SysML::PerformActionUsage} PerformActionUsageDeclaration
+	| {SysML::AcceptActionUsage} AcceptNodeDeclaration
+	| {SysML::SendActionUsage} SendNodeDeclaration
+	| {SysML::AssignmentActionUsage} AssignmentNodeDeclaration*/
+    : performActionUsageDeclaration
+    | acceptNodeDeclaration
+    | sendNodeDeclaration
+    | assignmentNodeDeclaration
+    ;
+
+transitionUsageMember
+// MemberPrefix ownedRelatedElement += TransitionUsage
+    : memberPrefix transitionUsage
+    ;
+
+targetTransitionUsageMember
+// MemberPrefix ownedRelatedElement += TargetTransitionUsage
+    : memberPrefix targetTransitionUsage
+    ;
+
+//---------State Usages-------------
+
+stateUsageKeyword//TODO
+    : 'stateUsageKeyword'
+    ;
+stateUsage//TODO
+    : 'stateUsage'
+    ;
+stateUsageBody//TODO
+    : 'stateUsageBody'
+    ;
+exhibitStateUsage//TODO
+    : 'exhibitStateUsage'
+    ;
+
+//---------Transition Usages-------------
+
+transitionUsageKeyword//TODO
+    : 'transitionUsageKeyword'
+    ;
+transitionUsage//TODO
+    : 'transitionUsage'
+    ;
+targetTransitionUsage//TODO
+    : 'targetTransitionUsage'
+    ;
+transitionSourceMember//TODO
+    : 'transitionSourceMember'
+    ;
+triggerActionMember//TODO
+    : 'triggerActionMember'
+    ;
+triggerAction//TODO
+    : 'triggerAction'
+    ;
+guardExpressionMember//TODO
+    : 'guardExpressionMember'
+    ;
+effectBehaviorMember//TODO
+    : 'effectBehaviorMember'
+    ;
+effectBehaviorUsage//TODO
+    : 'effectBehaviorUsage'
+    ;
+transitionSuccessionMember//TODO
+    : 'transitionSuccessionMember'
+    ;
+transitionSuccession//TODO
+    : 'transitionSuccession'
     ;
 
 //-----------Kerml Expressions------------

@@ -943,9 +943,9 @@ flowRedefinition//TODO
     : 'flowRedefinition'
     ;
 
-/* INTERFACES */
+//---------INTERFACES-------------
 
-/* Interface Definitions */
+//---------Interface Definitions-------------
 
 interfaceKeyword//TODO
     : 'interfaceKeyword'
@@ -987,7 +987,7 @@ defaultInterfaceEnd//TODO
     : 'defaultInterfaceEnd'
     ;
 
-/* Interface Usages */
+//---------Interface Usages-------------
 
 interfaceUsageKeyword//TODO
     : 'interfaceUsageKeyword'
@@ -1021,9 +1021,9 @@ interfaceEnd//TODO
     : 'interfaceEnd'
     ;
 
-/* ALLOCATIONS */
+//---------ALLOCATIONS-------------
 
-/* Allocation Definitions */
+//---------Allocation Definitions-------------
 
 allocationKeyword//TODO
     : 'allocationKeyword'
@@ -1037,7 +1037,7 @@ allocationDefinition//TODO
     : 'allocationDefinition'
     ;
 
-/* AllocationUsage Usages */
+//---------AllocationUsage Usages-------------
 
 allocationUsageKeyword//TODO
     : 'allocationUsageKeyword'
@@ -1297,15 +1297,15 @@ stateBodyPart
     ;
 
 stateBodyItem//TODO
-    : 'Import'
-    | 'AliasMember'
+    : Import
+    | aliasMember
     | definitionMember
-    | 'VariantUsageMember'
-    | 'NonOccurrenceUsageMember'
-    | 'emptySuccessionMember'?
-      'structureUsageMember'
-    | 'emptySuccessionMember'?
-      'behaviorUsageMember'
+    | variantUsageMember
+    | nonOccurrenceUsageMember
+    | emptySuccessionMember?
+      structureUsageMember
+    | emptySuccessionMember?
+      behaviorUsageMember
       targetTransitionUsageMember*
     | transitionUsageMember
     | entryActionMember
@@ -1433,9 +1433,9 @@ transitionSuccession//TODO
     : 'transitionSuccession'
     ;
 
-/* CALCULATIONS */
+//---------CALCULATIONS-------------
 
-/* Calculation Definitions */
+//---------Calculation Definitions-------------
 
 calculationKeyword//TODO
     : 'calculationKeyword'
@@ -1469,7 +1469,7 @@ resultExpressionMember//TODO
     : 'resultExpressionMember'
     ;
 
-/* Calculation Usages */
+//---------Calculation Usages-------------
 
 calculationUsageKeyword//TODO
     : 'calculationUsageKeyword'
@@ -1479,9 +1479,9 @@ calculationUsage//TODO
     : 'calculationUsage'
     ;
 
-/* CONSTRAINTS */
+//---------CONSTRAINTS-------------
 
-/* Constraint Definitions */
+//---------Constraint Definitions-------------
 
 constraintKeyword//TODO
     : 'constraintKeyword'
@@ -1495,7 +1495,7 @@ constraintDefinition//TODO
     : 'constraintDefinition'
     ;
 
-/* Constraint Usages */
+//---------Constraint Usages-------------
 
 constraintUsageKeyword//TODO
     : 'constraintUsageKeyword'
@@ -1513,9 +1513,9 @@ constraintUsageDeclaration//TODO
     : 'constraintUsageDeclaration'
     ;
 
-/* REQUIREMENTS */
+//---------REQUIREMENTS-------------
 
-/* Requirement Definitions */
+//---------Requirement Definitions-------------
 
 requirementKeyword//TODO
     : 'requirementKeyword'
@@ -1577,7 +1577,7 @@ stakeholderUsage//TODO
     : 'stakeholderUsage'
     ;
 
-/* Requirement Usages */
+//---------Requirement Usages-------------
 
 requirementUsageKeyword//TODO
     : 'requirementUsageKeyword'
@@ -1607,9 +1607,9 @@ satisfactionReferenceExpression//TODO
     : 'satisfactionReferenceExpression'
     ;
 
-/* CONCERNS */
+//---------CONCERNS-------------
 
-/* Concern Definitions */
+//---------Concern Definitions-------------
 
 concernKeyword//TODO
     : 'concernKeyword'
@@ -1631,9 +1631,9 @@ concernUsage//TODO
     : 'concernUsage'
     ;
 
-/* CASES */
+//---------CASES-------------
 
-/* Case Definitions */
+//---------Case Definitions-------------
 
 caseKeyword//TODO
     : 'caseKeyword'
@@ -1663,7 +1663,7 @@ objectiveRequirementUsage//TODO
     : 'objectiveRequirementUsage'
     ;
 
-/* Case Usages */
+//---------Case Usages-------------
 
 caseUsageKeyword//TODO
     : 'caseUsageKeyword'
@@ -1673,7 +1673,7 @@ caseUsage//TODO
     : 'caseUsage'
     ;
 
-/* ANALYSIS CASES */
+//---------ANALYSIS CASES-------------
 
 analysisCaseKeyword//TODO
     : 'analysisCaseKeyword'
@@ -1695,7 +1695,7 @@ analysisCaseUsage//TODO
     : 'analysisCaseUsage'
     ;
 
-/* VERIFICATION CASES */
+//---------VERIFICATION CASES-------------
 
 verificationCaseKeyword//TODO
     : 'verificationCaseKeyword'
@@ -1725,7 +1725,7 @@ requirementVerificationUsage//TODO
     : 'requirementVerificationUsage'
     ;
 
-/* USE CASES */
+//---------USE CASES-------------
 
 useCaseKeyword//TODO
     : 'useCaseKeyword'
@@ -1751,9 +1751,9 @@ includeUseCaseUsage//TODO
     : 'includeUseCaseUsage'
     ;
 
-/* VIEWS */
+//---------VIEWS-------------
 
-/* View Definitions */
+//---------View Definitions-------------
 
 viewKeyword//TODO
     : 'viewKeyword'
@@ -1783,7 +1783,7 @@ viewRenderingUsage//TODO
     : 'viewRenderingUsage'
     ;
 
-/* View Usages */
+//---------View Usages-------------
 
 viewUsageKeyword//TODO
     : 'viewUsageKeyword'
@@ -1817,7 +1817,7 @@ namespaceExpose//TODO
     : 'namespaceExpose'
     ;
 
-/* VIEWPOINTS */
+//---------VIEWPOINTS-------------
 
 viewpointKeyword//TODO
     : 'viewpointKeyword'
@@ -1839,7 +1839,7 @@ viewpointUsage//TODO
     : 'viewpointUsage'
     ;
 
-/* RENDERINGS */
+//---------RENDERINGS-------------
 
 renderingKeyword//TODO
     : 'renderingKeyword'
@@ -1861,7 +1861,7 @@ renderingUsage//TODO
     : 'renderingUsage'
     ;
 
-/* EXPRESSIONS */
+//---------EXPRESSIONS-------------
 
 expressionBody//TODO
     : 'expressionBody'

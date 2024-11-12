@@ -102,15 +102,17 @@ metadataKeyword
     ;
 
 metadataDefKeyword//TODO
-    : 'metadataDefKeyword'
+    : metadataKeyword DEF
     ;
 
 metadataUsageKeyword
-    : MetadataKeyword | AT
+    : metadataKeyword | AT
     ;
 
-metadataDefinition//TODO
-    : 'metadataDefinition'
+metadataDefinition
+    : ( isAbstract = ABSTRACT )?
+      	definitionExtensionKeyword * metadataDefKeyword
+      	definition
     ;
 
 metadataTyping
@@ -127,22 +129,22 @@ metadataUsage
     ;
 
 metadataUsageDeclaration
-    : ( identification? 'definedByKeyword' )? ownedRelationship = metadataTyping+
+    : ( identification? definedByKeyword )? ownedRelationship = metadataTyping+
     ;
 
 metadataBody
     : SEMI
-    | LBRACE ('DefinitionMember'+
+    | LBRACE (definitionMember+
         |  metadataBodyUsageMember+
-        | 'AliasMember'+
-     	| 'Import'+
+        | aliasMember+
+     	| importRule+
      	      )*
      RBRACE
     ;
 
 metadataBodyUsage
-    : REF? ( ':>>' | REDEFINES )? ownedRelationship =  'OwnedRedefinition'+
-      	'FeatureSpecializationPart'? valuePart?
+    : REF? ( ':>>' | REDEFINES )? ownedRelationship =  ownedRedefinition +
+      	featureSpecializationPart? valuePart?
       	metadataBody
       ;
 
@@ -158,8 +160,8 @@ prefixMetadataUsage
     : ownedRelationship = metadataTyping+
     ;
 
-prefixMetadataAnnotation//TODO
-    : 'prefixMetadataAnnotation'
+prefixMetadataAnnotation
+    : '#' ownedRelatedElement = prefixMetadataUsage
     ;
 
 //--------PACKAGES-----------
@@ -205,14 +207,17 @@ elementFilterMember//TODO
     ;
 
 aliasMember//TODO
-    : 'aliasMember'
+    : memberPrefix
+      	ALIAS ( LT memberShortName = name GT )? ( memberName = name )?
+      	FOR memberElement = qualifiedName //SysML::Element
+      	relationshipBody
     ;
 
 importPrefix//TODO
     : 'importPrefix'
     ;
 
-Import//TODO
+importRule//TODO
     : 'import'
     ;
 
@@ -1755,88 +1760,94 @@ includeUseCaseUsage//TODO
 
 //---------View Definitions-------------
 
-viewKeyword//TODO
-    : 'viewKeyword'
+viewKeyword
+    : VIEW
     ;
 
-viewDefKeyword//TODO
-    : 'viewDefKeyword'
+viewDefKeyword
+    : viewKeyword DEF
     ;
 
-viewDefinition//TODO
-    : 'viewDefinition'
+viewDefinition
+    : occurrenceDefinitionPrefix viewDefKeyword definitionDeclaration viewDefinitionBody
     ;
 
-viewDefinitionBody//TODO
-    : 'viewDefinitionBody'
+viewDefinitionBody
+    :   SEMI
+      | LBRACE viewDefinitionBodyItem* RBRACE
     ;
 
-viewDefinitionBodyItem//TODO
-    : 'viewDefinitionBodyItem'
+viewDefinitionBodyItem
+    :  definitionBodyItem
+      	| elementFilterMember
+      	| viewRenderingMember
     ;
 
-viewRenderingMember//TODO
-    : 'viewRenderingMember'
+viewRenderingMember
+    : memberPrefix RENDER
+      	ownedRelatedElement = viewRenderingUsage
     ;
 
 viewRenderingUsage//TODO
-    : 'viewRenderingUsage'
+    :   ownedRelationship = ownedReferenceSubsetting featureSpecialization * usageBody
+      	| ( usageExtensionKeyword* RENDERING | usageExtensionKeyword+ ) usage
     ;
 
 //---------View Usages-------------
 
-viewUsageKeyword//TODO
-    : 'viewUsageKeyword'
+viewUsageKeyword
+    : viewKeyword
     ;
 
-viewUsage//TODO
-    : 'viewUsage'
+viewUsage
+    : occurrenceUsagePrefix viewUsageKeyword usageDeclaration? valuePart? viewBody
     ;
 
-viewBody//TODO
-    : 'viewBody'
+viewBody
+    : SEMI | LBRACE viewBodyItem* RBRACE
     ;
 
 viewBodyItem//TODO
-    : 'viewBodyItem'
+    : definitionBodyItem | elementFilterMember | expose | viewRenderingMember
     ;
 
 exposePrefix//TODO
-    : 'exposePrefix'
+    : ( visibility = visibilityIndicator )? EXPOSE
     ;
 
 expose//TODO
-    : 'expose'
+    : ( membershipExpose | namespaceExpose )
+      	relationshipBody
     ;
 
 membershipExpose//TODO
-    : 'membershipExpose'
+    : exposePrefix importedMembership
     ;
 
 namespaceExpose//TODO
-    : 'namespaceExpose'
+    : exposePrefix (importedNamespace | ownewRelatedElement = filterPackage )
     ;
 
 //---------VIEWPOINTS-------------
 
 viewpointKeyword//TODO
-    : 'viewpointKeyword'
+    : VIEWPOINT
     ;
 
 viewpointDefKeyword//TODO
-    : 'viewpointDefKeyword'
+    : viewpointKeyword DEF
     ;
 
 viewpointUsageKeyword//TODO
-    : 'viewpointUsageKeyword'
+    : viewpointKeyword
     ;
 
 viewpointDefinition//TODO
-    : 'viewpointDefinition'
+    : occurrenceDefinitionPrefix viewpointDefKeyword definitionDeclaration requirementBody
     ;
 
 viewpointUsage//TODO
-    : 'viewpointUsage'
+    : occurrenceUsagePrefix viewpointUsageKeyword constraintUsageDeclaration requirementBody
     ;
 
 //---------RENDERINGS-------------

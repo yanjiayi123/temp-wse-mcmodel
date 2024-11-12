@@ -38,6 +38,13 @@ ENTRY: 'entry';
 DO: 'do';
 EXIT: 'exit';
 THEN: 'then';
+ALIAS: 'alias';
+FOR: 'for';
+VIEW: 'view';
+RENDER: 'render';
+RENDERING: 'rendering';
+EXPOSE: 'expose';
+VIEWPOINT: 'viewpoint';
 
 
 // Names

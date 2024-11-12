@@ -1481,45 +1481,47 @@ transitionSuccession//TODO
 //---------Calculation Definitions-------------
 
 calculationKeyword//TODO
-    : 'calculationKeyword'
+    : CALC
     ;
 
 calculationDefKeyword//TODO
-    : 'calculationDefKeyword'
+    : calculationKeyword DEF
     ;
 
 calculationDefinition//TODO
-    : 'calculationDefinition'
+    : occurrenceDefinitionPrefix calculationDefKeyword definitionDeclaration
+      	calculationBody
     ;
 
 calculationBody//TODO
-    : 'calculationBody'
+    : SEMI | LBRACE calculationBodyPart RBRACE
     ;
 
 calculationBodyPart//TODO
-    : 'calculationBodyPart'
+    : calculationBodyItem* (resultExpressionMember)?
     ;
 
 calculationBodyItem//TODO
-    : 'calculationBodyItem'
+    : actionBodyItem |  ownedRelationship = returnParameterMember
     ;
 
 returnParameterMember//TODO
-    : 'returnParameterMember'
+    : memberPrefix RETURN
+      	ownedRelatedElement = usageElement
     ;
 
 resultExpressionMember//TODO
-    : 'resultExpressionMember'
+    : memberPrefix ownedRelatedElement = ownedExpression
     ;
 
 //---------Calculation Usages-------------
 
 calculationUsageKeyword//TODO
-    : 'calculationUsageKeyword'
+    : calculationKeyword
     ;
 
 calculationUsage//TODO
-    : 'calculationUsage'
+    : occurrenceUsagePrefix calculationUsageKeyword actionUsageDeclaration calculationBody
     ;
 
 //---------CONSTRAINTS-------------
@@ -1527,33 +1529,37 @@ calculationUsage//TODO
 //---------Constraint Definitions-------------
 
 constraintKeyword//TODO
-    : 'constraintKeyword'
+    : CONSTRAINT
     ;
 
 constraintDefKeyword//TODO
-    : 'constraintDefKeyword'
+    : constraintKeyword DEF
     ;
 
 constraintDefinition//TODO
-    : 'constraintDefinition'
+    : occurrenceDefinitionPrefix concernDefKeyword definitionDeclaration calculationBody
     ;
 
 //---------Constraint Usages-------------
 
 constraintUsageKeyword//TODO
-    : 'constraintUsageKeyword'
+    : constraintKeyword
     ;
 
 constraintUsage//TODO
-    : 'constraintUsage'
+    : occurrenceUsagePrefix constraintUsageKeyword constraintUsageDeclaration calculationBody
     ;
 
 assertConstraintUsage//TODO
-    : 'assertConstraintUsage'
+    : occurrenceUsagePrefix ASSERT ( isNegated = NOT )?
+    ( ownedRelationship = ownedReferenceSubsetting featureSpecializationPart?
+    | constraintUsageKeyword constraintUsageDeclaration
+    )
+    calculationBody
     ;
 
 constraintUsageDeclaration//TODO
-    : 'constraintUsageDeclaration'
+    : usageDeclaration? valuePart?
     ;
 
 //---------REQUIREMENTS-------------
@@ -1891,29 +1897,29 @@ viewpointUsage//TODO
 //---------RENDERINGS-------------
 
 renderingKeyword//TODO
-    : 'renderingKeyword'
+    : RENDERING
     ;
 
 renderingDefKeyword//TODO
-    : 'renderingDefKeyword'
+    : renderingKeyword DEF
     ;
 
 renderingDefinition//TODO
-    : 'renderingDefinition'
+    : occurrenceDefinitionPrefix renderingDefKeyword definition
     ;
 
 renderingUsageKeyword//TODO
-    : 'renderingUsageKeyword'
+    : renderingKeyword
     ;
 
 renderingUsage//TODO
-    : 'renderingUsage'
+    : occurrenceUsagePrefix renderingUsageKeyword usage
     ;
 
 //---------EXPRESSIONS-------------
 
 expressionBody//TODO
-    : 'expressionBody'
+    : calculationBody
     ;
 
 //-----------Kerml Expressions------------

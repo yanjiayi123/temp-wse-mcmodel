@@ -58,7 +58,11 @@ BINDING: 'binding';
 BIND: 'bind';
 SUCCESSION: 'succession';
 INTERFACE: 'interface';
-
+CALC: 'calc';
+RETURN: 'return';
+CONSTRAINT: 'constraint';
+ASSERT: 'assert';
+NOT: 'not';
 
 
 // Names

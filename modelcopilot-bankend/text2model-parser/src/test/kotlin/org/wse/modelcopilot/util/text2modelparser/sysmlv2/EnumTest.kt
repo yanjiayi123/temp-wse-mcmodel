@@ -1,28 +1,17 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
-import org.antlr.v4.runtime.CharStreams
-import org.antlr.v4.runtime.CommonTokenStream
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import org.wse.modelcopilot.text2modelparser.SysmlParserLexer
-import org.wse.modelcopilot.text2modelparser.SysmlParserParser
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.EnumeratedValueContext
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.EnumerationUsageMemberContext
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.UsageContext
-import java.nio.file.Files
-import java.nio.file.Paths
 
 class EnumTest {
     @Test
-    fun partUsageTest() {
-        val resource = javaClass.classLoader.getResource("enum.sysml")
-        val path = Paths.get(resource.toURI())
-        val sysmlText = Files.readString(path)
+    fun enumTest() {
+        val parser = TestUtil.getParser("enum/enum.sysml")
 
-        val lexer = SysmlParserLexer(CharStreams.fromString(sysmlText))
-        val tokens = CommonTokenStream(lexer)
-        val parser = SysmlParserParser(tokens)
-        val enumDefinitionNode = parser.enumerationDefinition()
+        val enumDefinitionNode = parser!!.enumerationDefinition()
         val enumBodyNode = enumDefinitionNode.children[2]
         val enumList = arrayOf("green;", "yellow;", "red;")
         for (i in enumList.indices) {

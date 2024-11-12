@@ -9,6 +9,7 @@ COMMENT: 'comment';
 ABOUT: 'about';
 LOCALE: 'locale';
 PART: 'part';
+OCCURRENCE: 'occurrence';
 DEF: 'def';
 DOC: 'doc';
 REP: 'rep';
@@ -37,6 +38,7 @@ PARALLEL: 'parallel';
 ENTRY: 'entry';
 DO: 'do';
 EXIT: 'exit';
+FIRST: 'first';
 THEN: 'then';
 ALIAS: 'alias';
 FOR: 'for';
@@ -45,6 +47,18 @@ RENDER: 'render';
 RENDERING: 'rendering';
 EXPOSE: 'expose';
 VIEWPOINT: 'viewpoint';
+INDIVIDUAL: 'individual';
+SNAPSHOT: 'snapshot';
+TIMESLICE: 'timeslice';
+EVENT: 'event';
+CONNECTION: 'connection';
+CONNECT: 'connect';
+TO: 'to';
+BINDING: 'binding';
+BIND: 'bind';
+SUCCESSION: 'succession';
+INTERFACE: 'interface';
+
 
 
 // Names
@@ -60,6 +74,8 @@ REGULAR_COMMENT: '/*' (~['\\] | '\\' .)* '*/';
 // Separators
 LBRACE: '{';
 RBRACE: '}';
+LPARENT: '(';
+RPARENT: ')';
 SEMI: ';';
 COMMA: ',';
 AT: '@';
@@ -68,9 +84,9 @@ AT: '@';
 // Operators
 GT : '>';
 LT : '<';
-EQL: '=';
+ASSIGN: '=';
 COLON: ':';
-ASSIGN: ':=';
+DEFINE: ':=';
 SPECIALIZATION: ':>';
 
 

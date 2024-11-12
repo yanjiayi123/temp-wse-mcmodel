@@ -22,3 +22,4 @@ hs_err_pid*
 /modelcopilot-bankend/metamodel/target/
 /modelcopilot-bankend/model2diagram-generator/target/
 /modelcopilot-bankend/controllerapi/target/
+/modelcopilot-bankend/text2model-parser/gen/

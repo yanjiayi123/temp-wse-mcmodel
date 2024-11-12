@@ -63,6 +63,12 @@ RETURN: 'return';
 CONSTRAINT: 'constraint';
 ASSERT: 'assert';
 NOT: 'not';
+DEFINED: 'defined';
+BY: 'by';
+ORDERED: 'ordered';
+NONUNIQUE: 'nonunique';
+SUBSETS: 'subsets';
+REFERENCES: 'references';
 
 
 // Names
@@ -82,6 +88,7 @@ LPARENT: '(';
 RPARENT: ')';
 SEMI: ';';
 COMMA: ',';
+DOT: '.';
 AT: '@';
 
 
@@ -92,6 +99,8 @@ ASSIGN: '=';
 COLON: ':';
 DEFINE: ':=';
 SPECIALIZATION: ':>';
+REFERENCE: '::>';
+REDEFINE: ':>>';
 
 
 WS: [ \t\r\n]+ -> skip;

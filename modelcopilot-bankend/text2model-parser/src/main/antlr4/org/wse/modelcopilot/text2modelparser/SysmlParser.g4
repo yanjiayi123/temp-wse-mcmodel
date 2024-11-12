@@ -261,11 +261,34 @@ filterPackageMember//TODO
 definitionElement//TODO
     : package
     | libraryPackage
+    | annotatingElement
+    | dependency
+    | attributeDefinition
+    | enumerationDefinition
+    | occurrenceDefinition
+    | individualDefinition
     | itemDefinition
+    | metadataDefinition
     | partDefinition
     | connectionDefinition
-    | enumerationDefinition
+    | flowConnectionDefinition
+    | interfaceDefinition
+    | allocationDefinition
+    | portDefinition
+    | actionDefinition
+    | calculationDefinition
     | stateDefinition
+    | constraintDefinition
+    | requirementDefinition
+    | concernDefinition
+    | caseDefinition
+    | analysisCaseDefinition
+    | verificationCaseDefinition
+    | useCaseDefinition
+    | viewDefinition
+    | viewpointDefinition
+    | renderingDefinition
+    | extendedDefinition
     ;
 
 usageElement
@@ -293,70 +316,76 @@ ownedSubclassification
 
 //------------Features-------------
 
-featureDeclaration//TODO
-    : identification
+featureDeclaration
+    : identification featureSpecializationPart?
+    | featureSpecializationPart
     ;
 
-featureSpecializationPart//TODO
-    : 'featureSpecializationPart'
+featureSpecializationPart
+    : featureSpecialization+ multiplicityPart? featureSpecialization*
+    | multiplicityPart featureSpecialization*
     ;
 
-multiplicityPart//TODO
-    : 'multiplicityPart'
+multiplicityPart
+    : ownedRelationship = ownedMultiplicity
+    | ( ownedRelationship = ownedMultiplicity ) ?
+      ( isOrdered = ORDERED isNonunique = NONUNIQUE?
+      | isNonunique = NONUNIQUE isOrdered = ORDERED?
+      )
     ;
 
-featureSpecialization//TODO
-    : 'featureSpecialization'
+featureSpecialization
+    : typings | subsettings | references | redefinitions
     ;
 
-typings//TODO
-    : 'typings'
+typings
+    : typedBy (COMMA ownedRelationship = featureTyping)*
     ;
 
-typedBy//TODO
-    : 'typedBy'
+typedBy
+    : definedByKeyword ownedRelationship = featureTyping
     ;
 
-definedByKeyword//TODO
-    : 'definedByKeyword'
+definedByKeyword
+    : COLON | DEFINED BY
     ;
 
-subsettings//TODO
-    : 'subsettings'
+subsettings
+    : subsets (COMMA ownedRelationship = ownedSubsetting)*
     ;
 
-subsets//TODO
-    : 'subsets'
+subsets
+    : subsetsKeyword ownedRelationship = ownedSubsetting
     ;
 
-subsetsKeyword//TODO
-    : 'subsetsKeyword'
+subsetsKeyword
+    : SPECIALIZATION | SUBSETS
     ;
 
-references//TODO
-    : 'references'
+references
+    : referencesKeyword ownedRelationship = ownedReferenceSubsetting
     ;
 
-referencesKeyword//TODO
-    : 'referencesKeyword'
+referencesKeyword
+    : REFERENCE | REFERENCES
     ;
 
-redefinitions//TODO
-    : 'redefinitions'
+redefinitions
+    : redefines (COMMA ownedRelationship = ownedRedefinition)*
     ;
 
-redefines//TODO
-    : 'redefines'
+redefines
+    : redefinesKeyword ownedRelationship = ownedRedefinition
     ;
 
-redefinesKeyword//TODO
-    : 'redefinesKeyword'
+redefinesKeyword
+    : REDEFINE | REDEFINES
     ;
 
 //---------Feature Typing  Subsetting and Redefinition-----------
 
-featureTyping//TODO
-    : 'featureTyping'
+featureTyping
+    : ownedFeatureTyping | conjugatedPortTyping
     ;
 
 ownedSubsetting//TODO
@@ -1925,4 +1954,22 @@ expressionBody//TODO
 //-----------Kerml Expressions------------
 ownedExpression//TODO
     : 'ownedExpression'?
+    ;
+
+ownedFeatureTyping
+    : type = qualifiedName
+	| ownedRelatedElement = ownedFeatureChain
+    ;
+
+ownedFeatureChain
+    : featureChain
+    ;
+
+featureChain
+    : ownedRelationship = ownedFeatureChaining
+	( DOT ownedRelationship = ownedFeatureChaining )+
+    ;
+
+ownedFeatureChaining
+    : chainingFeature = qualifiedName
     ;

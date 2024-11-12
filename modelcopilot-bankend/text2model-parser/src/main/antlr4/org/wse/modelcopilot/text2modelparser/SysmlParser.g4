@@ -1430,7 +1430,7 @@ stateActionUsage
 
 emptyActionUsage//TODO
 //{SysML::ActionUsage}
-    : 'emptyActionUsgae'
+    : 'emptyActionUsgae'?
     ;
 
 performedActionUsage
@@ -1456,53 +1456,120 @@ targetTransitionUsageMember
 
 //---------State Usages-------------
 
-stateUsageKeyword//TODO
-    : 'stateUsageKeyword'
+stateUsageKeyword
+    : stateKeyword
     ;
-stateUsage//TODO
-    : 'stateUsage'
+
+stateUsage
+    : occurrenceUsagePrefix stateUsageKeyword actionUsageDeclaration stateUsageBody
     ;
-stateUsageBody//TODO
-    : 'stateUsageBody'
+
+stateUsageBody
+//';' | ( isParallel ?= 'parallel' )? '{' StateBodyPart '}'
+    : SEMI
+    | PARALLEL? LBRACE stateBodyPart RBRACE
     ;
-exhibitStateUsage//TODO
-    : 'exhibitStateUsage'
+
+exhibitStateUsage
+/*    OccurrenceUsagePrefix 'exhibit'
+    ( ownedRelationship += OwnedReferenceSubsetting FeatureSpecializationPart?
+    | StateUsageKeyword UsageDeclaration?
+    )
+    ValuePart? StateUsageBody*/
+    : occurrenceUsagePrefix EXHIBIT
+    ( ownedReferenceSubsetting featureSpecializationPart?
+    | stateUsageKeyword usageDeclaration?
+    )
+      valuePart? stateUsageBody
     ;
 
 //---------Transition Usages-------------
 
-transitionUsageKeyword//TODO
-    : 'transitionUsageKeyword'
+transitionUsageKeyword
+    : TRANSITION
     ;
-transitionUsage//TODO
-    : 'transitionUsage'
+
+transitionUsage
+// ownedRelationship +=
+    : transitionUsageKeyword (usageDeclaration? FIRST)?
+//      featureChainMember
+      transitionSourceMember
+      emptyParameterMember
+      (emptyParameterMember triggerActionMember)?
+      guardExpressionMember?
+      effectBehaviorMember?
+      THEN transitionSuccessionMember
+      actionBody
     ;
+
 targetTransitionUsage//TODO
-    : 'targetTransitionUsage'
+// ownedRelationship +=
+    : emptyParameterMember
+    (
+      transitionUsageKeyword
+      (emptyParameterMember triggerActionMember)?
+      guardExpressionMember?
+      effectBehaviorMember?
+      |
+      emptyParameterMember triggerActionMember
+      guardExpressionMember?
+      effectBehaviorMember?
+      |
+      guardExpressionMember effectBehaviorMember?
+    )?
+      THEN transitionSuccessionMember
+      actionBody
     ;
+
 transitionSourceMember//TODO
-    : 'transitionSourceMember'
+// Rule from xtext
+/*TransitionSourceMember returns SysML::Membership :
+	  memberElement = [SysML::Feature|QualifiedName]
+	| {SysML::OwningMembership} ownedRelatedElement += OwnedFeatureChain
+;*/
+
+// Rule from spec
+/*FeatureChainMember : Membership =
+memberElement = [QualifiedName]
+| OwnedFeatureChainMember*/
+    : qualifiedName | ownedFeatureChain
     ;
+
 triggerActionMember//TODO
-    : 'triggerActionMember'
+//'accept' { kind = 'trigger' } ownedRelatedElement += TriggerAction
+    : ACCEPT triggerAction
     ;
-triggerAction//TODO
-    : 'triggerAction'
+
+/*triggerFeatureKind
+    :
+	trigger = ACCEPT
+    ;*/
+
+triggerAction
+    : acceptParameterPart
     ;
+
 guardExpressionMember//TODO
-    : 'guardExpressionMember'
+//'if' { kind = 'guard' } ownedRelatedElement += OwnedExpression
+    : IF ownedExpression
     ;
+
 effectBehaviorMember//TODO
-    : 'effectBehaviorMember'
+//'do' { kind = 'effect' } ownedRelatedElement += EffectBehaviorUsage
+    : DO effectBehaviorUsage
     ;
-effectBehaviorUsage//TODO
-    : 'effectBehaviorUsage'
+
+effectBehaviorUsage
+//Different rule
+    : emptyActionUsage | performedActionUsage (LBRACE actionBodyItem* RBRACE)?
     ;
-transitionSuccessionMember//TODO
-    : 'transitionSuccessionMember'
+
+transitionSuccessionMember
+    : transitionSuccession
     ;
-transitionSuccession//TODO
-    : 'transitionSuccession'
+
+transitionSuccession
+    : emptySourceEndMember connectorEndMember
     ;
 
 //---------CALCULATIONS-------------

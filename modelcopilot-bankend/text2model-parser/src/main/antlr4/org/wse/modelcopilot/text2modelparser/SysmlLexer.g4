@@ -69,6 +69,10 @@ ORDERED: 'ordered';
 NONUNIQUE: 'nonunique';
 SUBSETS: 'subsets';
 REFERENCES: 'references';
+EXHIBIT: 'exhibit';
+TRANSITION: 'transition';
+ACCEPT: 'accept';
+IF: 'if';
 
 
 // Names

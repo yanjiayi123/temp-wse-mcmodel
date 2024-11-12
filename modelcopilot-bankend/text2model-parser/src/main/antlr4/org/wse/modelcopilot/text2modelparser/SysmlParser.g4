@@ -258,6 +258,7 @@ definitionElement//TODO
     | libraryPackage
     | itemDefinition
     | partDefinition
+    | connectionDefinition
     | enumerationDefinition
     | stateDefinition
     ;
@@ -485,7 +486,7 @@ valuePart
     ;
 
 featureValue
-    : (EQL | ASSIGN | DEFAULT (EQL | ASSIGN)) ownedExpression
+    : (ASSIGN | DEFINE | DEFAULT (ASSIGN | DEFINE)) ownedExpression
     ;
 
 //---------Reference Usages----------
@@ -515,15 +516,29 @@ variantReference//TODO
 //------------Body Elements-----------
 nonOccurrenceUsageElement//TODO
     : enumerationUsage
+    | bindingConnectorAsUsage
     ;
 
 occurrenceUsageElement//TODO
     : structureUsageElement
     ;
 
-structureUsageElement//TODO
-    : partUsage
+structureUsageElement
+    : occurrenceUsage
+    | individualUsage
+    | portionUsage
+    | eventOccurrenceUsage
     | itemUsage
+    | partUsage
+    | viewUsage
+    | renderingUsage
+    | portUsage
+    | connectionUsage
+    | interfaceUsage
+    | allocationUsage
+    | message
+    | flowConnectionUsage
+    | successionFlowConnectionUsage
     ;
 
 behaviorUsageElement//TODO
@@ -602,28 +617,32 @@ enumerationUsage//TODO
 
 //------------Occurrence Definitions-------------
 
-occurrenceKeyword//TODO
-    : 'occurrenceKeyword'
+occurrenceKeyword
+    : OCCURRENCE
     ;
 
-occurrenceDefKeyword//TODO
-    : 'occurrenceDefKeyword'
+occurrenceDefKeyword
+    : occurrenceKeyword DEF
     ;
 
-occurrenceDefinitionPrefix//TODO
-    : 'occurrenceDefinitionPrefix'?
+occurrenceDefinitionPrefix
+    : basicDefinitionPrefix?
+      (INDIVIDUAL lifeClassMembership)?
+      definitionExtensionKeyword*
     ;
 
-occurrenceDefinition//TODO
-    : 'occurrenceDefinition'
+occurrenceDefinition
+    : occurrenceDefinitionPrefix occurrenceDefKeyword definition
     ;
 
-individualDefinition//TODO
-    : 'individualDefinition'
+individualDefinition
+    : basicDefinitionPrefix? INDIVIDUAL
+      definitionExtensionKeyword* DEF definition
+      lifeClassMembership
     ;
 
-lifeClassMembership//TODO
-    : 'lifeClassMembership'
+lifeClassMembership
+    : lifeClass
     ;
 
 lifeClass//TODO
@@ -632,50 +651,54 @@ lifeClass//TODO
 
 //------------Occurrence Usages-------------
 
-occurrenceUsageKeyword//TODO
-    : 'occurrenceUsageKeyword'
+occurrenceUsageKeyword
+    : occurrenceKeyword
     ;
 
-occurrenceUsagePrefix//TODO
-    : 'occurrenceUsagePrefix'?
+occurrenceUsagePrefix
+    : basicUsagePrefix INDIVIDUAL? (SNAPSHOT | TIMESLICE)? usageExtensionKeyword*
     ;
 
-occurrenceUsage//TODO
-    : 'occurrenceUsage'
+occurrenceUsage
+    : occurrenceUsagePrefix occurrenceUsageKeyword usage
     ;
 
-individualUsage//TODO
-    : 'individualUsage'
+individualUsage
+    : basicUsagePrefix INDIVIDUAL usageExtensionKeyword* usage
     ;
 
-portionUsage//TODO
-    : 'portionUsage'
+portionUsage
+    : basicUsagePrefix INDIVIDUAL (SNAPSHOT | TIMESLICE)
+      usageExtensionKeyword* usage
     ;
 
-eventOccurrenceUsage//TODO
-    : 'eventOccurrenceUsage'
+eventOccurrenceUsage
+    : occurrenceUsagePrefix EVENT
+      (ownedReferenceSubsetting featureSpecializationPart?
+      | occurrenceUsageKeyword usageDeclaration?)
+      usageCompletion
     ;
 
 //---------Occurrence Successions------------
 
-emptySuccessionMember//TODO
-    : 'emptySuccessionMember'
+emptySuccessionMember
+    : emptySuccession
     ;
 
-emptySuccession//TODO
-    : 'emptySuccession'
+emptySuccession
+    : THEN multiplicitySourceEndMember emptyTargetEndMember
     ;
 
-multiplicitySourceEndMember//TODO
-    : 'multiplicitySourceEndMember'
+multiplicitySourceEndMember
+    : multiplicitySourceEnd
     ;
 
 multiplicitySourceEnd//TODO
-    : 'multiplicitySourceEnd'
+    : ownedMultiplicity?
     ;
 
-emptyTargetEndMember//TODO
-    : 'emptyTargetEndMember'
+emptyTargetEndMember
+    : emptyTargetEnd
     ;
 
 emptyTargetEnd//TODO
@@ -762,80 +785,93 @@ portUsage
 
 //---------Connectors-------------
 
-connectorEndMember//TODO
-    : 'connectorEndMember'
+connectorEndMember
+    : connectorEnd
     ;
 
-connectorEnd//TODO
-    : 'connectorEnd'
+connectorEnd
+    : (name referencesKeyword)?
+      ownedReferenceSubsetting
+      ownedMultiplicity?
     ;
 
 //---------Binding Connectors-------------
 
-bindingKeyword//TODO
-    : 'bindingKeyword'
+bindingKeyword
+    : BINDING
     ;
 
-bindingConnectorAsUsage//TODO
-    : 'bindingConnectorAsUsage'
+bindingConnectorAsUsage
+    : usagePrefix (bindingKeyword usageDeclaration?)?
+      BIND connectorEndMember
+      ASSIGN connectorEndMember
+      definitionBody
     ;
 
 //---------Successions-------------
 
-successionKeyword//TODO
-    : 'successionKeyword'
+successionKeyword
+    : SUCCESSION
     ;
 
-successionAsUsage//TODO
-    : 'successionAsUsage'
+successionAsUsage
+    : usagePrefix (successionKeyword usageDeclaration?)?
+      FIRST connectorEndMember
+      THEN connectorEndMember
+      definitionBody
     ;
 
 //---------Connection Definitions-------------
 
-connectionKeyword//TODO
-    : 'connectionKeyword'
+connectionKeyword
+    : CONNECTION
     ;
 
-connectionDefKeyword//TODO
-    : 'connectionDefKeyword'
+connectionDefKeyword
+    : connectionKeyword DEF
     ;
 
-connectionDefinition//TODO
-    : 'connectionDefinition'
+connectionDefinition
+    : occurrenceDefinitionPrefix connectionDefKeyword definition
     ;
 
 //---------Connection Usages-------------
 
-connectorKeyword//TODO
-    : 'connectorKeyword'
+connectorKeyword
+    : CONNECT
     ;
 
-connectionUsageKeyword//TODO
-    : 'connectionUsageKeyword'
+connectionUsageKeyword
+    : connectionKeyword
     ;
 
-connectionUsage//TODO
-    : 'connectionUsage'
+connectionUsage
+    : occurrenceUsagePrefix
+      (connectionUsageKeyword usageDeclaration? valuePart?
+        (connectionKeyword connectorPart)?
+        | connectorKeyword connectorPart
+      ) usageBody
     ;
 
-connectorPart//TODO
-    : 'connectorPart'
+connectorPart
+    : binaryConnectorPart | naryConnectorPart
     ;
 
-binaryConnectorPart//TODO
-    : 'binaryConnectorPart'
+binaryConnectorPart
+    : connectorEndMember TO connectorEndMember
     ;
 
-naryConnectorPart//TODO
-    : 'naryConnectorPart'
+naryConnectorPart
+    : LPARENT connectorEndMember COMMA connectorEndMember
+      (COMMA connectorEndMember)* RPARENT
     ;
 
-emptySourceEndMember//TODO
-    : 'emptySourceEndMember'
+emptySourceEndMember
+    : emptySourceEnd
     ;
 
 emptySourceEnd//TODO
-    : 'emptySourceEnd'
+    : 'emptySourceEnd'?
     ;
 
 //---------FLOW CONNECTIONS-------------
@@ -947,32 +983,33 @@ flowRedefinition//TODO
 
 //---------Interface Definitions-------------
 
-interfaceKeyword//TODO
-    : 'interfaceKeyword'
+interfaceKeyword
+    : INTERFACE
     ;
 
-interfaceDefKeyword//TODO
-    : 'interfaceDefKeyword'
+interfaceDefKeyword
+    : interfaceKeyword DEF
     ;
 
 interfaceDefinition//TODO
     : 'interfaceDefinition'
     ;
 
-interfaceBody//TODO
-    : 'interfaceBody'
+interfaceBody
+    : SEMI
+    | LBRACE interfaceBodyItem* RBRACE
     ;
 
 interfaceBodyItem//TODO
-    : 'interfaceBodyItem'
+    : interfaceNonOccurrenceUsageMember
     ;
 
-interfaceNonOccurrenceUsageMember//TODO
-    : 'interfaceNonOccurrenceUsageMember'
+interfaceNonOccurrenceUsageMember
+    : memberPrefix interfaceNonOccurrenceUsageElement
     ;
 
 interfaceNonOccurrenceUsageElement//TODO
-    : 'interfaceNonOccurrenceUsageElement'
+    : successionAsUsage
     ;
 
 interfaceOccurrenceUsageMember//TODO
@@ -989,16 +1026,17 @@ defaultInterfaceEnd//TODO
 
 //---------Interface Usages-------------
 
-interfaceUsageKeyword//TODO
-    : 'interfaceUsageKeyword'
+interfaceUsageKeyword
+    : interfaceKeyword
     ;
 
-interfaceUsage//TODO
-    : 'interfaceUsage'
+interfaceUsage
+    : occurrenceUsagePrefix interfaceUsageKeyword interfaceUsageDeclaration interfaceBody
     ;
 
-interfaceUsageDeclaration//TODO
-    : 'interfaceUsageDeclaration'
+interfaceUsageDeclaration
+    : usageDeclaration? (connectorKeyword interfacePart)?
+    | interfacePart
     ;
 
 interfacePart//TODO

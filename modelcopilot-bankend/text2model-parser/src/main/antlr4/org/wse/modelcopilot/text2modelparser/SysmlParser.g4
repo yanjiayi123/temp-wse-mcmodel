@@ -1131,195 +1131,322 @@ allocationUsageDeclaration//TODO
 
 //---------Action Definitions-------------
 
-actionKeyword//TODO
-    : 'actionKeyword'
+actionKeyword
+    : ACTION
     ;
-actionDefKeyword//TODO
-    : 'actionDefKeyword'
+
+actionDefKeyword
+    : actionKeyword DEF
     ;
-actionDefinition//TODO
-    : 'actionDefinition'
+
+actionDefinition
+    : occurrenceDefinitionPrefix actionDefKeyword definitionDeclaration actionBody
     ;
-actionBody//TODO
-    : 'actionBody'
+
+actionBody
+//'{' => ActionBodyItem* '}'
+    : SEMI
+    | LBRACE actionBodyItem* RBRACE
     ;
-actionBodyItem//TODO
-    : 'actionBodyItem'
+
+actionBodyItem
+//ownedRelationship+=
+    : Import
+    | aliasMember
+    | definitionMember
+    | variantUsageMember
+    | nonOccurrenceUsageMember
+    | emptySuccessionMember? structureUsageMember
+    | initialNodeMember targetSuccessionMember*
+    | emptySuccessionMember? (behaviorUsageMember | actionNodeMember) targetSuccessionMember*
+    | guardedSuccessionMember
     ;
+
+/*nonBehaviorBodyItem
+    : Import
+    | aliasMember
+    | definitionMember
+    | variantUsageMember
+    | nonOccurrenceUsageMember
+    | emptySuccessionMember? structureUsageMember
+    ;*/
+
+/*actionBehaviorMember
+    : behaviorUsageMember | actionNodeMember
+    ;   */
+
 initialNodeMember//TODO
-    : 'initialNodeMember'
+//	MemberPrefix 'first' memberElement = [SysML::Feature|QualifiedName]
+//	RelationshipBody
+    : memberPrefix FIRST qualifiedName
+      relationshipBody
     ;
-actionNodeMember//TODO
-    : 'actionNodeMember'
+
+actionNodeMember
+//MemberPrefix ownedRelatedElement += ActionNode
+    : memberPrefix actionNode
     ;
-targetSuccessionMember//TODO
-    : 'targetSuccessionMember'
+
+targetSuccessionMember
+//MemberPrefix ownedRelatedElement += ActionTargetSuccession
+    : memberPrefix actionTargetSuccession
     ;
+
 guardedSuccessionMember//TODO
-    : 'guardedSuccessionMember'
+//ownedRelatedElement += GuardedSuccession
+    : guardedSuccession
+//    : memberPrefix guardedSuccession
     ;
 
 //---------Action Usages-------------
 
-actionUsageKeyword//TODO
-    : 'actionUsageKeyword'
+actionUsageKeyword
+    : actionKeyword
     ;
-actionUsage//TODO
-    : 'actionUsage'
+
+actionUsage
+    : occurrenceUsagePrefix actionUsageKeyword actionUsageDeclaration actionBody
     ;
-performActionUsage//TODO
-    : 'performActionUsage'
+
+performActionUsage
+    : occurrenceUsagePrefix PERFORM performActionUsageDeclaration actionBody
     ;
-performActionUsageDeclaration//TODO
-    : 'performActionUsageDeclaration'
+
+performActionUsageDeclaration
+// ownedRelationship+=
+    :
+    ( ownedReferenceSubsetting featureSpecializationPart?
+    | actionUsageKeyword usageDeclaration?)
+      valuePart?
     ;
-actionUsageDeclaration//TODO
-    : 'actionUsageDeclaration'
+
+actionUsageDeclaration
+    : usageDeclaration? valuePart?
     ;
 
 //---------Action Nodes-------------
 
-actionNode//TODO
-    : 'actionNode'
+actionNode
+    : sendNode | acceptNode | assignmentNode
+    | ifNode | whileLoopNode | forLoopNode
+    | controlNode
     ;
-actionNodeUsageDeclaration//TODO
-    : 'actionNodeUsageDeclaration'
+
+actionNodeUsageDeclaration
+    : actionUsageKeyword usageDeclaration?
     ;
-actionNodePrefix//TODO
-    : 'actionNodePrefix'
+
+actionNodePrefix
+    : occurrenceUsagePrefix actionNodeUsageDeclaration?
     ;
-acceptNode//TODO
-    : 'acceptNode'
+
+acceptNode
+    : occurrenceUsagePrefix acceptNodeDeclaration actionBody
     ;
-acceptNodeDeclaration//TODO
-    : 'acceptNodeDeclaration'
+
+acceptNodeDeclaration
+    : actionNodeUsageDeclaration ACCEPT acceptParameterPart
     ;
-acceptParameterPart//TODO
-    : 'acceptParameterPart'
+
+acceptParameterPart
+//ownedRelationship+=
+    : payloadParameterMember
+    ( VIA nodeParameterMember
+    | emptyParameterMember
+    )
     ;
-payloadParameterMember//TODO
-    : 'payloadParameterMember'
+
+payloadParameterMember
+//ownedRelatedElement += PayloadParameter
+    : payloadFeatureSpecializationPart
     ;
-payloadParameter//TODO
-    : 'payloadParameter'
+
+payloadParameter
+    : payloadFeature
+    | identification? payloadFeatureSpecializationPart? triggerValuePart
     ;
-triggerValuePart//TODO
-    : 'triggerValuePart'
+
+triggerValuePart
+//ownedRelationship += TriggerFeatureValue
+    : triggerFeatureValue
     ;
-triggerFeatureValue//TODO
-    : 'triggerFeatureValue'
+
+triggerFeatureValue
+//ownedRelatedElement += TriggerExpression
+    : triggerExpression
     ;
+
 triggerExpression//TODO
-    : 'triggerExpression'
+//kind= ownedRelationship+=
+//No argumentMember in xtext
+    : timeTriggerKind argumentMember
+    | changeTriggerKind argumentExpressionMember
     ;
-timeTriggerKind//TODO
-    : 'timeTriggerKind'
+
+argumentMember
+//ownedMemberParameter = Argument
+    : argument
     ;
-changeTriggerKind//TODO
-    : 'changeTriggerKind'
+
+argument
+//ownedRelationship += ArgumentValue
+    : argumentValue
     ;
-argumentExpressionMember//TODO
-    : 'argumentExpressionMember'
+
+argumentValue
+//value = OwnedExpression
+    : ownedExpression
     ;
-argumentExpression//TODO
-    : 'argumentExpression'
+
+timeTriggerKind
+//AT is '@'
+    : 'at' | AFTER
     ;
+
+changeTriggerKind
+    : WHEN
+    ;
+
+argumentExpressionMember
+//ownedRelatedElement += ArgumentExpression
+    : argumentExpression
+    ;
+
+argumentExpression
+//ownedRelationship += ArgumentExpressionValue
+    : argumentExpressionValue
+    ;
+
 argumentExpressionValue//TODO
-    : 'argumentExpressionValue'
+//ownedRelatedElement += OwnedExpressionReference
+//No ownedExpressionReference in xtext and spec
+    : 'ownedExpressionReference'
     ;
+
 sendNode//TODO
     : 'sendNode'
     ;
+
 sendNodeDeclaration//TODO
     : 'sendNodeDeclaration'
     ;
+
 nodeParameterMember//TODO
     : 'nodeParameterMember'
     ;
+
 nodeParameter//TODO
     : 'nodeParameter'
     ;
+
 featureBinding//TODO
     : 'featureBinding'
     ;
+
 assignmentNode//TODO
     : 'assignmentNode'
     ;
+
 assignmentNodeDeclaration//TODO
     : 'assignmentNodeDeclaration'
     ;
+
 assignmentTargetMember//TODO
     : 'assignmentTargetMember'
     ;
+
 targetParameter//TODO
     : 'targetParameter'
     ;
+
 targetFeatureMember//TODO
     : 'targetFeatureMember'
     ;
+
 targetFeature//TODO
     : 'targetFeature'
     ;
+
 targetAccessedFeatureMember//TODO
     : 'targetAccessedFeatureMember'
     ;
+
 targetBinding//TODO
     : 'targetBinding'
     ;
+
 targetExpression//TODO
     : 'targetExpression'
     ;
+
 expressionParameterMember//TODO
     : 'expressionParameterMember'
     ;
+
 ifNode//TODO
     : 'ifNode'
     ;
+
 actionBodyParameterMember//TODO
     : 'actionBodyParameterMember'
     ;
+
 actionBodyParameter//TODO
     : 'actionBodyParameter'
     ;
+
 ifNodeParameterMember//TODO
     : 'ifNodeParameterMember'
     ;
+
 whileLoopNode//TODO
     : 'whileLoopNode'
     ;
+
 forLoopNode//TODO
     : 'forLoopNode'
     ;
+
 forVariableDeclarationMember//TODO
     : 'forVariableDeclarationMember'
     ;
+
 forVariableDeclaration//TODO
     : 'forVariableDeclaration'
     ;
+
 controlNode//TODO
     : 'controlNode'
     ;
+
 controlNodePrefix//TODO
     : 'controlNodePrefix'
     ;
+
 mergeNode//TODO
     : 'mergeNode'
     ;
+
 decisionNode//TODO
     : 'decisionNode'
     ;
+
 joinNode//TODO
     : 'joinNode'
     ;
+
 forkNode//TODO
     : 'forkNode'
     ;
+
 actionNodeBody//TODO
     : 'actionNodeBody'
     ;
+
 emptyParameterMember//TODO
     : 'emptyParameterMember'
     ;
+
 emptyUsage//TODO
     : 'emptyUsage'
     ;
@@ -1329,15 +1456,19 @@ emptyUsage//TODO
 actionTargetSuccession//TODO
     : 'actionTargetSuccession'
     ;
+
 targetSuccession//TODO
     : 'targetSuccession'
     ;
+
 guardedTargetSuccession//TODO
     : 'guardedTargetSuccession'
     ;
+
 defaultTargetSuccession//TODO
     : 'defaultTargetSuccession'
     ;
+
 guardedSuccession//TODO
     : 'guardedSuccession'
     ;
@@ -1363,12 +1494,13 @@ stateDefBody
     : SEMI | PARALLEL? LBRACE stateBodyPart RBRACE
     ;
 
-stateBodyPart
+stateBodyPart//TODO
 // => StateBodyItem*
     : stateBodyItem*
     ;
 
-stateBodyItem//TODO
+stateBodyItem
+// ownedRelationship +=
     : Import
     | aliasMember
     | definitionMember

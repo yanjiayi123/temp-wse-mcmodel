@@ -33,6 +33,9 @@ END: 'end';
 IN: 'in';
 OUT: 'out';
 INOUT: 'inout';
+ACTION: 'action';
+PERFORM: 'perform';
+VIA: 'via';
 STATE: 'state';
 PARALLEL: 'parallel';
 ENTRY: 'entry';
@@ -73,6 +76,7 @@ EXHIBIT: 'exhibit';
 TRANSITION: 'transition';
 ACCEPT: 'accept';
 IF: 'if';
+WHEN: 'when';
 
 
 // Names

@@ -77,6 +77,8 @@ TRANSITION: 'transition';
 ACCEPT: 'accept';
 IF: 'if';
 WHEN: 'when';
+AFTER: 'after';
+SEND: 'send';
 
 
 // Names
@@ -94,6 +96,8 @@ LBRACE: '{';
 RBRACE: '}';
 LPARENT: '(';
 RPARENT: ')';
+LBRACKET: '[';
+RBRACKET: ']';
 SEMI: ';';
 COMMA: ',';
 DOT: '.';

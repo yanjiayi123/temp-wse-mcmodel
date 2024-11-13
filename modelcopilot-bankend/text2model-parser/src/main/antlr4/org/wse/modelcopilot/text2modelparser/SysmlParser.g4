@@ -1162,6 +1162,7 @@ actionBodyItem
     | guardedSuccessionMember
     ;
 
+//Rule in spec
 /*nonBehaviorBodyItem
     : Import
     | aliasMember
@@ -1171,6 +1172,7 @@ actionBodyItem
     | emptySuccessionMember? structureUsageMember
     ;*/
 
+//Rule in spec
 /*actionBehaviorMember
     : behaviorUsageMember | actionNodeMember
     ;   */
@@ -1278,24 +1280,8 @@ triggerFeatureValue
 
 triggerExpression//TODO
 //kind= ownedRelationship+=
-//No argumentMember in xtext
     : timeTriggerKind argumentMember
     | changeTriggerKind argumentExpressionMember
-    ;
-
-argumentMember
-//ownedMemberParameter = Argument
-    : argument
-    ;
-
-argument
-//ownedRelationship += ArgumentValue
-    : argumentValue
-    ;
-
-argumentValue
-//value = OwnedExpression
-    : ownedExpression
     ;
 
 timeTriggerKind
@@ -1323,64 +1309,114 @@ argumentExpressionValue//TODO
     : 'ownedExpressionReference'
     ;
 
-sendNode//TODO
-    : 'sendNode'
+sendNode
+    : occurrenceUsagePrefix sendNodeDeclaration actionBody
     ;
 
-sendNodeDeclaration//TODO
-    : 'sendNodeDeclaration'
+sendNodeDeclaration
+//ownedRelationship+=
+    : actionNodeUsageDeclaration? SEND nodeParameterMember
+    ( VIA nodeParameterMember
+    | emptyParameterMember
+    )
+    ( TO nodeParameterMember
+    | emptyParameterMember
+    )
     ;
 
-nodeParameterMember//TODO
-    : 'nodeParameterMember'
+nodeParameterMember
+//ownedRelatedElement += NodeParameter
+    : nodeParameter
     ;
 
-nodeParameter//TODO
-    : 'nodeParameter'
+nodeParameter
+//ownedRelationship += FeatureBinding
+    : featureBinding
     ;
 
-featureBinding//TODO
-    : 'featureBinding'
+featureBinding
+//ownedRelatedElement += OwnedExpression
+    : ownedExpression
     ;
 
-assignmentNode//TODO
-    : 'assignmentNode'
+assignmentNode
+    : occurrenceUsagePrefix assignmentNodeDeclaration actionBody
     ;
 
-assignmentNodeDeclaration//TODO
-    : 'assignmentNodeDeclaration'
+assignmentNodeDeclaration
+// ownedRelationship+=
+    : actionNodeUsageDeclaration? 'assign'
+      assignmentTargetMember
+      featureChainMember DEFINE
+      nodeParameterMember
     ;
 
-assignmentTargetMember//TODO
-    : 'assignmentTargetMember'
+//Not in xtext
+featureChainMember
+//memberElement = [QualifiedName] | OwnedFeatureChainMember
+    : qualifiedName | ownedFeatureChainMember
+    ;
+
+//Not in xtext
+ownedFeatureChainMember
+//ownedRelatedElement += OwnedFeatureChain
+    : ownedFeatureChain
+    ;
+
+assignmentTargetMember
+//ownedRelatedElement += TargetParameter
+    : targetParameter
     ;
 
 targetParameter//TODO
-    : 'targetParameter'
+/*	( => ownedRelationship += TargetBinding '.' )?
+	ownedRelationship += TargetFeatureMember*/
+    : (targetBinding DOT)?
+      targetFeatureMember
     ;
 
-targetFeatureMember//TODO
-    : 'targetFeatureMember'
+targetFeatureMember
+//ownedRelatedElement += TargetFeature
+    : targetFeature
     ;
 
-targetFeature//TODO
-    : 'targetFeature'
+targetFeature
+//ownedRelationship += TargetAccessedFeatureMember
+    : targetAccessedFeatureMember
     ;
 
-targetAccessedFeatureMember//TODO
-    : 'targetAccessedFeatureMember'
+targetAccessedFeatureMember
+//ownedRelatedElement += EmptyUsage
+    : emptyUsage
     ;
 
-targetBinding//TODO
-    : 'targetBinding'
+targetBinding
+//ownedRelatedElement += TargetExpression
+    : targetExpression
     ;
 
 targetExpression//TODO
-    : 'targetExpression'
+//No NonFeatureChainPrimaryExpression in spec
+//SysML::FeatureChainExpression.operand +=
+//operator =, operand =, ownedRelationship +=
+    : 'baseExpression'
+    ( ( DOT featureChainMember )?
+      ( LBRACKET 'sequenceExpression' RBRACKET
+      | '->'
+        'referenceTyping'
+        ( 'expressionBodyMember'
+        | 'functionReferenceMember'
+        | 'argumentList'
+        )
+      | DOT 'expressionBodyMember'
+      | '.?' 'expressionBodyMember'
+      )
+    )*
     ;
 
-expressionParameterMember//TODO
-    : 'expressionParameterMember'
+expressionParameterMember
+//ownedRelatedElement += OwnedExpression
+    : ownedExpression
     ;
 
 ifNode//TODO
@@ -1448,6 +1484,7 @@ emptyParameterMember//TODO
     ;
 
 emptyUsage//TODO
+//{SysML::ReferenceUsage}
     : 'emptyUsage'
     ;
 
@@ -2171,4 +2208,19 @@ featureChain
 
 ownedFeatureChaining
     : chainingFeature = qualifiedName
+    ;
+
+argumentMember
+//ownedMemberParameter = Argument
+    : argument
+    ;
+
+argument
+//ownedRelationship += ArgumentValue
+    : argumentValue
+    ;
+
+argumentValue
+//value = OwnedExpression
+    : ownedExpression
     ;

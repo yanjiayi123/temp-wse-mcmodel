@@ -183,27 +183,31 @@ packageDeclaration
     : PACKAGE identification?
     ;
 
-packageBody //TODO
+packageBody
     : SEMI
-    | (LBRACE
-        (
+    | (LBRACE (
         packageMember
-        )*
-    RBRACE)
+        | elementFilterMember
+        | aliasMember
+        | importRule
+      )* RBRACE)
     ;
 
 //------Package Bodies-----------
 
-packageBodyElement//TODO
+packageBodyElement
     : packageMember
+    | elementFilterMember
+    | aliasMember
+    | importRule
     ;
 
 packageMember
     : memberPrefix (definitionElement | usageElement)
     ;
 
-elementFilterMember//TODO
-    : 'elementFilterMember'
+elementFilterMember
+    : memberPrefix FILTER ownedRelatedElement = ownedExpression SEMI
     ;
 
 aliasMember//TODO
@@ -213,48 +217,54 @@ aliasMember//TODO
       	relationshipBody
     ;
 
-importPrefix//TODO
-    : 'importPrefix'
+// import部分spec和xtext不同
+// spec可能有错误，这里用xtxt版本
+
+importPrefix // not in spec
+    : (visibility = visibilityIndicator)? IMPORT ( isImportAll = ALL )?
     ;
 
-importRule//TODO
-    : 'import'
+importRule
+// name "import" as "importRule" to avoid conflict
+// different from spec
+    : (membershipImport | namespaceImport) relationshipBody
     ;
 
-membershipImport//TODO
-    : 'membershipImport'
+membershipImport // not in spec
+    : importPrefix importedMembership
     ;
 
-importedMembership//TODO
-    : 'importedMembership'
+importedMembership // not in spec
+    : qualifiedName ( DOUBLE_COLON isRecursive = DOUBLE_STAR )?
     ;
 
-namespaceImport//TODO
-    : 'namespaceImport'
+namespaceImport // not in spec
+    : importPrefix (importedNamespace | filterPackage)
     ;
 
-importedNamespace//TODO
-    : 'importedNamespace'
+importedNamespace // different from spec
+    : qualifiedName DOUBLE_COLON STAR ( DOUBLE_COLON isRecursive = DOUBLE_STAR )?
     ;
 
-filterPackage//TODO
-    : 'filterPackage'
+filterPackage
+    : filterPackageImport filterPackageMember+
     ;
 
-filterPackageImport//TODO
-    : 'filterPackageImport'
+filterPackageImport // different from spec
+    : filterPackageMembershipImport
+    | filterPackageNamespaceImport
     ;
 
-filterPackageMembershipImport//TODO
-    : 'filterPackageMembershipImport'
+filterPackageMembershipImport // not in spec
+    : importedMembership
     ;
 
-filterPackageNamespaceImport//TODO
-    : 'filterPackageNamespaceImport'
+filterPackageNamespaceImport // not in spec
+    : importedNamespace
     ;
 
-filterPackageMember//TODO
-    : 'filterPackageMember'
+filterPackageMember
+    : LBRACKET ownedRelatedElement = ownedExpression RBRACKET
     ;
 
 //------package elements-----------
@@ -449,8 +459,13 @@ definitionBody
     | (LBRACE definitionBodyItem* RBRACE)
     ;
 
-definitionBodyItem //TODO
+definitionBodyItem
     : definitionMember
+    | variantUsageMember
+    | nonOccurrenceUsageMember
+    | emptySuccessionMember? occurrenceUsageMember
+    | aliasMember
+    | importRule
     ;
 
 definitionMember

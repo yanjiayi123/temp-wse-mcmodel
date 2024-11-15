@@ -79,6 +79,9 @@ IF: 'if';
 WHEN: 'when';
 AFTER: 'after';
 SEND: 'send';
+FILTER: 'filter';
+IMPORT: 'import';
+ALL: 'all';
 
 
 // Names
@@ -113,6 +116,9 @@ DEFINE: ':=';
 SPECIALIZATION: ':>';
 REFERENCE: '::>';
 REDEFINE: ':>>';
+STAR: '*';
+DOUBLE_STAR: '**';
+DOUBLE_COLON: '::';
 
 
 WS: [ \t\r\n]+ -> skip;

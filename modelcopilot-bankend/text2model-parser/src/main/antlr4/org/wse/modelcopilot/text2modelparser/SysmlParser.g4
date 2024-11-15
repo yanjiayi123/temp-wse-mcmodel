@@ -347,7 +347,7 @@ typedBy
     ;
 
 definedByKeyword
-    : COLON | DEFINED BY
+    : DEFINED_BY | DEFINED BY
     ;
 
 subsettings
@@ -388,26 +388,32 @@ featureTyping
     : ownedFeatureTyping | conjugatedPortTyping
     ;
 
-ownedSubsetting//TODO
-    : 'ownedSubsetting'
+ownedSubsetting
+    : subsettedFeature = qualifiedName
+    | ownedRelatedElement = ownedFeatureChain
     ;
 
-ownedReferenceSubsetting//TODO
-    : 'ownedReferenceSubsetting'
+ownedReferenceSubsetting
+    : referencedFeature = qualifiedName
+    | ownedRelatedElement = ownedFeatureChain
     ;
 
-ownedRedefinition//TODO
-    : 'ownedRedefinition'
+ownedRedefinition
+    : redefinedFeature = qualifiedName
+    | ownedRelatedElement = ownedFeatureChain
     ;
 
 //---------Multiplicity-----------
 
-ownedMultiplicity//TODO
-    : 'ownedMultiplicity'
+ownedMultiplicity
+    : ownedRelatedElement = multiplicityRange
     ;
 
-multiplicityRange//TODO
-    : 'multiplicityRange'
+multiplicityRange
+    : LBRACKET
+        (ownedRelationship = multiplicityExpressionMember DOT DOT)?
+        ownedRelationship = multiplicityExpressionMember
+      RBRACKET
     ;
 
 multiplicityExpressionMember//TODO

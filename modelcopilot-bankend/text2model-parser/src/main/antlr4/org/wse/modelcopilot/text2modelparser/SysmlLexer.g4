@@ -108,7 +108,7 @@ AT: '@';
 GT : '>';
 LT : '<';
 ASSIGN: '=';
-COLON: ':';
+DEFINED_BY: ':';
 DEFINE: ':=';
 SPECIALIZATION: ':>';
 REFERENCE: '::>';

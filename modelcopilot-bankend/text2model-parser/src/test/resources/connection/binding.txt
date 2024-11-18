@@ -1,0 +1,2 @@
+abstract ref binding bindingTest
+bind endA = endB;

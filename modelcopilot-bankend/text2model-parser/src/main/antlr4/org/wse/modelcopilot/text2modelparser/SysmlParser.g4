@@ -427,7 +427,7 @@ multiplicityRange
     ;
 
 multiplicityExpressionMember//TODO
-    : 'multiplicityExpressionMember'
+    : 'multiplicityExpressionMember'? | '0' | '1' //0 and 1 are for testing
     ;
 
 //-----------DEFINITION AND USAGE-----------
@@ -435,7 +435,7 @@ multiplicityExpressionMember//TODO
 //-----------Definitions-----------
 
 basicDefinitionPrefix
-    :
+    : ABSTRACT | VARIATION
     ;
 
 definitionExtensionKeyword
@@ -682,7 +682,7 @@ occurrenceDefKeyword
 
 occurrenceDefinitionPrefix
     : basicDefinitionPrefix?
-      (INDIVIDUAL lifeClassMembership)?
+      (INDIVIDUAL)?
       definitionExtensionKeyword*
     ;
 
@@ -693,7 +693,6 @@ occurrenceDefinition
 individualDefinition
     : basicDefinitionPrefix? INDIVIDUAL
       definitionExtensionKeyword* DEF definition
-      lifeClassMembership
     ;
 
 lifeClassMembership
@@ -857,10 +856,10 @@ bindingKeyword
     ;
 
 bindingConnectorAsUsage
-    : usagePrefix (bindingKeyword usageDeclaration?)?
+    : usagePrefix (bindingKeyword usageDeclaration)?
       BIND connectorEndMember
       ASSIGN connectorEndMember
-      definitionBody
+      usageBody
     ;
 
 //---------Successions-------------
@@ -870,10 +869,10 @@ successionKeyword
     ;
 
 successionAsUsage
-    : usagePrefix (successionKeyword usageDeclaration?)?
+    : usagePrefix (successionKeyword usageDeclaration)?
       FIRST connectorEndMember
       THEN connectorEndMember
-      definitionBody
+      usageBody
     ;
 
 //---------Connection Definitions-------------
@@ -903,8 +902,8 @@ connectionUsageKeyword
 connectionUsage
     : occurrenceUsagePrefix
       (connectionUsageKeyword usageDeclaration? valuePart?
-        (connectionKeyword connectorPart)?
-        | connectorKeyword connectorPart
+        (connectorKeyword connectorPart)?
+       | connectorKeyword connectorPart
       ) usageBody
     ;
 

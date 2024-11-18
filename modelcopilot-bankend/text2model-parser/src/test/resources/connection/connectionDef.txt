@@ -1,1 +1,1 @@
-connection def myConnection{}
+abstract connection def myConnection{}

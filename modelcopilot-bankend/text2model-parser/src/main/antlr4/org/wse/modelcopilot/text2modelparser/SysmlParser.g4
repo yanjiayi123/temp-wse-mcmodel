@@ -218,7 +218,7 @@ aliasMember//TODO
     ;
 
 // import部分spec和xtext不同
-// spec可能有错误，这里用xtxt版本
+// spec可能有错误，这里用xtext版本
 
 importPrefix // not in spec
     : (visibility = visibilityIndicator)? IMPORT ( isImportAll = ALL )?
@@ -230,7 +230,7 @@ importRule
     : (membershipImport | namespaceImport) relationshipBody
     ;
 
-membershipImport // not in spec
+membershipImport // different from spec
     : importPrefix importedMembership
     ;
 
@@ -238,7 +238,7 @@ importedMembership // not in spec
     : qualifiedName ( DOUBLE_COLON isRecursive = DOUBLE_STAR )?
     ;
 
-namespaceImport // not in spec
+namespaceImport // different from spec
     : importPrefix (importedNamespace | filterPackage)
     ;
 
@@ -472,24 +472,24 @@ definitionMember
     : memberPrefix definitionElement
     ;
 
-variantUsageMember//TODO
-    : 'variantUsageMember'
+variantUsageMember
+    : memberPrefix VARIANT ownedVariantUsage = variantUsageElement
     ;
 
-nonOccurrenceUsageMember//TODO
-    : 'nonOccurrenceUsageMember'
+nonOccurrenceUsageMember
+    : memberPrefix ownedRelatedElement = nonOccurrenceUsageElement
     ;
 
-occurrenceUsageMember//TODO
-    : 'occurrenceUsageMember'
+occurrenceUsageMember
+    : memberPrefix ownedRelatedElement = occurrenceUsageElement
     ;
 
-structureUsageMember//TODO
-    : 'structureUsageMember'
+structureUsageMember
+    : memberPrefix ownedRealatedElement = structureUsageElement
     ;
 
-behaviorUsageMember//TODO
-    : 'behaviorUsageMember'
+behaviorUsageMember
+    : memberPrefix ownedRelatedElement = behaviorUsageElement
     ;
 
 //--------------Usages----------------
@@ -562,8 +562,8 @@ referenceUsage//TODO
     : 'referenceUsage'
     ;
 
-variantReference//TODO
-    : 'variantReference'
+variantReference
+    : ownedRelationship = ownedReferenceSubsetting featureSpecialization* usageBody
     ;
 
 //---------Body Elements-----------
@@ -600,8 +600,28 @@ behaviorUsageElement//TODO
     : 'behaviorUsageElement'
     ;
 
-variantUsageElement//TODO
-    : 'variantUsageElement'
+variantUsageElement
+    : variantReference
+    | referenceUsage
+    | attributeUsage
+    | bindingConnectorAsUsage
+    | successionAsUsage
+    | occurrenceUsage
+    | individualUsage
+    | portionUsage
+    | eventOccurrenceUsage
+    | itemUsage
+    | partUsage
+    | viewUsage
+    | renderingUsage
+    | portUsage
+    | connectionUsage
+    | interfaceUsage
+    | allocationUsage
+    | message
+    | flowConnectionUsage
+    | successionFlowConnectionUsage
+    | behaviorUsageElement
     ;
 
 

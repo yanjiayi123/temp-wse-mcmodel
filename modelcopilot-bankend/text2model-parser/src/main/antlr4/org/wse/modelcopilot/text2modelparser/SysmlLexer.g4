@@ -82,6 +82,7 @@ SEND: 'send';
 FILTER: 'filter';
 IMPORT: 'import';
 ALL: 'all';
+VARIANT: 'variant';
 
 
 // Names

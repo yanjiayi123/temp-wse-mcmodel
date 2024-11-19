@@ -83,6 +83,8 @@ FILTER: 'filter';
 IMPORT: 'import';
 ALL: 'all';
 VARIANT: 'variant';
+CASE: 'case';
+OBJECTIVE: 'objective';
 
 
 // Names

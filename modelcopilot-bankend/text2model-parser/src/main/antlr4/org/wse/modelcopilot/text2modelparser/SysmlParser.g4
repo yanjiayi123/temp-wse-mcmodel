@@ -1988,43 +1988,33 @@ concernUsage//TODO
 //---------CASES-------------
 
 //---------Case Definitions-------------
-
-caseKeyword//TODO
-    : 'caseKeyword'
+caseDefinition
+    : occurrenceDefinitionPrefix CASE DEF definitionDeclaration caseBody
     ;
 
-caseDefKeyword//TODO
-    : 'caseDefKeyword'
+caseBody
+    : SEMI
+    | LBRACE caseBodyItem* (ownedRelationship = resultExpressionMember)? RBRACE
     ;
 
-caseDefinition//TODO
-    : 'caseDefinition'
+caseBodyItem
+    : calculationBodyItem
+    | subjectMember
+    | actorMember
+    | objectiveMember
     ;
 
-caseBody//TODO
-    : 'caseBody'
+objectiveMember
+    : memberPrefix OBJECTIVE ownedRelatedElement = objectiveRequirementUsage
     ;
 
-caseBodyItem//TODO
-    : 'caseBodyItem'
-    ;
-
-objectiveMember//TODO
-    : 'objectiveMember'
-    ;
-
-objectiveRequirementUsage//TODO
-    : 'objectiveRequirementUsage'
+objectiveRequirementUsage
+    : usageExtensionKeyword* constraintUsageDeclaration requirementBody
     ;
 
 //---------Case Usages-------------
-
-caseUsageKeyword//TODO
-    : 'caseUsageKeyword'
-    ;
-
-caseUsage//TODO
-    : 'caseUsage'
+caseUsage
+    : occurrenceUsagePrefix CASE constraintUsageDeclaration caseBody
     ;
 
 //---------ANALYSIS CASES-------------

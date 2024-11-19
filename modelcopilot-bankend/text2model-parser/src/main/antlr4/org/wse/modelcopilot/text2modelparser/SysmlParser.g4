@@ -2018,25 +2018,12 @@ caseUsage
     ;
 
 //---------ANALYSIS CASES-------------
-
-analysisCaseKeyword//TODO
-    : 'analysisCaseKeyword'
+analysisCaseDefinition
+    : occurrenceDefinitionPrefix ANALYSIS DEF definitionDeclaration caseBody
     ;
 
-analysisCaseDefKeyword//TODO
-    : 'analysisCaseDefKeyword'
-    ;
-
-analysisCaseUsageKeyword//TODO
-    : 'analysisCaseUsageKeyword'
-    ;
-
-analysisCaseDefinition//TODO
-    : 'analysisCaseDefinition'
-    ;
-
-analysisCaseUsage//TODO
-    : 'analysisCaseUsage'
+analysisCaseUsage
+    : occurrenceUsagePrefix ANALYSIS constraintUsageDeclaration caseBody
     ;
 
 //---------VERIFICATION CASES-------------

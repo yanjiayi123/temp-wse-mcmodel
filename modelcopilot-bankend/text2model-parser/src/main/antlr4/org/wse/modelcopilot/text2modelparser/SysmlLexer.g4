@@ -85,6 +85,7 @@ ALL: 'all';
 VARIANT: 'variant';
 CASE: 'case';
 OBJECTIVE: 'objective';
+ANALYSIS: 'analysis';
 
 
 // Names

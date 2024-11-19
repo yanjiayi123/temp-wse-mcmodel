@@ -11,4 +11,12 @@ class AttributeTest {
         val attributeDefNode = parser!!.attributeDefinition()
         assertEquals("test", attributeDefNode.definition().definitionDeclaration().identification().text)
     }
+
+    @Test
+    fun attributeUsageTest() {
+        val parser = TestUtil.getParser("attribute/attributeUsage.sysml")
+
+        val attributeUsageNode = parser!!.attributeUsage()
+        assertEquals("test", attributeUsageNode.usage().usageDeclaration().featureDeclaration().identification().text)
+    }
 }

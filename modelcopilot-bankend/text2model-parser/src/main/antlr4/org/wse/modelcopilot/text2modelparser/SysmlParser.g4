@@ -746,6 +746,11 @@ portionUsage
       usageExtensionKeyword* usage
     ;
 
+portionKind
+//snapshot=, timeslice=
+    : SNAPSHOT | TIMESLICE
+    ;
+
 eventOccurrenceUsage
     : occurrenceUsagePrefix EVENT
       (ownedReferenceSubsetting featureSpecializationPart?
@@ -1343,10 +1348,9 @@ argumentExpression
     : argumentExpressionValue
     ;
 
-argumentExpressionValue//TODO
+argumentExpressionValue
 //ownedRelatedElement += OwnedExpressionReference
-//No ownedExpressionReference in xtext and spec
-    : 'ownedExpressionReference'
+    : ownedExpressionReference
     ;
 
 sendNode
@@ -1435,21 +1439,21 @@ targetBinding
     : targetExpression
     ;
 
-targetExpression//TODO
+targetExpression
 //No NonFeatureChainPrimaryExpression in spec
 //SysML::FeatureChainExpression.operand +=
 //operator =, operand =, ownedRelationship +=
-    : 'baseExpression'
+    : baseExpression
     ( ( DOT featureChainMember )?
-      ( LBRACKET 'sequenceExpression' RBRACKET
-      | '->'
-        'referenceTyping'
-        ( 'expressionBodyMember'
-        | 'functionReferenceMember'
-        | 'argumentList'
+      ( LBRACKET sequenceExpression RBRACKET
+      | ARROW
+        referenceTyping
+        ( expressionBodyMember
+        | functionReferenceMember
+        | argumentList
         )
-      | DOT 'expressionBodyMember'
-      | '.?' 'expressionBodyMember'
+      | DOT expressionBodyMember
+      | DOT_QUESTION_MARK expressionBodyMember
       )
     )*
     ;
@@ -1459,68 +1463,97 @@ expressionParameterMember
     : ownedExpression
     ;
 
-ifNode//TODO
-    : 'ifNode'
+ifNode
+//ownedRelationship+=
+    : actionNodePrefix
+      IF expressionParameterMember
+      actionBodyParameterMember
+      ( ELSE ( actionBodyParameterMember | ifNodeParameterMember ) )?
     ;
 
-actionBodyParameterMember//TODO
-    : 'actionBodyParameterMember'
+actionBodyParameterMember
+//ownedRelatedElement+=
+    : actionBodyParameter
     ;
 
-actionBodyParameter//TODO
-    : 'actionBodyParameter'
+actionBodyParameter
+    : ( actionUsageKeyword usageDeclaration? )?
+      LBRACE actionBodyItem* RBRACE
     ;
 
-ifNodeParameterMember//TODO
-    : 'ifNodeParameterMember'
+ifNodeParameterMember
+//ownedRelatedElement+=
+    : ifNode
     ;
 
-whileLoopNode//TODO
-    : 'whileLoopNode'
+whileLoopNode
+//ownedRelationship+=
+    : actionNodePrefix
+    ( WHILE expressionParameterMember
+    | LOOP emptyParameterMember
+    )
+      actionBodyParameterMember
+    ( UNTIL expressionParameterMember SEMI )?
     ;
 
-forLoopNode//TODO
-    : 'forLoopNode'
+forLoopNode
+//ownedRelationship+=
+    : actionNodePrefix
+      FOR forVariableDeclarationMember
+      IN nodeParameterMember
+      actionBodyParameterMember
     ;
 
-forVariableDeclarationMember//TODO
-    : 'forVariableDeclarationMember'
+forVariableDeclarationMember
+//ownedRelatedElement+=
+    : forVariableDeclaration
     ;
 
-forVariableDeclaration//TODO
-    : 'forVariableDeclaration'
+forVariableDeclaration
+    : usageDeclaration
     ;
 
-controlNode//TODO
-    : 'controlNode'
+controlNode
+    : mergeNode | decisionNode | joinNode | forkNode
     ;
 
-controlNodePrefix//TODO
-    : 'controlNodePrefix'
+controlNodePrefix
+//isIndividual ?=
+//portionKind =
+    : refPrefix
+      INDIVIDUAL?
+      portionKind?
+      usageExtensionKeyword*
     ;
 
 mergeNode//TODO
-    : 'mergeNode'
+    : controlNodePrefix MERGE usageDeclaration?
+      actionNodeBody
     ;
 
 decisionNode//TODO
-    : 'decisionNode'
+    : controlNodePrefix DECIDE usageDeclaration?
+      actionNodeBody
     ;
 
 joinNode//TODO
-    : 'joinNode'
+    : controlNodePrefix JOIN usageDeclaration?
+      actionNodeBody
     ;
 
 forkNode//TODO
-    : 'forkNode'
+    : controlNodePrefix FORK usageDeclaration?
+      actionNodeBody
     ;
 
-actionNodeBody//TODO
-    : 'actionNodeBody'
+actionNodeBody
+//ownedRelationship+=
+    : SEMI | LBRACE annotatingMember* RBRACE
     ;
 
-emptyParameterMember//TODO
-    : 'emptyParameterMember'
+emptyParameterMember
+//ownedRelatedElement+=
+    : emptyUsage
     ;
 
 emptyUsage//TODO
@@ -1530,24 +1563,35 @@ emptyUsage//TODO
 
 //---------Action Successions-------------
 
-actionTargetSuccession//TODO
-    : 'actionTargetSuccession'
+actionTargetSuccession
+    : ( targetSuccession | guardedTargetSuccession | defaultTargetSuccession )
+      usageBody
     ;
 
 targetSuccession//TODO
-    : 'targetSuccession'
+//ownedRelationship+=
+    : THEN multiplicitySourceEndMember
+      connectorEndMember
     ;
 
-guardedTargetSuccession//TODO
-    : 'guardedTargetSuccession'
+guardedTargetSuccession
+    : emptyParameterMember
+      guardExpressionMember
+      THEN transitionSuccessionMember
     ;
 
-defaultTargetSuccession//TODO
-    : 'defaultTargetSuccession'
+defaultTargetSuccession
+//ownedRelationship+=
+    : emptyParameterMember
+      ELSE transitionSuccessionMember
     ;
 
-guardedSuccession//TODO
-    : 'guardedSuccession'
+guardedSuccession
+//ownedRelationship+=
+    : ( successionKeyword usageDeclaration )? FIRST
+      transitionSourceMember emptyParameterMember guardExpressionMember
+      THEN transitionSuccessionMember
+      usageBody
     ;
 
 //---------STATES-------------

@@ -76,6 +76,14 @@ EXHIBIT: 'exhibit';
 TRANSITION: 'transition';
 ACCEPT: 'accept';
 IF: 'if';
+ELSE: 'else';
+WHILE: 'while';
+LOOP: 'loop';
+UNTIL: 'until';
+MERGE: 'merge';
+DECIDE: 'decide';
+JOIN: 'join';
+FORK: 'fork';
 WHEN: 'when';
 AFTER: 'after';
 SEND: 'send';
@@ -123,6 +131,8 @@ REDEFINE: ':>>';
 STAR: '*';
 DOUBLE_STAR: '**';
 DOUBLE_COLON: '::';
+DOT_QUESTION_MARK: '.?';
+ARROW: '->';
 
 
 WS: [ \t\r\n]+ -> skip;

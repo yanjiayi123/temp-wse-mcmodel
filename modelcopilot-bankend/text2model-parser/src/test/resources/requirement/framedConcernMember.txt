@@ -1,0 +1,6 @@
+{
+    requirement def test {
+        private frame a.b ::> c;
+        frame concern frameTest;
+    }
+}

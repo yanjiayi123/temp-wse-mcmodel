@@ -476,12 +476,12 @@ variantUsageMember//TODO
     : 'variantUsageMember'
     ;
 
-nonOccurrenceUsageMember//TODO
-    : 'nonOccurrenceUsageMember'
+nonOccurrenceUsageMember
+    : memberPrefix nonOccurrenceUsageElement
     ;
 
-occurrenceUsageMember//TODO
-    : 'occurrenceUsageMember'
+occurrenceUsageMember
+    : memberPrefix occurrenceUsageElement
     ;
 
 structureUsageMember//TODO
@@ -596,8 +596,23 @@ structureUsageElement
     | successionFlowConnectionUsage
     ;
 
-behaviorUsageElement//TODO
-    : 'behaviorUsageElement'
+behaviorUsageElement
+    : actionUsage
+    | calculationUsage
+    | stateUsage
+    | constraintUsage
+    | requirementUsage
+    | concernUsage
+    | caseUsage
+    | analysisCaseUsage
+    | verificationCaseUsage
+    | useCaseUsage
+    | viewpointUsage
+    | performActionUsage
+    | exhibitStateUsage
+    | includeUseCaseUsage
+    | assertConstraintUsage
+    | satisfyRequirementUsage
     ;
 
 variantUsageElement//TODO
@@ -1056,6 +1071,7 @@ interfaceBody
 
 interfaceBodyItem//TODO
     : interfaceNonOccurrenceUsageMember
+    | interfaceOccurrenceUsageMember
     ;
 
 interfaceNonOccurrenceUsageMember
@@ -1066,12 +1082,12 @@ interfaceNonOccurrenceUsageElement//TODO
     : successionAsUsage
     ;
 
-interfaceOccurrenceUsageMember//TODO
-    : 'interfaceOccurrenceUsageMember'
+interfaceOccurrenceUsageMember
+    : memberPrefix interfaceOccurrenceUsageElement
     ;
 
-interfaceOccurrenceUsageElement//TODO
-    : 'interfaceOccurrenceUsageElement'
+interfaceOccurrenceUsageElement
+    : defaultInterfaceEnd | structureUsageElement | behaviorUsageElement
     ;
 
 defaultInterfaceEnd//TODO
@@ -1117,34 +1133,35 @@ interfaceEnd//TODO
 
 //---------Allocation Definitions-------------
 
-allocationKeyword//TODO
-    : 'allocationKeyword'
+allocationKeyword
+    : ALLOCATION
     ;
 
-allocationDefKeyword//TODO
-    : 'allocationDefKeyword'
+allocationDefKeyword
+    : allocationKeyword DEF
     ;
 
-allocationDefinition//TODO
-    : 'allocationDefinition'
+allocationDefinition
+    : occurrenceDefinitionPrefix allocationDefKeyword definition
     ;
 
 //---------AllocationUsage Usages-------------
 
-allocationUsageKeyword//TODO
-    : 'allocationUsageKeyword'
+allocationUsageKeyword
+    : allocationKeyword
     ;
 
-allocateKeyword//TODO
-    : 'allocateKeyword'
+allocateKeyword
+    : ALLOCATE
     ;
 
-allocationUsage//TODO
-    : 'allocationUsage'
+allocationUsage
+    : occurrenceUsagePrefix allocationUsageDeclaration usageBody
     ;
 
-allocationUsageDeclaration//TODO
-    : 'allocationUsageDeclaration'
+allocationUsageDeclaration
+    : allocationUsageKeyword usageDeclaration (allocateKeyword connectorPart)?
+    | allocateKeyword connectorPart
     ;
 
 //---------ACTION-------------
@@ -1851,94 +1868,111 @@ constraintUsageDeclaration//TODO
 
 //---------Requirement Definitions-------------
 
-requirementKeyword//TODO
-    : 'requirementKeyword'
+requirementKeyword
+    : REQUIREMENT
     ;
 
-requirementDefKeyword//TODO
-    : 'requirementDefKeyword'
+requirementDefKeyword
+    : requirementKeyword DEF
     ;
 
-requirementDefinition//TODO
-    : 'requirementDefinition'
+requirementDefinition
+    : occurrenceDefinitionPrefix requirementDefKeyword definitionDeclaration requirementBody
     ;
 
 requirementBody//TODO
-    : 'requirementBody'
+    : SEMI | LBRACE requirementBodyItem* RBRACE
     ;
 
-requirementBodyItem//TODO
-    : 'requirementBodyItem'
+requirementBodyItem
+    : definitionBodyItem
+    | subjectMember
+    | requirementConstraintMember
+    | framedConcernMember
+    | requirementVerificationMember
+    | actorMember
+    | stakeholderMember
     ;
 
-subjectMember//TODO
-    : 'subjectMember'
+subjectMember
+    : memberPrefix subjectUsage
     ;
 
-subjectUsage//TODO
-    : 'subjectUsage'
+subjectUsage
+    : SUBJECT usageExtensionKeyword* usage
     ;
 
-requirementConstraintMember//TODO
-    : 'requirementConstraintMember'
+requirementConstraintMember
+    : memberPrefix? (ASSUME | REQUIRE) requirementConstraintUsage
     ;
 
-requirementConstraintUsage//TODO
-    : 'requirementConstraintUsage'
+requirementConstraintUsage
+    : ownedReferenceSubsetting featureSpecializationPart? requirementBody
+    | (usageExtensionKeyword* constraintUsageKeyword | usageExtensionKeyword+)
+      constraintUsageDeclaration calculationBody
     ;
 
-framedConcernMember//TODO
-    : 'framedConcernMember'
+framedConcernMember
+    : memberPrefix? FRAME framedConcernUsage
     ;
 
-framedConcernUsage//TODO
-    : 'framedConcernUsage'
+framedConcernUsage
+    : ownedReferenceSubsetting featureSpecializationPart? calculationBody
+    | (usageExtensionKeyword* concernUsageKeyword | usageExtensionKeyword+)
+      constraintUsageDeclaration calculationBody
     ;
 
-actorMember//TODO
-    : 'actorMember'
+actorMember
+    : memberPrefix actorUsage
     ;
 
-actorUsage//TODO
-    : 'actorUsage'
+actorUsage
+    : ACTOR usageExtensionKeyword* usage
     ;
 
-stakeholderMember//TODO
-    : 'stakeholderMember'
+stakeholderMember
+    : memberPrefix stakeholderUsage
     ;
 
-stakeholderUsage//TODO
-    : 'stakeholderUsage'
+stakeholderUsage
+    : STAKEHOLDER usageExtensionKeyword* usage
     ;
 
 //---------Requirement Usages-------------
 
-requirementUsageKeyword//TODO
-    : 'requirementUsageKeyword'
+requirementUsageKeyword
+    : requirementKeyword
     ;
 
-requirementUsage//TODO
-    : 'requirementUsage'
+requirementUsage
+    : occurrenceUsagePrefix requirementUsageKeyword
+    constraintUsageDeclaration requirementBody
     ;
 
-satisfyRequirementUsage//TODO
-    : 'satisfyRequirementUsage'
+satisfyRequirementUsage
+    : occurrenceUsagePrefix ASSERT NOT SATISFY
+    (ownedReferenceSubsetting featureSpecializationPart?
+    | requirementUsageKeyword usageDeclaration
+    )
+    valuePart?
+    (BY satisfactionSubjectMember)?
+    requirementBody
     ;
 
-satisfactionSubjectMember//TODO
-    : 'satisfactionSubjectMember'
+satisfactionSubjectMember
+    : satisfactionParameter
     ;
 
-satisfactionParameter//TODO
-    : 'satisfactionParameter'
+satisfactionParameter
+    : satisfactionFeatureValue
     ;
 
-satisfactionFeatureValue//TODO
-    : 'satisfactionFeatureValue'
+satisfactionFeatureValue
+    : satisfactionReferenceExpression
     ;
 
-satisfactionReferenceExpression//TODO
-    : 'satisfactionReferenceExpression'
+satisfactionReferenceExpression
+    : featureChainMember
     ;
 
 //---------CONCERNS-------------
@@ -1957,8 +1991,8 @@ concernDefinition//TODO
     : 'concernDefinition'
     ;
 
-concernUsageKeyword//TODO
-    : 'concernUsageKeyword'
+concernUsageKeyword
+    : CONCERN
     ;
 
 concernUsage//TODO

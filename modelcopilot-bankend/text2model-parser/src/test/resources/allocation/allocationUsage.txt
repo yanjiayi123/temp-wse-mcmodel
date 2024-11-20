@@ -1,0 +1,3 @@
+allocate a to b {
+	abstract allocation test allocate a to b;
+}

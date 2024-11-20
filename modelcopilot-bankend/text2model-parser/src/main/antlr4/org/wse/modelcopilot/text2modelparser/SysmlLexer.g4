@@ -82,6 +82,17 @@ SEND: 'send';
 FILTER: 'filter';
 IMPORT: 'import';
 ALL: 'all';
+ALLOCATION: 'allocation';
+ALLOCATE: 'allocate';
+REQUIREMENT: 'requirement';
+SUBJECT: 'subject';
+ASSUME: 'assume';
+REQUIRE: 'require';
+FRAME: 'frame';
+ACTOR: 'actor';
+STAKEHOLDER: 'stakeholder';
+SATISFY: 'satisfy';
+CONCERN: 'concern';
 
 
 // Names

@@ -14,4 +14,12 @@ class ItemTest {
         val itemUsageNode = root.packageBodyElement(1).packageMember().usageElement().occurrenceUsageElement().structureUsageElement().itemUsage()
         assertEquals("itemUsage", itemUsageNode.usage().usageDeclaration().featureDeclaration().identification().text)
     }
+
+    @Test
+    fun itemUsageTest() {
+        val parser = TestUtil.getParser("item/itemUsage.sysml")
+
+        val itemUsageNode = parser!!.itemUsage()
+        assertEquals("test", itemUsageNode.usage().usageDeclaration().featureDeclaration().identification().text)
+    }
 }

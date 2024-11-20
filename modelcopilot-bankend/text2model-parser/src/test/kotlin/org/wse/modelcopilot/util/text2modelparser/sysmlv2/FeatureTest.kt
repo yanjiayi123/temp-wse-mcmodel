@@ -34,8 +34,8 @@ class FeatureTest {
         val partUsageNode1 = root.rootNamespace().packageBodyElement()[0].packageMember().usageElement().occurrenceUsageElement().structureUsageElement().partUsage()
         assertEquals("part1S", partUsageNode1.usage().usageDeclaration().featureDeclaration().identification().text)
         assertEquals("part1", partUsageNode1.usage().usageDeclaration().featureDeclaration().featureSpecializationPart().featureSpecialization(0).subsettings().subsets().ownedSubsetting().qualifiedName().text)
+
         val partUsageNode2 = root.rootNamespace().packageBodyElement()[1].packageMember().usageElement().occurrenceUsageElement().structureUsageElement().partUsage()
-        println(partUsageNode2.text)
         assertEquals("part2S", partUsageNode2.usage().usageDeclaration().featureDeclaration().identification().text)
         assertEquals("part1", partUsageNode2.usage().usageDeclaration().featureDeclaration().featureSpecializationPart().featureSpecialization(0).subsettings().subsets().ownedSubsetting().qualifiedName().text)
     }

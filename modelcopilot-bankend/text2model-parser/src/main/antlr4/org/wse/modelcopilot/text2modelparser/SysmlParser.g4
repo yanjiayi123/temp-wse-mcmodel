@@ -1318,7 +1318,7 @@ triggerFeatureValue
     : triggerExpression
     ;
 
-triggerExpression//TODO
+triggerExpression
 //kind= ownedRelationship+=
     : timeTriggerKind argumentMember
     | changeTriggerKind argumentExpressionMember
@@ -1719,11 +1719,11 @@ targetTransitionUsage//TODO
       (emptyParameterMember triggerActionMember)?
       guardExpressionMember?
       effectBehaviorMember?
-      |
+    |
       emptyParameterMember triggerActionMember
       guardExpressionMember?
       effectBehaviorMember?
-      |
+    |
       guardExpressionMember effectBehaviorMember?
     )?
       THEN transitionSuccessionMember
@@ -1744,7 +1744,7 @@ memberElement = [QualifiedName]
     : qualifiedName | ownedFeatureChain
     ;
 
-triggerActionMember//TODO
+triggerActionMember
 //'accept' { kind = 'trigger' } ownedRelatedElement += TriggerAction
     : ACCEPT triggerAction
     ;
@@ -1758,12 +1758,12 @@ triggerAction
     : acceptParameterPart
     ;
 
-guardExpressionMember//TODO
+guardExpressionMember
 //'if' { kind = 'guard' } ownedRelatedElement += OwnedExpression
     : IF ownedExpression
     ;
 
-effectBehaviorMember//TODO
+effectBehaviorMember
 //'do' { kind = 'effect' } ownedRelatedElement += EffectBehaviorUsage
     : DO effectBehaviorUsage
     ;
@@ -2183,8 +2183,281 @@ expressionBody//TODO
     ;
 
 //-----------Kerml Expressions------------
+
+ownedExpressionMember//TODO
+    : 'ownedExpressionMember'
+    ;
+
 ownedExpression//TODO
     : 'ownedExpression'?
+    ;
+
+ownedExpressionReference//TODO
+    : 'ownedExpressionReference'
+    ;
+
+conditionalExpression//TODO
+    : 'conditionalExpression'
+    ;
+
+conditionalOperator//TODO
+    : 'conditionalOperator'
+    ;
+
+nullCoalescingExpression//TODO
+    : 'nullCoalescingExpression'
+    ;
+
+nullCoalescingOperator//TODO
+    : 'nullCoalescingOperator'
+    ;
+
+impliesExpressionReference//TODO
+    : 'impliesExpressionReference'
+    ;
+
+impliesExpressionMember//TODO
+    : 'impliesExpressionMember'
+    ;
+
+impliesExpression//TODO
+    : 'impliesExpression'
+    ;
+
+impliesOperator//TODO
+    : 'impliesOperator'
+    ;
+
+orExpressionReference//TODO
+    : 'orExpressionReference'
+    ;
+
+orExpressionMember//TODO
+    : 'orExpressionMember'
+    ;
+
+orExpression//TODO
+    : 'orExpression'
+    ;
+
+orOperator//TODO
+    : 'orOperator'
+    ;
+
+conditionalOrOperator//TODO
+    : 'conditionalOrOperator'
+    ;
+
+xorExpressionReference//TODO
+    : 'xorExpressionReference'
+    ;
+
+xorExpressionMember//TODO
+    : 'xorExpressionMember'
+    ;
+
+xorExpression//TODO
+    : 'xorExpression'
+    ;
+
+xorOperator//TODO
+    : 'xorOperator'
+    ;
+
+andExpression//TODO
+    : 'andExpression'
+    ;
+
+andOperator//TODO
+    : 'andOperator'
+    ;
+
+conditionalAndOperator//TODO
+    : 'conditionalAndOperator'
+    ;
+
+equalityExpressionReference//TODO
+    : 'equalityExpressionReference'
+    ;
+
+equalityExpressionMember//TODO
+    : 'equalityExpressionMember'
+    ;
+
+equalityExpression//TODO
+    : 'equalityExpression'
+    ;
+
+equalityOperator//TODO
+    : 'equalityOperator'
+    ;
+
+classificationExpression//TODO
+    : 'classificationExpression'
+    ;
+
+classificationTestOperator//TODO
+    : 'classificationTestOperator'
+    ;
+
+metaClassificationTestOperator//TODO
+    : 'metaClassificationTestOperator'
+    ;
+
+castOperator//TODO
+    : 'castOperator'
+    ;
+
+metaCastOperator//TODO
+    : 'metaCastOperator'
+    ;
+
+metadataReference//TODO
+    : 'metadataReference'
+    ;
+
+typeReferenceMember//TODO
+    : 'typeReferenceMember'
+    ;
+
+typeResultMember//TODO
+    : 'typeResultMember'
+    ;
+
+typeReference//TODO
+    : 'typeReference'
+    ;
+
+referenceTyping//TODO
+    : 'referenceTyping'
+    ;
+
+selfReferenceExpression//TODO
+    : 'selfReferenceExpression'
+    ;
+
+selfReferenceMember//TODO
+    : 'selfReferenceMember'
+    ;
+
+emptyFeature//TODO
+    : 'emptyFeature'
+    ;
+
+relationalExpression//TODO
+    : 'relationalExpression'
+    ;
+
+relationalOperator//TODO
+    : 'relationalOperator'
+    ;
+
+rangeExpression//TODO
+    : 'rangeExpression'
+    ;
+
+additiveExpression//TODO
+    : 'additiveExpression'
+    ;
+
+additiveOperator//TODO
+    : 'additiveOperator'
+    ;
+
+multiplicativeExpression//TODO
+    : 'multiplicativeExpression'
+    ;
+
+multiplicativeOperator//TODO
+    : 'multiplicativeOperator'
+    ;
+
+exponentiationExpression//TODO
+    : 'exponentiationExpression'
+    ;
+
+exponentiationOperator//TODO
+    : 'exponentiationOperator'
+    ;
+
+unaryExpression//TODO
+    : 'unaryExpression'
+    ;
+
+unaryOperator//TODO
+    : 'unaryOperator'
+    ;
+
+extentExpression//TODO
+    : 'extentExpression'
+    ;
+
+primaryExpression//TODO
+    : 'primaryExpression'
+    ;
+
+functionReferenceExpression//TODO
+    : 'functionReferenceExpression'
+    ;
+
+functionReferenceMember//TODO
+    : 'functionReferenceMember'
+    ;
+
+functionReference//TODO
+    : 'functionReference'
+    ;
+
+//featureChainMember//TODO
+//    : 'featureChainMember'
+//    ;
+
+baseExpression//TODO
+    : 'baseExpression'
+    ;
+
+bodyExpression//TODO
+    : 'bodyExpression'
+    ;
+
+expressionBodyMember//TODO
+    : 'expressionBodyMember'
+    ;
+
+//expressionBody//TODO
+//    : 'expressionBody'
+//    ;
+
+//resultExpressionMember//TODO
+//    : 'resultExpressionMember'
+//    ;
+
+bodyParameterMember//TODO
+    : 'bodyParameterMember'
+    ;
+
+bodyParameter//TODO
+    : 'bodyParameter'
+    ;
+
+sequenceExpression//TODO
+    : 'sequenceExpression'
+    ;
+
+featureReferenceExpression//TODO
+    : 'featureReferenceExpression'
+    ;
+
+featureReferenceMember//TODO
+    : 'featureReferenceMember'
+    ;
+
+metadataAccessExpression//TODO
+    : 'metadataAccessExpression'
+    ;
+
+invocationExpression//TODO
+    : 'invocationExpression'
     ;
 
 ownedFeatureTyping
@@ -2205,6 +2478,14 @@ ownedFeatureChaining
     : chainingFeature = qualifiedName
     ;
 
+argumentList//TODO
+    : 'argumentList'
+    ;
+
+positionalArgumentList//TODO
+    : 'positionalArgumentList'
+    ;
+
 argumentMember
 //ownedMemberParameter = Argument
     : argument
@@ -2215,7 +2496,59 @@ argument
     : argumentValue
     ;
 
+namedArgumentList//TODO
+    : 'namedArgumentList'
+    ;
+
+namedArgumentMember//TODO
+    : 'namedArgumentMember'
+    ;
+
+namedArgument//TODO
+    : 'namedArgument'
+    ;
+
+parameterRedefinition//TODO
+    : 'parameterRedefinition'
+    ;
+
 argumentValue
 //value = OwnedExpression
     : ownedExpression
+    ;
+
+nullExpression//TODO
+    : 'nullExpression'
+    ;
+
+literalExpression//TODO
+    : 'literalExpression'
+    ;
+
+literalBoolean//TODO
+    : 'literalBoolean'
+    ;
+
+booleanValue//TODO
+    : 'booleanValue'
+    ;
+
+literalString//TODO
+    : 'literalString'
+    ;
+
+literalInteger//TODO
+    : 'literalInteger'
+    ;
+
+literalReal//TODO
+    : 'literalReal'
+    ;
+
+realValue//TODO
+    : 'realValue'
+    ;
+
+literalInfinity//TODO
+    : 'literalInfinity'
     ;

@@ -2027,59 +2027,37 @@ analysisCaseUsage
     ;
 
 //---------VERIFICATION CASES-------------
-
-verificationCaseKeyword//TODO
-    : 'verificationCaseKeyword'
+verificationCaseDefinition
+    : occurrenceDefinitionPrefix VERIFICATION DEF definitionDeclaration caseBody
     ;
 
-verificationCaseDefKeyword//TODO
-    : 'verificationCaseDefKeyword'
+verificationCaseUsage
+    : occurrenceUsagePrefix VERIFICATION constraintUsageDeclaration caseBody
     ;
 
-verificationCaseUsageKeyword//TODO
-    : 'verificationCaseUsageKeyword'
+requirementVerificationMember
+    : memberPrefix kind = VERIFY ownedRelatedElement = requirementVerificationUsage
     ;
 
-verificationCaseDefinition//TODO
-    : 'verificationCaseDefinition'
-    ;
-
-verificationCaseUsage//TODO
-    : 'verificationCaseUsage'
-    ;
-
-requirementVerificationMember//TODO
-    : 'requirementVerificationMember'
-    ;
-
-requirementVerificationUsage//TODO
-    : 'requirementVerificationUsage'
+requirementVerificationUsage
+    : ownedRelationship = ownedReferenceSubsetting featureSpecialization* requirementBody
+    | (usageExtensionKeyword* REQUIREMENT | usageExtensionKeyword+) constraintUsageDeclaration requirementBody
     ;
 
 //---------USE CASES-------------
 
-useCaseKeyword//TODO
-    : 'useCaseKeyword'
+useCaseDefinition
+    : occurrenceDefinitionPrefix USE CASE DEF definitionDeclaration caseBody
     ;
 
-useCaseDefKeyword//TODO
-    : 'useCaseDefKeyword'
+useCaseUsage
+// xtext中constraintUsageDeclaration 是 ActionUsageDeclaration
+    : occurrenceUsagePrefix USE CASE constraintUsageDeclaration caseBody
     ;
 
-useCaseUsageKeyword//TODO
-    : 'useCaseUsageKeyword'
-    ;
-
-useCaseDefinition//TODO
-    : 'useCaseDefinition'
-    ;
-
-useCaseUsage//TODO
-    : 'useCaseUsage'
-    ;
-
-includeUseCaseUsage//TODO
-    : 'includeUseCaseUsage'
+includeUseCaseUsage
+//xtext中usageDeclaration后有?
+    : occurrenceUsagePrefix INCLUDE (ownedRelationship = ownedReferenceSubsetting featureSpecializationPart? | USE CASE usageDeclaration) valuePart? caseBody
     ;
 
 //---------VIEWS-------------

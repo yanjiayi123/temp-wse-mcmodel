@@ -86,6 +86,11 @@ VARIANT: 'variant';
 CASE: 'case';
 OBJECTIVE: 'objective';
 ANALYSIS: 'analysis';
+VERIFICATION: 'verification';
+VERIFY: 'verify';
+REQUIREMENT: 'requirement';
+USE: 'use';
+INCLUDE: 'include';
 
 
 // Names

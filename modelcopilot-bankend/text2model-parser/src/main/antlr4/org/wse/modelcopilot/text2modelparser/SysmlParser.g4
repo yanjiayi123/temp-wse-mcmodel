@@ -93,7 +93,7 @@ comment
     ;
 
 documentation
-    : Doc identification?
+    : DOC identification?
     (LOCALE locale = STRING_VALUE)?
     body = REGULAR_COMMENT
     ;
@@ -453,8 +453,8 @@ ownedMultiplicity
 multiplicityRange
 //ownedRelationship
     : LBRACKET
-        (multiplicityExpressionMember DOT DOT)?
-        multiplicityExpressionMember
+        (ownedRelationship += multiplicityExpressionMember DOTDOT)?
+        ownedRelationship += multiplicityExpressionMember
       RBRACKET
     ;
 
@@ -2613,16 +2613,22 @@ functionReference//TODO
 //    : 'featureChainMember'
 //    ;
 
-baseExpression//TODO
-    : 'baseExpression'
+baseExpression
+    : nullExpression
+    | literalExpression
+    | featureReferenceExpression
+    | metadataAccessExpression
+    | invocationExpression
+    | bodyExpression
+    | LPARENT sequenceExpression RPARENT
     ;
 
-bodyExpression//TODO
-    : 'bodyExpression'
+bodyExpression
+    : ownedRelationship = expressionBodyMember
     ;
 
-expressionBodyMember//TODO
-    : 'expressionBodyMember'
+expressionBodyMember
+    : ownedMemberFeature = expressionBody
     ;
 
 //expressionBody//TODO
@@ -2642,6 +2648,7 @@ bodyParameter//TODO
     ;
 
 sequenceExpression//TODO
+// different from spec
     : 'sequenceExpression'
     ;
 
@@ -2649,16 +2656,16 @@ featureReferenceExpression
     : featureReferenceMember
     ;
 
-featureReferenceMember//TODO
+featureReferenceMember
     : qualifiedName
     ;
 
-metadataAccessExpression//TODO
-    : 'metadataAccessExpression'
+metadataAccessExpression
+    : qualifiedName DOT METADATA
     ;
 
-invocationExpression//TODO
-    : 'invocationExpression'
+invocationExpression
+    : ownedRelationship += ownedFeatureTyping argumentList
     ;
 
 ownedFeatureTyping
@@ -2679,12 +2686,12 @@ ownedFeatureChaining
     : chainingFeature = qualifiedName
     ;
 
-argumentList//TODO
-    : 'argumentList'
+argumentList
+    : LPARENT (positionalArgumentList | namedArgumentList)? RPARENT
     ;
 
-positionalArgumentList//TODO
-    : 'positionalArgumentList'
+positionalArgumentList
+    : ownedRelationship += argumentMember ( COMMA ownedRelationship += argumentMember )*
     ;
 
 argumentMember
@@ -2697,20 +2704,21 @@ argument
     : argumentValue
     ;
 
-namedArgumentList//TODO
-    : 'namedArgumentList'
+namedArgumentList
+    : ownedRelationship += namedArgumentMember (COMMA ownedRelationship += namedArgumentMember)*
     ;
 
-namedArgumentMember//TODO
-    : 'namedArgumentMember'
+namedArgumentMember
+// different from spec
+    : ownedMemberFeature = namedArgument
     ;
 
-namedArgument//TODO
-    : 'namedArgument'
+namedArgument
+    : parameterRedefinition ASSIGN argumentValue
     ;
 
-parameterRedefinition//TODO
-    : 'parameterRedefinition'
+parameterRedefinition
+    : qualifiedName
     ;
 
 argumentValue
@@ -2718,8 +2726,9 @@ argumentValue
     : ownedExpression
     ;
 
-nullExpression//TODO
-    : 'nullExpression'
+nullExpression
+    : NULL
+    | LPARENT RPARENT
     ;
 
 literalExpression
@@ -2755,6 +2764,6 @@ realValue
     | EXP_VALUE
     ;
 
-literalInfinity//TODO
-    :
+literalInfinity
+    : STAR
     ;

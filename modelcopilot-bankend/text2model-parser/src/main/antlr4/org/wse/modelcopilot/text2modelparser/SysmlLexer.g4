@@ -116,6 +116,7 @@ MESSAGE: 'message';
 OF: 'of';
 TRUE: 'true';
 FALSE: 'false';
+NULL: 'null';
 
 // Names
 UNRESTRICTED_NAME // 匹配单引号中任意字符
@@ -129,7 +130,7 @@ ID: [a-zA-Z_] [a-zA-Z0-9_]*;
 
 STRING_VALUE: '"' (~['\\] | '\\' .)* '"';
 
-REGULAR_COMMENT: '/*' (~['\\] | '\\' .)* '*/';
+REGULAR_COMMENT: '/*' .*? '*/' ;
 
 // Separators
 LBRACE: '{';
@@ -156,8 +157,10 @@ REDEFINE: ':>>';
 STAR: '*';
 DOUBLE_STAR: '**';
 DOUBLE_COLON: '::';
+DOTDOT: '..';
 DOT_QUESTION_MARK: '.?';
 ARROW: '->';
 
 
-WS: [ \t\r\n]+ -> skip;
+WS: [ \t\r\n\u000C]+ -> channel(HIDDEN);
+LINE_COMMENT: '//' ~[\r\n]*    -> channel(HIDDEN);

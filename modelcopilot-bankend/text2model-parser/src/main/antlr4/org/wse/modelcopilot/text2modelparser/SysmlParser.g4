@@ -286,7 +286,7 @@ filterPackageMember
     ;
 
 //------package elements-----------
-definitionElement//TODO
+definitionElement
     : package
     | libraryPackage
     | annotatingElement
@@ -458,8 +458,8 @@ multiplicityRange
       RBRACKET
     ;
 
-multiplicityExpressionMember//TODO
-    : 'multiplicityExpressionMember'? | '0' | '1' //0 and 1 are for testing
+multiplicityExpressionMember
+    : literalExpression | featureReferenceExpression
     ;
 
 //-----------DEFINITION AND USAGE-----------
@@ -2645,12 +2645,12 @@ sequenceExpression//TODO
     : 'sequenceExpression'
     ;
 
-featureReferenceExpression//TODO
-    : 'featureReferenceExpression'
+featureReferenceExpression
+    : featureReferenceMember
     ;
 
 featureReferenceMember//TODO
-    : 'featureReferenceMember'
+    : qualifiedName
     ;
 
 metadataAccessExpression//TODO
@@ -2722,34 +2722,39 @@ nullExpression//TODO
     : 'nullExpression'
     ;
 
-literalExpression//TODO
-    : 'literalExpression'
+literalExpression
+    : literalBoolean
+    | literalString
+    | literalInteger
+    | literalReal
+    | literalInfinity
     ;
 
-literalBoolean//TODO
-    : 'literalBoolean'
+literalBoolean
+    : booleanValue
     ;
 
-booleanValue//TODO
-    : 'booleanValue'
+booleanValue
+    : TRUE | FALSE
     ;
 
-literalString//TODO
-    : 'literalString'
+literalString
+    : STRING_VALUE
     ;
 
-literalInteger//TODO
-    : 'literalInteger'
+literalInteger
+    : DECIMAL_VALUE
     ;
 
-literalReal//TODO
-    : 'literalReal'
+literalReal
+    : realValue
     ;
 
-realValue//TODO
-    : 'realValue'
+realValue
+    : DECIMAL_VALUE? DOT (DECIMAL_VALUE | EXP_VALUE)
+    | EXP_VALUE
     ;
 
 literalInfinity//TODO
-    : 'literalInfinity'
+    :
     ;

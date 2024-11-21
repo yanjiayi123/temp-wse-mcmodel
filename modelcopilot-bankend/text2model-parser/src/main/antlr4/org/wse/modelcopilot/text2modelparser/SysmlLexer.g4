@@ -114,10 +114,16 @@ FROM: 'from';
 FLOW: 'flow';
 MESSAGE: 'message';
 OF: 'of';
+TRUE: 'true';
+FALSE: 'false';
 
 // Names
 UNRESTRICTED_NAME // 匹配单引号中任意字符
     : '\'' (~['\\] | '\\' .)* '\'';
+
+DECIMAL_VALUE: [0-9]+;
+
+EXP_VALUE: DECIMAL_VALUE ('e' | 'E') ('+' | '-')? DECIMAL_VALUE;
 
 ID: [a-zA-Z_] [a-zA-Z0-9_]*;
 

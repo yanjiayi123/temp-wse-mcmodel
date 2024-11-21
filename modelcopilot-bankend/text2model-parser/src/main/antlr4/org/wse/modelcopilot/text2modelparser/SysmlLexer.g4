@@ -105,6 +105,10 @@ VARIANT: 'variant';
 CASE: 'case';
 OBJECTIVE: 'objective';
 ANALYSIS: 'analysis';
+VERIFICATION: 'verification';
+VERIFY: 'verify';
+USE: 'use';
+INCLUDE: 'include';
 
 
 // Names

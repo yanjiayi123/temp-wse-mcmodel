@@ -27,14 +27,8 @@ state def OnOff4 {
 
     transition off_on
         first off
-        accept TurnOn via commPort
         do action powerUp : PowerUp
         then on;
-    transition on_off
-        first on
-        accept after 5[min]
-        do send TimeoutSignal() via commPort
-        then off;
 }
 
 state def OnOff5 {

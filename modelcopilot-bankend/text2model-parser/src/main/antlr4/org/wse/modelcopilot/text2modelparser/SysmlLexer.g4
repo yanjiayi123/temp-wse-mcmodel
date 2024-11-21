@@ -109,6 +109,8 @@ VERIFICATION: 'verification';
 VERIFY: 'verify';
 USE: 'use';
 INCLUDE: 'include';
+DEPENDENCY: 'dependency';
+FROM: 'from';
 
 
 // Names

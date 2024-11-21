@@ -51,8 +51,12 @@ qualification
 
 //------DEPENDENCIES---------
 
-dependency//TODO
-    : 'dependency'
+dependency
+    : (ownedRelationship = prefixMetadataAnnotation)* DEPENDENCY dependencyDeclaration relationshipBody
+    ;
+
+dependencyDeclaration
+    : (identification FROM)? client += qualifiedName (COMMA client += qualifiedName)* TO supplier += qualifiedName (COMMA supplier += qualifiedName)*
     ;
 
 //------ANNOTATIONS---------

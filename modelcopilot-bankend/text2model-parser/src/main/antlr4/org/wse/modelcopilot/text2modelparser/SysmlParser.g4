@@ -2385,228 +2385,250 @@ expressionBody//TODO
 
 //-----------Kerml Expressions------------
 
-ownedExpressionMember//TODO
-    : 'ownedExpressionMember'
+ownedExpressionMember
+    : ownedRelatedElement = ownedExpression
     ;
 
-ownedExpression//TODO
-    : 'ownedExpression'?
+ownedExpression
+// 和spec不同
+    : conditionalExpression
     ;
 
-ownedExpressionReference//TODO
-    : 'ownedExpressionReference'
+ownedExpressionReference
+    : ownedRelationship = ownedExpressionMember
     ;
 
-conditionalExpression//TODO
-    : 'conditionalExpression'
+conditionalExpression
+// 和spec不同
+    : nullCoalescingExpression
+    | operator = conditionalOperator nullCoalescingExpression '?' ownedExpressionReference 'else' ownedExpressionReference
     ;
 
-conditionalOperator//TODO
-    : 'conditionalOperator'
+conditionalOperator
+    : 'if'
     ;
 
-nullCoalescingExpression//TODO
-    : 'nullCoalescingExpression'
+nullCoalescingExpression
+// 规则都不在spec中
+    : impliesExpression (operator = nullCoalescingOperator operand += impliesExpressionReference)*
     ;
 
-nullCoalescingOperator//TODO
-    : 'nullCoalescingOperator'
+nullCoalescingOperator
+    : '??'
     ;
 
-impliesExpressionReference//TODO
-    : 'impliesExpressionReference'
+impliesExpressionReference
+    : ownedRelationship = impliesExpressionMember
     ;
 
-impliesExpressionMember//TODO
-    : 'impliesExpressionMember'
+impliesExpressionMember
+    : ownedRelatedElement = impliesExpression
     ;
 
-impliesExpression//TODO
-    : 'impliesExpression'
+impliesExpression
+    : orExpression (operator = impliesOperator operand += orExpressionReference)*
     ;
 
-impliesOperator//TODO
-    : 'impliesOperator'
+impliesOperator
+    : 'implies'
     ;
 
-orExpressionReference//TODO
-    : 'orExpressionReference'
+orExpressionReference
+    : ownedRelationship = orExpressionMember
     ;
 
-orExpressionMember//TODO
-    : 'orExpressionMember'
+orExpressionMember
+    : ownedRelatedElement = orExpression
     ;
 
-orExpression//TODO
-    : 'orExpression'
+orExpression
+    : xorExpression (orOperator xorExpression
+      		        | conditionalOrOperator xorExpressionReference)*
     ;
 
-orOperator//TODO
-    : 'orOperator'
+orOperator
+    : '|'
     ;
 
-conditionalOrOperator//TODO
-    : 'conditionalOrOperator'
+conditionalOrOperator
+    : 'or'
     ;
 
-xorExpressionReference//TODO
-    : 'xorExpressionReference'
+xorExpressionReference
+    : ownedRelationship = xorExpressionMember
     ;
 
-xorExpressionMember//TODO
-    : 'xorExpressionMember'
+xorExpressionMember
+    : ownedRelatedElement = xorExpression
     ;
 
-xorExpression//TODO
-    : 'xorExpression'
+xorExpression
+    : andExpression (operator = xorOperator operand += andExpression )*
     ;
 
-xorOperator//TODO
-    : 'xorOperator'
+xorOperator
+    : 'xor'
     ;
 
-andExpression//TODO
-    : 'andExpression'
+andExpression
+    : equalityExpression ( andOperator equalityExpression
+      		             | conditionalAndOperator equalityExpressionReference)*
     ;
 
-andOperator//TODO
-    : 'andOperator'
+andOperator
+    : '&'
     ;
 
-conditionalAndOperator//TODO
-    : 'conditionalAndOperator'
+conditionalAndOperator
+    : 'and'
     ;
 
-equalityExpressionReference//TODO
-    : 'equalityExpressionReference'
+equalityExpressionReference
+    : ownedRelationship = equalityExpressionMember
     ;
 
-equalityExpressionMember//TODO
-    : 'equalityExpressionMember'
+equalityExpressionMember
+    : ownedRelatedElement = equalityExpression
     ;
 
-equalityExpression//TODO
-    : 'equalityExpression'
+equalityExpression
+    : classificationExpression (operator = equalityOperator operand += classificationExpression )*
     ;
 
-equalityOperator//TODO
-    : 'equalityOperator'
+equalityOperator
+    : '==' | '!=' | '===' | '!=='
     ;
 
-classificationExpression//TODO
-    : 'classificationExpression'
+classificationExpression
+    : relationalExpression ( classificationTestOperator typeReferenceMember
+      	                   | castOperator typeResultMember )?
+    | selfReferenceExpression classificationTestOperator typeReferenceMember
+    | metadataReference metaClassificationTestOperator typeReferenceMember
+    | selfReferenceExpression castOperator typeResultMember
+    | metadataReference metaCastOperator typeResultMember
     ;
 
-classificationTestOperator//TODO
-    : 'classificationTestOperator'
+classificationTestOperator
+    : 'hastype' | 'istype' | '@'
     ;
 
-metaClassificationTestOperator//TODO
-    : 'metaClassificationTestOperator'
+metaClassificationTestOperator
+    : '@@'
     ;
 
-castOperator//TODO
-    : 'castOperator'
+castOperator
+    : 'as'
     ;
 
-metaCastOperator//TODO
-    : 'metaCastOperator'
+metaCastOperator
+    : 'meta'
     ;
 
-metadataReference//TODO
-    : 'metadataReference'
+metadataReference
+    : referencedElement = qualifiedName
     ;
 
-typeReferenceMember//TODO
-    : 'typeReferenceMember'
+typeReferenceMember
+    : ownedRelatedElement = typeReference
     ;
 
-typeResultMember//TODO
-    : 'typeResultMember'
+typeResultMember
+    : ownedRelatedElement = typeReference
     ;
 
-typeReference//TODO
-    : 'typeReference'
+typeReference
+    : ownedRelationship = referenceTyping
     ;
 
-referenceTyping//TODO
-    : 'referenceTyping'
+referenceTyping
+    : type = qualifiedName
     ;
 
-selfReferenceExpression//TODO
-    : 'selfReferenceExpression'
+selfReferenceExpression
+    : ownedRelationship = selfReferenceMember
     ;
 
-selfReferenceMember//TODO
-    : 'selfReferenceMember'
+selfReferenceMember
+    : ownedRelatedElement = emptyFeature
     ;
 
 emptyFeature//TODO
+//{SysML::Feature}
     : 'emptyFeature'
     ;
 
-relationalExpression//TODO
-    : 'relationalExpression'
+relationalExpression
+    : rangeExpression (operator = relationalOperator operand += rangeExpression)*
     ;
 
-relationalOperator//TODO
-    : 'relationalOperator'
+relationalOperator
+    : '<' | '>' | '<=' | '>='
     ;
 
-rangeExpression//TODO
-    : 'rangeExpression'
+rangeExpression
+    : additiveExpression (operator = '..' operand += additiveExpression)?
     ;
 
-additiveExpression//TODO
-    : 'additiveExpression'
+additiveExpression
+    : multiplicativeExpression (operator = additiveOperator operand += multiplicativeExpression)*
     ;
 
-additiveOperator//TODO
-    : 'additiveOperator'
+additiveOperator
+    : '+' | '-'
     ;
 
-multiplicativeExpression//TODO
-    : 'multiplicativeExpression'
+multiplicativeExpression
+    : exponentiationExpression (operator = multiplicativeOperator operand += exponentiationExpression)*
     ;
 
-multiplicativeOperator//TODO
-    : 'multiplicativeOperator'
+multiplicativeOperator
+    : '*' | '/' | '%'
     ;
 
-exponentiationExpression//TODO
-    : 'exponentiationExpression'
+exponentiationExpression
+    : unaryExpression (operator = exponentiationOperator operand += exponentiationExpression)?
     ;
 
-exponentiationOperator//TODO
-    : 'exponentiationOperator'
+exponentiationOperator
+    : '**' | '^'
     ;
 
-unaryExpression//TODO
-    : 'unaryExpression'
+unaryExpression
+    : operator = unaryOperator operand += extentExpression
+    | extentExpression
     ;
 
-unaryOperator//TODO
-    : 'unaryOperator'
+unaryOperator
+    : '+' | '-' | '~' | 'not'
     ;
 
-extentExpression//TODO
-    : 'extentExpression'
+extentExpression
+    : operator = 'all' ownedRelationship += typeResultMember
+    | primaryExpression
     ;
 
-primaryExpression//TODO
-    : 'primaryExpression'
+primaryExpression
+    : baseExpression ('.' featureChainMember)?
+      	( (operator = '#' '(' sequenceExpression ')'
+      	  | operator = '[' operand += sequenceExpression ']'
+      	  | '->' referenceTyping ( bodyExpression
+      	                         | functionReferenceExpression
+      	                         | argumentList)
+      	  | bodyExpression
+      	  | bodyExpression ) ( '.' featureChainMember )?
+      	)*
     ;
 
-functionReferenceExpression//TODO
-    : 'functionReferenceExpression'
+functionReferenceExpression
+    : ownedRelationship = functionReferenceMember
     ;
 
-functionReferenceMember//TODO
-    : 'functionReferenceMember'
+functionReferenceMember
+    : ownedRelatedElement = functionReference
     ;
 
-functionReference//TODO
-    : 'functionReference'
+functionReference
+    : ownedRelationship = referenceTyping
     ;
 
 //featureChainMember//TODO

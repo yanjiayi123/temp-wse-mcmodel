@@ -43,6 +43,11 @@ describe('手写API测试', () => {
   });
 
   describe('fetchModels', () => {
+    beforeEach(() => {
+      jest.resetModules();
+      jest.clearAllMocks();
+    });
+
     it('成功获取模型数据时应返回正确的响应', async () => {
       const mockData = {
         name: 'root',
@@ -110,22 +115,21 @@ describe('手写API测试', () => {
         statusText: 'OK'
       };
 
-      const mockFormData = new FormData();
-      const mockFile = new File([''], 'test.txt', { type: 'text/plain' });
-      mockFormData.append('files', mockFile);
+      // 使用 jest.spyOn 来模拟 axios
+      const mockGet = jest.fn().mockResolvedValue(mockResponse);
+      const mockCreate = jest.fn(() => ({
+        get: mockGet
+      }));
 
       jest.mock('axios', () => ({
-        create: () => ({
-          get: (url: string, config: any) => {
-            if (config.data instanceof FormData) {
-              return Promise.resolve(mockResponse);
-            }
-            return Promise.resolve(mockResponse);
-          }
-        })
+        create: mockCreate
       }));
 
       const { fetchModels } = require('./api');
+      const mockFormData = new FormData();
+      const mockFile = new File(['test content'], 'test.txt', { type: 'text/plain' });
+      mockFormData.append('files', mockFile);
+
       const result = await fetchModels(mockFormData);
       expect(result).toEqual(mockData);
     });

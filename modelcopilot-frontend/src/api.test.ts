@@ -49,14 +49,13 @@ describe('手写API测试', () => {
         children: [
           {
             name: 'branch-0',
+            type: 'directory',
             children: [
-              { name: '0-0-leaf-42' }
-            ]
-          },
-          {
-            name: 'branch-1',
-            children: [
-              { name: '1-0-leaf-89' }
+              { 
+                name: '0-0-leaf-42',
+                type: 'file',
+                children: []
+              }
             ]
           }
         ]
@@ -95,12 +94,12 @@ describe('手写API测试', () => {
     it('成功上传文件并获取模型数据时应返回正确的响应', async () => {
       const mockData = {
         name: 'root',
+        type: 'directory',
         children: [
           {
-            name: 'branch-0',
-            children: [
-              { name: '0-0-leaf-42' }
-            ]
+            name: 'test.txt',
+            type: 'file',
+            children: []
           }
         ]
       };
@@ -112,7 +111,7 @@ describe('手写API测试', () => {
       };
 
       const mockFormData = new FormData();
-      const mockFile = new File(['test content'], 'test.txt', { type: 'text/plain' });
+      const mockFile = new File([''], 'test.txt', { type: 'text/plain' });
       mockFormData.append('files', mockFile);
 
       jest.mock('axios', () => ({

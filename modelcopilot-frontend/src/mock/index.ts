@@ -1,9 +1,11 @@
 import MockAdapter from 'axios-mock-adapter';
-import { axiosInstance } from '../api';
+import {axiosInstance} from '../api';
 
 interface TreeNode {
   name: string;
+  type: 'file' | 'directory' | 'structure';
   children: TreeNode[];
+  parent?: TreeNode;
 }
 
 interface FileInfo {
@@ -19,6 +21,7 @@ const mock = new MockAdapter(axiosInstance);
 function generateLeafNode(prefix: string): TreeNode {
   return {
     name: `${prefix}-leaf-${Math.floor(Math.random() * 100)}`,
+    type: 'file',
     children: []
   };
 }
@@ -28,6 +31,7 @@ function generateBranchNode(prefix: string): TreeNode {
   const childCount = Math.floor(Math.random() * 3) + 1; // 1-3个子节点
   return {
     name: `branch-${prefix}`,
+    type: 'directory',
     children: Array(childCount).fill(null).map((_, index) => 
       generateLeafNode(`${prefix}-${index}`)
     )
@@ -39,39 +43,95 @@ function generateMockData(): TreeNode {
   const branchCount = Math.floor(Math.random() * 2) + 2; // 2-3个分支
   return {
     name: 'root',
+    type: 'directory',
     children: Array(branchCount).fill(null).map((_, index) => 
       generateBranchNode(`${index}`)
     )
   };
 }
 
+// 清理循环引用
+function removeCircularReferences(node: TreeNode): TreeNode {
+  return {
+    name: node.name,
+    type: node.type,
+    children: node.children?.map(child => removeCircularReferences(child)) || []
+  } as TreeNode;
+}
+
 // 将文件列表转换为树形结构
 function buildFileTree(files: FileInfo[]): TreeNode {
+  // 生成随机结构元素
+  function generateStructureNodes(): TreeNode[] {
+    return [
+      {
+        name: 'packages',
+        type: 'structure',
+        children: [
+          {
+            name: 'Package1',
+            type: 'structure',
+            children: []
+          },
+          {
+            name: 'Package2',
+            type: 'structure',
+            children: []
+          }
+        ]
+      },
+      {
+        name: 'parts',
+        type: 'structure',
+        children: [
+          {
+            name: 'Part1',
+            type: 'structure',
+            children: []
+          },
+          {
+            name: 'Part2',
+            type: 'structure',
+            children: []
+          }
+        ]
+      }
+    ];
+  }
+
   // 如果只有一个文件且没有路径分隔符，直接返回文件节点
   if (files.length === 1 && !files[0].name.includes('/')) {
     return {
       name: files[0].name,
-      children: []
+      type: 'file',
+      children: generateStructureNodes()
     };
   }
 
   // 对于文件夹上传，使用第一个文件的路径来确定根文件夹名
   const firstFilePath = files[0].name.split('/');
   const rootFolderName = firstFilePath[0];
-  const root: TreeNode = { name: rootFolderName, children: [] };
+  const root: TreeNode = { 
+    name: rootFolderName, 
+    type: 'directory',
+    children: [] 
+  };
   
   files.forEach(file => {
     const paths = file.name.split('/');
-    // 跳过根文件夹名称，从第二个路径开始处理
     paths.shift();
     
     let current = root;
-    paths.forEach((name) => {
+    paths.forEach((name, index) => {
       if (!name) return;
       
       let child = current.children.find(c => c.name === name);
       if (!child) {
-        child = { name, children: [] };
+        child = { 
+          name, 
+          type: index === paths.length - 1 ? 'file' : 'directory',
+          children: index === paths.length - 1 ? generateStructureNodes() : []
+        };
         current.children.push(child);
       }
       current = child;
@@ -81,7 +141,7 @@ function buildFileTree(files: FileInfo[]): TreeNode {
   return root;
 }
 
-// 模拟 API 响应
+// 修改 mock API 响应
 mock.onGet('/models').reply((config) => {
   console.log('Mock intercepted /models request');
   
@@ -96,10 +156,13 @@ mock.onGet('/models').reply((config) => {
     });
     console.log('Received files:', files);
     
-    return [200, buildFileTree(files)];
+    const tree = buildFileTree(files);
+    return [200, removeCircularReferences(tree)];
   }
   
-  return [200, generateMockData()];
+  // 如果没有文件上传，返回默认的树结构
+  const defaultTree: TreeNode = generateMockData();
+  return [200, removeCircularReferences(defaultTree)];
 });
 
 export default mock;

@@ -12,6 +12,8 @@
 <script lang="ts">
 import { defineComponent, onMounted, ref } from 'vue';
 import * as monaco from 'monaco-editor';
+import { useFileSystemStore } from '../stores/fileSystem';
+import { useEditorStore } from '../stores/editor';
 
 export default defineComponent({
   name: 'CodeEditor',
@@ -20,11 +22,31 @@ export default defineComponent({
     let editor: monaco.editor.IStandaloneCodeEditor | null = null;
     const placeholder = `// Start typing SysML v2 code here...`;
     let cachedContent = ''; // 用于暂存编辑器内容
+    const fileSystemStore = useFileSystemStore()
+    const editorStore = useEditorStore()
 
     // 格式化代码的方法
     const formatCode = () => {
       editor?.getAction('editor.action.formatDocument')?.run();
     };
+
+    // 监听编辑器内容变化
+    const handleContentChange = () => {
+      if (editor) {
+        const content = editor.getValue()
+        const path = editorStore.currentPath
+        if (path) {
+          fileSystemStore.updateFile(path, content)
+        }
+      }
+    }
+
+    // 暴露设置内容的方法
+    const setContent = (content: string = '') => {
+      if (editor) {
+        editor.setValue(content)
+      }
+    }
 
     onMounted(() => {
       if (editorContainer.value) {
@@ -254,6 +276,7 @@ export default defineComponent({
     return {
       editorContainer,
       formatCode,
+      setContent
     };
   },
 });

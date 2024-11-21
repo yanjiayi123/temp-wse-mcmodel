@@ -28,7 +28,13 @@
       <!-- 节点内容区域，支持高亮显示和点击事件 -->
       <div 
         class="node-content" 
-        :class="{ 'highlighted': currentNode.name === highlightedNodeName }"
+        :class="{ 
+          'node': true, 
+          'highlighted': isHighlighted(currentNode),
+          'file': currentNode.type === 'file',
+          'directory': currentNode.type === 'directory',
+          'structure': currentNode.type === 'structure'
+        }"
         @click.stop="handleNodeClick(currentNode)"
       >
         <!-- 如果有子节点，显示展开/折叠图标 -->
@@ -57,12 +63,17 @@
 <script setup lang="ts">
 import { onMounted, ref, computed, provide, inject } from 'vue'
 import { fetchModels } from '../api'
+import { useEditorStore } from '../stores/editor'
+import { useFileSystemStore } from '../stores/fileSystem'
 
 // 定义树节点接口
 interface TreeNode {
   name: string;          // 节点名称
   children?: TreeNode[]; // 子节点数组
   parent?: TreeNode;     // 父节点引用
+  type: 'file' | 'directory' | 'structure'; // 节点类型
+  content?: string;      // 文件内容
+  filePath?: string;     // 文件路径
   [key: string]: any;    // 其他可能的属性
 }
 
@@ -76,12 +87,20 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   initialNode: () => ({
     name: 'root',
+    type: 'directory',
     children: [
-      { name: 'child1', children: [
-        { name: 'grandchild1' },
-        { name: 'grandchild2' }
-      ]},
-      { name: 'child2' }
+      { 
+        name: 'child1',
+        type: 'directory',
+        children: [
+          { name: 'grandchild1', type: 'file' },
+          { name: 'grandchild2', type: 'file' }
+        ]
+      },
+      { 
+        name: 'child2',
+        type: 'file'
+      }
     ]
   }),
   isRoot: true
@@ -108,21 +127,16 @@ const isExpanded = ref(true)
 // 当前节点数据
 const currentNode = ref<TreeNode>(props.initialNode)
 
-//处理树形数据，添加父节点引用
-const processTreeData = (data: any, parent: TreeNode | undefined = undefined): TreeNode => {
-  if (!data) return { name: 'root' }
-  
-  const processedData: TreeNode = {
-    name: data.name || 'unnamed',
-    children: [],
-    parent: parent
-  }
-  
-  if (Array.isArray(data.children)) {
-    processedData.children = data.children.map((child: any) => processTreeData(child, processedData))
-  }
-  
-  return processedData
+// 重建父节点引用
+const rebuildParentReferences = (node: TreeNode, parent?: TreeNode) => {
+  node.parent = parent;
+  (node.children || []).forEach(child => rebuildParentReferences(child, node));
+}
+
+// 在处理返回数据时重建父节点引用
+const processTreeData = (data: TreeNode) => {
+  rebuildParentReferences(data);
+  return data;
 }
 
 // 切换展开/折叠状态
@@ -130,10 +144,72 @@ const toggleExpand = () => {
   isExpanded.value = !isExpanded.value
 }
 
+// 添加获取节点完整路径的函数
+const getNodePath = (node: TreeNode): string => {
+  const paths: string[] = [node.name]
+  let current = node
+  while (current.parent) {
+    paths.unshift(current.parent.name)
+    current = current.parent
+  }
+  return paths.join('/')
+}
+
 // 处理节点点击事件
 const handleNodeClick = (node: TreeNode) => {
+  console.log('节点被点击:', node)
   highlightedNodeName.value = node.name
   selectedNode.value = node
+  
+  // 获取要打开的文件节点
+  let fileNode = node
+  if (node.type === 'structure') {
+    // 结构元素上溯文件
+    console.log('正在向上查找文件节点...')
+    while (fileNode.parent && fileNode.type !== 'file') {
+      fileNode = fileNode.parent
+    }
+  } else if (node.type === 'directory') {
+    // 目录文件打开其下第一个文件
+    console.log('正在查找目录下的第一个文件节点...')
+    const firstFile = findFirstFile(node)
+    if (firstFile) {
+      fileNode = firstFile
+    } else {
+      console.log('目录下没有文件节点')
+      return
+    }
+  }
+  
+  if (fileNode.type === 'file') {
+    const filePath = getNodePath(fileNode)
+    console.log('找到的文件路径:', filePath)
+    
+    const fileSystemStore = useFileSystemStore()
+    const fileData = fileSystemStore.getFile(filePath)
+    
+    if (fileData) {
+      console.log('找到文件内容:', fileData)
+      editorStore.setContent(fileData.content)
+      editorStore.setPath(filePath)
+    } else {
+      console.log('未找到文件内容:', filePath)
+    }
+  }
+}
+
+// 查找目录下的第一个文件
+const findFirstFile = (node: TreeNode): TreeNode | null => {
+  if (node.type === 'file') return node
+  
+  if (node.children) {
+    for (const child of node.children) {
+      const file = findFirstFile(child)
+      if (file) return file
+    }
+  }
+  
+  return null
 }
 
 // 计算当前选中节点的完整路径
@@ -224,11 +300,25 @@ const handleFileUpload = async (event: Event) => {
 
   try {
     const formData = new FormData()
-    Array.from(input.files).forEach(file => {
-      // 保持完整的文件路径结构
+    const fileSystemStore = useFileSystemStore()
+    
+    // 清理旧文件
+    fileSystemStore.clearFiles()
+    
+    // 读取并保存新文件
+    for (const file of Array.from(input.files)) {
+      const reader = new FileReader()
+      reader.onload = () => {
+        const content = reader.result as string
+        const filePath = file.webkitRelativePath || file.name
+        fileSystemStore.saveFile(filePath, content)
+      }
+      reader.readAsText(file)
+      
+      // 添加到 formData，但只包含路径信息
       const relativePath = file.webkitRelativePath || file.name
-      formData.append('files', file, relativePath)
-    })
+      formData.append('files', new File([], relativePath, { type: file.type }))
+    }
 
     const modelData = await fetchModels(formData)
     if (modelData) {
@@ -239,6 +329,14 @@ const handleFileUpload = async (event: Event) => {
   } finally {
     if (input) input.value = ''
   }
+}
+
+const editorStore = useEditorStore()
+
+// 修改模板部分的高亮判断
+const isHighlighted = (node: TreeNode) => {
+  if (!selectedNode.value) return false;
+  return getNodePath(node) === getNodePath(selectedNode.value);
 }
 </script>
 

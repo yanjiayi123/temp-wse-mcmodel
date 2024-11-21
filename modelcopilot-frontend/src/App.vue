@@ -2,6 +2,20 @@
 import TreeView from './components/TreeView.vue'
 import CodeEditor from './components/CodeEditor.vue'
 import GraphDisplay from './components/GraphDisplay.vue'
+import { ref, watch } from 'vue'
+import { useEditorStore } from './stores/editor'
+
+const codeEditor = ref<InstanceType<typeof CodeEditor> | null>(null)
+const editorStore = useEditorStore()
+
+// 监听 store 中的 content 变化
+watch(() => editorStore.currentContent, (newContent) => {
+  console.log('检测到content变化:', newContent)
+  if (codeEditor.value) {
+    codeEditor.value.setContent(newContent)
+    console.log('已更新编辑器内容')
+  }
+})
 </script>
 
 <template>
@@ -10,7 +24,7 @@ import GraphDisplay from './components/GraphDisplay.vue'
       <TreeView />
     </div>
     <div class="code-editor">
-      <CodeEditor />
+      <CodeEditor ref="codeEditor" />
     </div>
     <div class="graph-display">
       <GraphDisplay />

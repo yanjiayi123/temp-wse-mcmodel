@@ -47,8 +47,20 @@ export const fetchImg = async () => {
 export const fetchModels = async (formData?: FormData) => {
   try {
     console.log('fetchModels', formData);
+    // 如果是文件上传，创建一个新的 FormData 只包含文件名
+    let requestData;
+    if (formData) {
+      requestData = new FormData();
+      for (const [key, file] of formData.entries()) {
+        if (file instanceof File) {
+          // 只传递文件名，不传递内容
+          requestData.append(key, new File([], file.name, { type: file.type }));
+        }
+      }
+    }
+    
     const response = await axiosInstance.get('/models', {
-      data: formData
+      data: requestData
     });
     return response.data;
   } catch (error) {

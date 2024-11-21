@@ -1,7 +1,12 @@
 <!--npm install monaco-editor-->
 <!--npm install monaco-editor-webpack-plugin &#45;&#45;save-dev-->
 <template>
-  <div ref="editorContainer" class="editor-container"></div>
+  <div class="editor-wrapper">
+    <div class="editor-toolbar">
+      <button class="format-btn" @click="formatCode">格式修正</button>
+    </div>
+    <div ref="editorContainer" class="editor-container"></div>
+  </div>
 </template>
 
 <script lang="ts">
@@ -14,6 +19,12 @@ export default defineComponent({
     const editorContainer = ref<HTMLElement | null>(null);
     let editor: monaco.editor.IStandaloneCodeEditor | null = null;
     const placeholder = `// Start typing SysML v2 code here...`;
+    let cachedContent = ''; // 用于暂存编辑器内容
+
+    // 格式化代码的方法
+    const formatCode = () => {
+      editor?.getAction('editor.action.formatDocument')?.run();
+    };
 
     onMounted(() => {
       if (editorContainer.value) {
@@ -22,12 +33,21 @@ export default defineComponent({
           language: 'sysml',
           theme: 'vs-dark',
           automaticLayout: true,
+          formatOnPaste: true, // 粘贴时自动格式化
+          formatOnType: true,  // 输入时自动格式化
         });
 
         // 将光标移到第一行的起始位置
         editor.setPosition({ lineNumber: 1, column: 1 });
 
         let isPlaceholderRemoved = false;
+
+        // 监听编辑器内容变化，保存到缓存
+        editor.onDidChangeModelContent(() => {
+          if (editor) {
+            cachedContent = editor.getValue();
+          }
+        });
 
         // 监听编辑器获得焦点时的事件
         editor.onDidFocusEditorText(() => {
@@ -37,7 +57,7 @@ export default defineComponent({
 
             if (currentValue === placeholder) {
               // 清除占位符
-              model?.setValue('');
+              model?.setValue(cachedContent || '');
               editor?.setPosition({ lineNumber: 1, column: 1 });
               isPlaceholderRemoved = true;
             }
@@ -180,21 +200,96 @@ export default defineComponent({
             decreaseIndentPattern: /([}\])])/,
           },
         });
+
+        // 添加 SysML 格式化提供程序
+        monaco.languages.registerDocumentFormattingEditProvider('sysml', {
+          provideDocumentFormattingEdits(model) {
+            const text = model.getValue();
+            const lines = text.split(/\r?\n/);
+            const formatted = [];
+            let indentLevel = 0;
+            
+            for (let line of lines) {
+              // 移除行首尾空白
+              let trimmedLine = line.trim();
+              
+              // 处理行内多余空格
+              trimmedLine = trimmedLine
+                // 处理所有括号和分号周围的空格
+                .replace(/\s+([{}()\[\];])/g, '$1')  // 移除符号前的空格
+                .replace(/([{}()\[\]])\s+/g, '$1')   // 移除符号后的空格
+                // 处理多个连续空格变成单个空格
+                .replace(/\s+/g, ' ')
+                .trim();
+              
+              // 处理缩进减少
+              if (trimmedLine.match(/^[}\])]/) && indentLevel > 0) {
+                indentLevel--;
+              }
+              
+              // 添加缩进后的行
+              if (trimmedLine.length > 0) {
+                formatted.push('    '.repeat(indentLevel) + trimmedLine);
+              } else {
+                formatted.push('');
+              }
+              
+              // 处理缩进增加
+              if (trimmedLine.match(/[{\[(]$/)) {
+                indentLevel++;
+              }
+            }
+            
+            const formattedText = formatted.join('\n');
+            
+            return [{
+              range: model.getFullModelRange(),
+              text: formattedText
+            }];
+          }
+        });
       }
     });
 
     return {
       editorContainer,
+      formatCode,
     };
   },
 });
 </script>
 
 <style scoped>
-.editor-container {
+.editor-wrapper {
   width: 100%;
   height: 100%;
-  border: 1px solid #ddd;
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-toolbar {
+  padding: 8px;
+  background-color: #1e1e1e;
+  border-bottom: 1px solid #333;
+}
+
+.format-btn {
+  padding: 4px 12px;
+  background-color: #4a4a4a;
+  color: #ffffff;
+  border: none;
   border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.format-btn:hover {
+  background-color: #5a5a5a;
+}
+
+.editor-container {
+  flex: 1;
+  border: 1px solid #ddd;
+  border-radius: 0 0 4px 4px;
 }
 </style>

@@ -133,9 +133,9 @@ onMounted(async () => {
   if (props.isRoot && (!props.initialNode || props.initialNode.name === 'root')) {
     try {
       // generated-api 自动生成接口
-      const modelData = await apiService.getModels();
+      // const modelData = await apiService.getModels();
       // 手写接口
-      // const modelData = await fetchModels()
+      const modelData = await fetchModels()
 
       if (modelData) {
         currentNode.value = processTreeData(modelData)

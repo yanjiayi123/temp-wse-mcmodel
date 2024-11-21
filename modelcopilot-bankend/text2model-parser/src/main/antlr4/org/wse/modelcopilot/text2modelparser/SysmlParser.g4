@@ -1658,7 +1658,7 @@ emptyParameterMember
 
 emptyUsage//TODO
 //{SysML::ReferenceUsage}
-    : 'emptyUsage'
+    : 'emptyUsage'?
     ;
 
 //---------Action Successions-------------
@@ -1722,7 +1722,7 @@ stateBodyPart//TODO
 
 stateBodyItem
 // ownedRelationship +=
-    : Import
+    : importRule
     | aliasMember
     | definitionMember
     | variantUsageMember
@@ -1778,7 +1778,7 @@ entryTransitionMember
 
 stateActionUsage
     : emptyActionUsage SEMI
-    | performActionUsage actionBody
+    | performedActionUsage actionBody
     ;
 
 emptyActionUsage//TODO

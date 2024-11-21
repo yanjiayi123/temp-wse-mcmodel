@@ -57,6 +57,9 @@ jobs:
       # 运行测试
       - name: Run Tests
         run: npm test
+        env:
+          NODE_ENV: test
+          CI: true
         working-directory: ./modelcopilot-frontend
       # 覆盖率报告
       - name: Generate coverage report

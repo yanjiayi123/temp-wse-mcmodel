@@ -1028,105 +1028,137 @@ emptySourceEnd
 
 //---------Flow Connection Definitions-------------
 
-flowConnectionKeyword//TODO
-    : 'flowConnectionKeyword'
+flowConnectionKeyword
+    : FLOW
     ;
 
-flowConnectionDefKeyword//TODO
-    : 'flowConnectionDefKeyword'
+flowConnectionDefKeyword
+    : FLOW DEF
     ;
 
-flowConnectionDefinition//TODO
-    : 'flowConnectionDefinition'
+flowConnectionDefinition
+    : occurrenceDefinitionPrefix flowConnectionDefKeyword definition
     ;
 
 //---------Messages-------------
 
-messageKeyword//TODO
-    : 'messageKeyword'
+messageKeyword
+    : MESSAGE
     ;
 
-message//TODO
-    : 'message'
+message
+    : occurrenceDefinitionPrefix MESSAGE messageDeclaration definitionBody
     ;
 
-messageDeclaration//TODO
-    : 'messageDeclaration'
+messageDeclaration
+// ownedRelationship+=
+    : usageDeclaration? valuePart?
+      ( OF itemFeatureMember )?
+      ( FROM messageEventMember
+        TO messageEventMember )?
+    | messageEventMember TO
+      messageEventMember
     ;
 
-messageEventMember//TODO
-    : 'messageEventMember'
+messageEventMember
+//ownedRelatedElement+=
+    : messageEvent
     ;
 
-messageEvent//TODO
-    : 'messageEvent'
+messageEvent
+//ownedRelationship+=
+    : ownedReferenceSubsetting
     ;
 
 //---------Flow Connection Usages-------------
 
 
-flowConnectionUsage//TODO
-    : 'flowConnectionUsage'
+flowConnectionUsage
+    : occurrenceUsagePrefix flowConnectionKeyword
+      flowConnectionDeclaration definitionBody
     ;
 
-successionFlowConnectionKeyword//TODO
-    : 'successionFlowConnectionKeyword'
+successionFlowConnectionKeyword
+    : successionKeyword flowConnectionKeyword
     ;
 
-successionFlowConnectionUsage//TODO
-    : 'successionFlowConnectionUsage'
+successionFlowConnectionUsage
+    : occurrenceUsagePrefix successionFlowConnectionKeyword
+      flowConnectionDeclaration definitionBody
     ;
 
-flowConnectionDeclaration//TODO
-    : 'flowConnectionDeclaration'
+flowConnectionDeclaration
+// ownedRelationship+=
+    : usageDeclaration? valuePart?
+      ( OF itemFeatureMember )?
+      ( FROM flowEndMember
+        TO flowEndMember )?
+    | flowEndMember TO
+      flowEndMember
     ;
 
 
 //---------Flow Members-------------
 
-
-itemFeatureMember//TODO
-    : 'itemFeatureMember'
+// not in spec
+itemFeatureMember
+//ownedRelatedElement+=
+    : itemFeature
     ;
 
-itemFeature//TODO
-    : 'itemFeature'
+// not in spec
+itemFeature
+    : payloadFeature
     ;
 
+// different in spec and xtxt
 payloadFeature//TODO
-    : 'payloadFeature'
+// ownedRelationship+=
+    : identification? payloadFeatureSpecializationPart valuePart?
+    | identification? valuePart
+    | ownedFeatureTyping ownedMultiplicity?
+    | ownedMultiplicity ownedFeatureTyping
     ;
 
 payloadFeatureSpecializationPart//TODO
     : 'payloadFeatureSpecializationPart'
     ;
 
-flowEndMember//TODO
-    : 'flowEndMember'
+flowEndMember
+// ownedRelatedElement+=
+    : flowEnd
     ;
 
-flowEnd//TODO
-    : 'flowEnd'
+flowEnd
+// ownedRelationship+=
+    : flowEndSubsetting? flowFeatureMember
     ;
 
+// different in spec and xtext
 flowEndSubsetting//TODO
-    : 'flowEndSubsetting'
+// referencedFeature=, ownedRelatedElement+=
+    : qualifiedName DOT
+    | featureChainPrefix
     ;
 
-featureChainPrefix//TODO
-    : 'featureChainPrefix'
+featureChainPrefix
+// ownedRelationship+=
+    : ( ownedFeatureChaining DOT )+ ownedFeatureChaining DOT
     ;
 
-flowFeatureMember//TODO
-    : 'flowFeatureMember'
+flowFeatureMember
+// ownedRelatedElement+=
+    : flowFeature
     ;
 
-flowFeature//TODO
-    : 'flowFeature'
+flowFeature
+// ownedRelationship+=
+    : flowRedefinition
     ;
 
-flowRedefinition//TODO
-    : 'flowRedefinition'
+flowRedefinition
+// redefinedFeature=
+    : qualifiedName
     ;
 
 //---------INTERFACES-------------

@@ -111,7 +111,9 @@ USE: 'use';
 INCLUDE: 'include';
 DEPENDENCY: 'dependency';
 FROM: 'from';
-
+FLOW: 'flow';
+MESSAGE: 'message';
+OF: 'of';
 
 // Names
 UNRESTRICTED_NAME // 匹配单引号中任意字符

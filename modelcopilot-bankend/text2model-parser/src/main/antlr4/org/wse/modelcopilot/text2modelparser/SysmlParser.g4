@@ -569,13 +569,18 @@ variantReference
 //---------Body Elements-----------
 
 //------------Body Elements-----------
-nonOccurrenceUsageElement//TODO
-    : enumerationUsage
+nonOccurrenceUsageElement
+    : defaultReferenceUsage
+    | referenceUsage
+    | attributeUsage
+    | enumerationUsage
     | bindingConnectorAsUsage
+    | successionAsUsage
+    | extendedUsage
     ;
 
-occurrenceUsageElement//TODO
-    : structureUsageElement
+occurrenceUsageElement
+    : structureUsageElement | behaviorUsageElement
     ;
 
 structureUsageElement
@@ -796,7 +801,7 @@ emptyTargetEndMember
     ;
 
 emptyTargetEnd//TODO
-    : 'emptyTargetEnd'
+    : 'emptyTargetEnd'?
     ;
 
 //---------ITEMS------------
@@ -1213,7 +1218,7 @@ actionBody
 
 actionBodyItem
 //ownedRelationship+=
-    : Import
+    : importRule
     | aliasMember
     | definitionMember
     | variantUsageMember
@@ -1575,7 +1580,7 @@ emptyParameterMember
 
 emptyUsage//TODO
 //{SysML::ReferenceUsage}
-    : 'emptyUsage'
+    : 'emptyUsage'?
     ;
 
 //---------Action Successions-------------
@@ -1639,7 +1644,7 @@ stateBodyPart//TODO
 
 stateBodyItem
 // ownedRelationship +=
-    : Import
+    : importRule
     | aliasMember
     | definitionMember
     | variantUsageMember
@@ -1695,7 +1700,7 @@ entryTransitionMember
 
 stateActionUsage
     : emptyActionUsage SEMI
-    | performActionUsage actionBody
+    | performedActionUsage actionBody
     ;
 
 emptyActionUsage//TODO

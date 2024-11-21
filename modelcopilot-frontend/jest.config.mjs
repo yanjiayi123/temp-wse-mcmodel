@@ -1,6 +1,6 @@
 module.exports = {
     testEnvironment: 'jsdom',
-    setupFiles: ['<rootDir>/jest.setup.js'],
+    setupFiles: ['<rootDir>/jest.setup.mjs'],
     transform: {
       '^.+\\.(ts|tsx)$': 'ts-jest'
     },

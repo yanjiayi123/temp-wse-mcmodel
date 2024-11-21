@@ -44,9 +44,12 @@ export const fetchImg = async () => {
 };
 
 // 获取树图数据
-export const fetchModels = async () => {
+export const fetchModels = async (formData?: FormData) => {
   try {
-    const response = await axiosInstance.get('/models');
+    console.log('fetchModels', formData);
+    const response = await axiosInstance.get('/models', {
+      data: formData
+    });
     return response.data;
   } catch (error) {
     console.error('Error fetching models:', error);

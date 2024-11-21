@@ -91,5 +91,44 @@ describe('手写API测试', () => {
       const { fetchModels } = require('./api');
       await expect(fetchModels()).rejects.toThrow(mockError);
     });
+
+    it('成功上传文件并获取模型数据时应返回正确的响应', async () => {
+      const mockData = {
+        name: 'root',
+        children: [
+          {
+            name: 'branch-0',
+            children: [
+              { name: '0-0-leaf-42' }
+            ]
+          }
+        ]
+      };
+
+      const mockResponse = {
+        data: mockData,
+        status: 200,
+        statusText: 'OK'
+      };
+
+      const mockFormData = new FormData();
+      const mockFile = new File(['test content'], 'test.txt', { type: 'text/plain' });
+      mockFormData.append('files', mockFile);
+
+      jest.mock('axios', () => ({
+        create: () => ({
+          get: (url: string, config: any) => {
+            if (config.data instanceof FormData) {
+              return Promise.resolve(mockResponse);
+            }
+            return Promise.resolve(mockResponse);
+          }
+        })
+      }));
+
+      const { fetchModels } = require('./api');
+      const result = await fetchModels(mockFormData);
+      expect(result).toEqual(mockData);
+    });
   });
 }); 

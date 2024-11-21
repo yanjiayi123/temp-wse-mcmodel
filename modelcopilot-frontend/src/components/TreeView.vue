@@ -1,8 +1,28 @@
 <template>
   <div>
-    <!-- 根节点时显示当前路径 -->
-    <div v-if="isRoot" class="current-path">
-      当前路径: {{ currentPath }}
+    <div class="tree-header">
+      <!-- 根节点时显示当前路径 -->
+      <div v-if="isRoot" class="current-path">
+        当前路径: {{ currentPath }}
+      </div>
+      <div v-if="isRoot" class="upload-container">
+        <input
+          type="file"
+          ref="fileInput"
+          @change="handleFileUpload"
+          style="display: none"
+          multiple
+          webkitdirectory
+          directory
+        />
+        <input
+          type="file"
+          ref="singleFileInput"
+          @change="handleFileUpload"
+          style="display: none"
+        />
+        <button class="upload-btn" @click="triggerFileUpload">上传文件/文件夹</button>
+      </div>
     </div>
     <div class="tree-node">
       <!-- 节点内容区域，支持高亮显示和点击事件 -->
@@ -36,8 +56,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref, computed, provide, inject } from 'vue'
-import { fetchFiles, fetchModels } from '../api'
-import {apiService} from "../services/api.service.ts";
+import { fetchModels } from '../api'
 
 // 定义树节点接口
 interface TreeNode {
@@ -132,9 +151,6 @@ const currentPath = computed(() => {
 onMounted(async () => {
   if (props.isRoot && (!props.initialNode || props.initialNode.name === 'root')) {
     try {
-      // generated-api 自动生成接口
-      // const modelData = await apiService.getModels();
-      // 手写接口
       const modelData = await fetchModels()
 
       if (modelData) {
@@ -145,6 +161,85 @@ onMounted(async () => {
     }
   }
 })
+
+// 添加文件上传相关的逻辑
+const fileInput = ref<HTMLInputElement | null>(null)
+const singleFileInput = ref<HTMLInputElement | null>(null)
+
+const triggerFileUpload = () => {
+  // 创建一个临时按钮组
+  const wrapper = document.createElement('div')
+  wrapper.style.position = 'fixed'
+  wrapper.style.top = '50%'
+  wrapper.style.left = '50%'
+  wrapper.style.transform = 'translate(-50%, -50%)'
+  wrapper.style.backgroundColor = 'white'
+  wrapper.style.padding = '20px'
+  wrapper.style.borderRadius = '8px'
+  wrapper.style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)'
+  wrapper.style.zIndex = '1000'
+
+  const folderBtn = document.createElement('button')
+  folderBtn.textContent = '选择文件夹'
+  folderBtn.onclick = () => {
+    if (document.body.contains(wrapper)) {
+      document.body.removeChild(wrapper)
+    }
+    fileInput.value?.click()
+  }
+  folderBtn.style.marginRight = '10px'
+  folderBtn.className = 'upload-btn'
+
+  const fileBtn = document.createElement('button')
+  fileBtn.textContent = '选择文件'
+  fileBtn.onclick = () => {
+    if (document.body.contains(wrapper)) {
+      document.body.removeChild(wrapper)
+    }
+    singleFileInput.value?.click()
+  }
+  fileBtn.className = 'upload-btn'
+
+  wrapper.appendChild(folderBtn)
+  wrapper.appendChild(fileBtn)
+  document.body.appendChild(wrapper)
+
+  // 点击外部关闭
+  const handleClickOutside = (e: MouseEvent) => {
+    if (!wrapper.contains(e.target as Node) && document.body.contains(wrapper)) {
+      document.body.removeChild(wrapper)
+      document.removeEventListener('click', handleClickOutside)
+    }
+  }
+
+  // 使用 requestAnimationFrame 确保 DOM 更新后再添加事件监听
+  requestAnimationFrame(() => {
+    document.addEventListener('click', handleClickOutside)
+  })
+}
+
+const handleFileUpload = async (event: Event) => {
+  const input = event.target as HTMLInputElement
+  if (!input.files?.length) return
+
+  try {
+    const formData = new FormData()
+    Array.from(input.files).forEach(file => {
+      // 保持完整的文件路径结构
+      const relativePath = file.webkitRelativePath || file.name
+      formData.append('files', file, relativePath)
+    })
+
+    const modelData = await fetchModels(formData)
+    if (modelData) {
+      currentNode.value = processTreeData(modelData)
+    }
+  } catch (error) {
+    console.error('文件上传失败:', error)
+  } finally {
+    if (input) input.value = ''
+  }
+}
 </script>
 
 <style scoped>
@@ -176,5 +271,30 @@ onMounted(async () => {
 .current-path {
   font-weight: bold;
   margin-bottom: 10px;
+}
+
+.tree-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.upload-container {
+  margin-left: auto;
+}
+
+.upload-btn {
+  background-color: #4CAF50;
+  color: white;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.upload-btn:hover {
+  background-color: #45a049;
 }
 </style>

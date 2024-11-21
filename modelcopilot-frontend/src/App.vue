@@ -2,11 +2,13 @@
 import TreeView from './components/TreeView.vue'
 import CodeEditor from './components/CodeEditor.vue'
 import GraphDisplay from './components/GraphDisplay.vue'
-import { ref, watch } from 'vue'
+import { ref, watch, onMounted } from 'vue'
 import { useEditorStore } from './stores/editor'
+import { useFileSystemStore } from './stores/fileSystem'
 
 const codeEditor = ref<InstanceType<typeof CodeEditor> | null>(null)
 const editorStore = useEditorStore()
+const fileSystemStore = useFileSystemStore()
 
 // 监听 store 中的 content 变化
 watch(() => editorStore.currentContent, (newContent) => {
@@ -15,6 +17,13 @@ watch(() => editorStore.currentContent, (newContent) => {
     codeEditor.value.setContent(newContent)
     console.log('已更新编辑器内容')
   }
+})
+
+// 在组件挂载时清理状态
+onMounted(() => {
+  fileSystemStore.clearFiles()
+  editorStore.setContent('')
+  editorStore.setPath('')
 })
 </script>
 

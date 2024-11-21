@@ -6,6 +6,7 @@ interface FileContent {
   content: string
   path: string
   lastModified: number
+  handle?: FileSystemFileHandle
 }
 
 export const useFileSystemStore = defineStore('fileSystem', () => {
@@ -26,13 +27,42 @@ export const useFileSystemStore = defineStore('fileSystem', () => {
     return fileContents.value.get(path)
   }
   
-  // 更新文件内容
-  const updateFile = (path: string, content: string) => {
-    const file = fileContents.value.get(path)
-    if (file) {
+  // 更新文件内容并写入本地
+  const updateFile = async (path: string, content: string) => {
+    try {
+      const file = fileContents.value.get(path)
+      if (!file) {
+        throw new Error(`文件不存在: ${path}`)
+      }
+
+      // 更新内存中的内容
       file.content = content
       file.lastModified = Date.now()
-      console.log('文件已更新:', path)
+
+      // 如果有文件句柄,则写入本地文件
+      if (file.handle && 'createWritable' in file.handle) {
+        try {
+          // 请求写入权限
+          const permissionState = await file.handle.queryPermission({ mode: 'readwrite' })
+          if (permissionState === 'denied') {
+            const newPermissionState = await file.handle.requestPermission({ mode: 'readwrite' })
+            if (newPermissionState === 'denied') {
+              throw new Error('没有文件写入权限')
+            }
+          }
+
+          const writable = await file.handle.createWritable()
+          await writable.write(content)
+          await writable.close()
+          console.log('文件已保存到本地:', path)
+        } catch (error) {
+          console.error('写入文件失败:', error)
+          throw new Error(`写入文件失败: ${error.message}`)
+        }
+      }
+    } catch (error) {
+      console.error('更新文件失败:', error)
+      throw error
     }
   }
 
@@ -42,12 +72,21 @@ export const useFileSystemStore = defineStore('fileSystem', () => {
     console.log('文件存储已清理')
   }
 
+  // 保存文件句柄
+  const saveFileHandle = (path: string, handle: FileSystemFileHandle) => {
+    const file = fileContents.value.get(path)
+    if (file) {
+      file.handle = handle
+    }
+  }
+
   // 返回所有方法
   return {
     fileContents,
     saveFile,
     getFile,
     updateFile,
-    clearFiles
+    clearFiles,
+    saveFileHandle
   }
 }) 

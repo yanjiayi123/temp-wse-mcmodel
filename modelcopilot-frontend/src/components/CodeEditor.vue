@@ -10,7 +10,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, onMounted, ref } from 'vue';
+import { defineComponent, onMounted, ref, watch, onUnmounted } from 'vue';
 import * as monaco from 'monaco-editor';
 import { useFileSystemStore } from '../stores/fileSystem';
 import { useEditorStore } from '../stores/editor';
@@ -36,7 +36,11 @@ export default defineComponent({
         const content = editor.getValue()
         const path = editorStore.currentPath
         if (path) {
-          fileSystemStore.updateFile(path, content)
+          try {
+            fileSystemStore.updateFile(path, content)
+          } catch (error) {
+            console.error('保存文件失败:', error)
+          }
         }
       }
     }
@@ -47,6 +51,22 @@ export default defineComponent({
         editor.setValue(content)
       }
     }
+
+    // 监听路径变化
+    watch(() => editorStore.currentPath, (newPath) => {
+      if (!newPath) {
+        // 如果没有选中文件，清空编辑器
+        setContent('')
+      } else {
+        // 从 fileSystem 获取新路径的文件内容
+        const fileData = fileSystemStore.getFile(newPath)
+        if (fileData) {
+          setContent(fileData.content)
+        } else {
+          setContent('')
+        }
+      }
+    })
 
     onMounted(() => {
       if (editorContainer.value) {
@@ -270,8 +290,29 @@ export default defineComponent({
             }];
           }
         });
+
+        // 监听内容变化
+        editor.onDidChangeModelContent(() => {
+          handleContentChange()
+        })
+
+        // 从 store 加载初始内容
+        const path = editorStore.currentPath
+        if (path) {
+          const file = fileSystemStore.getFile(path)
+          if (file) {
+            setContent(file.content)
+          }
+        }
       }
     });
+
+    // 在组件卸载时清理
+    onUnmounted(() => {
+      if (editor) {
+        editor.dispose()
+      }
+    })
 
     return {
       editorContainer,

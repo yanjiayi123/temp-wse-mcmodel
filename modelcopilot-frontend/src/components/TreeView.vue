@@ -299,36 +299,94 @@ const handleFileUpload = async (event: Event) => {
   if (!input.files?.length) return
 
   try {
-    const formData = new FormData()
-    const fileSystemStore = useFileSystemStore()
-    
-    // 清理旧文件
-    fileSystemStore.clearFiles()
-    
-    // 读取并保存新文件
-    for (const file of Array.from(input.files)) {
-      const reader = new FileReader()
-      reader.onload = () => {
-        const content = reader.result as string
-        const filePath = file.webkitRelativePath || file.name
-        fileSystemStore.saveFile(filePath, content)
-      }
-      reader.readAsText(file)
-      
-      // 添加到 formData，但只包含路径信息
-      const relativePath = file.webkitRelativePath || file.name
-      formData.append('files', new File([], relativePath, { type: file.type }))
+    // 检查 File System Access API 支持
+    if (!('showDirectoryPicker' in window)) {
+      throw new Error('您的浏览器不支持文件系统访问 API，请使用最新版本的 Chrome 或 Edge 浏览器')
     }
 
-    const modelData = await fetchModels(formData)
-    if (modelData) {
-      currentNode.value = processTreeData(modelData)
+    const formData = new FormData()
+    const fileSystemStore = useFileSystemStore()
+    const editorStore = useEditorStore()
+    
+    // 清理所有状态
+    fileSystemStore.clearFiles()
+    editorStore.setContent('')
+    editorStore.setPath('')
+    
+    try {
+      // 获取目录句柄
+      const dirHandle = await window.showDirectoryPicker()
+      
+      // 读取并保存新文件
+      for (const file of Array.from(input.files)) {
+        const reader = new FileReader()
+        reader.onload = async () => {
+          const content = reader.result as string
+          const filePath = file.webkitRelativePath || file.name
+          
+          // 保存文件内容到 store
+          fileSystemStore.saveFile(filePath, content)
+          
+          try {
+            // 获取或创建文件句柄，使用完整路径
+            const fileHandle = await getFileHandle(dirHandle, filePath, true)
+            fileSystemStore.saveFileHandle(filePath, fileHandle)
+          } catch (error) {
+            console.error('创建文件句柄失败:', error)
+          }
+        }
+        reader.readAsText(file)
+        
+        // 添加到 formData
+        const relativePath = file.webkitRelativePath || file.name
+        formData.append('files', new File([], relativePath, { type: file.type }))
+      }
+
+      const modelData = await fetchModels(formData)
+      if (modelData) {
+        currentNode.value = processTreeData(modelData)
+      }
+    } catch (error: unknown) {
+      if (error instanceof Error && error.name === 'AbortError') {
+        console.log('用户取消了目录选择')
+        return
+      }
+      throw error
     }
-  } catch (error) {
-    console.error('文件上传失败:', error)
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      console.error('文件上传失败:', error.message)
+    } else {
+      console.error('文件上传失败:', error)
+    }
   } finally {
     if (input) input.value = ''
   }
+}
+
+// 修改获取文件句柄的函数
+const getFileHandle = async (
+  dirHandle: FileSystemDirectoryHandle, 
+  filePath: string,
+  isRoot: boolean = false
+): Promise<FileSystemFileHandle> => {
+  // 如果是根目录操作，移除第一个目录名（通常是上传的文件夹名）
+  const parts = filePath.split('/')
+  if (isRoot && parts.length > 1) {
+    parts.shift() // 移除第一个目录名
+  }
+  
+  let currentHandle = dirHandle
+  
+  // 创建目录结构
+  for (let i = 0; i < parts.length - 1; i++) {
+    if (!parts[i]) continue
+    currentHandle = await currentHandle.getDirectoryHandle(parts[i], { create: true })
+  }
+  
+  // 获取或创建文件
+  const fileName = parts[parts.length - 1]
+  return currentHandle.getFileHandle(fileName, { create: true })
 }
 
 const editorStore = useEditorStore()

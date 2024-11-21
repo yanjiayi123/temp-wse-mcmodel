@@ -116,7 +116,7 @@ describe('手写API测试', () => {
 
       jest.mock('axios', () => ({
         create: () => ({
-          get: (url: string, config: any) => {
+          get: (_url: string, config: any) => {
             if (config.data instanceof FormData) {
               return Promise.resolve(mockResponse);
             }

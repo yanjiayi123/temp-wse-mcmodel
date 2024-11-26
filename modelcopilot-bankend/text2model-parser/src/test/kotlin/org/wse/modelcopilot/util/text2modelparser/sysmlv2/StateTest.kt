@@ -70,8 +70,9 @@ class StateTest {
         stateBodyItems = stateDefNode2.stateDefBody().stateBodyPart().stateBodyItem()
 
         assertEquals("off_on", stateBodyItems[8].transitionUsageMember().transitionUsage().usageDeclaration().featureDeclaration().identification().text)
-//        assertEquals("TurnOn", stateBodyItems[10].transitionUsageMember().transitionUsage().triggerActionMember().triggerAction().acceptParameterPart().payloadParameterMember().text)
-//        assertEquals("commPort", stateBodyItems[10].transitionUsageMember().transitionUsage().triggerActionMember().triggerAction().acceptParameterPart().nodeParameterMember().text)
+        assertEquals("TurnOn", stateBodyItems[8].transitionUsageMember().transitionUsage().triggerActionMember().triggerAction().acceptParameterPart().payloadParameterMember().text)
+        assertEquals("commPort", stateBodyItems[8].transitionUsageMember().transitionUsage().triggerActionMember().triggerAction().acceptParameterPart().nodeParameterMember().text)
+        assertEquals("isEnabled", stateBodyItems[8].transitionUsageMember().transitionUsage().guardExpressionMember().ownedExpression().text)
         assertEquals("powerUp", stateBodyItems[8].transitionUsageMember().transitionUsage().effectBehaviorMember().effectBehaviorUsage().performedActionUsage().performActionUsageDeclaration().usageDeclaration().featureDeclaration().identification().text)
 
         // Test for OnOff5

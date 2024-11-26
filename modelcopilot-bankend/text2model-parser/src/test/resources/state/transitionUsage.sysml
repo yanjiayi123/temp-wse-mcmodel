@@ -27,6 +27,8 @@ state def OnOff4 {
 
     transition off_on
         first off
+        accept TurnOn via commPort
+        if isEnabled
         do action powerUp : PowerUp
         then on;
 }
@@ -40,3 +42,4 @@ state def OnOff5 {
     state on;
 
 }
+item def TurnOn;

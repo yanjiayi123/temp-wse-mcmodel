@@ -1033,7 +1033,7 @@ flowConnectionKeyword
     ;
 
 flowConnectionDefKeyword
-    : FLOW DEF
+    : flowConnectionKeyword DEF
     ;
 
 flowConnectionDefinition
@@ -1047,7 +1047,7 @@ messageKeyword
     ;
 
 message
-    : occurrenceDefinitionPrefix MESSAGE messageDeclaration definitionBody
+    : occurrenceDefinitionPrefix messageKeyword messageDeclaration definitionBody
     ;
 
 messageDeclaration
@@ -1100,18 +1100,18 @@ flowConnectionDeclaration
 
 //---------Flow Members-------------
 
-// not in spec
+// not in spec, spec's rule is FlowPayloadFeatureMember
 itemFeatureMember
 //ownedRelatedElement+=
     : itemFeature
     ;
 
-// not in spec
+// not in spec, spec's rule is FlowpayloadFeature
 itemFeature
     : payloadFeature
     ;
 
-// different in spec and xtxt
+// different in spec and xtext
 payloadFeature//TODO
 // ownedRelationship+=
     : identification? payloadFeatureSpecializationPart valuePart?
@@ -1121,7 +1121,10 @@ payloadFeature//TODO
     ;
 
 payloadFeatureSpecializationPart//TODO
-    : 'payloadFeatureSpecializationPart'
+// 	  ( -> FeatureSpecialization )+ MultiplicityPart? FeatureSpecialization*
+//	| MultiplicityPart FeatureSpecialization+
+    : featureSpecialization+ multiplicityPart? featureSpecialization*
+    | multiplicityPart featureSpecialization+
     ;
 
 flowEndMember
@@ -1424,7 +1427,7 @@ acceptNode
     ;
 
 acceptNodeDeclaration
-    : actionNodeUsageDeclaration ACCEPT acceptParameterPart
+    : actionNodeUsageDeclaration? ACCEPT acceptParameterPart
     ;
 
 acceptParameterPart
@@ -1437,7 +1440,7 @@ acceptParameterPart
 
 payloadParameterMember
 //ownedRelatedElement += PayloadParameter
-    : payloadFeatureSpecializationPart
+    : payloadParameter
     ;
 
 payloadParameter

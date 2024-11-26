@@ -18,11 +18,11 @@ class Text2SysMLV2ParserController {
     }
 
 
-    @GetMapping(path = ["/test"])
-    fun submit() : ResponseEntity<String>{
+    @GetMapping(path = ["/test/{x}"])
+    fun test(@PathVariable("x") x : String) : ResponseEntity<String>{
 
 
-        return ResponseEntity.ok("Welcome ModelCopilot")
+        return ResponseEntity.ok("Welcome ModelCopilot $x")
     }
 
 }

@@ -128,7 +128,7 @@ EXP_VALUE: DECIMAL_VALUE ('e' | 'E') ('+' | '-')? DECIMAL_VALUE;
 
 ID: [a-zA-Z_] [a-zA-Z0-9_]*;
 
-STRING_VALUE: '"' (~['\\] | '\\' .)* '"';
+STRING_VALUE: '"' (~['\\] | '\\' .)*? '"';
 
 REGULAR_COMMENT: '/*' .*? '*/' ;
 

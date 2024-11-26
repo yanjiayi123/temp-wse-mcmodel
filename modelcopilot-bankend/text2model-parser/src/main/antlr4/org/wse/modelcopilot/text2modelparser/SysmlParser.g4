@@ -132,8 +132,8 @@ metadataUsage
 //ownedRelationship
     : usageExtensionKeyword*
       	metadataUsageKeyword metadataUsageDeclaration
-      	( ABOUT annotation+
-      		( COMMA annotation+ )*
+      	( ABOUT annotation
+      		( COMMA annotation )*
       	)?
       	metadataBody
     ;
@@ -742,7 +742,7 @@ enumerationBody
 
 enumerationUsageMember
 //ownedRelatedElement += EnumeratedValue
-    : memberPrefix enumeratedValue
+    : usageExtensionKeyword* memberPrefix enumeratedValue
     ;
 
 enumeratedValue

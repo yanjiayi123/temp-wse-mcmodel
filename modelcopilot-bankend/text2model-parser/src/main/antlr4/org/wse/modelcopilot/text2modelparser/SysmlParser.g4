@@ -809,7 +809,7 @@ individualUsage
     ;
 
 portionUsage
-    : basicUsagePrefix INDIVIDUAL (SNAPSHOT | TIMESLICE)
+    : basicUsagePrefix INDIVIDUAL? (SNAPSHOT | TIMESLICE)
       usageExtensionKeyword* usage
     ;
 
@@ -2142,7 +2142,7 @@ requirementUsage
     ;
 
 satisfyRequirementUsage
-    : occurrenceUsagePrefix ASSERT NOT SATISFY
+    : occurrenceUsagePrefix ASSERT? NOT? SATISFY
     (ownedReferenceSubsetting featureSpecializationPart?
     | requirementUsageKeyword usageDeclaration
     )

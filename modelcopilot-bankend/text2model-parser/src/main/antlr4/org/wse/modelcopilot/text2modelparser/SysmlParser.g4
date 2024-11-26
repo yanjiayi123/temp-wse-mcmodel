@@ -56,7 +56,7 @@ dependency
     ;
 
 dependencyDeclaration
-    : (identification FROM)? client += qualifiedName (COMMA client += qualifiedName)* TO supplier += qualifiedName (COMMA supplier += qualifiedName)*
+    : (identification? FROM)? client += qualifiedName (COMMA client += qualifiedName)* TO supplier += qualifiedName (COMMA supplier += qualifiedName)*
     ;
 
 //------ANNOTATIONS---------

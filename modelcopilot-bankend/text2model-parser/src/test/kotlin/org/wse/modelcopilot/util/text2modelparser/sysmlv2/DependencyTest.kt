@@ -31,12 +31,16 @@ class DependencyTest {
         assertEquals("'Service Layer'", dependencyNode1.dependencyDeclaration().supplier[0].text)
 
         val dependencyNode2 = root.rootNamespace().packageBodyElement(1).packageMember().definitionElement().dependency()
-        assertEquals("'testDependency'", dependencyNode2.dependencyDeclaration().identification().text)
-        assertEquals(2, dependencyNode2.dependencyDeclaration().client.size)
-        assertEquals("'f1'", dependencyNode2.dependencyDeclaration().client[0].text)
-        assertEquals("'f2'", dependencyNode2.dependencyDeclaration().client[1].text)
-        assertEquals(2, dependencyNode2.dependencyDeclaration().supplier.size)
-        assertEquals("'t1'", dependencyNode2.dependencyDeclaration().supplier[0].text)
-        assertEquals("'t2'", dependencyNode2.dependencyDeclaration().supplier[1].text)
+        assertEquals("'Service Layer'", dependencyNode2.dependencyDeclaration().client[0].text)
+        assertEquals("'Data Layer'", dependencyNode2.dependencyDeclaration().supplier[0].text)
+
+        val dependencyNode3 = root.rootNamespace().packageBodyElement(2).packageMember().definitionElement().dependency()
+        assertEquals("'testDependency'", dependencyNode3.dependencyDeclaration().identification().text)
+        assertEquals(2, dependencyNode3.dependencyDeclaration().client.size)
+        assertEquals("'f1'", dependencyNode3.dependencyDeclaration().client[0].text)
+        assertEquals("'f2'", dependencyNode3.dependencyDeclaration().client[1].text)
+        assertEquals(2, dependencyNode3.dependencyDeclaration().supplier.size)
+        assertEquals("'t1'", dependencyNode3.dependencyDeclaration().supplier[0].text)
+        assertEquals("'t2'", dependencyNode3.dependencyDeclaration().supplier[1].text)
     }
 }

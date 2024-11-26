@@ -1375,6 +1375,7 @@ targetSuccessionMember
     ;
 
 guardedSuccessionMember//TODO
+// different in spec and xtext
 //ownedRelatedElement += GuardedSuccession
     : guardedSuccession
 //    : memberPrefix guardedSuccession
@@ -1548,6 +1549,7 @@ assignmentTargetMember
     ;
 
 targetParameter//TODO
+// different in spec and xtext
 /*	( => ownedRelationship += TargetBinding '.' )?
 	ownedRelationship += TargetFeatureMember*/
     : (targetBinding DOT)?
@@ -1662,21 +1664,25 @@ controlNodePrefix
     ;
 
 mergeNode//TODO
+// different in spec and xtext
     : controlNodePrefix MERGE usageDeclaration?
       actionNodeBody
     ;
 
 decisionNode//TODO
+// different in spec and xtext
     : controlNodePrefix DECIDE usageDeclaration?
       actionNodeBody
     ;
 
 joinNode//TODO
+// different in spec and xtext
     : controlNodePrefix JOIN usageDeclaration?
       actionNodeBody
     ;
 
 forkNode//TODO
+// different in spec and xtext
     : controlNodePrefix FORK usageDeclaration?
       actionNodeBody
     ;
@@ -2023,7 +2029,7 @@ constraintDefKeyword
     ;
 
 constraintDefinition
-    : occurrenceDefinitionPrefix concernDefKeyword definitionDeclaration calculationBody
+    : occurrenceDefinitionPrefix constraintDefKeyword definitionDeclaration calculationBody
     ;
 
 //---------Constraint Usages-------------

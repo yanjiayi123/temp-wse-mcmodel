@@ -2672,9 +2672,12 @@ bodyParameter//TODO
     : 'bodyParameter'
     ;
 
-sequenceExpression//TODO
+sequenceExpression
 // different from spec
-    : 'sequenceExpression'
+    : ownedExpression
+      ( ','
+      	| operator = ',' operand += sequenceExpression
+      )?
     ;
 
 featureReferenceExpression

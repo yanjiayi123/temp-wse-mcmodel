@@ -1220,7 +1220,7 @@ interfaceOccurrenceUsageElement
 
 defaultInterfaceEnd
     : featureDirection?
-    (ABSTRACT | VARIATION)
+    (ABSTRACT | VARIATION)?
     END usage
     ;
 

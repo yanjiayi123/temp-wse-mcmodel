@@ -91,4 +91,50 @@ class ConnectionTest {
         }
         return ret
     }
+
+    @Test
+    fun messageTest(){
+        val parser = TestUtil.getParser("connection/message.txt")
+
+        val root = parser!!.rootNamespace()
+        val message = root.packageBodyElement(0).packageMember().definitionElement().partDefinition().definition().definitionBody().definitionBodyItem(3).occurrenceUsageMember().occurrenceUsageElement().structureUsageElement().message()
+
+        assertEquals("ControlSignal", message.messageDeclaration().itemFeatureMember().itemFeature().payloadFeature().ownedFeatureTyping().qualifiedName().text)
+        assertEquals("controller", message.messageDeclaration().messageEventMember(0).messageEvent().ownedReferenceSubsetting().qualifiedName().text)
+        assertEquals("engine", message.messageDeclaration().messageEventMember(1).messageEvent().ownedReferenceSubsetting().qualifiedName().text)
+
+    }
+
+    @Test
+    fun streamingFlowTest(){
+        val parser = TestUtil.getParser("connection/streamingFlow.txt")
+
+        val root = parser!!.rootNamespace()
+        var flowConnectionUsageNode = root.packageBodyElement(0).packageMember().definitionElement().partDefinition().definition().definitionBody().definitionBodyItem(2).occurrenceUsageMember().occurrenceUsageElement().structureUsageElement().flowConnectionUsage()
+
+        assertEquals("fuelFlow", flowConnectionUsageNode.flowConnectionDeclaration().usageDeclaration().featureDeclaration().identification().text)
+        assertEquals("flowingFuel:Fuel", flowConnectionUsageNode.flowConnectionDeclaration().itemFeatureMember().text)
+        assertEquals("fuelTank", flowConnectionUsageNode.flowConnectionDeclaration().flowEndMember(0).flowEnd().flowEndSubsetting().qualifiedName().text)
+        assertEquals("fuelOut", flowConnectionUsageNode.flowConnectionDeclaration().flowEndMember(0).flowEnd().flowFeatureMember().flowFeature().flowRedefinition().qualifiedName().text)
+        assertEquals("engine", flowConnectionUsageNode.flowConnectionDeclaration().flowEndMember(1).flowEnd().flowEndSubsetting().qualifiedName().text)
+        assertEquals("fuelIn", flowConnectionUsageNode.flowConnectionDeclaration().flowEndMember(1).flowEnd().flowFeatureMember().flowFeature().flowRedefinition().qualifiedName().text)
+
+        flowConnectionUsageNode = root.packageBodyElement(0).packageMember().definitionElement().partDefinition().definition().definitionBody().definitionBodyItem(3).occurrenceUsageMember().occurrenceUsageElement().structureUsageElement().flowConnectionUsage()
+
+        assertEquals("fuelTank.fuelOut", flowConnectionUsageNode.flowConnectionDeclaration().flowEndMember(0).text)
+        assertEquals("engine.fuelIn", flowConnectionUsageNode.flowConnectionDeclaration().flowEndMember(1).text)
+
+    }
+
+    @Test
+    fun successionFlowTest(){
+        val parser = TestUtil.getParser("connection/successionFlow.txt")
+
+        val root = parser!!.rootNamespace()
+        val successionFlowConnectionUsageNode = root.packageBodyElement(0).packageMember().definitionElement().actionDefinition().actionBody().actionBodyItem(2).structureUsageMember().structureUsageElement().successionFlowConnectionUsage()
+
+        assertEquals("focus.image", successionFlowConnectionUsageNode.flowConnectionDeclaration().flowEndMember(0).text)
+        assertEquals("shoot.image", successionFlowConnectionUsageNode.flowConnectionDeclaration().flowEndMember(1).text)
+
+    }
 }

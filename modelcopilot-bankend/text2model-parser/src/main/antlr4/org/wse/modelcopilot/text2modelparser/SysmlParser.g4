@@ -1033,7 +1033,7 @@ flowConnectionKeyword
     ;
 
 flowConnectionDefKeyword
-    : FLOW DEF
+    : flowConnectionKeyword DEF
     ;
 
 flowConnectionDefinition
@@ -1047,7 +1047,7 @@ messageKeyword
     ;
 
 message
-    : occurrenceDefinitionPrefix MESSAGE messageDeclaration definitionBody
+    : occurrenceDefinitionPrefix messageKeyword messageDeclaration definitionBody
     ;
 
 messageDeclaration
@@ -1100,13 +1100,13 @@ flowConnectionDeclaration
 
 //---------Flow Members-------------
 
-// not in spec
+// not in spec, spec's rule is FlowPayloadFeatureMember
 itemFeatureMember
 //ownedRelatedElement+=
     : itemFeature
     ;
 
-// not in spec
+// not in spec, spec's rule is FlowpayloadFeature
 itemFeature
     : payloadFeature
     ;

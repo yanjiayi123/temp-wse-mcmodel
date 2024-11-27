@@ -579,7 +579,7 @@ valuePart
     ;
 
 featureValue
-    : (ASSIGN | DEFINE | DEFAULT (ASSIGN | DEFINE)) ownedExpression
+    : (ASSIGN | DEFINE | DEFAULT (ASSIGN | DEFINE)?) ownedExpression
     ;
 
 //---------Reference Usages----------
@@ -2561,9 +2561,9 @@ selfReferenceMember
     : ownedRelatedElement = emptyFeature
     ;
 
-emptyFeature//TODO
+emptyFeature
 //{SysML::Feature}
-    : 'emptyFeature'
+    :
     ;
 
 relationalExpression

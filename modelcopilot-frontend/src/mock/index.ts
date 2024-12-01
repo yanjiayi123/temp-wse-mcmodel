@@ -165,4 +165,41 @@ mock.onGet('/models').reply((config) => {
   return [200, removeCircularReferences(defaultTree)];
 });
 
+// 添加图片接口的 mock
+mock.onPost('/img').reply((config) => {
+  console.log('Mock intercepted /img request');
+  
+  try {
+    const requestData = JSON.parse(config.data);
+    const { format, targetPath, files } = requestData;
+    
+    console.log('Received image request:', {
+      format,
+      targetPath,
+      filesCount: files.length
+    });
+
+    // 模拟生成不同格式的图片数据
+    let imageData;
+    if (format === 'svg') {
+      // 模拟 SVG 数据 - 移除所有空格和换行
+      imageData = 'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iODAiIGhlaWdodD0iODAiIHg9IjEwIiB5PSIxMCIgc3R5bGU9ImZpbGw6bm9uZTtzdHJva2U6YmxhY2s7Ii8+PHRleHQgeD0iMjAiIHk9IjUwIj5Nb2NrIFNWRzwvdGV4dD48L3N2Zz4=';
+    } else {
+      // 模拟 PNG 数据 (1x1 透明像素)
+      imageData = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    }
+
+    // 模拟处理延迟
+    return new Promise((resolve) => {
+      setTimeout(() => {
+        resolve([200, { imageData }]);
+      }, 1000);
+    });
+    
+  } catch (error) {
+    console.error('Error in mock /img handler:', error);
+    return [500, { error: '图像生成失败' }];
+  }
+});
+
 export default mock;

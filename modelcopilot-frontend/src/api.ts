@@ -21,10 +21,21 @@ export const fetchData1 = async () => {
   }
 };
 
+interface ImageRequest {
+  files: Array<{
+    path: string;
+    content: string;
+  }>;
+  targetPath: string;
+  format: string;
+}
+
 // 图片获取接口（TODO）
-export const fetchImg = async () => {
+export const fetchImg = async (request: ImageRequest) => {
   try {
-    const response = await axiosInstance.get('/img');
+    const response = await axiosInstance.post('/img', request);
+    console.log("获取的图片：")
+    console.log(response)
     return response.data;
   } catch (error) {
     console.error('Error fetching img:', error);

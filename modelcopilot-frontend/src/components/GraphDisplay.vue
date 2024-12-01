@@ -6,20 +6,23 @@
         <option value="svg">SVG</option>
         <option value="png">PNG</option>
       </select>
+      <button class="fetch-btn" @click="fetchImage">获取图像</button>
     </div>
 
     <div class="image-display">
-      <p v-if="selectedFormat === 'svg'">正在展示 SVG 图片</p>
-      <p v-else>正在展示 PNG 图片</p>
+      <p v-if="loading">正在加载图像...</p>
+      <p v-else-if="error">{{ error }}</p>
+      <div v-else>
+        <p v-if="selectedFormat === 'svg'">正在展示 SVG 图片</p>
+        <p v-else>正在展示 PNG 图片</p>
 
-      <!-- 根据选择的格式展示对应的图像 -->
-      <div v-if="selectedFormat === 'svg'" class="image-container">
-        <img src="../assets/test.svg" alt="示例 SVG 图像" />
-      </div>
-
-      <div v-else class="image-container">
-        <!-- 示例的 PNG 图像 -->
-        <img src="../assets/test.png" alt="示例 PNG 图像" style="max-width: 100%; height: auto;" />
+        <div class="image-container">
+          <img 
+            :src="imageUrl || getDefaultImage()" 
+            :alt="`${selectedFormat.toUpperCase()} 图像`"
+            @error="handleImageError"
+          />
+        </div>
       </div>
     </div>
   </div>
@@ -27,9 +30,80 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import { useFileSystemStore } from '../stores/fileSystem';
+import { useEditorStore } from '../stores/editor';
+import { fetchImg } from '../api';
 
 // 图片格式的选择，默认是 SVG
 const selectedFormat = ref('svg');
+const loading = ref(false);
+const error = ref('');
+const imageUrl = ref('');
+const fileSystemStore = useFileSystemStore();
+const editorStore = useEditorStore();
+
+// 获取默认图片
+const getDefaultImage = () => {
+  return selectedFormat.value === 'svg' 
+    ? new URL('../assets/test.svg', import.meta.url).href
+    : new URL('../assets/test.png', import.meta.url).href;
+};
+
+// 处理图片加载错误
+const handleImageError = () => {
+  error.value = '图像加载失败';
+  imageUrl.value = getDefaultImage();
+};
+
+// 获取图像
+const fetchImage = async () => {
+  loading.value = true;
+  error.value = '';
+  
+  try {
+    // 获取当前打开的文件路径
+    const currentPath = editorStore.currentPath;
+    if (!currentPath) {
+      throw new Error('请先选择一个文件');
+    }
+
+    // 修改这里：确保安全地访问 fileContents
+    const fileContents = fileSystemStore.fileContents;
+    if (!fileContents) {
+      throw new Error('文件系统未初始化');
+    }
+
+    // 准备请求数据
+    const files = Array.from(fileContents.entries()).map(([path, file]) => ({
+      path,
+      content: file.content
+    }));
+
+    const request = {
+      files,
+      targetPath: currentPath,
+      format: selectedFormat.value
+    };
+
+    // 调用接口获取图像
+    const response = await fetchImg(request);
+    
+    // 假设后端返回base64格式的图像数据
+    if (response && response.imageData) {
+      const cleanImageData = response.imageData.trim();
+      const mimeType = selectedFormat.value === 'svg' ? 'image/svg+xml' : 'image/png';
+      imageUrl.value = `data:${mimeType};base64,${cleanImageData}`;
+    } else {
+      throw new Error('未获取到图像数据');
+    }
+  } catch (err) {
+    console.error('获取图像失败:', err);
+    error.value = err instanceof Error ? err.message : '获取图像失败';
+    imageUrl.value = getDefaultImage();
+  } finally {
+    loading.value = false;
+  }
+};
 </script>
 
 <style scoped>
@@ -46,6 +120,22 @@ const selectedFormat = ref('svg');
 
 .controls {
   margin-bottom: 20px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.fetch-btn {
+  padding: 6px 12px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.fetch-btn:hover {
+  background-color: #45a049;
 }
 
 .image-display {
@@ -55,25 +145,25 @@ const selectedFormat = ref('svg');
   align-items: center;
 }
 
-p {
-  font-size: 18px;
-  color: var(--text-color);
-}
-
 .image-container {
   display: flex;
-  justify-content: center; /* 水平居中 */
-  align-items: center;     /* 垂直居中 */
-  width: 100%;             /* 让容器占满可用宽度 */
-  height: 350px;           /* 设置适当的高度 */
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 350px;
   background-color: white;
   border-radius: 8px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
 }
 
-svg, img {
-  max-width: 100%;         /* 确保图片不会超出容器 */
-  max-height: 100%;        /* 确保图片高度适应容器 */
-  object-fit: contain;     /* 保持图片比例 */
+img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+p {
+  font-size: 18px;
+  color: var(--text-color);
 }
 </style>

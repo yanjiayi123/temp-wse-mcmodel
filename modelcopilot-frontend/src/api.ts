@@ -21,17 +21,6 @@ export const fetchData1 = async () => {
   }
 };
 
-// 文件获取接口（未使用）
-export const fetchFiles = async () => {
-  try {
-    const response = await axiosInstance.get('/files');
-    return response.data;
-  } catch (error) {
-    console.error('Error fetching files:', error);
-    throw error;
-  }
-};
-
 // 图片获取接口（TODO）
 export const fetchImg = async () => {
   try {

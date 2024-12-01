@@ -94,6 +94,7 @@
         <antlr4.version>4.13.2</antlr4.version>
         <plantuml.version>8059</plantuml.version>
         <gson.version>2.11.0</gson.version>
+        <springdoc-openapi.version>2.3.0</springdoc-openapi.version>
     </properties>
 
 
@@ -236,6 +237,13 @@
                 <artifactId>junit-vintage-engine</artifactId>
                 <version>${junit.jupiter.version}</version>
                 <scope>test</scope>
+            </dependency>
+
+            <!-- SpringDoc OpenAPI -->
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
+                <version>${springdoc-openapi.version}</version>
             </dependency>
 
         </dependencies>

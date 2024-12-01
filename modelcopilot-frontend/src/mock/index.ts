@@ -10,8 +10,8 @@ interface TreeNode {
 
 interface FileInfo {
   name: string;
-  size: number;
-  type: string;
+  content: string;
+  path: string;
 }
 
 // 使用 axiosInstance 创建 mock 实例
@@ -142,31 +142,33 @@ function buildFileTree(files: FileInfo[]): TreeNode {
 }
 
 // 修改 mock API 响应
-mock.onGet('/models').reply((config) => {
+mock.onPost('/api/text2model/models').reply((config) => {
   console.log('Mock intercepted /models request');
   
-  if (config.data instanceof FormData) {
-    const files = Array.from(config.data.getAll('files')).map(f => {
-      const file = f as File;
-      return {
-        name: file.webkitRelativePath || file.name,
-        size: file.size,
-        type: file.type
-      };
-    });
-    console.log('Received files:', files);
+  try {
+    const requestData = JSON.parse(config.data);
+    const files = requestData.files;
     
-    const tree = buildFileTree(files);
-    return [200, removeCircularReferences(tree)];
+    if (files && files.length > 0) {
+      const tree = buildFileTree(files.map((f: { name: string; content: string; path: string }) => ({
+        name: f.path,
+        content: f.content,
+        path: f.path
+      })));
+      return [200, removeCircularReferences(tree)];
+    }
+    
+    // 如果没有文件上传，返回默认的树结构
+    const defaultTree: TreeNode = generateMockData();
+    return [200, removeCircularReferences(defaultTree)];
+  } catch (error) {
+    console.error('Error in mock /models handler:', error);
+    return [500, { error: '获取模型数据失败' }];
   }
-  
-  // 如果没有文件上传，返回默认的树结构
-  const defaultTree: TreeNode = generateMockData();
-  return [200, removeCircularReferences(defaultTree)];
 });
 
 // 添加图片接口的 mock
-mock.onPost('/img').reply((config) => {
+mock.onPost('/api/text2model/img').reply((config) => {
   console.log('Mock intercepted /img request');
   
   try {
@@ -180,7 +182,7 @@ mock.onPost('/img').reply((config) => {
     });
 
     // 模拟生成不同格式的图片数据
-    let imageData;
+    let imageData: string;
     if (format === 'svg') {
       // 模拟 SVG 数据 - 移除所有空格和换行
       imageData = 'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iODAiIGhlaWdodD0iODAiIHg9IjEwIiB5PSIxMCIgc3R5bGU9ImZpbGw6bm9uZTtzdHJva2U6YmxhY2s7Ii8+PHRleHQgeD0iMjAiIHk9IjUwIj5Nb2NrIFNWRzwvdGV4dD48L3N2Zz4=';

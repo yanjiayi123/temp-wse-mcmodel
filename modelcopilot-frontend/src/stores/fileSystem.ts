@@ -56,8 +56,11 @@ export const useFileSystemStore = defineStore('fileSystem', () => {
           await writable.close()
           console.log('文件已保存到本地:', path)
         } catch (error) {
-          console.error('写入文件失败:', error)
-          throw new Error(`写入文件失败: ${error.message}`)
+          if (error instanceof Error) {
+            throw new Error(`写入文件失败: ${error.message}`);
+          } else {
+            throw new Error('写入文件失败: 未知错误');
+          }
         }
       }
     } catch (error) {

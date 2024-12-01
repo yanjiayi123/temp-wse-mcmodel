@@ -33,9 +33,7 @@ interface ImageRequest {
 // 图片获取接口（TODO）
 export const fetchImg = async (request: ImageRequest) => {
   try {
-    const response = await axiosInstance.post('/img', request);
-    console.log("获取的图片：")
-    console.log(response)
+    const response = await axiosInstance.post('/api/text2model/img', request);
     return response.data;
   } catch (error) {
     console.error('Error fetching img:', error);
@@ -47,21 +45,22 @@ export const fetchImg = async (request: ImageRequest) => {
 export const fetchModels = async (formData?: FormData) => {
   try {
     console.log('fetchModels', formData);
-    // 如果是文件上传，创建一个新的 FormData 只包含文件名
-    let requestData;
+    // 准备请求数据
+    let files = [];
     if (formData) {
-      requestData = new FormData();
-      for (const [key, file] of formData.entries()) {
+      for (const [, file] of formData.entries()) {
         if (file instanceof File) {
-          // 只传递文件名，不传递内容
-          requestData.append(key, new File([], file.name, { type: file.type }));
+          // 读取文件内容
+          const content = await file.text();
+          files.push({
+            path: file.webkitRelativePath || file.name,
+            content: content
+          });
         }
       }
     }
     
-    const response = await axiosInstance.get('/models', {
-      data: requestData
-    });
+    const response = await axiosInstance.post('/api/text2model/models', { files });
     return response.data;
   } catch (error) {
     console.error('Error fetching models:', error);

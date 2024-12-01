@@ -10,31 +10,98 @@ servers:
 
 paths:
   /models:
-    get:
+    post:
       summary: 获取树图数据
       operationId: fetchModels
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TextModelsDto'
       responses:
         '200':
           description: 成功获取模型列表
+          content:  
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SysMLV2ModelDto'
+        '500':
+          description: 服务器错误
+  
+  /img:
+    post:
+      summary: 获取图像数据
+      operationId: fetchImage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DrawDto'
+      responses:
+        '200':
+          description: 成功获取图像
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Model'
+                $ref: '#/components/schemas/ImageDto'
         '500':
           description: 服务器错误
 
 components:
   schemas:
-    Model:
+    SysMLV2ModelDto:
       type: object
       properties:
         name:
           type: string
         type:
           type: string
+          enum: [file, directory, structure]
         children:
           type: array
           items:
-            $ref: '#/components/schemas/Model' 
+            $ref: '#/components/schemas/SysMLV2ModelDto'
+            
+    DrawDto:
+      type: object
+      properties:
+        files:
+          type: array
+          items:
+            type: object
+            properties:
+              path:
+                type: string
+              content:
+                type: string
+        targetPath:
+          type: string
+        format:
+          type: string
+          enum: [svg, png]
+          
+    ImageDto:
+      type: object
+      properties:
+        imageData:
+          type: string
+          description: Base64编码的图像数据
+  
+    TextModelsDto:
+      type: object
+      properties:
+        files:
+          type: array
+          items:
+            $ref: '#/components/schemas/FileDto'
+
+    FileDto:
+      type: object
+      properties:
+        path:
+          type: string
+        content:
+          type: string
+  

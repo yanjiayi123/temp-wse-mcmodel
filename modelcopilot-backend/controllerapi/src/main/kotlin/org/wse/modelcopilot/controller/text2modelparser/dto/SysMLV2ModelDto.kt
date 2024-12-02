@@ -4,4 +4,5 @@ class SysMLV2ModelDto {
     var name: String = "name"
     var type: String = "type"
     var children: List<SysMLV2ModelDto> = listOf()
+    var message: String = ""
 }

@@ -149,21 +149,24 @@ mock.onPost('/api/text2model/models').reply((config) => {
     const requestData = JSON.parse(config.data);
     const files = requestData.files;
     
+    if (files && files.length > 100) {
+      return [200, { message: '文件数量超过限制' }];
+    }
+    
     if (files && files.length > 0) {
       const tree = buildFileTree(files.map((f: { name: string; content: string; path: string }) => ({
         name: f.path,
         content: f.content,
         path: f.path
       })));
-      return [200, removeCircularReferences(tree)];
+      return [200, { ...removeCircularReferences(tree), message: '' }];
     }
     
-    // 如果没有文件上传，返回默认的树结构
-    const defaultTree: TreeNode = generateMockData();
-    return [200, removeCircularReferences(defaultTree)];
+    const defaultTree = generateMockData();
+    return [200, { ...removeCircularReferences(defaultTree), message: '' }];
   } catch (error) {
     console.error('Error in mock /models handler:', error);
-    return [500, { error: '获取模型数据失败' }];
+    return [200, { message: '获取模型数据失败' }];
   }
 });
 
@@ -181,26 +184,19 @@ mock.onPost('/api/text2model/img').reply((config) => {
       filesCount: files.length
     });
 
-    // 模拟生成不同格式的图片数据
-    let imageData: string;
-    if (format === 'svg') {
-      // 模拟 SVG 数据 - 移除所有空格和换行
-      imageData = 'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iODAiIGhlaWdodD0iODAiIHg9IjEwIiB5PSIxMCIgc3R5bGU9ImZpbGw6bm9uZTtzdHJva2U6YmxhY2s7Ii8+PHRleHQgeD0iMjAiIHk9IjUwIj5Nb2NrIFNWRzwvdGV4dD48L3N2Zz4=';
-    } else {
-      // 模拟 PNG 数据 (1x1 透明像素)
-      imageData = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    if (!targetPath) {
+      return [200, { message: '未指定目标文件路径' }];
     }
 
-    // 模拟处理延迟
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        resolve([200, { imageData }]);
-      }, 1000);
-    });
+    // 模拟生成不同格式的图片数据
+    let imageData = format === 'svg' 
+      ? 'PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iODAiIGhlaWdodD0iODAiIHg9IjEwIiB5PSIxMCIgc3R5bGU9ImZpbGw6bm9uZTtzdHJva2U6YmxhY2s7Ii8+PHRleHQgeD0iMjAiIHk9IjUwIj5Nb2NrIFNWRzwvdGV4dD48L3N2Zz4='  // SVG base64
+      : 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='; // PNG base64
     
+    return [200, { imageData, message: '' }];
   } catch (error) {
     console.error('Error in mock /img handler:', error);
-    return [500, { error: '图像生成失败' }];
+    return [200, { message: '图像生成失败' }];
   }
 });
 

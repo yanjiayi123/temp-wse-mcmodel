@@ -33,6 +33,7 @@ interface ImageRequest {
 // 图片获取接口（TODO）
 export const fetchImg = async (request: ImageRequest) => {
   try {
+    console.log('fetchImg request', request);
     const response = await axiosInstance.post('/api/text2model/img', request);
     return response.data;
   } catch (error) {
@@ -59,8 +60,8 @@ export const fetchModels = async (formData?: FormData) => {
         }
       }
     }
-    
     const response = await axiosInstance.post('/api/text2model/models', { files });
+    console.log('fetchModels response', response);
     return response.data;
   } catch (error) {
     console.error('Error fetching models:', error);

@@ -24,7 +24,11 @@
         <button class="upload-btn" @click="triggerFileUpload">上传文件/文件夹</button>
       </div>
     </div>
-    <div class="tree-node">
+    <!-- 添加错误消息显示 -->
+    <div v-if="errorMessage" class="error-message">
+      {{ errorMessage }}
+    </div>
+    <div v-else class="tree-node">
       <!-- 节点内容区域，支持高亮显示和点击事件 -->
       <div 
         class="node-content" 
@@ -228,12 +232,16 @@ onMounted(async () => {
   if (props.isRoot && (!props.initialNode || props.initialNode.name === 'root')) {
     try {
       const modelData = await fetchModels()
-
       if (modelData) {
+        if (modelData.message) {
+          errorMessage.value = modelData.message
+        } else {
         currentNode.value = processTreeData(modelData)
+        }
       }
     } catch (error) {
       console.error('获取数据失败:', error)
+      errorMessage.value = error instanceof Error ? error.message : '获取数据失败'
     }
   }
 })
@@ -344,7 +352,11 @@ const handleFileUpload = async (event: Event) => {
 
       const modelData = await fetchModels(formData)
       if (modelData) {
-        currentNode.value = processTreeData(modelData)
+        if (modelData.message) {
+          errorMessage.value = modelData.message
+        } else {
+          currentNode.value = processTreeData(modelData)
+        }
       }
     } catch (error: unknown) {
       if (error instanceof Error && error.name === 'AbortError') {
@@ -396,6 +408,9 @@ const isHighlighted = (node: TreeNode) => {
   if (!selectedNode.value) return false;
   return getNodePath(node) === getNodePath(selectedNode.value);
 }
+
+// 报错信息
+const errorMessage = ref('')
 </script>
 
 <style scoped>
@@ -452,5 +467,16 @@ const isHighlighted = (node: TreeNode) => {
 
 .upload-btn:hover {
   background-color: #45a049;
+}
+
+/* 错误消息样式 */
+.error-message {
+  font-size: 0.9em;
+  line-height: 1.3;
+  color: #ff4444;
+  padding: 10px;
+  margin: 10px 0;
+  background-color: #ffebee;
+  border-radius: 4px;
 }
 </style>

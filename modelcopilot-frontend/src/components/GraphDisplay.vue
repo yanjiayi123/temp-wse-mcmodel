@@ -11,7 +11,9 @@
 
     <div class="image-display">
       <p v-if="loading">正在加载图像...</p>
-      <p v-else-if="error">{{ error }}</p>
+      <div v-else-if="error" class="error-message">
+        {{ error }}
+      </div>
       <div v-else>
         <p v-if="selectedFormat === 'svg'">正在展示 SVG 图片</p>
         <p v-else>正在展示 PNG 图片</p>
@@ -165,5 +167,15 @@ img {
 p {
   font-size: 18px;
   color: var(--text-color);
+}
+
+.error-message {
+  font-size: 0.9em;
+  line-height: 1.3;
+  color: #ff4444;
+  padding: 10px;
+  margin: 10px 0;
+  background-color: #ffebee;
+  border-radius: 4px;
 }
 </style>

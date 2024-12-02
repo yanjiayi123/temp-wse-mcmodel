@@ -141,7 +141,7 @@ function buildFileTree(files: FileInfo[]): TreeNode {
   return root;
 }
 
-// 修改 mock API 响应
+// 获取树图接口的 mock
 mock.onPost('/api/text2model/models').reply((config) => {
   console.log('Mock intercepted /models request');
   

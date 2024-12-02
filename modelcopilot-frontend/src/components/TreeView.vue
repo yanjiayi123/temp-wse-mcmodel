@@ -309,6 +309,9 @@ const handleFileUpload = async (event: Event) => {
   const input = event.target as HTMLInputElement
   if (!input.files?.length) return
 
+  // 重置错误消息
+  errorMessage.value = ''
+
   try {
     // 检查文件大小限制
     let totalSize = 0
@@ -375,6 +378,8 @@ const handleFileUpload = async (event: Event) => {
       if (modelData.message) {
         errorMessage.value = modelData.message
       } else {
+        // 成功时清除错误消息
+        errorMessage.value = ''
         currentNode.value = processTreeData(modelData)
       }
     }

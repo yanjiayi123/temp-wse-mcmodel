@@ -302,11 +302,23 @@ const triggerFileUpload = () => {
   })
 }
 
+// 添加文件大小限制常量（100MB）
+const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB in bytes
+
 const handleFileUpload = async (event: Event) => {
   const input = event.target as HTMLInputElement
   if (!input.files?.length) return
 
   try {
+    // 检查文件大小限制
+    let totalSize = 0
+    for (const file of Array.from(input.files)) {
+      totalSize += file.size
+      if (totalSize > MAX_FILE_SIZE) {
+        throw new Error(`上传文件总大小不能超过100MB，当前大小：${(totalSize / (1024 * 1024)).toFixed(2)}MB`)
+      }
+    }
+
     // 检查 File System Access API 支持
     if (!('showDirectoryPicker' in window)) {
       throw new Error('您的浏览器不支持文件系统访问 API，请使用最新版本的 Chrome 或 Edge 浏览器')
@@ -369,7 +381,7 @@ const handleFileUpload = async (event: Event) => {
   } catch (error: unknown) {
     if (error instanceof Error) {
       console.error('文件上传失败:', error.message)
-      errorMessage.value = error.message
+      errorMessage.value = error.message  // 确保错误信息显示给用户
     } else {
       console.error('文件上传失败:', error)
       errorMessage.value = '文件上传失败'

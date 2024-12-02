@@ -25,6 +25,12 @@
             <artifactId>kotlin-compiler-embeddable</artifactId>
         </dependency>
 
+        <!-- Used for model2diagramgenerator for showing diagram based on the constructed models -->
+        <dependency>
+            <groupId>net.sourceforge.plantuml</groupId>
+            <artifactId>plantuml</artifactId>
+            <version>${plantuml.version}</version>
+        </dependency>
 
 
     </dependencies>

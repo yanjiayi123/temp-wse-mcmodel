@@ -312,6 +312,18 @@ const handleFileUpload = async (event: Event) => {
       throw new Error('您的浏览器不支持文件系统访问 API，请使用最新版本的 Chrome 或 Edge 浏览器')
     }
 
+    // 先获取目录句柄
+    let dirHandle: FileSystemDirectoryHandle
+    try {
+      dirHandle = await window.showDirectoryPicker()
+    } catch (error: unknown) {
+      if (error instanceof Error && error.name === 'AbortError') {
+        console.log('用户取消了目录选择')
+        return
+      }
+      throw error
+    }
+
     const formData = new FormData()
     const fileSystemStore = useFileSystemStore()
     const editorStore = useEditorStore()
@@ -321,55 +333,46 @@ const handleFileUpload = async (event: Event) => {
     editorStore.setContent('')
     editorStore.setPath('')
     
-    try {
-      // 获取目录句柄
-      const dirHandle = await window.showDirectoryPicker()
-      
-      // 读取并保存新文件
-      for (const file of Array.from(input.files)) {
-        const reader = new FileReader()
-        reader.onload = async () => {
-          const content = reader.result as string
-          const filePath = file.webkitRelativePath || file.name
-          
-          // 保存文件内容到 store
-          fileSystemStore.saveFile(filePath, content)
-          
-          try {
-            // 获取或创建文件句柄，使用完整路径
-            const fileHandle = await getFileHandle(dirHandle, filePath, true)
-            fileSystemStore.saveFileHandle(filePath, fileHandle)
-          } catch (error) {
-            console.error('创建文件句柄失败:', error)
-          }
-        }
-        reader.readAsText(file)
+    // 读取并保存新文件
+    for (const file of Array.from(input.files)) {
+      const reader = new FileReader()
+      reader.onload = async () => {
+        const content = reader.result as string
+        const filePath = file.webkitRelativePath || file.name
         
-        // 添加到 formData
-        const relativePath = file.webkitRelativePath || file.name
-        formData.append('files', new File([], relativePath, { type: file.type }))
-      }
-
-      const modelData = await fetchModels(formData)
-      if (modelData) {
-        if (modelData.message) {
-          errorMessage.value = modelData.message
-        } else {
-          currentNode.value = processTreeData(modelData)
+        // 保存文件内容到 store
+        fileSystemStore.saveFile(filePath, content)
+        
+        try {
+          // 获取或创建文件句柄，使用完整路径
+          const fileHandle = await getFileHandle(dirHandle, filePath, true)
+          fileSystemStore.saveFileHandle(filePath, fileHandle)
+        } catch (error) {
+          console.error('创建文件句柄失败:', error)
         }
       }
-    } catch (error: unknown) {
-      if (error instanceof Error && error.name === 'AbortError') {
-        console.log('用户取消了目录选择')
-        return
+      reader.readAsText(file)
+      
+      // 添加到 formData
+      const relativePath = file.webkitRelativePath || file.name
+      formData.append('files', new File([], relativePath, { type: file.type }))
+    }
+
+    const modelData = await fetchModels(formData)
+    if (modelData) {
+      if (modelData.message) {
+        errorMessage.value = modelData.message
+      } else {
+        currentNode.value = processTreeData(modelData)
       }
-      throw error
     }
   } catch (error: unknown) {
     if (error instanceof Error) {
       console.error('文件上传失败:', error.message)
+      errorMessage.value = error.message
     } else {
       console.error('文件上传失败:', error)
+      errorMessage.value = '文件上传失败'
     }
   } finally {
     if (input) input.value = ''

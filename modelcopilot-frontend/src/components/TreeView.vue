@@ -354,6 +354,9 @@ const handleFileUpload = async (event: Event) => {
           const filePath = file.webkitRelativePath || file.name
           fileSystemStore.saveFile(filePath, content)
           
+          // 使用实际的文件而不是空文件
+          formData.append('files', file)
+          
           // 如果有目录句柄，保存文件句柄
           if (dirHandle) {
             try {
@@ -367,9 +370,6 @@ const handleFileUpload = async (event: Event) => {
         }
         reader.onerror = reject
         reader.readAsText(file)
-        
-        const relativePath = file.webkitRelativePath || file.name
-        formData.append('files', new File([], relativePath, { type: file.type }))
       })
     })
 

@@ -95,9 +95,9 @@ components:
         files:
           type: array
           items:
-            $ref: '#/components/schemas/FileDto'
+            $ref: '#/components/schemas/TextModelDto'
 
-    FileDto:
+    TextModelDto:
       type: object
       properties:
         path:

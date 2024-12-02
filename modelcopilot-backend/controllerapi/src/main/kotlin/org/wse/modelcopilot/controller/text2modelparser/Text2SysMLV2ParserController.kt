@@ -18,7 +18,7 @@ class Text2SysMLV2ParserController {
     fun fetchModels(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<SysMLV2ModelDto> {
         return try {
             // TODO: 实现获取模型树的逻辑
-            ResponseEntity.ok(SysMLV2ModelDto)
+            ResponseEntity.ok(SysMLV2ModelDto())
         } catch (e: Exception) {
             ResponseEntity.status(400).build()
         }

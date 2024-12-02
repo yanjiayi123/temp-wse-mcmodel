@@ -10,7 +10,7 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, onMounted, ref, watch, onUnmounted } from 'vue';
+import { defineComponent, onMounted, ref, watch, onUnmounted, onBeforeUnmount } from 'vue';
 import * as monaco from 'monaco-editor';
 import { useFileSystemStore } from '../stores/fileSystem';
 import { useEditorStore } from '../stores/editor';
@@ -312,52 +312,78 @@ export default defineComponent({
           'occurrence', 'package', 'part', 'port', 'ref', 'rendering', 'rep', 'requirement', 'snapshot', 'state',
           'subject', 'succession', 'timeslice', 'transition', 'verification', 'view', 'viewpoint'
         ]
+        // 保存注册的提供者以便后续清理
+        let completionProvider: monaco.IDisposable | null = null
 
-        monaco.languages.registerCompletionItemProvider('*', {
-          triggerCharacters: [':'], 
-          provideCompletionItems: (model, position) => {
-            const lineContent = model.getLineContent(position.lineNumber)
-            const wordUntilPosition = model.getWordUntilPosition(position)
+        // 注册自动完成功能
+        const registerCompletionProvider = () => {
+          if (completionProvider) {
+            completionProvider.dispose() // 清理之前的注册
+          }
 
-            if (lineContent.includes('::')) {
-              const beforeColons = lineContent.split('::')[0]
-              const words = beforeColons.trim().split(/\s+/)
-              const searchFileName = words[words.length - 1]
+          completionProvider = monaco.languages.registerCompletionItemProvider('*', {
+            triggerCharacters: [':'], 
+            provideCompletionItems: (model, position) => {
+              const lineContent = model.getLineContent(position.lineNumber)
+              const wordUntilPosition = model.getWordUntilPosition(position)
 
-              const suggestions = searchFileContent(searchFileName, defKeywords)
-              
-              const allSuggestions = [
-                {
-                  label: '*',
-                  kind: monaco.languages.CompletionItemKind.Operator,
-                  detail: '选择所有元素',
-                  insertText: '*',
-                  sortText: '0',
-                  range: {
-                    startLineNumber: position.lineNumber,
-                    endLineNumber: position.lineNumber,
-                    startColumn: wordUntilPosition.startColumn,
-                    endColumn: wordUntilPosition.endColumn
-                  }
-                },
-                ...suggestions.map(item => ({
-                  label: item.path,
-                  kind: monaco.languages.CompletionItemKind.Field,
-                  detail: `类型: ${item.type}`,
-                  insertText: item.name,
-                  sortText: '1' + item.path,
-                  range: {
-                    startLineNumber: position.lineNumber,
-                    endLineNumber: position.lineNumber,
-                    startColumn: wordUntilPosition.startColumn,
-                    endColumn: wordUntilPosition.endColumn
-                  }
-                }))
-              ]
-              
-              return { suggestions: allSuggestions }
+              // 检查光标前是否是完整的双冒号
+              const colonPosition = position.column - 1
+              const hasDoubleColon = lineContent.substring(colonPosition - 2, colonPosition) === '::'
+
+              // 只在输入完整双冒号时触发提示
+              if (hasDoubleColon) {
+                // 获取光标位置之前的内容
+                const contentBeforeCursor = lineContent.substring(0, colonPosition - 2)
+                // 从后向前查找最后一个非空字符串
+                const words = contentBeforeCursor.trim().split(/\s+|::+/)
+                const searchFileName = words[words.length - 1]
+
+                const suggestions = searchFileContent(searchFileName, defKeywords)
+                
+                const allSuggestions = suggestions.length > 0 ? [
+                  {
+                    label: '*',
+                    kind: monaco.languages.CompletionItemKind.Operator,
+                    detail: '选择所有元素',
+                    insertText: '*',
+                    sortText: '0',
+                    range: {
+                      startLineNumber: position.lineNumber,
+                      endLineNumber: position.lineNumber,
+                      startColumn: wordUntilPosition.startColumn,
+                      endColumn: wordUntilPosition.endColumn
+                    }
+                  },
+                  ...suggestions.map(item => ({
+                    label: item.path,
+                    kind: monaco.languages.CompletionItemKind.Field,
+                    detail: `类型: ${item.type}`,
+                    insertText: item.path.split('::').slice(1).join('::'),
+                    sortText: '1' + item.path,
+                    range: {
+                      startLineNumber: position.lineNumber,
+                      endLineNumber: position.lineNumber,
+                      startColumn: wordUntilPosition.startColumn,
+                      endColumn: wordUntilPosition.endColumn
+                    }
+                  }))
+                ] : suggestions
+                
+                return { suggestions: allSuggestions }
+              }
+              return { suggestions: [] }
             }
-            return { suggestions: [] }
+          })
+        }
+
+        // 注册提供者
+        registerCompletionProvider()
+
+        // 在组件卸载时清理注册的提供者
+        onBeforeUnmount(() => {
+          if (completionProvider) {
+            completionProvider.dispose()
           }
         })
       }
@@ -376,6 +402,7 @@ export default defineComponent({
       type: string;  // 存储元素的类型信息
     }
 
+    // 搜索import文件
     const searchFileContent = (searchFileName: string, keywords: string[]): ElementInfo[] => {
       const suggestions: ElementInfo[] = []
       const files = fileSystemStore.fileContents
@@ -405,11 +432,13 @@ export default defineComponent({
                 })
 
                 const currentPath = stack.map(item => item.name).join('::')
-                suggestions.push({
-                  name,
-                  path: currentPath,
-                  type: keywordSequence.join(' ')
-                })
+                if (currentPath !== name) {  // 跳过一级元素
+                  suggestions.push({
+                    name,
+                    path: currentPath,
+                    type: keywordSequence.join(' ')
+                  })
+                }
               }
             }
             
@@ -421,16 +450,30 @@ export default defineComponent({
             // 处理不包含大括号的声明
             if (!trimmedLine.includes('{') && !trimmedLine.includes('}') && trimmedLine.length > 0) {
               const words = trimmedLine.split(/\s+/)
-              const name = words[words.length - 1].replace(';', '')
               const keywordSequence = words.filter(word => keywords.includes(word))
               
-              if (keywordSequence.length > 0 && name && !keywords.includes(name)) {
-                const currentPath = [...stack.map(item => item.name), name].join('::')
-                suggestions.push({
-                  name,
-                  path: currentPath,
-                  type: keywordSequence.join(' ')
-                })
+              if (keywordSequence.length > 0) {
+                // 找到最后一个关键词的位置
+                const lastKeywordIndex = words.findIndex((word, index) => 
+                  keywords.includes(word) && 
+                  !keywords.includes(words[index + 1] || '')
+                )
+
+                // 获取最后一个关键词后的第一个单词作为名称
+                if (lastKeywordIndex !== -1 && lastKeywordIndex + 1 < words.length) {
+                  const name = words[lastKeywordIndex + 1].replace(';', '')
+                  
+                  if (name && !keywords.includes(name)) {
+                    const currentPath = [...stack.map(item => item.name), name].join('::')
+                    if (stack.length > 0) {  // 确保不是一级元素
+                      suggestions.push({
+                        name,
+                        path: currentPath,
+                        type: keywordSequence.join(' ')
+                      })
+                    }
+                  }
+                }
               }
             }
           }

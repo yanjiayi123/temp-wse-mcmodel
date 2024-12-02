@@ -304,6 +304,62 @@ export default defineComponent({
             setContent(file.content)
           }
         }
+
+        // 配置 Monaco 编辑器的自动完成功能
+        const defKeywords = [
+          'action', 'allocation', 'analysis', 'attribute', 'binding', 'calc', 'case', 'comment', 'concern',
+          'connection', 'constraint', 'def', 'doc', 'enum', 'flow', 'interface', 'item', 'metadata', 'objective',
+          'occurrence', 'package', 'part', 'port', 'ref', 'rendering', 'rep', 'requirement', 'snapshot', 'state',
+          'subject', 'succession', 'timeslice', 'transition', 'verification', 'view', 'viewpoint'
+        ]
+
+        monaco.languages.registerCompletionItemProvider('*', {
+          triggerCharacters: [':'], 
+          provideCompletionItems: (model, position) => {
+            const lineContent = model.getLineContent(position.lineNumber)
+            const wordUntilPosition = model.getWordUntilPosition(position)
+
+            if (lineContent.includes('::')) {
+              const beforeColons = lineContent.split('::')[0]
+              const words = beforeColons.trim().split(/\s+/)
+              const searchFileName = words[words.length - 1]
+
+              const suggestions = searchFileContent(searchFileName, defKeywords)
+              
+              const allSuggestions = [
+                {
+                  label: '*',
+                  kind: monaco.languages.CompletionItemKind.Operator,
+                  detail: '选择所有元素',
+                  insertText: '*',
+                  sortText: '0',
+                  range: {
+                    startLineNumber: position.lineNumber,
+                    endLineNumber: position.lineNumber,
+                    startColumn: wordUntilPosition.startColumn,
+                    endColumn: wordUntilPosition.endColumn
+                  }
+                },
+                ...suggestions.map(item => ({
+                  label: item.path,
+                  kind: monaco.languages.CompletionItemKind.Field,
+                  detail: `类型: ${item.type}`,
+                  insertText: item.name,
+                  sortText: '1' + item.path,
+                  range: {
+                    startLineNumber: position.lineNumber,
+                    endLineNumber: position.lineNumber,
+                    startColumn: wordUntilPosition.startColumn,
+                    endColumn: wordUntilPosition.endColumn
+                  }
+                }))
+              ]
+              
+              return { suggestions: allSuggestions }
+            }
+            return { suggestions: [] }
+          }
+        })
       }
     });
 
@@ -313,6 +369,76 @@ export default defineComponent({
         editor.dispose()
       }
     })
+
+    interface ElementInfo {
+      name: string;
+      path: string;  // 使用双冒号分隔的路径
+      type: string;  // 存储元素的类型信息
+    }
+
+    const searchFileContent = (searchFileName: string, keywords: string[]): ElementInfo[] => {
+      const suggestions: ElementInfo[] = []
+      const files = fileSystemStore.fileContents
+
+      for (const [path, fileContent] of files.entries()) {
+        const fileName = path.split('/').pop()?.split('.')[0]
+        if (fileName === searchFileName) {
+          const content = fileContent.content
+          let stack: Array<{ name: string; type: string }> = []
+          
+          // 按行处理文件内容
+          const lines = content.split('\n')
+          for (const line of lines) {
+            const trimmedLine = line.trim()
+            
+            // 处理大括号开始
+            if (trimmedLine.includes('{')) {
+              const beforeBrace = trimmedLine.split('{')[0].trim()
+              const words = beforeBrace.split(/\s+/)
+              const name = words[words.length - 1]
+              const keywordSequence = words.filter(word => keywords.includes(word))
+              
+              if (name && !keywords.includes(name)) {
+                stack.push({ 
+                  name,
+                  type: keywordSequence.join(' ')
+                })
+
+                const currentPath = stack.map(item => item.name).join('::')
+                suggestions.push({
+                  name,
+                  path: currentPath,
+                  type: keywordSequence.join(' ')
+                })
+              }
+            }
+            
+            // 处理大括号结束
+            if (trimmedLine.includes('}')) {
+              stack.pop()
+            }
+            
+            // 处理不包含大括号的声明
+            if (!trimmedLine.includes('{') && !trimmedLine.includes('}') && trimmedLine.length > 0) {
+              const words = trimmedLine.split(/\s+/)
+              const name = words[words.length - 1].replace(';', '')
+              const keywordSequence = words.filter(word => keywords.includes(word))
+              
+              if (keywordSequence.length > 0 && name && !keywords.includes(name)) {
+                const currentPath = [...stack.map(item => item.name), name].join('::')
+                suggestions.push({
+                  name,
+                  path: currentPath,
+                  type: keywordSequence.join(' ')
+                })
+              }
+            }
+          }
+        }
+      }
+
+      return suggestions
+    }
 
     return {
       editorContainer,

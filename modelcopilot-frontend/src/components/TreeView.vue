@@ -322,23 +322,6 @@ const handleFileUpload = async (event: Event) => {
       }
     }
 
-    // 检查 File System Access API 支持
-    if (!('showDirectoryPicker' in window)) {
-      throw new Error('您的浏览器不支持文件系统访问 API，请使用最新版本的 Chrome 或 Edge 浏览器')
-    }
-
-    // 先获取目录句柄
-    let dirHandle: FileSystemDirectoryHandle
-    try {
-      dirHandle = await window.showDirectoryPicker()
-    } catch (error: unknown) {
-      if (error instanceof Error && error.name === 'AbortError') {
-        console.log('用户取消了目录选择')
-        return
-      }
-      throw error
-    }
-
     const formData = new FormData()
     const fileSystemStore = useFileSystemStore()
     const editorStore = useEditorStore()
@@ -347,31 +330,51 @@ const handleFileUpload = async (event: Event) => {
     fileSystemStore.clearFiles()
     editorStore.setContent('')
     editorStore.setPath('')
+
+    // 先请求目录访问权限，确保在用户手势上下文中
+    let dirHandle: FileSystemDirectoryHandle | null = null
+    if ('showDirectoryPicker' in window) {
+      try {
+        dirHandle = await window.showDirectoryPicker()
+      } catch (error: unknown) {
+        if (error instanceof Error && error.name === 'AbortError') {
+          console.log('用户取消了目录选择')
+          return // 用户取消时直接返回
+        }
+        throw error
+      }
+    }
     
     // 读取并保存新文件
-    for (const file of Array.from(input.files)) {
-      const reader = new FileReader()
-      reader.onload = async () => {
-        const content = reader.result as string
-        const filePath = file.webkitRelativePath || file.name
-        
-        // 保存文件内容到 store
-        fileSystemStore.saveFile(filePath, content)
-        
-        try {
-          // 获取或创建文件句柄，使用完整路径
-          const fileHandle = await getFileHandle(dirHandle, filePath, true)
-          fileSystemStore.saveFileHandle(filePath, fileHandle)
-        } catch (error) {
-          console.error('创建文件句柄失败:', error)
+    const filePromises = Array.from(input.files).map(file => {
+      return new Promise<void>((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = async () => {
+          const content = reader.result as string
+          const filePath = file.webkitRelativePath || file.name
+          fileSystemStore.saveFile(filePath, content)
+          
+          // 如果有目录句柄，保存文件句柄
+          if (dirHandle) {
+            try {
+              const fileHandle = await getFileHandle(dirHandle, filePath, true)
+              fileSystemStore.saveFileHandle(filePath, fileHandle)
+            } catch (error) {
+              console.error('创建文件句柄失败:', error)
+            }
+          }
+          resolve()
         }
-      }
-      reader.readAsText(file)
-      
-      // 添加到 formData
-      const relativePath = file.webkitRelativePath || file.name
-      formData.append('files', new File([], relativePath, { type: file.type }))
-    }
+        reader.onerror = reject
+        reader.readAsText(file)
+        
+        const relativePath = file.webkitRelativePath || file.name
+        formData.append('files', new File([], relativePath, { type: file.type }))
+      })
+    })
+
+    // 等待所有文件读取完成
+    await Promise.all(filePromises)
 
     const modelData = await fetchModels(formData)
     if (modelData) {

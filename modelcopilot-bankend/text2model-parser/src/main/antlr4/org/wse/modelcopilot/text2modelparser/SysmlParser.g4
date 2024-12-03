@@ -964,7 +964,7 @@ successionKeyword
     ;
 
 successionAsUsage
-    : usagePrefix (successionKeyword usageDeclaration)?
+    : usagePrefix (successionKeyword usageDeclaration?)?
       FIRST connectorEndMember
       THEN connectorEndMember
       usageBody
@@ -2623,8 +2623,8 @@ primaryExpression
       	  | '->' referenceTyping ( bodyExpression
       	                         | functionReferenceExpression
       	                         | argumentList)
-      	  | bodyExpression
-      	  | bodyExpression ) ( '.' featureChainMember )?
+      	  | '.' bodyExpression
+      	  | '.?' bodyExpression ) ( '.' featureChainMember )?
       	)*
     ;
 

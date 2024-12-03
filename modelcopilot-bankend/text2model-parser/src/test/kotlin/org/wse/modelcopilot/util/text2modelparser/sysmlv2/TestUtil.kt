@@ -1,11 +1,11 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
-import org.antlr.v4.runtime.CharStreams
-import org.antlr.v4.runtime.CommonTokenStream
+import org.antlr.v4.runtime.*
 import org.wse.modelcopilot.text2modelparser.SysmlParserLexer
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser
 import java.nio.file.Files
 import java.nio.file.Paths
+import javax.xml.transform.ErrorListener
 
 class TestUtil {
     companion object {
@@ -23,7 +23,10 @@ class TestUtil {
 
                     val lexer = SysmlParserLexer(CharStreams.fromString(sysmlText))
                     val tokens = CommonTokenStream(lexer)
-                    return SysmlParserParser(tokens)
+                    val parser = SysmlParserParser(tokens)
+                    parser.removeErrorListeners()
+                    parser.addErrorListener(MyErrorListener())
+                    return parser
                 } catch (e: Exception) {
                     println("Error reading file: ${e.message}")
                     return null
@@ -32,6 +35,22 @@ class TestUtil {
                 println("Resource not found: $path")
                 return null
             }
+        }
+        /**
+         * A custom error listener that allows syntax parsing to throw an exception directly when an error is encountered
+         */
+        class MyErrorListener : BaseErrorListener() {
+            override fun syntaxError(
+                recognizer: Recognizer<*, *>?,
+                offendingSymbol: Any?,
+                line: Int,
+                charPositionInLine: Int,
+                msg: String?,
+                e: RecognitionException?
+            ) {
+                throw ParseException("Line $line:$charPositionInLine $msg")
+            }
+            class ParseException(message: String) : Exception(message)
         }
     }
 }

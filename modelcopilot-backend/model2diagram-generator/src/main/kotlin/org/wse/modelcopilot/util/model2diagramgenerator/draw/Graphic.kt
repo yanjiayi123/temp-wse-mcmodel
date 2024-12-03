@@ -49,10 +49,8 @@ class Graphic(fileTypeStr: String, diagramTypeStr: String, os: OutputStream){
         option = option.withScale(scaleFactor)
         option = option.withColorMapper(fileFormatOption.colorMapper)
         option = option.withLinkTarget(skinParam.svgLinkTarget)
-        if (skinParam != null) {
-            option = option.withLengthAdjust(skinParam.getlengthAdjust())
-            option = option.withSvgDimensionStyle(skinParam.svgDimensionStyle())
-        }
+        option = option.withLengthAdjust(skinParam.getlengthAdjust())
+        option = option.withSvgDimensionStyle(skinParam.svgDimensionStyle())
         return UGraphicSvg.build(option, false, 0, stringBounder)
     }
 
@@ -64,9 +62,8 @@ class Graphic(fileTypeStr: String, diagramTypeStr: String, os: OutputStream){
         os.flush()
     }
 
-    fun drawShape(shape: UShape) {
-//        val shape: UShape = UEllipse(103.0, 33.0, 0.0, 0.0)
-        uGraphic?.draw(shape)
+    fun drawShape(shape: Shape) {
+        uGraphic?.draw(shape.getShape())
     }
 
     fun apply(uChange: UChange) : Graphic{

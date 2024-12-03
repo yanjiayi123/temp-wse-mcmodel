@@ -19,8 +19,7 @@ class PartDefHeader(name : String) {
         this.name = AtomText(name, FontConfiguration.blackBlueTrue(UFont.build("SansSerif", 0, 14)))
         stereo = AtomText("<<part def>>", FontConfiguration.create(UFont.build("SansSerif",2,12),
             HColorSimple.create(Color(0,0,0)),HColorSimple.create(Color(0,0,255)),
-            UStroke(0.0,0.0,1.0),8
-        ))
+            UStroke(0.0,0.0,1.0),8))
     }
 
     fun calculateDimension(stringBounder: StringBounder): XDimension2D {

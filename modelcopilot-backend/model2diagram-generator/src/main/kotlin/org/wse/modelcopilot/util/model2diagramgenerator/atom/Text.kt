@@ -9,7 +9,7 @@ class Text(text : String, fontConfiguration: FontConfiguration) : Shape{
     var uText : UText
 
     init {
-        uText = UText.build(text, FontConfiguration.blackBlueTrue(UFont.build("SansSerif", 0, 14)))
+        uText = UText.build(text, fontConfiguration)
     }
 
     override fun getShape(): UShape {

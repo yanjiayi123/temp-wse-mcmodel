@@ -1,24 +1,26 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.part
 
 import net.sourceforge.plantuml.klimt.UTranslate
-import net.sourceforge.plantuml.klimt.color.HColorSimple
+import net.sourceforge.plantuml.klimt.font.StringBounder
+import net.sourceforge.plantuml.klimt.geom.XDimension2D
 import org.wse.modelcopilot.util.model2diagramgenerator.Drawable
-import org.wse.modelcopilot.util.model2diagramgenerator.atom.Ellipse
-import org.wse.modelcopilot.util.model2diagramgenerator.atom.Shape
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
-import java.awt.Color
 
-class PartDef() : Drawable {
-    private val shape: Shape
+class PartDef(header: PartDefHeader) : Drawable {
+    val header : PartDefHeader
 
     init {
-        shape = Ellipse(87.8, 33.0, 0.0, 0.0)
+        this.header = header
     }
 
     override fun draw(graphic: Graphic) {
+        val stringBounder: StringBounder = graphic.getStringBounder()!!
+        val dimTotal = calculateDimension(stringBounder)
+        val dimHeader = header.calculateDimension(stringBounder)
+        header.draw(graphic.apply(UTranslate(5.0,5.0)), dimTotal.width, dimHeader.height)
+    }
 
-        graphic.apply(HColorSimple.create(Color(24, 24, 24)))
-        graphic.apply(HColorSimple.create(Color(241, 241, 241)).bg())
-        graphic.apply(UTranslate(175.0, 248.5)).drawShape(shape)
+    override fun calculateDimension(stringBounder: StringBounder): XDimension2D {
+        return header.calculateDimension(stringBounder)
     }
 }

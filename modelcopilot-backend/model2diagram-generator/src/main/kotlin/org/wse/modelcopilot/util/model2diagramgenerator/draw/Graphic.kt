@@ -4,6 +4,7 @@ import net.atmp.ImageBuilder
 import net.sourceforge.plantuml.FileFormat
 import net.sourceforge.plantuml.FileFormatOption
 import net.sourceforge.plantuml.klimt.UChange
+import net.sourceforge.plantuml.klimt.UParam
 import net.sourceforge.plantuml.klimt.UShape
 import net.sourceforge.plantuml.klimt.color.HColors
 import net.sourceforge.plantuml.klimt.drawing.UGraphic
@@ -71,4 +72,11 @@ class Graphic(fileTypeStr: String, diagramTypeStr: String, os: OutputStream){
         return this
     }
 
+    fun getParam(): UParam? {
+        return uGraphic?.param
+    }
+
+    fun getStringBounder() : StringBounder? {
+        return uGraphic?.stringBounder
+    }
 }

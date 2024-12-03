@@ -5,7 +5,7 @@ import net.sourceforge.plantuml.klimt.font.FontConfiguration
 import net.sourceforge.plantuml.klimt.font.UFont
 import net.sourceforge.plantuml.klimt.shape.UText
 
-class Text(text : String) : Shape{
+class Text(text : String, fontConfiguration: FontConfiguration) : Shape{
     var uText : UText
 
     init {

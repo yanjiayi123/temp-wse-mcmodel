@@ -4,4 +4,5 @@ import net.sourceforge.plantuml.klimt.UShape
 
 interface Shape : UShape {
 
+    fun getShape() : UShape
 }

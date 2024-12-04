@@ -7,10 +7,10 @@ import net.sourceforge.plantuml.klimt.geom.XPoint2D
 import net.sourceforge.plantuml.klimt.shape.DotPath
 
 class OurDotPath(cubicList : List<XCubicCurve2D>): Shape {
-    var dotPath : DotPath
+    var cubicList : List<XCubicCurve2D>
 
     init {
-        dotPath = DotPath.fromBeziers(cubicList)
+        this.cubicList = cubicList
     }
 
     constructor(start : Pair<Double, Double>, end : Pair<Double, Double>) : this(
@@ -45,24 +45,25 @@ class OurDotPath(cubicList : List<XCubicCurve2D>): Shape {
         }
     }
 
-    override fun getShape(): UShape {
-        return dotPath
-    }
 
-    fun moveStartPoint(move: UTranslate) {
-        dotPath.moveStartPoint(move)
-    }
+//    fun moveStartPoint(move: UTranslate) {
+//        dotPath.moveStartPoint(move)
+//    }
+//
+//    fun moveEndPoint(move: UTranslate) {
+//        dotPath.moveEndPoint(move)
+//    }
+//
+//    fun getEndPoint(): XPoint2D {
+//        return dotPath.endPoint
+//    }
+//
+//    fun getStartPoint(): XPoint2D {
+//        return dotPath.startPoint
+//    }
 
-    fun moveEndPoint(move: UTranslate) {
-        dotPath.moveEndPoint(move)
-    }
-
-    fun getEndPoint(): XPoint2D {
-        return dotPath.endPoint
-    }
-
-    fun getStartPoint(): XPoint2D {
-        return dotPath.startPoint
+    fun getMyCubicList(): List<XCubicCurve2D> {
+        return cubicList
     }
 
 }

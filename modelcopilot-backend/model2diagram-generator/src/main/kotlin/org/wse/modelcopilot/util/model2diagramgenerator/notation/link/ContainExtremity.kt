@@ -22,13 +22,14 @@ class ContainExtremity (fill : Boolean, p0 : XPoint2D, angle : Double): org.wse.
         polygon.addPoint((-xWing * 2).toDouble(), 0.0)
         polygon.addPoint(-xWing.toDouble(), yAperture.toDouble())
         polygon.addPoint(0.0, 0.0)
-        polygon.rotate(angle + Math.PI / 2)
-        polygon = polygon.translate(p0.getX(), p0.getY())
+        //todo
+//        polygon.rotate(angle + Math.PI / 2)
+//        polygon = polygon.translate(p0.getX(), p0.getY())
     }
 
     override fun draw(graphic: Graphic) {
         var graphic = graphic
         graphic = if (fill) graphic.apply(HColors.changeBack(graphic.getUg())) else graphic.apply(HColors.none().bg())
-        graphic.drawShape(polygon)
+        graphic.draw(polygon)
     }
 }

@@ -20,23 +20,23 @@ class Main {
             val os: OutputStream = BufferedOutputStream(FileOutputStream(file))
             var startX = 0.0
             var startY = 0.0
-            var drawable = buildClassDiagram(startX, startY)
+            var drawable = buildClassDiagram()
             var graphic = Graphic("SVG", "PART", os)
             graphic.draw(drawable)
 
 
             startX = 20.0
             startY = 20.0
-            var drawable2 = buildClassDiagram(startX, startY)
+            var drawable2 = buildClassDiagram()
             //println(drawable2.getPos(graphic).minX)
             graphic.apply(UTranslate(startX,startY)).draw(drawable2)
             graphic.flush()
         }
 
-        fun buildClassDiagram(startX : Double, startY: Double): Drawable {
+        fun buildClassDiagram(): Drawable {
             var header = PartDefHeader("ABC")
             var body = PartDefBody(arrayListOf("Attribute A;", "Attribute B;"))
-            return PartDef(header,body,startX,startY)
+            return PartDef(header,body)
         }
     }
 }

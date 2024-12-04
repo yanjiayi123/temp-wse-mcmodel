@@ -90,7 +90,7 @@ class Link (node1 : Node, node2 : Node, extremityType : String): Drawable {
 
         graphic.apply(UTranslate(x, y))
 
-        graphic.drawShape(todraw)
+        graphic.draw(todraw)
         extremity.draw(graphic.apply(UTranslate(node1Port.first, node1Port.second)))
     }
 

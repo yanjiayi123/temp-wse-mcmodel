@@ -27,7 +27,7 @@ class PartDef(header: PartDefHeader,body: PartDefBody) : withDimension {
         val dimHeader = header.calculateDimension(stringBounder)
         var hColor = HColorSimple.create(Color(0,0,0))
         val border = Rectangle(dimTotal.width,dimTotal.height)
-        graphic.apply(hColor).drawShape(border)
+        graphic.apply(hColor).draw(border)
 
         header.draw(graphic, dimTotal.width, dimHeader.height)
 
@@ -35,7 +35,7 @@ class PartDef(header: PartDefHeader,body: PartDefBody) : withDimension {
             UFont.build("SansSerif", 0, 14),"a")
 
         val line = Line(dimTotal.width,0.0)
-        graphic.apply(UTranslate.dy(y/2)).drawShape(line)
+        graphic.apply(UTranslate.dy(y/2)).draw(line)
         body.draw(graphic,dimHeader.width)
     }
 

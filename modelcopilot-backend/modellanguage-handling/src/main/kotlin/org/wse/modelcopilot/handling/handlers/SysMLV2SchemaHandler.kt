@@ -25,6 +25,8 @@ object SysMLV2SchemaHandler {
 
     private const val SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH = "properties"
 
+    private const val SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF = "anyOf"
+
     private const val MODEL_ELEMENT_ID_PATH = "\$id"
 
 
@@ -223,21 +225,32 @@ object SysMLV2SchemaHandler {
 
         lines.block("(", ")") {
             if (modelElement.has(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH)) {
-                modelElement.get(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH)
-                    .asJsonObject
-                    .entrySet()
-                    .filter { !skippedProperty(it.key) }
-                    .apply {
-                        forEach { p ->
-                            val appendToken = if (p == last()) null else language.constructorPropertySeparator()
-                            addProperty(p.key, p.value as JsonObject, lines, appendToken)
-                        }
+                setModelElementProperty(modelElement, lines)
+            } else if (modelElement.has(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF)) {
+                modelElement.getAsJsonArray(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF).forEach{
+                    if (it.asJsonObject.has(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH)) {
+                        setModelElementProperty(it.asJsonObject, lines)
+                        //TODO 处理继承关系
                     }
+                }
             }
 
         }
 
         lines.writeToFile()
+    }
+
+    private fun setModelElementProperty(modelElement: JsonObject, lines: Lines) {
+        modelElement.get(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH)
+            .asJsonObject
+            .entrySet()
+            .filter { !skippedProperty(it.key) }
+            .apply {
+                forEach { p ->
+                    val appendToken = if (p == last()) null else language.constructorPropertySeparator()
+                    addProperty(p.key, p.value as JsonObject, lines, appendToken)
+                }
+            }
     }
 
     private fun getModelElementID(modelElement: JsonObject) : String{

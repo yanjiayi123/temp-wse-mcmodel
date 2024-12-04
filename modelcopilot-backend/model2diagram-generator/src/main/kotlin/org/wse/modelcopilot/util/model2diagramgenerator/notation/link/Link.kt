@@ -29,6 +29,9 @@ class Link (node1 : Node, node2 : Node, extremityType : String): Drawable {
 
     private var extremity : Extremity
 
+    var node1Port = Pair(30.0,30.0)
+    var node2Port = Pair(0.0, 0.0)
+
     init {
         this.dx = 0.0
         this.dy = 0.0
@@ -37,23 +40,21 @@ class Link (node1 : Node, node2 : Node, extremityType : String): Drawable {
         this.node2 = node2
 
         // TODO
-        var node1Port = Pair(10.0, 10.0)
-        var node2Port = Pair(20.0, 20.0)
-
         dotPath = OurDotPath(node1Port, node2Port)
 
         var angle = calculateAngleInPi(node1Port.first, node1Port.second, node2Port.first, node2Port.second)
 
         extremity = when(extremityType) {
-            "contain" -> ContainExtremity(true, XPoint2D(12.0, 12.0), angle)
-            else -> ContainExtremity(true, XPoint2D(12.0, 12.0), angle)
+            "contain" -> ContainExtremity(true, XPoint2D(0.0, 0.0), angle)
+            else -> ContainExtremity(true, XPoint2D(0.0, 0.0), angle)
         }
     }
 
     fun calculateAngleInPi(x1: Double, y1: Double, x2: Double, y2: Double): Double {
         val deltaX = x2 - x1
         val deltaY = y2 - y1
-        val angleInRadians = atan2(deltaY, deltaX) // atan2 计算角度（弧度）
+        var angleInRadians = atan2(deltaY, deltaX) // atan2 计算角度（弧度）
+        angleInRadians = -angleInRadians
         return if (angleInRadians >= 0) angleInRadians else angleInRadians + 2 * PI // 确保弧度在 [0, 2π) 范围
     }
 
@@ -83,20 +84,14 @@ class Link (node1 : Node, node2 : Node, extremityType : String): Drawable {
 
         val todraw = dotPath
 
-        var magneticForce1 = UTranslate.none()
-        val magneticBorder1: MagneticBorder = node1.getMagneticBorder()
-        magneticForce1 = magneticBorder1.getForceAt(graphic.getStringBounder(), todraw.getStartPoint().move(dx, dy))
-        todraw.moveStartPoint(magneticForce1)
+//        todraw.moveStartPoint(UTranslate(node1Port.first, node1Port.second))
 
-        var magneticForce2 = UTranslate.none()
-        val magneticBorder2: MagneticBorder = node2.getMagneticBorder()
-        magneticForce2 = magneticBorder2.getForceAt(graphic.getStringBounder(), todraw.getEndPoint().move(dx, dy))
-        todraw.moveEndPoint(magneticForce2)
+//        todraw.moveEndPoint(UTranslate(node2Port.first, node2Port.second))
 
         graphic.apply(UTranslate(x, y))
 
         graphic.drawShape(todraw)
-        extremity.draw(graphic.apply(magneticForce1))
+        extremity.draw(graphic.apply(UTranslate(node1Port.first, node1Port.second)))
     }
 
     private fun getDefaultStyleDefinition(stereotype: Stereotype?, diagramType: UmlDiagramType): StyleSignature {

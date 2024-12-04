@@ -1,5 +1,6 @@
 package org.wse.modelcopilot.util.model2diagramgenerator
 
+import net.sourceforge.plantuml.klimt.UTranslate
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.PartDef
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.PartDefBody
@@ -18,7 +19,13 @@ class Main {
             val os: OutputStream = BufferedOutputStream(FileOutputStream(file))
             var drawable = buildClassDiagram()
             var graphic = Graphic("SVG", "PART", os)
-            graphic.drawAll(drawable)
+            graphic.draw(drawable)
+
+            var drawable2 = buildClassDiagram()
+            graphic.apply(UTranslate(20.0,20.0)).draw(drawable2)
+            graphic.flush()
+
+
         }
 
         fun buildClassDiagram(): Drawable {

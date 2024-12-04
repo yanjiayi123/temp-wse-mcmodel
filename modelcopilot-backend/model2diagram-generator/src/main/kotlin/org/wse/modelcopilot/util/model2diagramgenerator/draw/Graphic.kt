@@ -6,13 +6,11 @@ import net.sourceforge.plantuml.FileFormatOption
 import net.sourceforge.plantuml.core.DiagramType
 import net.sourceforge.plantuml.klimt.UChange
 import net.sourceforge.plantuml.klimt.UParam
-import net.sourceforge.plantuml.klimt.UShape
 import net.sourceforge.plantuml.klimt.color.HColors
 import net.sourceforge.plantuml.klimt.drawing.UGraphic
 import net.sourceforge.plantuml.klimt.drawing.svg.SvgOption
 import net.sourceforge.plantuml.klimt.drawing.svg.UGraphicSvg
 import net.sourceforge.plantuml.klimt.font.StringBounder
-import net.sourceforge.plantuml.klimt.shape.UEllipse
 import net.sourceforge.plantuml.skin.SkinParam
 import net.sourceforge.plantuml.skin.UmlDiagramType
 import net.sourceforge.plantuml.text.SvgCharSizeHack
@@ -56,9 +54,11 @@ class Graphic(fileTypeStr: String, diagramTypeStr: String, os: OutputStream){
         return UGraphicSvg.build(option, false, 0, stringBounder)
     }
 
-    fun drawAll(drawable: Drawable) {
+    fun draw(drawable: Drawable) {
         drawable.draw(this)
+    }
 
+    fun flush() {
         uGraphic?.flushUg()
         uGraphic?.writeToStream(os, null, 96)
         os.flush()

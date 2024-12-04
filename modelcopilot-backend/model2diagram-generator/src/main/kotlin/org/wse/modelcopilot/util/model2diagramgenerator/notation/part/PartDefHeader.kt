@@ -27,7 +27,7 @@ class PartDefHeader(name : String) {
         val stereoDim = stereo.calculateDimension(stringBounder)
 
         val width = Math.max(stereoDim.width, nameDim.width)
-        val height = stereoDim.height + nameDim.height
+        val height = stereoDim.height + nameDim.height + 10
         return XDimension2D(width, height)
     }
 
@@ -49,5 +49,7 @@ class PartDefHeader(name : String) {
         val xName = (widthStereoAndName - nameDim.width) / 2 + h1
         val yName = diffHeight / 2 + stereoDim.height / 2
         name.draw(graphic.apply(UTranslate(xName, yName)))
+
+        graphic.apply(UTranslate.dx(-xStereo-xName))
     }
 }

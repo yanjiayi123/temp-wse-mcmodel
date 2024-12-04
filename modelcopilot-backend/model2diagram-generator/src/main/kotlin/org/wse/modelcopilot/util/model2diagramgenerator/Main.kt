@@ -2,6 +2,7 @@ package org.wse.modelcopilot.util.model2diagramgenerator
 
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.PartDef
+import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.PartDefBody
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.PartDefHeader
 import java.io.BufferedOutputStream
 import java.io.File
@@ -13,7 +14,7 @@ class Main {
 
         @JvmStatic
         fun main(args: Array<String>) {
-            val file = File("C:\\Users\\86135\\Desktop\\WSE-ModelCopilot\\modelcopilot-backend\\model2diagram-generator\\src\\main\\kotlin\\org\\wse\\modelcopilot\\util\\model2diagramgenerator\\pic\\test.svg")
+            val file = File("/Users/qingchen/WSE-ModelCopilot/modelcopilot-backend/model2diagram-generator/src/main/kotlin/org/wse/modelcopilot/util/model2diagramgenerator/pic/test.svg")
             val os: OutputStream = BufferedOutputStream(FileOutputStream(file))
             var drawable = buildClassDiagram()
             var graphic = Graphic("SVG", "PART", os)
@@ -22,7 +23,8 @@ class Main {
 
         fun buildClassDiagram(): Drawable {
             var header = PartDefHeader("ABC")
-            return PartDef(header)
+            var body = PartDefBody(arrayListOf("Attribute A;", "Attribute B;"))
+            return PartDef(header,body)
         }
     }
 }

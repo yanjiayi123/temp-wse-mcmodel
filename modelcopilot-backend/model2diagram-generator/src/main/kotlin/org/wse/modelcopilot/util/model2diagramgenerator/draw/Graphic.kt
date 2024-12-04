@@ -10,11 +10,13 @@ import net.sourceforge.plantuml.klimt.drawing.UGraphic
 import net.sourceforge.plantuml.klimt.drawing.svg.SvgOption
 import net.sourceforge.plantuml.klimt.drawing.svg.UGraphicSvg
 import net.sourceforge.plantuml.klimt.font.StringBounder
+import net.sourceforge.plantuml.klimt.shape.*
 import net.sourceforge.plantuml.skin.SkinParam
 import net.sourceforge.plantuml.skin.UmlDiagramType
 import net.sourceforge.plantuml.text.SvgCharSizeHack
 import org.wse.modelcopilot.util.model2diagramgenerator.Drawable
-import org.wse.modelcopilot.util.model2diagramgenerator.atom.Shape
+import org.wse.modelcopilot.util.model2diagramgenerator.atom.*
+import org.wse.modelcopilot.util.model2diagramgenerator.atom.Line
 import java.io.OutputStream
 
 
@@ -53,18 +55,46 @@ class Graphic(fileTypeStr: String, diagramTypeStr: String, os: OutputStream){
         return UGraphicSvg.build(option, false, 0, stringBounder)
     }
 
-    fun draw(drawable: Drawable) {
-        drawable.draw(this)
-    }
-
     fun flush() {
         uGraphic?.flushUg()
         uGraphic?.writeToStream(os, null, 96)
         os.flush()
     }
 
-    fun drawShape(shape: Shape) {
-        uGraphic?.draw(shape.getShape())
+    fun draw(shape: Any) {
+        when(shape) {
+            is Rectangle -> {
+                uGraphic?.draw(URectangle.build(shape.getMyWidth(),shape.getMyHeight()))
+            }
+            is Ellipse -> {
+                uGraphic?.draw(UEllipse(shape.getMyWidth(),shape.getMyHeight(),shape.getMyStart(),shape.getMyExtend()))
+            }
+            is Empty -> {
+                uGraphic?.draw(UEmpty(shape.getMyWidth(),shape.getMyHeight()))
+            }
+            is Line -> {
+                uGraphic?.draw(ULine(shape.getMyX(),shape.getMyY()))
+            }
+            is OurDotPath -> {
+                uGraphic?.draw(DotPath.fromBeziers(shape.getMyCubicList()))
+            }
+            is Polygon -> {
+                var uPolygon = UPolygon()
+                for(pair in shape.getMyPoints()) {
+                    uPolygon.addPoint(pair.first, pair.second)
+                }
+                uGraphic?.draw(uPolygon)
+            }
+            is Text -> {
+                uGraphic?.draw(UText.build(shape.getMyText(),shape.getMyFont()))
+            }
+            is Drawable -> {
+                shape.draw(this)
+            }
+            else -> {
+                println("wrong shape: $shape")
+            }
+        }
     }
 
     fun apply(uChange: UChange) : Graphic{
@@ -78,5 +108,13 @@ class Graphic(fileTypeStr: String, diagramTypeStr: String, os: OutputStream){
 
     fun getStringBounder() : StringBounder? {
         return uGraphic?.stringBounder
+    }
+
+    fun getPosX() : Double{
+        return (uGraphic as? UGraphicSvg)?.translate?.dx ?: 0.0
+    }
+
+    fun getPosY() : Double{
+        return (uGraphic as? UGraphicSvg)?.translate?.dy ?: 0.0
     }
 }

@@ -28,6 +28,7 @@ class AtomText(text: String, fontConfiguration: FontConfiguration) : Drawable {
         val ypos = rect.height / 2
         var x = 0.0
         val text = Text(text, fontConfiguration)
-        graphic.apply(UTranslate(x, ypos)).drawShape(text)
+        graphic.apply(UTranslate(x, ypos)).draw(text)
     }
+
 }

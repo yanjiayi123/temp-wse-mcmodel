@@ -4,13 +4,27 @@ import net.sourceforge.plantuml.klimt.UShape
 import net.sourceforge.plantuml.klimt.shape.UEllipse
 
 class Ellipse(width: Double, height: Double, start: Double, extend: Double) : Shape {
-    var uEllipse : UEllipse
-
+    var width : Double
+    var height : Double
+    var start : Double
+    var extend : Double
     init {
-        uEllipse = UEllipse(width,height,start,extend)
+        this.width = width
+        this.height = height
+        this.start = start
+        this.extend = extend
     }
 
-    override fun getShape(): UShape {
-        return uEllipse
+    fun getMyWidth() : Double {
+        return width
+    }
+    fun getMyHeight() : Double {
+        return height
+    }
+    fun getMyStart() : Double {
+        return start
+    }
+    fun getMyExtend() : Double {
+        return extend
     }
 }

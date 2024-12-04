@@ -4,16 +4,13 @@ import net.sourceforge.plantuml.klimt.UShape
 import net.sourceforge.plantuml.klimt.shape.UPolygon
 
 class Polygon(points : List<Pair<Double, Double>>) : Shape{
-    var uPolygon : UPolygon
+    var points : List<Pair<Double, Double>>
 
     init {
-        uPolygon = UPolygon()
-        for(pair in points) {
-            uPolygon.addPoint(pair.first, pair.second)
-        }
+        this.points = points
     }
 
-    override fun getShape(): UShape {
-        return uPolygon
+    fun getMyPoints(): List<Pair<Double, Double>> {
+        return points
     }
 }

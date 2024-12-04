@@ -1,7 +1,7 @@
 package org.wse.modelcopilot.metamodel.generated.sysmlv2.elements
 
 /**
- *  This class namely ReturnParameterMembership is automatically generated at 2024-10-30T19:47:32.756754
+ *  This class namely ReturnParameterMembership is automatically generated at 2024-12-04T18:36:26.608715500
  *  More info can be conducted with https://www.omg.org/spec/SysML/20240201/ReturnParameterMembership
  */
 

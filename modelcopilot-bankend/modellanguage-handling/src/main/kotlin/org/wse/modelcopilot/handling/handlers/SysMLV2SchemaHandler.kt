@@ -230,8 +230,8 @@ object SysMLV2SchemaHandler {
                 modelElement.getAsJsonArray(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF).forEach{
                     if (it.asJsonObject.has(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH)) {
                         setModelElementProperty(it.asJsonObject, lines)
-                        //TODO 处理继承关系
                     }
+                    //TODO 处理继承关系 其他元素应该是该类的子类
                 }
             }
 

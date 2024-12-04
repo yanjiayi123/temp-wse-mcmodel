@@ -7,7 +7,7 @@ class Main {
 
         @JvmStatic
         fun main(args: Array<String>) {
-            if (args.size in 1..2) {
+            /*if (args.size in 1..2) {
                 val type = if (WSEGenerationType.values().any { it.name == args[1] })
                     WSEGenerationType.valueOf(args[1])
                 else
@@ -22,7 +22,8 @@ class Main {
                     SysMLV2SchemaHandler.generate(
                         dirToSave = args[0]
                     )
-            }
+            }*/
+            SysMLV2SchemaHandler.generate(dirToSave = "D:\\Code\\test\\javacode")
 
         }
     }

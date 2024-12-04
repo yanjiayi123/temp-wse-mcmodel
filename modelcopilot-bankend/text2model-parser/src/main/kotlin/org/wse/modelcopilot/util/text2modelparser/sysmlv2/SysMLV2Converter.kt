@@ -308,21 +308,7 @@ class SysMLV2Converter : AST2SysMLV2Converter {
     }
 
     override fun node2Namespace(node: RuleContext): Namespace {
-        val rootNamespace = Namespace()
-        if (node is RootContext) {
-            val namespaceNode = node.rootNamespace()
-            namespaceNode.children.forEach{ packageBodyElement ->
-                if (packageBodyElement is PackageBodyElementContext) {
-                    packageBodyElement.children.forEach{ packageMember ->
-                        if (packageMember is PackageMemberContext) {
-                            node2OwningMembership(packageMember)
-                        }
-                    }
-                }
-            }
-        }
-
-        return rootNamespace
+        TODO("Not yet implemented")
     }
 
     override fun node2Import(node: RuleContext): Import {

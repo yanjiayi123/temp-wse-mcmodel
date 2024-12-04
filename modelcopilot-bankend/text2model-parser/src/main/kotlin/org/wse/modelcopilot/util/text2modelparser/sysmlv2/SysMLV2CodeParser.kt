@@ -8,11 +8,11 @@ import org.wse.modelcopilot.text2modelparser.SysmlParserParser
 
 class SysMLV2CodeParser {
     fun text2Model(sysmlText: String) {
-        val lexer = SysmlParserLexer(CharStreams.fromString(sysmlText))
+        /*val lexer = SysmlParserLexer(CharStreams.fromString(sysmlText))
         val tokens = CommonTokenStream(lexer)
         val parser = SysmlParserParser(tokens)
         val rootNode = parser.root()
         val converter = SysMLV2Converter()
-        converter.node2Namespace(rootNode)
+        converter.node2Namespace(rootNode)*/
     }
 }

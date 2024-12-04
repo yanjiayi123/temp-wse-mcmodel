@@ -1,7 +1,7 @@
 package org.wse.modelcopilot.metamodel.generated.sysmlv2.elements
 
 /**
- *  This class namely NullExpression is automatically generated at 2024-10-30T19:47:32.744527
+ *  This class namely NullExpression is automatically generated at 2024-12-04T18:36:26.593557100
  *  More info can be conducted with https://www.omg.org/spec/SysML/20240201/NullExpression
  */
 

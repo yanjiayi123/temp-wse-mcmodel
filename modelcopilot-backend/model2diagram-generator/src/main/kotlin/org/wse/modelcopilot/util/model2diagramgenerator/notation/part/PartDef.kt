@@ -9,9 +9,10 @@ import org.wse.modelcopilot.util.model2diagramgenerator.Drawable
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Line
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Rectangle
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
+import org.wse.modelcopilot.util.model2diagramgenerator.withDimension
 import java.awt.Color
 
-class PartDef(header: PartDefHeader,body: PartDefBody) : Drawable {
+class PartDef(header: PartDefHeader,body: PartDefBody) : withDimension {
     val header : PartDefHeader
     val body : PartDefBody
 

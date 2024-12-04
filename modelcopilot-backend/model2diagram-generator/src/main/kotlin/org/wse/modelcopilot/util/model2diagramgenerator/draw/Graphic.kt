@@ -3,6 +3,7 @@ package org.wse.modelcopilot.util.model2diagramgenerator.draw
 import net.atmp.ImageBuilder
 import net.sourceforge.plantuml.FileFormat
 import net.sourceforge.plantuml.FileFormatOption
+import net.sourceforge.plantuml.core.DiagramType
 import net.sourceforge.plantuml.klimt.UChange
 import net.sourceforge.plantuml.klimt.UParam
 import net.sourceforge.plantuml.klimt.UShape
@@ -23,10 +24,10 @@ import java.io.OutputStream
 class Graphic(fileTypeStr: String, diagramTypeStr: String, os: OutputStream){
     private var uGraphic: UGraphic?
     private val os: OutputStream
+    private var skinParam : SkinParam
+    private var diagramType : UmlDiagramType
 
     init {
-        var skinParam: SkinParam
-        var diagramType: UmlDiagramType
         when(diagramTypeStr) {
             "PART" -> diagramType = UmlDiagramType.CLASS
             else -> diagramType = UmlDiagramType.CLASS
@@ -78,5 +79,17 @@ class Graphic(fileTypeStr: String, diagramTypeStr: String, os: OutputStream){
 
     fun getStringBounder() : StringBounder? {
         return uGraphic?.stringBounder
+    }
+
+    fun getUg(): UGraphic? {
+        return uGraphic
+    }
+
+    fun getSkinParam(): SkinParam {
+        return skinParam
+    }
+
+    fun getDiagramType() : UmlDiagramType {
+        return diagramType
     }
 }

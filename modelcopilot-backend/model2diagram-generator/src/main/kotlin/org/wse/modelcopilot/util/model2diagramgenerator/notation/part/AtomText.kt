@@ -7,9 +7,10 @@ import net.sourceforge.plantuml.klimt.geom.XDimension2D
 import org.wse.modelcopilot.util.model2diagramgenerator.Drawable
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Text
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
+import org.wse.modelcopilot.util.model2diagramgenerator.withDimension
 import java.util.*
 
-class AtomText(text: String, fontConfiguration: FontConfiguration) : Drawable {
+class AtomText(text: String, fontConfiguration: FontConfiguration) : withDimension {
     val text : String // 字符串暂时不支持有制表符，这层封装将来可以扩展支持边界留白、支持制表符的绘画
     val fontConfiguration : FontConfiguration
 

@@ -1,13 +1,9 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.atom
 
-import net.sourceforge.plantuml.klimt.UShape
-import net.sourceforge.plantuml.klimt.UTranslate
-import net.sourceforge.plantuml.klimt.geom.XCubicCurve2D
-import net.sourceforge.plantuml.klimt.geom.XPoint2D
-import net.sourceforge.plantuml.klimt.shape.DotPath
+import org.wse.modelcopilot.util.model2diagramgenerator.geometry.CubicCurve
 
-class OurDotPath(cubicList : List<XCubicCurve2D>): Shape {
-    var cubicList : List<XCubicCurve2D>
+class Curve(cubicList : List<CubicCurve>): Shape {
+    var cubicList : List<CubicCurve>
 
     init {
         this.cubicList = cubicList
@@ -15,7 +11,7 @@ class OurDotPath(cubicList : List<XCubicCurve2D>): Shape {
 
     constructor(start : Pair<Double, Double>, end : Pair<Double, Double>) : this(
         // 调用主构造函数所需的 cubicList
-        ArrayList<XCubicCurve2D>().apply {
+        ArrayList<CubicCurve>().apply {
             val oneThirdPoint = calculateDivisionPoint(
                 start.first, start.second,
                 end.first, end.second,
@@ -27,7 +23,7 @@ class OurDotPath(cubicList : List<XCubicCurve2D>): Shape {
                 2.0 / 3.0
             )
             add(
-                XCubicCurve2D(
+                CubicCurve(
                     start.first, start.second,
                     oneThirdPoint.first, oneThirdPoint.second,
                     twoThirdPoint.first, twoThirdPoint.second,
@@ -45,24 +41,7 @@ class OurDotPath(cubicList : List<XCubicCurve2D>): Shape {
         }
     }
 
-
-//    fun moveStartPoint(move: UTranslate) {
-//        dotPath.moveStartPoint(move)
-//    }
-//
-//    fun moveEndPoint(move: UTranslate) {
-//        dotPath.moveEndPoint(move)
-//    }
-//
-//    fun getEndPoint(): XPoint2D {
-//        return dotPath.endPoint
-//    }
-//
-//    fun getStartPoint(): XPoint2D {
-//        return dotPath.startPoint
-//    }
-
-    fun getMyCubicList(): List<XCubicCurve2D> {
+    fun getMyCubicList(): List<CubicCurve> {
         return cubicList
     }
 

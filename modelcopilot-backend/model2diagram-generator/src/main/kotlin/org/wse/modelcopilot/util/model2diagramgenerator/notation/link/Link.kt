@@ -4,25 +4,22 @@ import net.sourceforge.plantuml.decoration.Rainbow
 import net.sourceforge.plantuml.klimt.UStroke
 import net.sourceforge.plantuml.klimt.UTranslate
 import net.sourceforge.plantuml.klimt.color.HColors
-import net.sourceforge.plantuml.klimt.geom.MagneticBorder
 import net.sourceforge.plantuml.klimt.geom.XPoint2D
-import net.sourceforge.plantuml.klimt.shape.DotPath
 import net.sourceforge.plantuml.skin.UmlDiagramType
 import net.sourceforge.plantuml.stereo.Stereotype
 import net.sourceforge.plantuml.style.*
 import org.wse.modelcopilot.util.model2diagramgenerator.Drawable
-import org.wse.modelcopilot.util.model2diagramgenerator.atom.OurDotPath
+import org.wse.modelcopilot.util.model2diagramgenerator.atom.Curve
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.Node
 import java.lang.Math.PI
 import java.lang.Math.atan2
-import java.util.*
 
 class Link (node1 : Node, node2 : Node, extremityType : String): Drawable {
     private var dx : Double
     private var dy : Double
 
-    private var dotPath : OurDotPath
+    private var curve : Curve
 
     private var node1 : Node
     private var node2 : Node
@@ -40,7 +37,7 @@ class Link (node1 : Node, node2 : Node, extremityType : String): Drawable {
         this.node2 = node2
 
         // TODO
-        dotPath = OurDotPath(node1Port, node2Port)
+        curve = Curve(node1Port, node2Port)
 
         var angle = calculateAngleInPi(node1Port.first, node1Port.second, node2Port.first, node2Port.second)
 
@@ -82,7 +79,7 @@ class Link (node1 : Node, node2 : Node, extremityType : String): Drawable {
         var stroke = UStroke(0.0, 0.0, 1.0)
         graphic = graphic.apply(stroke)
 
-        val todraw = dotPath
+        val todraw = curve
 
 //        todraw.moveStartPoint(UTranslate(node1Port.first, node1Port.second))
 

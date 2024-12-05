@@ -3,7 +3,6 @@ package org.wse.modelcopilot.util.model2diagramgenerator.draw
 import net.atmp.ImageBuilder
 import net.sourceforge.plantuml.FileFormat
 import net.sourceforge.plantuml.FileFormatOption
-import net.sourceforge.plantuml.core.DiagramType
 import net.sourceforge.plantuml.klimt.UChange
 import net.sourceforge.plantuml.klimt.UParam
 import net.sourceforge.plantuml.klimt.color.HColors
@@ -11,6 +10,7 @@ import net.sourceforge.plantuml.klimt.drawing.UGraphic
 import net.sourceforge.plantuml.klimt.drawing.svg.SvgOption
 import net.sourceforge.plantuml.klimt.drawing.svg.UGraphicSvg
 import net.sourceforge.plantuml.klimt.font.StringBounder
+import net.sourceforge.plantuml.klimt.geom.XCubicCurve2D
 import net.sourceforge.plantuml.klimt.shape.*
 import net.sourceforge.plantuml.skin.SkinParam
 import net.sourceforge.plantuml.skin.UmlDiagramType
@@ -73,8 +73,9 @@ class Graphic(fileTypeStr: String, diagramTypeStr: String, os: OutputStream){
             is Line -> {
                 uGraphic?.draw(ULine(shape.getMyX(),shape.getMyY()))
             }
-            is OurDotPath -> {
-                uGraphic?.draw(DotPath.fromBeziers(shape.getMyCubicList()))
+            is Curve -> {
+                uGraphic?.draw(DotPath.fromBeziers(shape.getMyCubicList().stream().map { o ->
+                    XCubicCurve2D(o.p1.x, o.p1.y, o.ctrl1.x, o.ctrl1.y, o.ctrl2.x, o.ctrl2.y, o.p2.x, o.p2.y) }.toList()))
             }
             is Polygon -> {
                 var uPolygon = UPolygon()

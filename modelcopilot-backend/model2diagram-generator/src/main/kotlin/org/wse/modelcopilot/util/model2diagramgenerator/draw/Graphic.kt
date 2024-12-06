@@ -18,29 +18,40 @@ import net.sourceforge.plantuml.text.SvgCharSizeHack
 import org.wse.modelcopilot.util.model2diagramgenerator.Drawable
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.*
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Line
+import org.wse.modelcopilot.util.model2diagramgenerator.enum.DiagramType
+import org.wse.modelcopilot.util.model2diagramgenerator.enum.FileFormatType
 import java.io.OutputStream
 
 
-class Graphic(fileTypeStr: String, diagramTypeStr: String, os: OutputStream){
-    private var uGraphic: UGraphic?
+class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: OutputStream) {
+    private var uGraphic: UGraphic
     private val os: OutputStream
+    private var diagramType : DiagramType
+    private var fileFormatType : FileFormatType
+
     private var skinParam : SkinParam
-    private var diagramType : UmlDiagramType
+
 
     init {
-        when(diagramTypeStr) {
-            "PART" -> diagramType = UmlDiagramType.CLASS
-            else -> diagramType = UmlDiagramType.CLASS
+        this.diagramType = diagramType
+        this.fileFormatType = fileFormatType
+        when(diagramType) {
+            DiagramType.PART -> skinParam = SkinParam.create(UmlDiagramType.CLASS)
+            else -> skinParam = SkinParam.create(UmlDiagramType.CLASS)
         }
-        skinParam = SkinParam.create(diagramType)
-        uGraphic = when(fileTypeStr) {
-            "SVG" -> createGraphicSVG(skinParam)
+        uGraphic = when(fileFormatType) {
+            FileFormatType.SVG -> createGraphicSVG(skinParam)
             else -> createGraphicSVG(skinParam)
         }
         this.os = os
     }
 
-    fun createGraphicSVG(skinParam : SkinParam): UGraphic? {
+    constructor(fileFormatType: FileFormatType, diagramType: DiagramType, os: OutputStream, uGraphic: UGraphic) :
+            this(fileFormatType, diagramType, os) {
+        this.uGraphic = uGraphic
+   }
+
+    fun createGraphicSVG(skinParam : SkinParam): UGraphic {
         val fileFormatOption = FileFormatOption(FileFormat.SVG, false)
         val stringBounder: StringBounder = fileFormatOption.getDefaultStringBounder(SvgCharSizeHack.NO_HACK)
         val scaleFactor = 1.0
@@ -99,9 +110,12 @@ class Graphic(fileTypeStr: String, diagramTypeStr: String, os: OutputStream){
         }
     }
 
-    fun apply(uChange: UChange) : Graphic{
-        uGraphic = uGraphic?.apply(uChange)
-        return this
+    fun apply(uChange: UChange) : Graphic {
+        return copy(uGraphic.apply(uChange))
+    }
+
+    private fun copy(uGraphic: UGraphic) : Graphic {
+        return Graphic(this.fileFormatType, this.diagramType, this.os, this.uGraphic)
     }
 
     fun getParam(): UParam? {
@@ -121,6 +135,9 @@ class Graphic(fileTypeStr: String, diagramTypeStr: String, os: OutputStream){
     }
 
     fun getDiagramType() : UmlDiagramType {
-        return diagramType
+        return when(diagramType) {
+            DiagramType.PART -> UmlDiagramType.CLASS
+            else -> UmlDiagramType.CLASS
+        }
     }
 }

@@ -23,6 +23,8 @@ object SysMLV2SchemaHandler {
 
     private const val SYSMLV2_METAMODEL_REF_PREFIX = "#/$SYSMLV2_METAMODEL_JSON_DEF_PATH/"
 
+    private const val SYSMLV2_METAMODEL_COMMENT_PREFIX = "https://www.omg.org/spec/SysML/20240201/"
+
     private const val SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH = "properties"
 
     private const val SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF = "anyOf"
@@ -34,6 +36,7 @@ object SysMLV2SchemaHandler {
 
     private const val MODEL_ELEMENT_PROPERTY_TYPE_PATH = "type"
     private const val MODEL_ELEMENT_PROPERTY_REF_PATH = "\$ref"
+    private const val MODEL_ELEMENT_PROPERTY_COMMENT_PATH = "\$comment"
     private const val MODEL_ELEMENT_PROPERTY_ARRAY_ITEMS_PATH = "items"
     private const val MODEL_ELEMENT_PROPERTY_ONEOF_PATH = "oneOf"
 
@@ -330,6 +333,12 @@ object SysMLV2SchemaHandler {
     }
 
     private fun parseRef(propertyRefObject: JsonObject) : String{
+        if (propertyRefObject.has(MODEL_ELEMENT_PROPERTY_COMMENT_PATH)) {
+            val commentString = propertyRefObject.get(MODEL_ELEMENT_PROPERTY_COMMENT_PATH).asString
+            if (commentString.startsWith(SYSMLV2_METAMODEL_COMMENT_PREFIX))
+                return commentString.removePrefix(SYSMLV2_METAMODEL_COMMENT_PREFIX)
+        }
+
         val refString = propertyRefObject.get(MODEL_ELEMENT_PROPERTY_REF_PATH).asString
         if (refString.startsWith(SYSMLV2_METAMODEL_REF_PREFIX))
             return refString.removePrefix(SYSMLV2_METAMODEL_REF_PREFIX)

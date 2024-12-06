@@ -1,7 +1,7 @@
 package org.wse.modelcopilot.metamodel.generated.sysmlv2.elements
 
 /**
- *  This class namely Namespace is automatically generated at 2024-12-04T18:36:26.621151100
+ *  This class namely Namespace is automatically generated at 2024-12-06T15:40:45.667364
  *  More info can be conducted with https://www.omg.org/spec/SysML/20240201/Namespace
  */
 
@@ -10,25 +10,25 @@ class Namespace (
     var aliasIds : MutableList<String>,
     var declaredName : String?,
     var declaredShortName : String?,
-    var documentation : MutableList<Identified>,
+    var documentation : MutableList<Documentation>,
     var elementId : String?,
-    var importedMembership : MutableList<Identified>,
+    var importedMembership : MutableList<Membership>,
     var isImpliedIncluded : Boolean?,
     var isLibraryElement : Boolean?,
-    var member : MutableList<Identified>,
-    var membership : MutableList<Identified>,
+    var member : MutableList<Element>,
+    var membership : MutableList<Membership>,
     var name : String?,
-    var ownedAnnotation : MutableList<Identified>,
-    var ownedElement : MutableList<Identified>,
-    var ownedImport : MutableList<Identified>,
-    var ownedMember : MutableList<Identified>,
-    var ownedMembership : MutableList<Identified>,
-    var ownedRelationship : MutableList<Identified>,
-    var owner : Identified?,
-    var owningMembership : Identified?,
-    var owningNamespace : Identified?,
-    var owningRelationship : Identified?,
+    var ownedAnnotation : MutableList<Annotation>,
+    var ownedElement : MutableList<Element>,
+    var ownedImport : MutableList<Import>,
+    var ownedMember : MutableList<Element>,
+    var ownedMembership : MutableList<Membership>,
+    var ownedRelationship : MutableList<Relationship>,
+    var owner : Element?,
+    var owningMembership : OwningMembership?,
+    var owningNamespace : Namespace?,
+    var owningRelationship : Relationship?,
     var qualifiedName : String?,
     var shortName : String?,
-    var textualRepresentation : MutableList<Identified>
+    var textualRepresentation : MutableList<TextualRepresentation>
 )

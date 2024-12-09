@@ -85,6 +85,10 @@ object SysMLV2SchemaHandler {
     }
 
 
+    /**
+     * the handler to generate templates of converter for supporting
+     * construction of model instances based on parsed textual model
+     */
     fun generateConverterHandler(
         schemaObject: JsonObject,
         packageInfo: String,
@@ -157,6 +161,15 @@ object SysMLV2SchemaHandler {
         return builder.fromJson(jsonSchema, JsonObject::class.java)
     }
 
+    /**
+     * generate metamodel elements based on
+     * given specification
+     *
+     * @param schemaObject the specification specified with JSON
+     * @param packageInfo the package info of the generated model element
+     * @param dirToSave where to save
+     * @param fileSuffix the suffix of the generated scripts
+     */
     fun generate(
         schemaObject: JsonObject,
         packageInfo: String,
@@ -164,13 +177,14 @@ object SysMLV2SchemaHandler {
         fileSuffix: String
     ) {
 
+        val mapOfHierarchy = extractHierarchyOfSchema(schemaObject)
 
         schemaObject
             .get(SYSMLV2_METAMODEL_JSON_DEF_PATH)
             .asJsonObject
             .entrySet()
             .forEach { e ->
-                createModelElementClass(e.key, e.value as JsonObject, dirToSave, packageInfo, fileSuffix)
+                createModelElementClass(e.key, e.value as JsonObject, mapOfHierarchy, dirToSave, packageInfo, fileSuffix)
             }
 
     }
@@ -193,9 +207,44 @@ object SysMLV2SchemaHandler {
         }"
     }
 
+    /**
+     * extract hierarchy in the specification,
+     * we only extract the model elements which have children
+     * @return a map from the element and its children
+     */
+    private fun extractHierarchyOfSchema(schemaObject: JsonObject): MutableMap<String, List<String>>{
+        val map = mutableMapOf<String, List<String>>()
+        schemaObject
+            .get(SYSMLV2_METAMODEL_JSON_DEF_PATH)
+            .asJsonObject
+            .entrySet()
+            .forEach { e ->
+                extractHierarchyOfElement(e.key, e.value as JsonObject, map)
+            }
+
+        return map
+    }
+
+    private fun extractHierarchyOfElement(elementName: String, modelElement: JsonObject, mapOfHierarchy: MutableMap<String, List<String>>){
+        val list = extractChildren(modelElement)
+        if (!list.isNullOrEmpty()) {
+            mapOfHierarchy[elementName] = list
+        }
+    }
+
+    private fun extractChildren(modelElement: JsonObject) : List<String>?{
+        if (!modelElement.has(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF)) return null
+        return modelElement.getAsJsonArray(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF)
+            .filter { it is JsonObject && isPropertyRefObject(it as JsonObject)  }
+            .map { parseRef(it as JsonObject) }.toList()
+    }
+
+
+
     private fun createModelElementClass(
         className: String,
         modelElement: JsonObject,
+        mapOfHierarchy: MutableMap<String, List<String>>,
         dirToSave: String,
         packageInfo: String,
         fileSuffix: String
@@ -237,10 +286,17 @@ object SysMLV2SchemaHandler {
                     }
                 }
             }
-
+        }
+        getParents(className, mapOfHierarchy).apply {
+            if (isNotEmpty())
+                lines.add(Line(":${this.joinToString(",")}"))
         }
 
         lines.writeToFile()
+    }
+
+    private fun getParents(modelElement: String, mapOfHierarchy: MutableMap<String, List<String>>) : Set<String>{
+        return mapOfHierarchy.filter { it.value.contains(modelElement) }.keys
     }
 
     private fun setModelElementProperty(modelElement: JsonObject, lines: Lines) {

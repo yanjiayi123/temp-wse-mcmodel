@@ -7,6 +7,8 @@ import org.wse.modelcopilot.controller.text2modelparser.dto.*
 @RestController
 @RequestMapping(path = ["/api/text2model"])
 class Text2SysMLV2ParserController {
+    // 使用单个 Set 来跟踪所有结构元素名称
+    private val usedStructureNames = mutableSetOf<String>()
 
     /**
      * 获取模型数据的接口
@@ -17,6 +19,9 @@ class Text2SysMLV2ParserController {
     @PostMapping(path = ["/models"])
     fun fetchModels(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<SysMLV2ModelDto> {
         return try {
+            // 每次请求前清空已使用的名称集合
+            usedStructureNames.clear()
+
             val files = textModelsDto.files
             if (files.isEmpty()) {
                 return ResponseEntity.ok(SysMLV2ModelDto().apply {
@@ -53,18 +58,18 @@ class Text2SysMLV2ParserController {
     private fun generateRandomStructure(filePath: String): MutableList<SysMLV2ModelDto> {
         return mutableListOf(
             SysMLV2ModelDto().apply {
-                name = "packages"
+                name = generateUniqueName("packages", usedStructureNames)
                 type = "structure"
                 this.filePath = filePath
                 children = mutableListOf(
                     SysMLV2ModelDto().apply {
-                        name = "Package1"
+                        name = generateUniqueName("Package", usedStructureNames)
                         type = "structure"
                         this.filePath = filePath
                         children = mutableListOf()
                     },
                     SysMLV2ModelDto().apply {
-                        name = "Package2"
+                        name = generateUniqueName("Package", usedStructureNames)
                         type = "structure"
                         this.filePath = filePath
                         children = mutableListOf()
@@ -72,18 +77,18 @@ class Text2SysMLV2ParserController {
                 )
             },
             SysMLV2ModelDto().apply {
-                name = "parts"
+                name = generateUniqueName("parts", usedStructureNames)
                 type = "structure"
                 this.filePath = filePath
                 children = mutableListOf(
                     SysMLV2ModelDto().apply {
-                        name = "Part1"
+                        name = generateUniqueName("Part", usedStructureNames)
                         type = "structure"
                         this.filePath = filePath
                         children = mutableListOf()
                     },
                     SysMLV2ModelDto().apply {
-                        name = "Part2"
+                        name = generateUniqueName("Part", usedStructureNames)
                         type = "structure"
                         this.filePath = filePath
                         children = mutableListOf()
@@ -91,6 +96,17 @@ class Text2SysMLV2ParserController {
                 )
             }
         )
+    }
+
+    private fun generateUniqueName(prefix: String, usedNames: MutableSet<String>): String {
+        var counter = 1
+        var name = "$prefix$counter"
+        while (usedNames.contains(name)) {
+            counter++
+            name = "$prefix$counter"
+        }
+        usedNames.add(name)
+        return name
     }
 
     /**

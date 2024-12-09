@@ -23,7 +23,8 @@ watch(() => editorStore.currentContent, (newContent) => {
 onMounted(() => {
   fileSystemStore.clearFiles()
   editorStore.setContent('')
-  editorStore.setPath('')
+  editorStore.setFilePath('')
+  editorStore.setStructurePath('')
 })
 </script>
 

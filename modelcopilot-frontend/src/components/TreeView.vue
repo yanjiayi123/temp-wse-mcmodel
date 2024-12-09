@@ -6,6 +6,7 @@
         当前路径: {{ currentPath }}
       </div>
       <div v-if="isRoot" class="upload-container">
+        <!-- 文件夹上传输入框 -->
         <input
           type="file"
           ref="fileInput"
@@ -20,6 +21,7 @@
           ref="singleFileInput"
           @change="handleFileUpload"
           style="display: none"
+          accept=".txt,.sysml"
         />
         <button class="upload-btn" @click="triggerFileUpload">上传文件/文件夹</button>
       </div>
@@ -199,7 +201,7 @@ const handleNodeClick = (node: TreeNode) => {
   }
 }
 
-// 修改查找第一个文件节点的函数
+// 查找目录下第一个文件节点
 const findFirstFileNode = (node: TreeNode): TreeNode | null => {
   if (node.type === 'structure') {
     if (node.filePath) return node
@@ -245,159 +247,162 @@ onMounted(async () => {
   }
 })
 
-// 添加文件上传相关的逻辑
-const fileInput = ref<HTMLInputElement | null>(null)
-const singleFileInput = ref<HTMLInputElement | null>(null)
+// 修改触发文件上传的函数
+const triggerFileUpload = async () => {
+  try {
+    const wrapper = document.createElement('div')
+    wrapper.style.position = 'fixed'
+    wrapper.style.top = '50%'
+    wrapper.style.left = '50%'
+    wrapper.style.transform = 'translate(-50%, -50%)'
+    wrapper.style.backgroundColor = 'white'
+    wrapper.style.padding = '20px'
+    wrapper.style.borderRadius = '8px'
+    wrapper.style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)'
+    wrapper.style.zIndex = '1000'
 
-const triggerFileUpload = () => {
-  // 创建一个临时按钮组
-  const wrapper = document.createElement('div')
-  wrapper.style.position = 'fixed'
-  wrapper.style.top = '50%'
-  wrapper.style.left = '50%'
-  wrapper.style.transform = 'translate(-50%, -50%)'
-  wrapper.style.backgroundColor = 'white'
-  wrapper.style.padding = '20px'
-  wrapper.style.borderRadius = '8px'
-  wrapper.style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)'
-  wrapper.style.zIndex = '1000'
-
-  const folderBtn = document.createElement('button')
-  folderBtn.textContent = '选择文件夹'
-  folderBtn.onclick = () => {
-    if (document.body.contains(wrapper)) {
+    const folderBtn = document.createElement('button')
+    folderBtn.textContent = '选择文件夹'
+    folderBtn.onclick = async () => {
+      try {
+        // 直接请求文件夹句柄
+        const dirHandle = await window.showDirectoryPicker()
+        const files = await getAllFilesFromDirectory(dirHandle)
+        if (files.length > 0) {
+          await handleFilesWithHandle(files, dirHandle)
+        }
+      } catch (error) {
+        if (error instanceof Error && error.name !== 'AbortError') {
+          console.error('文件夹处理失败:', error)
+          errorMessage.value = error.message
+        }
+      }
       document.body.removeChild(wrapper)
     }
-    fileInput.value?.click()
-  }
-  folderBtn.style.marginRight = '10px'
-  folderBtn.className = 'upload-btn'
+    folderBtn.style.marginRight = '10px'
+    folderBtn.className = 'upload-btn'
 
-  const fileBtn = document.createElement('button')
-  fileBtn.textContent = '选择文件'
-  fileBtn.onclick = () => {
-    if (document.body.contains(wrapper)) {
+    const fileBtn = document.createElement('button')
+    fileBtn.textContent = '选择文件'
+    fileBtn.onclick = async () => {
+      try {
+        // 直接请求文件句柄
+        const [fileHandle] = await window.showOpenFilePicker({
+          types: [{
+            description: 'Text Files',
+            accept: {
+              'text/*': ['.txt', '.sysml']
+            }
+          }]
+        })
+        const file = await fileHandle.getFile()
+        await handleFilesWithHandle([file], fileHandle)
+      } catch (error) {
+        if (error instanceof Error && error.name !== 'AbortError') {
+          console.error('文件处理失败:', error)
+          errorMessage.value = error.message
+        }
+      }
       document.body.removeChild(wrapper)
     }
-    singleFileInput.value?.click()
-  }
-  fileBtn.className = 'upload-btn'
+    fileBtn.className = 'upload-btn'
 
-  wrapper.appendChild(folderBtn)
-  wrapper.appendChild(fileBtn)
-  document.body.appendChild(wrapper)
+    wrapper.appendChild(folderBtn)
+    wrapper.appendChild(fileBtn)
+    document.body.appendChild(wrapper)
 
-  // 点击外部关闭
-  const handleClickOutside = (e: MouseEvent) => {
-    if (!wrapper.contains(e.target as Node) && document.body.contains(wrapper)) {
-      document.body.removeChild(wrapper)
-      document.removeEventListener('click', handleClickOutside)
+    // 点击外部关闭
+    const handleClickOutside = (e: MouseEvent) => {
+      if (!wrapper.contains(e.target as Node) && document.body.contains(wrapper)) {
+        document.body.removeChild(wrapper)
+        document.removeEventListener('click', handleClickOutside)
+      }
     }
+    requestAnimationFrame(() => {
+      document.addEventListener('click', handleClickOutside)
+    })
+  } catch (error) {
+    console.error('文件上传初始化失败:', error)
+    errorMessage.value = error instanceof Error ? error.message : '文件上传初始化失败'
   }
-
-  // 使用 requestAnimationFrame 确保 DOM 更新后再添加事件监听
-  requestAnimationFrame(() => {
-    document.addEventListener('click', handleClickOutside)
-  })
 }
 
-// 添加文件大小限制常量（100MB）
-const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB in bytes
-
-const handleFileUpload = async (event: Event) => {
-  const input = event.target as HTMLInputElement
-  if (!input.files?.length) return
-
-  // 重置错误消息
-  errorMessage.value = ''
-
-  try {
-    // 检查文件大小限制
-    let totalSize = 0
-    for (const file of Array.from(input.files)) {
-      totalSize += file.size
-      if (totalSize > MAX_FILE_SIZE) {
-        throw new Error(`上传文件总大小不能超过100MB，当前大小：${(totalSize / (1024 * 1024)).toFixed(2)}MB`)
-      }
-    }
-
-    const formData = new FormData()
-    const fileSystemStore = useFileSystemStore()
-    const editorStore = useEditorStore()
-    
-    // 清理所有状态
-    fileSystemStore.clearFiles()
-    editorStore.setContent('')
-    editorStore.setFilePath('')
-    editorStore.setStructurePath('')
-
-    // 先读取文件内容，再请求目录访问权限
-    const fileContents = await Promise.all(Array.from(input.files).map(file => {
-      return new Promise<{file: File, content: string}>((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onload = () => {
-          resolve({
-            file,
-            content: reader.result as string
-          })
-        }
-        reader.onerror = reject
-        reader.readAsText(file)
+// 新增从目录获取所有文件的函数
+const getAllFilesFromDirectory = async (
+  dirHandle: FileSystemDirectoryHandle,
+  path: string = ''
+): Promise<File[]> => {
+  const files: File[] = []
+  for await (const entry of dirHandle.values()) {
+    const newPath = path ? `${path}/${entry.name}` : entry.name
+    if (entry.kind === 'file') {
+      const file = await entry.getFile()
+      const newFile = new File([file], newPath, { type: file.type })
+      Object.defineProperty(newFile, 'webkitRelativePath', {
+        value: newPath
       })
-    }))
-
-    // 请求目录访问权限
-    let dirHandle: FileSystemDirectoryHandle | null = null
-    if ('showDirectoryPicker' in window) {
-      try {
-        // 使用 requestAnimationFrame 确保在下一帧处理
-        await new Promise(resolve => requestAnimationFrame(resolve))
-        dirHandle = await window.showDirectoryPicker()
-      } catch (error: unknown) {
-        if (error instanceof Error && error.name === 'AbortError') {
-          console.log('用户取消了目录选择')
-          return
-        }
-        throw error
-      }
+      files.push(newFile)
+    } else if (entry.kind === 'directory') {
+      const subFiles = await getAllFilesFromDirectory(entry, newPath)
+      files.push(...subFiles)
     }
+  }
+  return files
+}
 
-    // 处理文件内容和句柄
-    for (const {file, content} of fileContents) {
-      const filePath = file.webkitRelativePath || file.name
-      fileSystemStore.saveFile(filePath, content)
-      formData.append('files', file)
+// 新增处理文件和句柄的函数
+const handleFilesWithHandle = async (
+  files: File[],
+  handle: FileSystemDirectoryHandle | FileSystemFileHandle
+) => {
+  const fileSystemStore = useFileSystemStore()
+  const editorStore = useEditorStore()
 
-      if (dirHandle) {
-        try {
-          const fileHandle = await getFileHandle(dirHandle, filePath, true)
-          fileSystemStore.saveFileHandle(filePath, fileHandle)
-        } catch (error) {
-          console.error('创建文件句柄失败:', error)
-        }
-      }
+  // 清理状态
+  clearTreeState()
+  fileSystemStore.clearFiles()
+  editorStore.setContent('')
+  editorStore.setFilePath('')
+  editorStore.setStructurePath('')
+
+  // 添加文件大小限制常量（100MB）
+  const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB in bytes
+  let totalSize = 0
+  for (const file of files) {
+    totalSize += file.size
+    if (totalSize > MAX_FILE_SIZE) {
+      throw new Error(`上传文件总大小不能超过100MB，当前大小：${(totalSize / (1024 * 1024)).toFixed(2)}MB`)
     }
+  }
 
-    const modelData = await fetchModels(formData)
-    if (modelData) {
-      if (modelData.message) {
-        errorMessage.value = modelData.message
-      } else {
-        // 成功时清除错误消息
-        errorMessage.value = ''
-        currentNode.value = processTreeData(modelData)
-      }
-    }
-  } catch (error: unknown) {
-    if (error instanceof Error) {
-      console.error('文件上传失败:', error.message)
-      errorMessage.value = error.message  // 确保错误信息显示给用户
+  // 读取并保存文件
+  const formData = new FormData()
+  for (const file of files) {
+    const content = await file.text()
+    const filePath = file.webkitRelativePath || file.name
+    fileSystemStore.saveFile(filePath, content)
+    
+    if (handle.kind === 'directory') {
+      // 为文件夹中的每个文件创建句柄
+      const fileHandle = await getFileHandle(handle as FileSystemDirectoryHandle, filePath, true)
+      fileSystemStore.saveFileHandle(filePath, fileHandle)
     } else {
-      console.error('文件上传失败:', error)
-      errorMessage.value = '文件上传失败'
+      // 单文件直接保存句柄
+      fileSystemStore.saveFileHandle(filePath, handle as FileSystemFileHandle)
     }
-  } finally {
-    if (input) input.value = ''
+    
+    formData.append('files', file)
+  }
+
+  // 获取模型数据
+  const modelData = await fetchModels(formData)
+  if (modelData) {
+    if (modelData.message) {
+      errorMessage.value = modelData.message
+    } else {
+      errorMessage.value = ''
+      currentNode.value = processTreeData(modelData)
+    }
   }
 }
 
@@ -436,6 +441,17 @@ const isHighlighted = (node: TreeNode) => {
 
 // 报错信息
 const errorMessage = ref('')
+
+// 清理树缓存
+const clearTreeState = () => {
+  if (props.isRoot) {
+    highlightedNodeName.value = ''
+    selectedNode.value = null
+    currentNode.value = props.initialNode
+    isExpanded.value = true
+    errorMessage.value = ''
+  }
+}
 </script>
 
 <style scoped>

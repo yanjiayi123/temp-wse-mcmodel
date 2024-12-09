@@ -32,13 +32,20 @@ export default defineComponent({
 
     // 监听编辑器内容变化
     const handleContentChange = () => {
+      console.log('1')
       if (editor) {
+        console.log('2')
         const content = editor.getValue()
-        const path = editorStore.currentPath
+        const path = editorStore.currentFilePath
         if (path) {
+          console.log('3')
           try {
+            console.log('4')
+            console.log(path)
+            console.log(content)
             fileSystemStore.updateFile(path, content)
           } catch (error) {
+            console.log('5')
             console.error('保存文件失败:', error)
           }
         }
@@ -53,16 +60,21 @@ export default defineComponent({
     }
 
     // 监听路径变化
-    watch(() => editorStore.currentPath, (newPath) => {
+    watch(() => editorStore.currentFilePath, (newPath) => {
+      console.log('6')
       if (!newPath) {
+        console.log('7')
         // 如果没有选中文件，清空编辑器
         setContent('')
       } else {
+        console.log('8')
         // 从 fileSystem 获取新路径的文件内容
         const fileData = fileSystemStore.getFile(newPath)
         if (fileData) {
+          console.log('9')
           setContent(fileData.content)
         } else {
+          console.log('10')
           setContent('')
         }
       }
@@ -297,7 +309,7 @@ export default defineComponent({
         })
 
         // 从 store 加载初始内容
-        const path = editorStore.currentPath
+        const path = editorStore.currentFilePath
         if (path) {
           const file = fileSystemStore.getFile(path)
           if (file) {
@@ -431,11 +443,11 @@ export default defineComponent({
                   type: keywordSequence.join(' ')
                 })
 
-                const currentPath = stack.map(item => item.name).join('::')
-                if (currentPath !== name) {  // 跳过一级元素
+                const currentFilePath = stack.map(item => item.name).join('::')
+                if (currentFilePath !== name) {  // 跳过一级元素
                   suggestions.push({
                     name,
-                    path: currentPath,
+                    path: currentFilePath,
                     type: keywordSequence.join(' ')
                   })
                 }
@@ -464,11 +476,11 @@ export default defineComponent({
                   const name = words[lastKeywordIndex + 1].replace(';', '')
                   
                   if (name && !keywords.includes(name)) {
-                    const currentPath = [...stack.map(item => item.name), name].join('::')
+                    const currentFilePath = [...stack.map(item => item.name), name].join('::')
                     if (stack.length > 0) {  // 确保不是一级元素
                       suggestions.push({
                         name,
-                        path: currentPath,
+                        path: currentFilePath,
                         type: keywordSequence.join(' ')
                       })
                     }

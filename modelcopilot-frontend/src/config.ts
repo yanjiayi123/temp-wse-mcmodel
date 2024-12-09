@@ -20,3 +20,23 @@ export const sysMLV2keywords = ['about', 'abstract', 'accept', 'action', 'actor'
     'standard', 'state', 'subject', 'subsets', 'succession', 'then', 'timeslice', 'to', 'transition',
     'until', 'use', 'variant', 'variation', 'verification', 'verify', 'via', 'view', 'viewpoint', 'when',
     'while', 'xor']
+
+// 库文件内容
+export const sysMLV2Lib = `
+package goods {
+    part def Product {
+        attribute name: String;
+        attribute price: Real;
+        attribute quantity: Integer;
+    }
+    part def Inventory {
+        part products: Product[*];
+        attribute totalValue: Real;
+    }
+    part def Order {
+        part items: Product[*];
+        attribute orderDate: Date;
+        attribute status: String;
+    }
+}
+`

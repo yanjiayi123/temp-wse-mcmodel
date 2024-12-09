@@ -162,7 +162,7 @@ const getNodePath = (node: TreeNode): string => {
 
 // 处理节点点击事件
 const handleNodeClick = (node: TreeNode) => {
-  console.log('节点被点击:', node)
+  // console.log('节点被点击:', node)
   highlightedNodeName.value = node.name
   selectedNode.value = node
   
@@ -174,12 +174,12 @@ const handleNodeClick = (node: TreeNode) => {
       const fileData = fileSystemStore.getFile(node.filePath)
       
       if (fileData) {
-        console.log('找到文件内容:', fileData)
+        // console.log('找到文件内容:', fileData)
         editorStore.setContent(fileData.content)
         editorStore.setFilePath(node.filePath)
         editorStore.setStructurePath(currentPath.value)
       } else {
-        console.log('未找到文件内容:', node.filePath)
+        // console.log('未找到文件内容:', node.filePath)
       }
     }
   } else if (node.type === 'directory') {
@@ -190,12 +190,12 @@ const handleNodeClick = (node: TreeNode) => {
       const fileData = fileSystemStore.getFile(firstFileNode.filePath)
       
       if (fileData) {
-        console.log('找到文件内容:', fileData)
+        // console.log('找到文件内容:', fileData)
         editorStore.setContent(fileData.content)
         editorStore.setFilePath(firstFileNode.filePath)
         editorStore.setStructurePath(currentPath.value)
       } else {
-        console.log('未找到文件内容:', firstFileNode.filePath)
+        // console.log('未找到文件内容:', firstFileNode.filePath)
       }
     }
   }

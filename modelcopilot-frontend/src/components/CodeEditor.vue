@@ -13,7 +13,7 @@ import * as monaco from 'monaco-editor';
 import { useFileSystemStore } from '../stores/fileSystem';
 import { useEditorStore } from '../stores/editor';
 import { sysMLV2keywords, sysMLV2defKeywords } from '../config'
-import { searchImportElements } from '../utils/ImportPrompt'
+import { createCompletionProvider } from '../utils/ImportPrompt'
 
 export default defineComponent({
   name: 'CodeEditor',
@@ -296,44 +296,7 @@ export default defineComponent({
             completionProvider.dispose() // 清理之前的注册
           }
 
-          completionProvider = monaco.languages.registerCompletionItemProvider('*', {
-            triggerCharacters: [':'],
-            provideCompletionItems: (model, position) => {
-              const lineContent = model.getLineContent(position.lineNumber)
-              const wordUntilPosition = model.getWordUntilPosition(position)
-              // console.log('触发自动完成，当前行内容:', lineContent);
-
-              // 检查是否是 import 语句后的双冒号
-              const beforeCursor = lineContent.substring(0, position.column - 1)
-              const importMatch = beforeCursor.match(/import\s+([^]+)/i)
-
-              if (importMatch) {
-                const fullPath = importMatch[1].trim()
-                // console.log('检测到 import 语句:', fullPath);
-                const elements = fullPath.split('::').filter(e => e.length > 0)
-                // console.log('解析的元素序列:', elements);
-                const suggestions = searchImportElements(elements, fileSystemStore.fileContents)
-                // console.log('获取到的建议:', suggestions);
-
-                return {
-                  suggestions: suggestions.map(path => ({
-                    label: path,
-                    kind: monaco.languages.CompletionItemKind.Reference,
-                    detail: '导入路径',
-                    insertText: path,
-                    range: {
-                      startLineNumber: position.lineNumber,
-                      endLineNumber: position.lineNumber,
-                      startColumn: wordUntilPosition.startColumn,
-                      endColumn: wordUntilPosition.endColumn
-                    }
-                  }))
-                }
-              }
-              // console.log('未检测到 import 语句，返回空建议');
-              return { suggestions: [] }
-            }
-          })
+          completionProvider = createCompletionProvider(fileSystemStore)
         }
 
         // 注册提供者

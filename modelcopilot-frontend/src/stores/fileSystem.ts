@@ -9,6 +9,12 @@ interface FileContent {
   handle?: FileSystemFileHandle
 }
 
+// 添加类型定义
+export interface FileSystemStore {
+    fileContents: Map<string, { content: string }>;
+    // ... 其他可能的属性和方法
+}
+
 export const useFileSystemStore = defineStore('fileSystem', () => {
   const fileContents = ref<Map<string, FileContent>>(new Map())
   
@@ -19,7 +25,7 @@ export const useFileSystemStore = defineStore('fileSystem', () => {
       path,
       lastModified: Date.now()
     })
-    console.log('文件已保存到store:', path)
+    // console.log('文件已保存到store:', path)
   }
   
   // 获取文件内容

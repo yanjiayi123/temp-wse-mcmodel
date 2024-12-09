@@ -1,4 +1,6 @@
-import { sysMLV2defKeywords } from '../config'
+import * as monaco from 'monaco-editor'
+import { sysMLV2defKeywords, sysMLV2Lib } from '../config'
+import type { FileSystemStore } from '../stores/fileSystem'
 
 // 查找匹配的右括号位置
 export function findMatchingBracket(content: string, openPos: number): number {
@@ -17,14 +19,14 @@ export function findMatchingBracket(content: string, openPos: number): number {
 }
 
 // 在指定范围内搜索后续元素
-export function searchInRange(content: string, start: number, end: number, remainingElements: string[], parentPath: string = ''): string[] {
+export function searchInRange(content: string, start: number, end: number, _remainingElements: string[], parentPath: string = ''): string[] {
     const paths: string[] = []
     let currentLevel = 0
     let currentPosition = start
     
     const defKeywords = sysMLV2defKeywords
     const defKeywordsPattern = defKeywords.join('|')
-    const elementPattern = new RegExp(`^\\b(${defKeywordsPattern})\\s+([a-zA-Z0-9_]+)(?:\\s*[={]|\\s*$|\\s*;|\\s+)`)
+    const elementPattern = new RegExp(`^(?:\\b(?:${defKeywordsPattern})\\s+)+([a-zA-Z0-9_]+)(?:\\s*[={]|\\s*$|\\s*;|\\s+)`)
     
     while (currentPosition < end) {
         while (currentPosition < end && /\s/.test(content[currentPosition])) {
@@ -43,7 +45,7 @@ export function searchInRange(content: string, start: number, end: number, remai
             const match = restContent.match(elementPattern)
             
             if (match) {
-                const elementName = match[2]
+                const elementName = match[1]
                 const elementPath = parentPath ? `${parentPath}::${elementName}` : elementName
                 
                 // 查找下一个左括号位置
@@ -61,7 +63,7 @@ export function searchInRange(content: string, start: number, end: number, remai
                     if (content[tempPos] === '{') {
                         bracketPos = tempPos
                         // 打印左括号到结束位置的内容
-                        const endPos = findMatchingBracket(content, tempPos)
+                        // const endPos = findMatchingBracket(content, tempPos)
                         // console.log('找到左括号，内容:', content.slice(tempPos, endPos + 1))
                         break
                     } else if (content[tempPos] === ';') {
@@ -143,6 +145,9 @@ export function findNestedRanges(content: string, start: number, end: number, el
 
 // 搜索导入元素
 export function searchImportElements(elements: string[], files: Map<string, {content: string}>): string[] {
+    // 先搜索库文件
+    const librarySuggestions = searchLibraryElements(elements)
+  
     // console.log('开始搜索导入元素:', elements);
     const suggestions: string[] = []
     
@@ -200,5 +205,89 @@ export function searchImportElements(elements: string[], files: Map<string, {con
         currentPosition++
       }
     }
-    return [...new Set(suggestions)]
+    return [...new Set([...librarySuggestions, ...suggestions])]
+}
+
+// 搜索库文件中的元素
+export function searchLibraryElements(elements: string[]): string[] {
+  const suggestions: string[] = []
+  const content = sysMLV2Lib.replace(/\r?\n/g, ' ')
+  let currentLevel = 0
+  let currentPosition = 0
+  let lockedRanges: Array<{start: number, end: number}> = []
+  
+  while (currentPosition < content.length) {
+      if (content[currentPosition] === '{') {
+          currentLevel++
+          if (currentLevel === 1 && content.slice(0, currentPosition).includes(elements[0])) {
+              const startPos = currentPosition + 1
+              const endPos = findMatchingBracket(content, currentPosition)
+              
+              if (elements.length > 1) {
+                  const nextRanges = findNestedRanges(
+                      content,
+                      startPos,
+                      endPos,
+                      elements.slice(1)
+                  )
+                  lockedRanges.push(...nextRanges)
+              } else {
+                  lockedRanges.push({
+                      start: startPos,
+                      end: endPos
+                  })
+              }
+              
+              if (lockedRanges.length > 0) {
+                  for (const range of lockedRanges) {
+                      const paths = searchInRange(content, range.start, range.end, [])
+                      suggestions.push(...paths)
+                  }
+              }
+              
+              currentPosition = endPos + 1
+              continue
+          }
+      } else if (content[currentPosition] === '}') {
+          currentLevel--
+      }
+      currentPosition++
+  }
+  
+  return [...new Set(suggestions)]
+}
+
+export function createCompletionProvider(fileSystemStore: FileSystemStore) {
+  return monaco.languages.registerCompletionItemProvider('*', {
+      triggerCharacters: [':'],
+      provideCompletionItems: (model, position) => {
+          const lineContent = model.getLineContent(position.lineNumber)
+          const wordUntilPosition = model.getWordUntilPosition(position)
+          
+          const beforeCursor = lineContent.substring(0, position.column - 1)
+          const importMatch = beforeCursor.match(/import\s+([^]+)/i)
+          
+          if (importMatch) {
+              const fullPath = importMatch[1].trim()
+              const elements = fullPath.split('::').filter(e => e.length > 0)
+              const suggestions = searchImportElements(elements, fileSystemStore.fileContents)
+              
+              return {
+                  suggestions: suggestions.map(path => ({
+                      label: path,
+                      kind: monaco.languages.CompletionItemKind.Reference,
+                      detail: '导入路径',
+                      insertText: path,
+                      range: {
+                          startLineNumber: position.lineNumber,
+                          endLineNumber: position.lineNumber,
+                          startColumn: wordUntilPosition.startColumn,
+                          endColumn: wordUntilPosition.endColumn
+                      }
+                  }))
+              }
+          }
+          return { suggestions: [] }
+      }
+  })
 }

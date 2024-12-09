@@ -19,7 +19,9 @@ class Text2SysMLV2ParserController {
         return try {
             val files = textModelsDto.files
             if (files.isEmpty()) {
-                return ResponseEntity.badRequest().build()
+                return ResponseEntity.ok(SysMLV2ModelDto().apply {
+                    message = "未上传任何文件"
+                })
             }
 
             // 判断是文件夹还是单文件
@@ -42,7 +44,9 @@ class Text2SysMLV2ParserController {
 
             ResponseEntity.ok(root)
         } catch (e: Exception) {
-            ResponseEntity.status(400).build()
+            ResponseEntity.ok(SysMLV2ModelDto().apply {
+                message = "树图生成失败：${e.message}"
+            })
         }
     }
 
@@ -99,10 +103,32 @@ class Text2SysMLV2ParserController {
     @PostMapping(path = ["/img"])
     fun fetchImage(@RequestBody drawDto: DrawDto): ResponseEntity<ImageDto> {
         return try {
-            // TODO: 实现图像生成逻辑
-            ResponseEntity.ok(ImageDto())
+            // 获取当前选中的结构元素路径
+            val targetPath = drawDto.targetPath
+            if (targetPath.isEmpty()) {
+                return ResponseEntity.badRequest().body(ImageDto().apply {
+                    message = "未指定目标元素路径"
+                })
+            }
+
+            // 根据文件路径和结构元素路径生成图片
+            // 这里是模拟实现，实际需要根据文件内容和结构元素生成对应的图片
+            val imageData = if (drawDto.format == "svg") {
+                // 生成 SVG 格式的示例图片
+                "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iODAiIGhlaWdodD0iODAiIHg9IjEwIiB5PSIxMCIgc3R5bGU9ImZpbGw6bm9uZTtzdHJva2U6YmxhY2s7Ii8+PHRleHQgeD0iMjAiIHk9IjUwIj4ke3RhcmdldFBhdGh9PC90ZXh0Pjwvc3ZnPg=="
+            } else {
+                // 生成 PNG 格式的示例图片
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+            }
+
+            ResponseEntity.ok(ImageDto().apply {
+                this.imageData = imageData
+                this.message = ""
+            })
         } catch (e: Exception) {
-            ResponseEntity.status(400).build()
+            ResponseEntity.status(400).body(ImageDto().apply {
+                message = "图像生成失败：${e.message}"
+            })
         }
     }
 

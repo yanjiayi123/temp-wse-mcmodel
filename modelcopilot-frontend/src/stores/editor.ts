@@ -4,22 +4,30 @@ import { ref } from 'vue'
 
 export const useEditorStore = defineStore('editor', () => {
   const currentContent = ref('')
-  const currentPath = ref('')
+  const currentFilePath = ref('')
+  const currentStructurePath = ref('')
 
   const setContent = (content: string = '') => {
     currentContent.value = content
     console.log('store中的content已更新:', content)
   }
 
-  const setPath = (path: string = '') => {
-    currentPath.value = path
-    console.log('store中的path已更新:', path)
+  const setFilePath = (path: string = '') => {
+    currentFilePath.value = path
+    console.log('store中的filePath已更新:', path)
+  }
+
+  const setStructurePath = (path: string = '') => {
+    currentStructurePath.value = path
+    console.log('store中的structurePath已更新:', path)
   }
 
   return {
     currentContent,
-    currentPath,
+    currentFilePath,
+    currentStructurePath,
     setContent,
-    setPath
+    setFilePath,
+    setStructurePath
   }
 }) 

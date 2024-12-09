@@ -63,10 +63,10 @@ const fetchImage = async () => {
   error.value = '';
   
   try {
-    // 获取当前打开的文件路径
-    const currentPath = editorStore.currentPath;
-    if (!currentPath) {
-      throw new Error('请先选择一个文件');
+    // 构建当前选中的结构元素路径
+    let structurePath = editorStore.currentStructurePath?.replace(/>/g, '/');
+    if (!structurePath) {
+      throw new Error('请选择一个结构元素');
     }
 
     // 修改这里：确保安全地访问 fileContents
@@ -81,11 +81,14 @@ const fetchImage = async () => {
       content: file.content
     }));
 
+    // 使用结构元素路径
     const request = {
       files,
-      targetPath: currentPath,
+      targetPath: structurePath,
       format: selectedFormat.value
     };
+
+    console.log("structurePath", structurePath);
 
     // 调用接口获取图像
     const response = await fetchImg(request);
@@ -96,7 +99,7 @@ const fetchImage = async () => {
       const mimeType = selectedFormat.value === 'svg' ? 'image/svg+xml' : 'image/png';
       imageUrl.value = `data:${mimeType};base64,${cleanImageData}`;
     } else {
-      throw new Error('未获取到图像数据');
+      throw new Error(response.message || '未获取到图像数据');
     }
   } catch (err) {
     console.error('获取图像失败:', err);

@@ -174,7 +174,8 @@ const handleNodeClick = (node: TreeNode) => {
       if (fileData) {
         console.log('找到文件内容:', fileData)
         editorStore.setContent(fileData.content)
-        editorStore.setPath(node.filePath)
+        editorStore.setFilePath(node.filePath)
+        editorStore.setStructurePath(currentPath.value)
       } else {
         console.log('未找到文件内容:', node.filePath)
       }
@@ -189,7 +190,8 @@ const handleNodeClick = (node: TreeNode) => {
       if (fileData) {
         console.log('找到文件内容:', fileData)
         editorStore.setContent(fileData.content)
-        editorStore.setPath(firstFileNode.filePath)
+        editorStore.setFilePath(firstFileNode.filePath)
+        editorStore.setStructurePath(currentPath.value)
       } else {
         console.log('未找到文件内容:', firstFileNode.filePath)
       }
@@ -221,7 +223,7 @@ const currentPath = computed(() => {
     path.unshift(node.name)
     node = node.parent
   }
-  return path.join(' > ')
+  return path.join('>')
 })
 
 // 组件挂载时，如果是根节点则获取初始数据
@@ -326,7 +328,8 @@ const handleFileUpload = async (event: Event) => {
     // 清理所有状态
     fileSystemStore.clearFiles()
     editorStore.setContent('')
-    editorStore.setPath('')
+    editorStore.setFilePath('')
+    editorStore.setStructurePath('')
 
     // 先读取文件内容，再请求目录访问权限
     const fileContents = await Promise.all(Array.from(input.files).map(file => {

@@ -1,5 +1,3 @@
-<!--npm install monaco-editor-->
-<!--npm install monaco-editor-webpack-plugin &#45;&#45;save-dev-->
 <template>
   <div class="editor-wrapper">
     <div class="editor-toolbar">
@@ -14,6 +12,8 @@ import { defineComponent, onMounted, ref, watch, onUnmounted, onBeforeUnmount } 
 import * as monaco from 'monaco-editor';
 import { useFileSystemStore } from '../stores/fileSystem';
 import { useEditorStore } from '../stores/editor';
+import { sysMLV2keywords, sysMLV2defKeywords } from '../config'
+import { searchImportElements } from '../utils/ImportPrompt'
 
 export default defineComponent({
   name: 'CodeEditor',
@@ -37,8 +37,8 @@ export default defineComponent({
         const path = editorStore.currentFilePath
         if (path) {
           try {
-            console.log(path)
-            console.log(content)
+            // console.log(path)
+            // console.log(content)
             fileSystemStore.updateFile(path, content)
           } catch (error) {
             console.error('保存文件失败:', error)
@@ -83,7 +83,6 @@ export default defineComponent({
 
         // 将光标移到第一行的起始位置
         editor.setPosition({ lineNumber: 1, column: 1 });
-
         let isPlaceholderRemoved = false;
 
         // 监听编辑器内容变化，保存到缓存
@@ -112,24 +111,8 @@ export default defineComponent({
         monaco.languages.register({ id: 'sysml' });
 
         monaco.languages.setMonarchTokensProvider('sysml', {
-          keywords: ['about', 'abstract', 'accept', 'action', 'actor', 'after', 'alias', 'all', 'allocate', 'allocation',
-            'analysis', 'and', 'as', 'assert', 'assign', 'assume', 'at', 'attribute', 'bind', 'binding', 'by',
-            'calc', 'case', 'comment', 'concern', 'connect', 'connection', 'constraint', 'decide', 'def', 'default',
-            'defined', 'dependency', 'derived', 'do', 'doc', 'else', 'end', 'entry', 'enum', 'event', 'exhibit',
-            'exit', 'expose', 'filter', 'first', 'flow', 'for', 'fork', 'frame', 'from', 'hastype', 'if', 'implies',
-            'import', 'in', 'include', 'individual', 'inout', 'interface', 'istype', 'item', 'join', 'language',
-            'library', 'locale', 'loop', 'merge', 'message', 'meta', 'metadata', 'nonunique', 'not', 'objective',
-            'occurrence', 'of', 'or', 'ordered', 'out', 'package', 'parallel', 'part', 'perform', 'port', 'private',
-            'protected', 'public', 'readonly', 'redefines', 'ref', 'references', 'render', 'rendering', 'rep',
-            'require', 'requirement', 'return', 'satisfy', 'send', 'snapshot', 'specializes', 'stakeholder',
-            'standard', 'state', 'subject', 'subsets', 'succession', 'then', 'timeslice', 'to', 'transition',
-            'until', 'use', 'variant', 'variation', 'verification', 'verify', 'via', 'view', 'viewpoint', 'when',
-            'while', 'xor'],
-          defKeywords: [
-            'action', 'allocation', 'analysis', 'attribute', 'binding', 'calc', 'case', 'comment', 'concern',
-            'connection', 'constraint', 'def', 'doc', 'enum', 'flow', 'interface', 'item', 'metadata', 'objective',
-            'occurrence', 'package', 'part', 'port', 'ref', 'rendering', 'rep', 'requirement', 'snapshot', 'state',
-            'subject', 'succession', 'timeslice', 'transition', 'verification', 'view', 'viewpoint'],
+          keywords: sysMLV2keywords,
+          defKeywords: sysMLV2defKeywords,
           operators: ['=', '!=', '<', '>', '<=', '>='],
           symbols: /[=><!~?:&|+\-*\/^%]+/,
           tokenizer: {
@@ -256,7 +239,6 @@ export default defineComponent({
             for (let line of lines) {
               // 移除行首尾空白
               let trimmedLine = line.trim();
-              
               // 处理行内多余空格
               trimmedLine = trimmedLine
                 // 处理所有括号和分号周围的空格
@@ -283,9 +265,7 @@ export default defineComponent({
                 indentLevel++;
               }
             }
-            
             const formattedText = formatted.join('\n');
-            
             return [{
               range: model.getFullModelRange(),
               text: formattedText
@@ -307,13 +287,6 @@ export default defineComponent({
           }
         }
 
-        // 配置 Monaco 编辑器的自动完成功能
-        const defKeywords = [
-          'action', 'allocation', 'analysis', 'attribute', 'binding', 'calc', 'case', 'comment', 'concern',
-          'connection', 'constraint', 'def', 'doc', 'enum', 'flow', 'interface', 'item', 'metadata', 'objective',
-          'occurrence', 'package', 'part', 'port', 'ref', 'rendering', 'rep', 'requirement', 'snapshot', 'state',
-          'subject', 'succession', 'timeslice', 'transition', 'verification', 'view', 'viewpoint'
-        ]
         // 保存注册的提供者以便后续清理
         let completionProvider: monaco.IDisposable | null = null
 
@@ -324,24 +297,24 @@ export default defineComponent({
           }
 
           completionProvider = monaco.languages.registerCompletionItemProvider('*', {
-            triggerCharacters: [':'], 
+            triggerCharacters: [':'],
             provideCompletionItems: (model, position) => {
               const lineContent = model.getLineContent(position.lineNumber)
               const wordUntilPosition = model.getWordUntilPosition(position)
-              console.log('触发自动完成，当前行内容:', lineContent);
+              // console.log('触发自动完成，当前行内容:', lineContent);
 
               // 检查是否是 import 语句后的双冒号
               const beforeCursor = lineContent.substring(0, position.column - 1)
               const importMatch = beforeCursor.match(/import\s+([^]+)/i)
-              
+
               if (importMatch) {
                 const fullPath = importMatch[1].trim()
-                console.log('检测到 import 语句:', fullPath);
+                // console.log('检测到 import 语句:', fullPath);
                 const elements = fullPath.split('::').filter(e => e.length > 0)
-                console.log('解析的元素序列:', elements);
+                // console.log('解析的元素序列:', elements);
                 const suggestions = searchImportElements(elements, fileSystemStore.fileContents)
-                console.log('获取到的建议:', suggestions);
-                
+                // console.log('获取到的建议:', suggestions);
+
                 return {
                   suggestions: suggestions.map(path => ({
                     label: path,
@@ -357,7 +330,7 @@ export default defineComponent({
                   }))
                 }
               }
-              console.log('未检测到 import 语句，返回空建议');
+              // console.log('未检测到 import 语句，返回空建议');
               return { suggestions: [] }
             }
           })
@@ -381,363 +354,6 @@ export default defineComponent({
         editor.dispose()
       }
     })
-
-    interface ElementInfo {
-      name: string;
-      path: string;  // 使用双冒号分隔的路径
-      type: string;  // 存储元素的类型信息
-    }
-
-    // 搜索import文件
-    const searchFileContent = (searchFileName: string, keywords: string[]): ElementInfo[] => {
-      const suggestions: ElementInfo[] = []
-      const files = fileSystemStore.fileContents
-
-      for (const [path, fileContent] of files.entries()) {
-        const fileName = path.split('/').pop()?.split('.')[0]
-        if (fileName === searchFileName) {
-          const content = fileContent.content
-          let stack: Array<{ name: string; type: string }> = []
-          let currentStatement = ''
-          
-          // 按行处理文件内容
-          const lines = content.split('\n')
-          for (let i = 0; i < lines.length; i++) {
-            const trimmedLine = lines[i].trim()
-            
-            // 处理右大括号
-            if (trimmedLine === '}') {
-              if (currentStatement) {
-                processStatement(currentStatement, stack, suggestions, keywords)
-                currentStatement = ''
-              }
-              stack.pop()
-              continue
-            }
-            
-            // 收集当前语句
-            if (trimmedLine.length > 0) {
-              // 如果当前行以左大括号结尾，处理当前语句
-              if (trimmedLine.endsWith('{')) {
-                currentStatement += ' ' + trimmedLine.slice(0, -1).trim()
-                processStatement(currentStatement, stack, suggestions, keywords)
-                currentStatement = ''
-                continue
-              }
-              
-              // 如果是单独的左大括号，处理之前收集的语句
-              if (trimmedLine === '{') {
-                if (currentStatement) {
-                  processStatement(currentStatement, stack, suggestions, keywords)
-                  currentStatement = ''
-                }
-                continue
-              }
-              
-              // 如果是带分号的行，处理完整语句
-              if (trimmedLine.includes(';')) {
-                currentStatement += ' ' + trimmedLine
-                processStatement(currentStatement, stack, suggestions, keywords)
-                currentStatement = ''
-                continue
-              }
-              
-              // 其他情况，累积到当前语句
-              currentStatement += ' ' + trimmedLine
-            }
-          }
-          
-          // 处理最后一个未处理的语句
-          if (currentStatement) {
-            processStatement(currentStatement, stack, suggestions, keywords)
-          }
-        }
-      }
-
-      return suggestions
-    }
-
-    // 处理单个语句的辅助函数
-    const processStatement = (statement: string, 
-                            stack: Array<{ name: string; type: string }>, 
-                            suggestions: ElementInfo[], 
-                            keywords: string[]) => {
-      const words = statement.trim().split(/\s+/)
-      const keywordSequence = words.filter(word => keywords.includes(word))
-      
-      if (keywordSequence.length > 0) {
-        const lastKeywordIndex = words.findIndex((word, index) => 
-          keywords.includes(word) && 
-          !keywords.includes(words[index + 1] || '')
-        )
-
-        if (lastKeywordIndex !== -1 && lastKeywordIndex + 1 < words.length) {
-          const name = words[lastKeywordIndex + 1].replace(/[;=].*$/, '')
-          
-          if (name && !keywords.includes(name)) {
-            // 只有当是结构性关键字时才加入栈
-            if (keywordSequence.includes('package') || 
-                keywordSequence.includes('part') || 
-                keywordSequence.includes('def')) {
-              stack.push({ 
-                name,
-                type: keywordSequence.join(' ')
-              })
-            }
-            
-            // 构建完整路径
-            const currentFilePath = [...stack.map(item => item.name), name].join('::')
-            
-            // 只有当元素在某个结构内部时才添加到建议列表
-            if (stack.length > 0) {
-              // 检查是否已经存在相同路径的建议
-              const existingSuggestion = suggestions.findIndex(s => s.path === currentFilePath)
-              if (existingSuggestion === -1) {
-                suggestions.push({
-                  name,
-                  path: currentFilePath,
-                  type: keywordSequence.join(' ')
-                })
-              }
-            }
-          }
-        }
-      }
-    }
-
-    // 搜索导入元素
-    function searchImportElements(elements: string[], files: Map<string, {content: string}>): string[] {
-      // console.log('开始搜索导入元素:', elements);
-      const suggestions: string[] = []
-      
-      for (const [filePath, fileData] of files) {
-        // console.log('正在处理文件:', filePath);
-        const content = fileData.content.replace(/\r?\n/g, ' ')
-        let currentLevel = 0
-        let currentPosition = 0
-        let lockedRanges: Array<{start: number, end: number}> = []
-        
-        // 第一轮搜索：查找第一个元素
-        while (currentPosition < content.length) {
-          if (content[currentPosition] === '{') {
-            currentLevel++
-            // 如果找到了匹配的元素，这个左括号就是我们要找的范围起始点
-            if (currentLevel === 1 && content.slice(0, currentPosition).includes(elements[0])) {
-              const startPos = currentPosition + 1
-              const endPos = findMatchingBracket(content, currentPosition)
-              
-              // 如果有多个元素，递归查找嵌套范围
-              if (elements.length > 1) {
-                // console.log('开始查找嵌套范围，元素序列:', elements);
-                const nextRanges = findNestedRanges(
-                  content,
-                  startPos,
-                  endPos,
-                  elements.slice(1)
-                )
-                lockedRanges.push(...nextRanges)
-              } else {
-                lockedRanges.push({
-                  start: startPos,
-                  end: endPos
-                })
-              }
-              
-              // 如果找到了范围，处理并立即返回结果
-              if (lockedRanges.length > 0) {
-                // console.log('找到的锁定范围数量:', lockedRanges.length);
-                for (const range of lockedRanges) {
-                  // console.log('处理锁定范围内容:', content.slice(range.start, range.end).trim());
-                  const paths = searchInRange(content, range.start, range.end, [])
-                  // console.log('在范围内找到的路径:', paths);
-                  suggestions.push(...paths)
-                }
-                
-                const uniqueSuggestions = [...new Set(suggestions)]
-                // console.log('最终建议列表:', uniqueSuggestions);
-                return uniqueSuggestions
-              }
-              
-              currentPosition = endPos + 1
-              continue
-            }
-          } else if (content[currentPosition] === '}') {
-            currentLevel--
-          }
-          currentPosition++
-        }
-      }
-      
-      const uniqueSuggestions = [...new Set(suggestions)]
-      // console.log('最终建议列表:', uniqueSuggestions);
-      return uniqueSuggestions
-    }
-
-    // 递归查找嵌套范围
-    function findNestedRanges(content: string, start: number, end: number, elements: string[]): Array<{start: number, end: number}> {
-      // console.log('开始查找嵌套范围, 剩余元素:', elements);
-      // console.log('当前搜索范围内容:', content.slice(start, end).trim());
-      const ranges: Array<{start: number, end: number}> = []
-      let currentPosition = start
-      let currentLevel = 0
-      
-      while (currentPosition < end) {
-        if (content[currentPosition] === '{') {
-          currentLevel++
-          if (currentLevel === 1) {
-            const beforeBracket = content.slice(start, currentPosition)
-            if (beforeBracket.includes(elements[0])) {
-              const nextStartPos = currentPosition + 1
-              const nextEndPos = findMatchingBracket(content, currentPosition)
-              
-              // console.log('找到嵌套元素:', elements[0]);
-              // console.log('嵌套范围:', nextStartPos, '到', nextEndPos);
-              // console.log('嵌套范围内容:', content.slice(nextStartPos, nextEndPos).trim());
-              
-              if (elements.length === 1) {
-                ranges.push({
-                  start: nextStartPos,
-                  end: nextEndPos
-                })
-              } else {
-                // 继续递归查找下一级元素
-                const nextRanges = findNestedRanges(
-                  content,
-                  nextStartPos,
-                  nextEndPos,
-                  elements.slice(1)
-                )
-                ranges.push(...nextRanges)
-              }
-              currentPosition = nextEndPos + 1
-              continue
-            }
-          }
-        } else if (content[currentPosition] === '}') {
-          currentLevel--
-        }
-        currentPosition++
-      }
-      
-      // console.log('嵌套范围搜索完成，找到的范围数量:', ranges.length);
-      return ranges
-    }
-
-    // 在指定范围内搜索后续元素
-    function searchInRange(content: string, start: number, end: number, remainingElements: string[], parentPath: string = ''): string[] {
-      console.log('开始范围搜索, 剩余元素:', remainingElements, '父路径:', parentPath);
-      console.log('搜索范围内容:', content.slice(start, end).trim());
-      const paths: string[] = []
-      let currentLevel = 0
-      let currentPosition = start
-      let currentParentPath = parentPath
-      
-      const defKeywords = [
-        'action', 'allocation', 'analysis', 'attribute', 'binding', 'calc', 'case', 'comment', 'concern',
-        'connection', 'constraint', 'def', 'doc', 'enum', 'flow', 'interface', 'item', 'metadata', 'objective',
-        'occurrence', 'package', 'part', 'port', 'ref', 'rendering', 'rep', 'requirement', 'snapshot', 'state',
-        'subject', 'succession', 'timeslice', 'transition', 'verification', 'view', 'viewpoint'
-      ]
-      
-      const defKeywordsPattern = defKeywords.join('|')
-      const elementPattern = new RegExp(`^\\b(${defKeywordsPattern})\\s+([a-zA-Z0-9_]+)(?:\\s*[={]|\\s*$|\\s*;|\\s+)`)
-      
-      while (currentPosition < end) {
-        // 跳过空白字符
-        while (currentPosition < end && /\s/.test(content[currentPosition])) {
-          currentPosition++
-        }
-        
-        if (content[currentPosition] === '{') {
-          currentLevel++
-        } else if (content[currentPosition] === '}') {
-          currentLevel--
-          if (currentLevel < 0) {
-            // console.log('遇到未匹配的右括号，提前结束搜索');
-            break
-          }
-        } else if (currentLevel === 0) {
-          // 正则表达式以匹配更宽松的模式，包括可选的分号和等号
-          const restContent = content.slice(currentPosition, end)
-          const match = restContent.match(elementPattern)
-          
-          if (match) {
-            const elementName = match[2]
-            const elementType = match[1]
-            // console.log('找到元素:', elementName, '类型:', elementType);
-            
-            // 所有类型都作为高级元素处理
-            currentParentPath = currentParentPath ? `${currentParentPath}::${elementName}` : elementName
-            
-            // 构建当前元素的完整路径
-            const currentPath = currentParentPath
-            
-            if (remainingElements.length === 0) {
-              if (!paths.includes(currentPath)) {
-                console.log('已找到完整路径，添加建议:', currentPath);
-                paths.push(currentPath)
-              }
-            }
-            
-            // 查找下一个左括号位置
-            const searchStart = currentPosition + match[0].length
-            let bracketPos = -1
-            let tempPos = searchStart
-            
-            while (tempPos < end) {
-              if (content[tempPos] === '{') {
-                bracketPos = tempPos
-                break
-              } else if (!/\s/.test(content[tempPos]) && content[tempPos] !== ';') {
-                break
-              }
-              tempPos++
-            }
-            
-            if (bracketPos !== -1 && bracketPos < end) {
-              const endPos = findMatchingBracket(content, bracketPos)
-              // 递归搜索时传递当前路径作为父路径
-              const subPaths = searchInRange(
-                content,
-                bracketPos + 1,
-                endPos,
-                remainingElements.length > 0 ? remainingElements.slice(1) : [],
-                currentParentPath
-              )
-              console.log('子路径搜索结果:', subPaths);
-              paths.push(...subPaths)
-              currentPosition = endPos + 1
-              continue
-            }
-            currentPosition += match[0].length
-          } else {
-            currentPosition++
-          }
-        } else {
-          currentPosition++
-        }
-      }
-      
-      console.log('范围搜索完成，返回路径:', paths);
-      return paths
-    }
-
-    // 查找匹配的右括号位置
-    function findMatchingBracket(content: string, openPos: number): number {
-      let level = 1
-      let pos = openPos + 1
-      
-      while (pos < content.length && level > 0) {
-        if (content[pos] === '{') {
-          level++
-        } else if (content[pos] === '}') {
-          level--
-        }
-        pos++
-      }
-      
-      return pos - 1
-    }
 
     return {
       editorContainer,

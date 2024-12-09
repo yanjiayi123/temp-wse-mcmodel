@@ -507,11 +507,11 @@ export default defineComponent({
 
     // 搜索导入元素
     function searchImportElements(elements: string[], files: Map<string, {content: string}>): string[] {
-      console.log('开始搜索导入元素:', elements);
+      // console.log('开始搜索导入元素:', elements);
       const suggestions: string[] = []
       
       for (const [filePath, fileData] of files) {
-        console.log('正在处理文件:', filePath);
+        // console.log('正在处理文件:', filePath);
         const content = fileData.content.replace(/\r?\n/g, ' ')
         let currentLevel = 0
         let currentPosition = 0
@@ -528,7 +528,7 @@ export default defineComponent({
               
               // 如果有多个元素，递归查找嵌套范围
               if (elements.length > 1) {
-                console.log('开始查找嵌套范围，元素序列:', elements);
+                // console.log('开始查找嵌套范围，元素序列:', elements);
                 const nextRanges = findNestedRanges(
                   content,
                   startPos,
@@ -542,6 +542,22 @@ export default defineComponent({
                   end: endPos
                 })
               }
+              
+              // 如果找到了范围，处理并立即返回结果
+              if (lockedRanges.length > 0) {
+                // console.log('找到的锁定范围数量:', lockedRanges.length);
+                for (const range of lockedRanges) {
+                  // console.log('处理锁定范围内容:', content.slice(range.start, range.end).trim());
+                  const paths = searchInRange(content, range.start, range.end, [])
+                  // console.log('在范围内找到的路径:', paths);
+                  suggestions.push(...paths)
+                }
+                
+                const uniqueSuggestions = [...new Set(suggestions)]
+                // console.log('最终建议列表:', uniqueSuggestions);
+                return uniqueSuggestions
+              }
+              
               currentPosition = endPos + 1
               continue
             }
@@ -550,25 +566,17 @@ export default defineComponent({
           }
           currentPosition++
         }
-        
-        console.log('找到的锁定范围数量:', lockedRanges.length);
-        for (const range of lockedRanges) {
-          console.log('处理锁定范围内容:', content.slice(range.start, range.end).trim());
-          const paths = searchInRange(content, range.start, range.end, [])
-          console.log('在范围内找到的路径:', paths);
-          suggestions.push(...paths)
-        }
       }
       
       const uniqueSuggestions = [...new Set(suggestions)]
-      console.log('最终建议列表:', uniqueSuggestions);
+      // console.log('最终建议列表:', uniqueSuggestions);
       return uniqueSuggestions
     }
 
     // 递归查找嵌套范围
     function findNestedRanges(content: string, start: number, end: number, elements: string[]): Array<{start: number, end: number}> {
-      console.log('开始查找嵌套范围, 剩余元素:', elements);
-      console.log('当前搜索范围内容:', content.slice(start, end).trim());
+      // console.log('开始查找嵌套范围, 剩余元素:', elements);
+      // console.log('当前搜索范围内容:', content.slice(start, end).trim());
       const ranges: Array<{start: number, end: number}> = []
       let currentPosition = start
       let currentLevel = 0
@@ -582,9 +590,9 @@ export default defineComponent({
               const nextStartPos = currentPosition + 1
               const nextEndPos = findMatchingBracket(content, currentPosition)
               
-              console.log('找到嵌套元素:', elements[0]);
-              console.log('嵌套范围:', nextStartPos, '到', nextEndPos);
-              console.log('嵌套范围内容:', content.slice(nextStartPos, nextEndPos).trim());
+              // console.log('找到嵌套元素:', elements[0]);
+              // console.log('嵌套范围:', nextStartPos, '到', nextEndPos);
+              // console.log('嵌套范围内容:', content.slice(nextStartPos, nextEndPos).trim());
               
               if (elements.length === 1) {
                 ranges.push({
@@ -611,7 +619,7 @@ export default defineComponent({
         currentPosition++
       }
       
-      console.log('嵌套范围搜索完成，找到的范围数量:', ranges.length);
+      // console.log('嵌套范围搜索完成，找到的范围数量:', ranges.length);
       return ranges
     }
 
@@ -624,6 +632,16 @@ export default defineComponent({
       let currentPosition = start
       let currentParentPath = parentPath
       
+      const defKeywords = [
+        'action', 'allocation', 'analysis', 'attribute', 'binding', 'calc', 'case', 'comment', 'concern',
+        'connection', 'constraint', 'def', 'doc', 'enum', 'flow', 'interface', 'item', 'metadata', 'objective',
+        'occurrence', 'package', 'part', 'port', 'ref', 'rendering', 'rep', 'requirement', 'snapshot', 'state',
+        'subject', 'succession', 'timeslice', 'transition', 'verification', 'view', 'viewpoint'
+      ]
+      
+      const defKeywordsPattern = defKeywords.join('|')
+      const elementPattern = new RegExp(`^\\b(${defKeywordsPattern})\\s+([a-zA-Z0-9_]+)(?:\\s*[={]|\\s*$|\\s*;|\\s+)`)
+      
       while (currentPosition < end) {
         // 跳过空白字符
         while (currentPosition < end && /\s/.test(content[currentPosition])) {
@@ -635,28 +653,24 @@ export default defineComponent({
         } else if (content[currentPosition] === '}') {
           currentLevel--
           if (currentLevel < 0) {
-            console.log('遇到未匹配的右括号，提前结束搜索');
+            // console.log('遇到未匹配的右括号，提前结束搜索');
             break
           }
         } else if (currentLevel === 0) {
-          // 修改正则表达式以匹配更宽松的模式，包括可选的分号和等号
+          // 正则表达式以匹配更宽松的模式，包括可选的分号和等号
           const restContent = content.slice(currentPosition, end)
-          const match = restContent.match(/^\b(package|part|def|flow)\s+([a-zA-Z0-9_]+)(?:\s*[={]|\s*$|\s*;|\s+)/)
+          const match = restContent.match(elementPattern)
           
           if (match) {
             const elementName = match[2]
             const elementType = match[1]
-            console.log('找到元素:', elementName, '类型:', elementType);
+            // console.log('找到元素:', elementName, '类型:', elementType);
             
-            // 更新当前父路径
-            if (elementType === 'part' || elementType === 'def' || elementType === 'package') {
-              currentParentPath = currentParentPath ? `${currentParentPath}::${elementName}` : elementName
-            }
+            // 所有类型都作为高级元素处理
+            currentParentPath = currentParentPath ? `${currentParentPath}::${elementName}` : elementName
             
             // 构建当前元素的完整路径
-            const currentPath = currentParentPath ? 
-              (elementType === 'flow' ? `${currentParentPath}::${elementName}` : currentParentPath) : 
-              elementName
+            const currentPath = currentParentPath
             
             if (remainingElements.length === 0) {
               if (!paths.includes(currentPath)) {

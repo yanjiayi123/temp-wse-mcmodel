@@ -554,12 +554,13 @@ export default defineComponent({
     }
 
     // 在指定范围内搜索后续元素
-    function searchInRange(content: string, start: number, end: number, remainingElements: string[]): string[] {
-      console.log('开始范围搜索, 剩余元素:', remainingElements);
+    function searchInRange(content: string, start: number, end: number, remainingElements: string[], parentPath: string = ''): string[] {
+      console.log('开始范围搜索, 剩余元素:', remainingElements, '父路径:', parentPath);
       console.log('搜索范围内容:', content.slice(start, end).trim());
       const paths: string[] = []
       let currentLevel = 0
       let currentPosition = start
+      let currentParentPath = parentPath
       
       while (currentPosition < end) {
         // 跳过空白字符
@@ -581,49 +582,57 @@ export default defineComponent({
           const match = restContent.match(/^\b(package|part|def|flow)\s+([a-zA-Z0-9_]+)(?:\s*[={]|\s*$|\s*;|\s+)/)
           
           if (match) {
-            console.log('找到元素:', match[2], '类型:', match[1]);
+            const elementName = match[2]
+            const elementType = match[1]
+            console.log('找到元素:', elementName, '类型:', elementType);
             
-            // 如果没有剩余元素要匹配，或者当前元素匹配剩余元素的第一个
-            if (remainingElements.length === 0 || match[2] === remainingElements[0]) {
-              // 查找下一个左括号位置
-              const searchStart = currentPosition + match[0].length
-              let bracketPos = -1
-              let tempPos = searchStart
-              
-              // 查找下一个非空白字符
-              while (tempPos < end) {
-                if (content[tempPos] === '{') {
-                  bracketPos = tempPos
-                  break
-                } else if (!/\s/.test(content[tempPos]) && content[tempPos] !== ';') {
-                  break
-                }
-                tempPos++
-              }
-              
-              if (remainingElements.length === 0) {
-                // 如果没有剩余元素要匹配，直接添加当前元素
-                if (!paths.includes(match[2])) {
-                  console.log('已找到完整路径，添加建议:', match[2]);
-                  paths.push(match[2])
-                }
-              } else if (match[2] === remainingElements[0] && bracketPos !== -1 && bracketPos < end) {
-                // 如果有剩余元素要匹配且找到了左括号，继续搜索子路径
-                const endPos = findMatchingBracket(content, bracketPos)
-                const subPaths = searchInRange(
-                  content,
-                  bracketPos + 1,
-                  endPos,
-                  remainingElements.slice(1)
-                )
-                console.log('子路径搜索结果:', subPaths);
-                paths.push(...subPaths.map(p => `${match[2]}::${p}`))
-                // 移动位置到右括号之后
-                currentPosition = endPos + 1
-                continue
+            // 更新当前父路径
+            if (elementType === 'part' || elementType === 'def' || elementType === 'package') {
+              currentParentPath = currentParentPath ? `${currentParentPath}::${elementName}` : elementName
+            }
+            
+            // 构建当前元素的完整路径
+            const currentPath = currentParentPath ? 
+              (elementType === 'flow' ? `${currentParentPath}::${elementName}` : currentParentPath) : 
+              elementName
+            
+            if (remainingElements.length === 0) {
+              if (!paths.includes(currentPath)) {
+                console.log('已找到完整路径，添加建议:', currentPath);
+                paths.push(currentPath)
               }
             }
-            // 移动位置到匹配内容之后
+            
+            // 查找下一个左括号位置
+            const searchStart = currentPosition + match[0].length
+            let bracketPos = -1
+            let tempPos = searchStart
+            
+            while (tempPos < end) {
+              if (content[tempPos] === '{') {
+                bracketPos = tempPos
+                break
+              } else if (!/\s/.test(content[tempPos]) && content[tempPos] !== ';') {
+                break
+              }
+              tempPos++
+            }
+            
+            if (bracketPos !== -1 && bracketPos < end) {
+              const endPos = findMatchingBracket(content, bracketPos)
+              // 递归搜索时传递当前路径作为父路径
+              const subPaths = searchInRange(
+                content,
+                bracketPos + 1,
+                endPos,
+                remainingElements.length > 0 ? remainingElements.slice(1) : [],
+                currentParentPath
+              )
+              console.log('子路径搜索结果:', subPaths);
+              paths.push(...subPaths)
+              currentPosition = endPos + 1
+              continue
+            }
             currentPosition += match[0].length
           } else {
             currentPosition++

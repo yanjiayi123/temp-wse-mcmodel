@@ -35,6 +35,7 @@ export const fetchImg = async (request: ImageRequest) => {
   try {
     console.log('fetchImg request', request);
     const response = await axiosInstance.post('/api/text2model/img', request);
+    console.log('fetchImg response', response);
     return response.data;
   } catch (error) {
     console.error('Error fetching img:', error);

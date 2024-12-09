@@ -17,11 +17,76 @@ class Text2SysMLV2ParserController {
     @PostMapping(path = ["/models"])
     fun fetchModels(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<SysMLV2ModelDto> {
         return try {
-            // TODO: 实现获取模型树的逻辑
-            ResponseEntity.ok(SysMLV2ModelDto())
+            val files = textModelsDto.files
+            if (files.isEmpty()) {
+                return ResponseEntity.badRequest().build()
+            }
+
+            // 判断是文件夹还是单文件
+            val isDirectory = files.size > 1 || files[0].path.contains("/")
+            
+            val root = SysMLV2ModelDto().apply {
+                if (isDirectory) {
+                    // 如果是文件夹，使用"前端测试文件"作为根目录
+                    name = "前端测试文件"
+                    type = "directory"
+                    children = generateRandomStructure(files[0].path) + generateRandomStructure(files[1].path)
+                } else {
+                    // 如果是单文件，直接显示结构
+                    name = "packages"
+                    type = "structure"
+                    filePath = files[0].path
+                    children = generateRandomStructure(files[0].path)
+                }
+            }
+
+            ResponseEntity.ok(root)
         } catch (e: Exception) {
             ResponseEntity.status(400).build()
         }
+    }
+
+    private fun generateRandomStructure(filePath: String): MutableList<SysMLV2ModelDto> {
+        return mutableListOf(
+            SysMLV2ModelDto().apply {
+                name = "packages"
+                type = "structure"
+                this.filePath = filePath
+                children = mutableListOf(
+                    SysMLV2ModelDto().apply {
+                        name = "Package1"
+                        type = "structure"
+                        this.filePath = filePath
+                        children = mutableListOf()
+                    },
+                    SysMLV2ModelDto().apply {
+                        name = "Package2"
+                        type = "structure"
+                        this.filePath = filePath
+                        children = mutableListOf()
+                    }
+                )
+            },
+            SysMLV2ModelDto().apply {
+                name = "parts"
+                type = "structure"
+                this.filePath = filePath
+                children = mutableListOf(
+                    SysMLV2ModelDto().apply {
+                        name = "Part1"
+                        type = "structure"
+                        this.filePath = filePath
+                        children = mutableListOf()
+                    },
+                    SysMLV2ModelDto().apply {
+                        name = "Part2"
+                        type = "structure"
+                        this.filePath = filePath
+                        children = mutableListOf()
+                    }
+                )
+            }
+        )
     }
 
     /**

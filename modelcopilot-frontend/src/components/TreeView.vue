@@ -35,7 +35,6 @@
         :class="{ 
           'node': true, 
           'highlighted': isHighlighted(currentNode),
-          'file': currentNode.type === 'file',
           'directory': currentNode.type === 'directory',
           'structure': currentNode.type === 'structure'
         }"
@@ -75,7 +74,7 @@ interface TreeNode {
   name: string;          // 节点名称
   children?: TreeNode[]; // 子节点数组
   parent?: TreeNode;     // 父节点引用
-  type: 'file' | 'directory' | 'structure'; // 节点类型
+  type: 'directory' | 'structure'; // 节点类型
   content?: string;      // 文件内容
   filePath?: string;     // 文件路径
   [key: string]: any;    // 其他可能的属性
@@ -97,13 +96,13 @@ const props = withDefaults(defineProps<Props>(), {
         name: 'child1',
         type: 'directory',
         children: [
-          { name: 'grandchild1', type: 'file' },
-          { name: 'grandchild2', type: 'file' }
+          { name: 'grandchild1', type: 'structure' },
+          { name: 'grandchild2', type: 'structure' }
         ]
       },
       { 
         name: 'child2',
-        type: 'file'
+        type: 'structure'
       }
     ]
   }),
@@ -166,50 +165,48 @@ const handleNodeClick = (node: TreeNode) => {
   selectedNode.value = node
   
   // 获取要打开的文件节点
-  let fileNode = node
   if (node.type === 'structure') {
-    // 结构元素上溯文件
-    console.log('正在向上查找文件节点...')
-    while (fileNode.parent && fileNode.type !== 'file') {
-      fileNode = fileNode.parent
+    // 结构元素直接使用其 filePath 打开对应文件
+    if (node.filePath) {
+      const fileSystemStore = useFileSystemStore()
+      const fileData = fileSystemStore.getFile(node.filePath)
+      
+      if (fileData) {
+        console.log('找到文件内容:', fileData)
+        editorStore.setContent(fileData.content)
+        editorStore.setPath(node.filePath)
+      } else {
+        console.log('未找到文件内容:', node.filePath)
+      }
     }
   } else if (node.type === 'directory') {
-    // 目录文件打开其下第一个文件
-    console.log('正在查找目录下的第一个文件节点...')
-    const firstFile = findFirstFile(node)
-    if (firstFile) {
-      fileNode = firstFile
-    } else {
-      console.log('目录下没有文件节点')
-      return
-    }
-  }
-  
-  if (fileNode.type === 'file') {
-    const filePath = getNodePath(fileNode)
-    console.log('找到的文件路径:', filePath)
-    
-    const fileSystemStore = useFileSystemStore()
-    const fileData = fileSystemStore.getFile(filePath)
-    
-    if (fileData) {
-      console.log('找到文件内容:', fileData)
-      editorStore.setContent(fileData.content)
-      editorStore.setPath(filePath)
-    } else {
-      console.log('未找到文件内容:', filePath)
+    // 目录文件打开其下第一个带有 filePath 的节点
+    const firstFileNode = findFirstFileNode(node)
+    if (firstFileNode && firstFileNode.filePath) {
+      const fileSystemStore = useFileSystemStore()
+      const fileData = fileSystemStore.getFile(firstFileNode.filePath)
+      
+      if (fileData) {
+        console.log('找到文件内容:', fileData)
+        editorStore.setContent(fileData.content)
+        editorStore.setPath(firstFileNode.filePath)
+      } else {
+        console.log('未找到文件内容:', firstFileNode.filePath)
+      }
     }
   }
 }
 
-// 查找目录下的第一个文件
-const findFirstFile = (node: TreeNode): TreeNode | null => {
-  if (node.type === 'file') return node
+// 修改查找第一个文件节点的函数
+const findFirstFileNode = (node: TreeNode): TreeNode | null => {
+  if (node.type === 'structure') {
+    if (node.filePath) return node
+  }
   
   if (node.children) {
     for (const child of node.children) {
-      const file = findFirstFile(child)
-      if (file) return file
+      const fileNode = findFirstFileNode(child)
+      if (fileNode) return fileNode
     }
   }
   
@@ -331,50 +328,52 @@ const handleFileUpload = async (event: Event) => {
     editorStore.setContent('')
     editorStore.setPath('')
 
-    // 先请求目录访问权限，确保在用户手势上下文中
-    let dirHandle: FileSystemDirectoryHandle | null = null
-    if ('showDirectoryPicker' in window) {
-      try {
-        dirHandle = await window.showDirectoryPicker()
-      } catch (error: unknown) {
-        if (error instanceof Error && error.name === 'AbortError') {
-          console.log('用户取消了目录选择')
-          return // 用户取消时直接返回
-        }
-        throw error
-      }
-    }
-    
-    // 读取并保存新文件
-    const filePromises = Array.from(input.files).map(file => {
-      return new Promise<void>((resolve, reject) => {
+    // 先读取文件内容，再请求目录访问权限
+    const fileContents = await Promise.all(Array.from(input.files).map(file => {
+      return new Promise<{file: File, content: string}>((resolve, reject) => {
         const reader = new FileReader()
-        reader.onload = async () => {
-          const content = reader.result as string
-          const filePath = file.webkitRelativePath || file.name
-          fileSystemStore.saveFile(filePath, content)
-          
-          // 使用实际的文件而不是空文件
-          formData.append('files', file)
-          
-          // 如果有目录句柄，保存文件句柄
-          if (dirHandle) {
-            try {
-              const fileHandle = await getFileHandle(dirHandle, filePath, true)
-              fileSystemStore.saveFileHandle(filePath, fileHandle)
-            } catch (error) {
-              console.error('创建文件句柄失败:', error)
-            }
-          }
-          resolve()
+        reader.onload = () => {
+          resolve({
+            file,
+            content: reader.result as string
+          })
         }
         reader.onerror = reject
         reader.readAsText(file)
       })
-    })
+    }))
 
-    // 等待所有文件读取完成
-    await Promise.all(filePromises)
+    // 请求目录访问权限
+    let dirHandle: FileSystemDirectoryHandle | null = null
+    if ('showDirectoryPicker' in window) {
+      try {
+        // 使用 requestAnimationFrame 确保在下一帧处理
+        await new Promise(resolve => requestAnimationFrame(resolve))
+        dirHandle = await window.showDirectoryPicker()
+      } catch (error: unknown) {
+        if (error instanceof Error && error.name === 'AbortError') {
+          console.log('用户取消了目录选择')
+          return
+        }
+        throw error
+      }
+    }
+
+    // 处理文件内容和句柄
+    for (const {file, content} of fileContents) {
+      const filePath = file.webkitRelativePath || file.name
+      fileSystemStore.saveFile(filePath, content)
+      formData.append('files', file)
+
+      if (dirHandle) {
+        try {
+          const fileHandle = await getFileHandle(dirHandle, filePath, true)
+          fileSystemStore.saveFileHandle(filePath, fileHandle)
+        } catch (error) {
+          console.error('创建文件句柄失败:', error)
+        }
+      }
+    }
 
     const modelData = await fetchModels(formData)
     if (modelData) {

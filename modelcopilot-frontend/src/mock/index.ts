@@ -1,3 +1,4 @@
+// 由于已停用mock，此文件已废弃
 import MockAdapter from 'axios-mock-adapter';
 import {axiosInstance} from '../api';
 

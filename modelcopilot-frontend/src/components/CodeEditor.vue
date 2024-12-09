@@ -332,11 +332,12 @@ export default defineComponent({
 
               // 检查是否是 import 语句后的双冒号
               const beforeCursor = lineContent.substring(0, position.column - 1)
-              const importMatch = beforeCursor.match(/import\s+([^:]+)::/i)
+              const importMatch = beforeCursor.match(/import\s+([^]+)/i)
               
               if (importMatch) {
-                console.log('检测到 import 语句:', importMatch[1]);
-                const elements = importMatch[1].trim().split('::')
+                const fullPath = importMatch[1].trim()
+                console.log('检测到 import 语句:', fullPath);
+                const elements = fullPath.split('::').filter(e => e.length > 0)
                 console.log('解析的元素序列:', elements);
                 const suggestions = searchImportElements(elements, fileSystemStore.fileContents)
                 console.log('获取到的建议:', suggestions);
@@ -524,12 +525,23 @@ export default defineComponent({
             if (currentLevel === 1 && content.slice(0, currentPosition).includes(elements[0])) {
               const startPos = currentPosition + 1
               const endPos = findMatchingBracket(content, currentPosition)
-              lockedRanges.push({
-                start: startPos,
-                end: endPos
-              })
-              console.log('锁定范围:', startPos, '到', endPos);
-              console.log('锁定范围内容:', content.slice(startPos, endPos).trim());
+              
+              // 如果有多个元素，递归查找嵌套范围
+              if (elements.length > 1) {
+                console.log('开始查找嵌套范围，元素序列:', elements);
+                const nextRanges = findNestedRanges(
+                  content,
+                  startPos,
+                  endPos,
+                  elements.slice(1)
+                )
+                lockedRanges.push(...nextRanges)
+              } else {
+                lockedRanges.push({
+                  start: startPos,
+                  end: endPos
+                })
+              }
               currentPosition = endPos + 1
               continue
             }
@@ -542,7 +554,7 @@ export default defineComponent({
         console.log('找到的锁定范围数量:', lockedRanges.length);
         for (const range of lockedRanges) {
           console.log('处理锁定范围内容:', content.slice(range.start, range.end).trim());
-          const paths = searchInRange(content, range.start, range.end, elements.slice(1))
+          const paths = searchInRange(content, range.start, range.end, [])
           console.log('在范围内找到的路径:', paths);
           suggestions.push(...paths)
         }
@@ -551,6 +563,56 @@ export default defineComponent({
       const uniqueSuggestions = [...new Set(suggestions)]
       console.log('最终建议列表:', uniqueSuggestions);
       return uniqueSuggestions
+    }
+
+    // 递归查找嵌套范围
+    function findNestedRanges(content: string, start: number, end: number, elements: string[]): Array<{start: number, end: number}> {
+      console.log('开始查找嵌套范围, 剩余元素:', elements);
+      console.log('当前搜索范围内容:', content.slice(start, end).trim());
+      const ranges: Array<{start: number, end: number}> = []
+      let currentPosition = start
+      let currentLevel = 0
+      
+      while (currentPosition < end) {
+        if (content[currentPosition] === '{') {
+          currentLevel++
+          if (currentLevel === 1) {
+            const beforeBracket = content.slice(start, currentPosition)
+            if (beforeBracket.includes(elements[0])) {
+              const nextStartPos = currentPosition + 1
+              const nextEndPos = findMatchingBracket(content, currentPosition)
+              
+              console.log('找到嵌套元素:', elements[0]);
+              console.log('嵌套范围:', nextStartPos, '到', nextEndPos);
+              console.log('嵌套范围内容:', content.slice(nextStartPos, nextEndPos).trim());
+              
+              if (elements.length === 1) {
+                ranges.push({
+                  start: nextStartPos,
+                  end: nextEndPos
+                })
+              } else {
+                // 继续递归查找下一级元素
+                const nextRanges = findNestedRanges(
+                  content,
+                  nextStartPos,
+                  nextEndPos,
+                  elements.slice(1)
+                )
+                ranges.push(...nextRanges)
+              }
+              currentPosition = nextEndPos + 1
+              continue
+            }
+          }
+        } else if (content[currentPosition] === '}') {
+          currentLevel--
+        }
+        currentPosition++
+      }
+      
+      console.log('嵌套范围搜索完成，找到的范围数量:', ranges.length);
+      return ranges
     }
 
     // 在指定范围内搜索后续元素

@@ -32,20 +32,15 @@ export default defineComponent({
 
     // 监听编辑器内容变化
     const handleContentChange = () => {
-      console.log('1')
       if (editor) {
-        console.log('2')
         const content = editor.getValue()
         const path = editorStore.currentFilePath
         if (path) {
-          console.log('3')
           try {
-            console.log('4')
             console.log(path)
             console.log(content)
             fileSystemStore.updateFile(path, content)
           } catch (error) {
-            console.log('5')
             console.error('保存文件失败:', error)
           }
         }
@@ -61,20 +56,15 @@ export default defineComponent({
 
     // 监听路径变化
     watch(() => editorStore.currentFilePath, (newPath) => {
-      console.log('6')
       if (!newPath) {
-        console.log('7')
         // 如果没有选中文件，清空编辑器
         setContent('')
       } else {
-        console.log('8')
         // 从 fileSystem 获取新路径的文件内容
         const fileData = fileSystemStore.getFile(newPath)
         if (fileData) {
-          console.log('9')
           setContent(fileData.content)
         } else {
-          console.log('10')
           setContent('')
         }
       }
@@ -338,41 +328,25 @@ export default defineComponent({
             provideCompletionItems: (model, position) => {
               const lineContent = model.getLineContent(position.lineNumber)
               const wordUntilPosition = model.getWordUntilPosition(position)
+              console.log('触发自动完成，当前行内容:', lineContent);
 
-              // 检查光标前是否是完整的双冒号
-              const colonPosition = position.column - 1
-              const hasDoubleColon = lineContent.substring(colonPosition - 2, colonPosition) === '::'
-
-              // 只在输入完整双冒号时触发提示
-              if (hasDoubleColon) {
-                // 获取光标位置之前的内容
-                const contentBeforeCursor = lineContent.substring(0, colonPosition - 2)
-                // 从后向前查找最后一个非空字符串
-                const words = contentBeforeCursor.trim().split(/\s+|::+/)
-                const searchFileName = words[words.length - 1]
-
-                const suggestions = searchFileContent(searchFileName, defKeywords)
+              // 检查是否是 import 语句后的双冒号
+              const beforeCursor = lineContent.substring(0, position.column - 1)
+              const importMatch = beforeCursor.match(/import\s+([^:]+)::/i)
+              
+              if (importMatch) {
+                console.log('检测到 import 语句:', importMatch[1]);
+                const elements = importMatch[1].trim().split('::')
+                console.log('解析的元素序列:', elements);
+                const suggestions = searchImportElements(elements, fileSystemStore.fileContents)
+                console.log('获取到的建议:', suggestions);
                 
-                const allSuggestions = suggestions.length > 0 ? [
-                  {
-                    label: '*',
-                    kind: monaco.languages.CompletionItemKind.Operator,
-                    detail: '选择所有元素',
-                    insertText: '*',
-                    sortText: '0',
-                    range: {
-                      startLineNumber: position.lineNumber,
-                      endLineNumber: position.lineNumber,
-                      startColumn: wordUntilPosition.startColumn,
-                      endColumn: wordUntilPosition.endColumn
-                    }
-                  },
-                  ...suggestions.map(item => ({
-                    label: item.path,
-                    kind: monaco.languages.CompletionItemKind.Field,
-                    detail: `类型: ${item.type}`,
-                    insertText: item.path.split('::').slice(1).join('::'),
-                    sortText: '1' + item.path,
+                return {
+                  suggestions: suggestions.map(path => ({
+                    label: path,
+                    kind: monaco.languages.CompletionItemKind.Reference,
+                    detail: '导入路径',
+                    insertText: path,
                     range: {
                       startLineNumber: position.lineNumber,
                       endLineNumber: position.lineNumber,
@@ -380,10 +354,9 @@ export default defineComponent({
                       endColumn: wordUntilPosition.endColumn
                     }
                   }))
-                ] : suggestions
-                
-                return { suggestions: allSuggestions }
+                }
               }
+              console.log('未检测到 import 语句，返回空建议');
               return { suggestions: [] }
             }
           })
@@ -424,75 +397,261 @@ export default defineComponent({
         if (fileName === searchFileName) {
           const content = fileContent.content
           let stack: Array<{ name: string; type: string }> = []
+          let currentStatement = ''
           
           // 按行处理文件内容
           const lines = content.split('\n')
-          for (const line of lines) {
-            const trimmedLine = line.trim()
+          for (let i = 0; i < lines.length; i++) {
+            const trimmedLine = lines[i].trim()
             
-            // 处理大括号开始
-            if (trimmedLine.includes('{')) {
-              const beforeBrace = trimmedLine.split('{')[0].trim()
-              const words = beforeBrace.split(/\s+/)
-              const name = words[words.length - 1]
-              const keywordSequence = words.filter(word => keywords.includes(word))
-              
-              if (name && !keywords.includes(name)) {
-                stack.push({ 
-                  name,
-                  type: keywordSequence.join(' ')
-                })
-
-                const currentFilePath = stack.map(item => item.name).join('::')
-                if (currentFilePath !== name) {  // 跳过一级元素
-                  suggestions.push({
-                    name,
-                    path: currentFilePath,
-                    type: keywordSequence.join(' ')
-                  })
-                }
+            // 处理右大括号
+            if (trimmedLine === '}') {
+              if (currentStatement) {
+                processStatement(currentStatement, stack, suggestions, keywords)
+                currentStatement = ''
               }
-            }
-            
-            // 处理大括号结束
-            if (trimmedLine.includes('}')) {
               stack.pop()
+              continue
             }
             
-            // 处理不包含大括号的声明
-            if (!trimmedLine.includes('{') && !trimmedLine.includes('}') && trimmedLine.length > 0) {
-              const words = trimmedLine.split(/\s+/)
-              const keywordSequence = words.filter(word => keywords.includes(word))
-              
-              if (keywordSequence.length > 0) {
-                // 找到最后一个关键词的位置
-                const lastKeywordIndex = words.findIndex((word, index) => 
-                  keywords.includes(word) && 
-                  !keywords.includes(words[index + 1] || '')
-                )
-
-                // 获取最后一个关键词后的第一个单词作为名称
-                if (lastKeywordIndex !== -1 && lastKeywordIndex + 1 < words.length) {
-                  const name = words[lastKeywordIndex + 1].replace(';', '')
-                  
-                  if (name && !keywords.includes(name)) {
-                    const currentFilePath = [...stack.map(item => item.name), name].join('::')
-                    if (stack.length > 0) {  // 确保不是一级元素
-                      suggestions.push({
-                        name,
-                        path: currentFilePath,
-                        type: keywordSequence.join(' ')
-                      })
-                    }
-                  }
-                }
+            // 收集当前语句
+            if (trimmedLine.length > 0) {
+              // 如果当前行以左大括号结尾，处理当前语句
+              if (trimmedLine.endsWith('{')) {
+                currentStatement += ' ' + trimmedLine.slice(0, -1).trim()
+                processStatement(currentStatement, stack, suggestions, keywords)
+                currentStatement = ''
+                continue
               }
+              
+              // 如果是单独的左大括号，处理之前收集的语句
+              if (trimmedLine === '{') {
+                if (currentStatement) {
+                  processStatement(currentStatement, stack, suggestions, keywords)
+                  currentStatement = ''
+                }
+                continue
+              }
+              
+              // 如果是带分号的行，处理完整语句
+              if (trimmedLine.includes(';')) {
+                currentStatement += ' ' + trimmedLine
+                processStatement(currentStatement, stack, suggestions, keywords)
+                currentStatement = ''
+                continue
+              }
+              
+              // 其他情况，累积到当前语句
+              currentStatement += ' ' + trimmedLine
             }
+          }
+          
+          // 处理最后一个未处理的语句
+          if (currentStatement) {
+            processStatement(currentStatement, stack, suggestions, keywords)
           }
         }
       }
 
       return suggestions
+    }
+
+    // 处理单个语句的辅助函数
+    const processStatement = (statement: string, 
+                            stack: Array<{ name: string; type: string }>, 
+                            suggestions: ElementInfo[], 
+                            keywords: string[]) => {
+      const words = statement.trim().split(/\s+/)
+      const keywordSequence = words.filter(word => keywords.includes(word))
+      
+      if (keywordSequence.length > 0) {
+        const lastKeywordIndex = words.findIndex((word, index) => 
+          keywords.includes(word) && 
+          !keywords.includes(words[index + 1] || '')
+        )
+
+        if (lastKeywordIndex !== -1 && lastKeywordIndex + 1 < words.length) {
+          const name = words[lastKeywordIndex + 1].replace(/[;=].*$/, '')
+          
+          if (name && !keywords.includes(name)) {
+            // 只有当是结构性关键字时才加入栈
+            if (keywordSequence.includes('package') || 
+                keywordSequence.includes('part') || 
+                keywordSequence.includes('def')) {
+              stack.push({ 
+                name,
+                type: keywordSequence.join(' ')
+              })
+            }
+            
+            // 构建完整路径
+            const currentFilePath = [...stack.map(item => item.name), name].join('::')
+            
+            // 只有当元素在某个结构内部时才添加到建议列表
+            if (stack.length > 0) {
+              // 检查是否已经存在相同路径的建议
+              const existingSuggestion = suggestions.findIndex(s => s.path === currentFilePath)
+              if (existingSuggestion === -1) {
+                suggestions.push({
+                  name,
+                  path: currentFilePath,
+                  type: keywordSequence.join(' ')
+                })
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // 搜索导入元素
+    function searchImportElements(elements: string[], files: Map<string, {content: string}>): string[] {
+      console.log('开始搜索导入元素:', elements);
+      const suggestions: string[] = []
+      
+      for (const [filePath, fileData] of files) {
+        console.log('正在处理文件:', filePath);
+        const content = fileData.content.replace(/\r?\n/g, ' ')
+        let currentLevel = 0
+        let currentPosition = 0
+        let lockedRanges: Array<{start: number, end: number}> = []
+        
+        // 第一轮搜索：查找第一个元素
+        while (currentPosition < content.length) {
+          if (content[currentPosition] === '{') {
+            currentLevel++
+            // 如果找到了匹配的元素，这个左括号就是我们要找的范围起始点
+            if (currentLevel === 1 && content.slice(0, currentPosition).includes(elements[0])) {
+              const startPos = currentPosition + 1
+              const endPos = findMatchingBracket(content, currentPosition)
+              lockedRanges.push({
+                start: startPos,
+                end: endPos
+              })
+              console.log('锁定范围:', startPos, '到', endPos);
+              console.log('锁定范围内容:', content.slice(startPos, endPos).trim());
+              currentPosition = endPos + 1
+              continue
+            }
+          } else if (content[currentPosition] === '}') {
+            currentLevel--
+          }
+          currentPosition++
+        }
+        
+        console.log('找到的锁定范围数量:', lockedRanges.length);
+        for (const range of lockedRanges) {
+          console.log('处理锁定范围内容:', content.slice(range.start, range.end).trim());
+          const paths = searchInRange(content, range.start, range.end, elements.slice(1))
+          console.log('在范围内找到的路径:', paths);
+          suggestions.push(...paths)
+        }
+      }
+      
+      const uniqueSuggestions = [...new Set(suggestions)]
+      console.log('最终建议列表:', uniqueSuggestions);
+      return uniqueSuggestions
+    }
+
+    // 在指定范围内搜索后续元素
+    function searchInRange(content: string, start: number, end: number, remainingElements: string[]): string[] {
+      console.log('开始范围搜索, 剩余元素:', remainingElements);
+      console.log('搜索范围内容:', content.slice(start, end).trim());
+      const paths: string[] = []
+      let currentLevel = 0
+      let currentPosition = start
+      
+      while (currentPosition < end) {
+        // 跳过空白字符
+        while (currentPosition < end && /\s/.test(content[currentPosition])) {
+          currentPosition++
+        }
+        
+        if (content[currentPosition] === '{') {
+          currentLevel++
+        } else if (content[currentPosition] === '}') {
+          currentLevel--
+          if (currentLevel < 0) {
+            console.log('遇到未匹配的右括号，提前结束搜索');
+            break
+          }
+        } else if (currentLevel === 0) {
+          // 修改正则表达式以匹配更宽松的模式，包括可选的分号和等号
+          const restContent = content.slice(currentPosition, end)
+          const match = restContent.match(/^\b(package|part|def|flow)\s+([a-zA-Z0-9_]+)(?:\s*[={]|\s*$|\s*;|\s+)/)
+          
+          if (match) {
+            console.log('找到元素:', match[2], '类型:', match[1]);
+            
+            // 如果没有剩余元素要匹配，或者当前元素匹配剩余元素的第一个
+            if (remainingElements.length === 0 || match[2] === remainingElements[0]) {
+              // 查找下一个左括号位置
+              const searchStart = currentPosition + match[0].length
+              let bracketPos = -1
+              let tempPos = searchStart
+              
+              // 查找下一个非空白字符
+              while (tempPos < end) {
+                if (content[tempPos] === '{') {
+                  bracketPos = tempPos
+                  break
+                } else if (!/\s/.test(content[tempPos]) && content[tempPos] !== ';') {
+                  break
+                }
+                tempPos++
+              }
+              
+              if (remainingElements.length === 0) {
+                // 如果没有剩余元素要匹配，直接添加当前元素
+                if (!paths.includes(match[2])) {
+                  console.log('已找到完整路径，添加建议:', match[2]);
+                  paths.push(match[2])
+                }
+              } else if (match[2] === remainingElements[0] && bracketPos !== -1 && bracketPos < end) {
+                // 如果有剩余元素要匹配且找到了左括号，继续搜索子路径
+                const endPos = findMatchingBracket(content, bracketPos)
+                const subPaths = searchInRange(
+                  content,
+                  bracketPos + 1,
+                  endPos,
+                  remainingElements.slice(1)
+                )
+                console.log('子路径搜索结果:', subPaths);
+                paths.push(...subPaths.map(p => `${match[2]}::${p}`))
+                // 移动位置到右括号之后
+                currentPosition = endPos + 1
+                continue
+              }
+            }
+            // 移动位置到匹配内容之后
+            currentPosition += match[0].length
+          } else {
+            currentPosition++
+          }
+        } else {
+          currentPosition++
+        }
+      }
+      
+      console.log('范围搜索完成，返回路径:', paths);
+      return paths
+    }
+
+    // 查找匹配的右括号位置
+    function findMatchingBracket(content: string, openPos: number): number {
+      let level = 1
+      let pos = openPos + 1
+      
+      while (pos < content.length && level > 0) {
+        if (content[pos] === '{') {
+          level++
+        } else if (content[pos] === '}') {
+          level--
+        }
+        pos++
+      }
+      
+      return pos - 1
     }
 
     return {

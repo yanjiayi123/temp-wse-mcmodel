@@ -31,7 +31,6 @@ export const useFileSystemStore = defineStore('fileSystem', () => {
   const updateFile = async (path: string, content: string) => {
     try {
       const file = fileContents.value.get(path)
-      console.log('file1:', file)
       if (!file) {
         throw new Error(`文件不存在: ${path}`)
       }
@@ -39,32 +38,20 @@ export const useFileSystemStore = defineStore('fileSystem', () => {
       // 更新内存中的内容
       file.content = content
       file.lastModified = Date.now()
-      console.log('file2:', file)
       // 如果有文件句柄,则写入本地文件
-      console.log('file22:', file.handle)
-      if (file.handle) {
-        console.log('file23:', file.handle)
-      }
       if (file.handle && 'createWritable' in file.handle) {
         try {
           // 请求写入权限
-          console.log('file4')
           const permissionState = await file.handle.queryPermission({ mode: 'readwrite' })
           if (permissionState === 'denied') {
-            console.log('file5')
             const newPermissionState = await file.handle.requestPermission({ mode: 'readwrite' })
             if (newPermissionState === 'denied') {
-              console.log('file6')
               throw new Error('没有文件写入权限')
             }
           }
-          console.log('file7')
           const writable = await file.handle.createWritable()
-          console.log('file8')
           await writable.write(content)
-          console.log('file9')
           await writable.close()
-          console.log('file10')
           console.log('文件已保存到本地:', path)
         } catch (error) {
           if (error instanceof Error) {

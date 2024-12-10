@@ -177,19 +177,17 @@ object SysMLV2SchemaHandler {
         fileSuffix: String
     ) {
 
-        val mapOfHierarchy = extractHierarchyOfSchema(schemaObject)
-
-
-        val filedInParents = listOf(mutableMapOf<String, List<String>>())
-
-        schemaObject
+        val all = schemaObject
             .get(SYSMLV2_METAMODEL_JSON_DEF_PATH)
             .asJsonObject
-            .entrySet()
-            .forEach { e ->
-                createModelElementClass(e.key, e.value as JsonObject,filedInParents , dirToSave, packageInfo, fileSuffix)
-            }
 
+
+        val mapOfHierarchy = extractHierarchyOfSchema(schemaObject)
+        getRoot(mapOfHierarchy).forEach { r ->
+            val e = all.get(r) as JsonObject
+            val filedInParents = mutableMapOf <String, MutableList<String>>()
+            createModelElementClass(r, e, filedInParents , dirToSave, packageInfo, fileSuffix)
+        }
     }
 
 
@@ -242,16 +240,15 @@ object SysMLV2SchemaHandler {
             .map { parseRef(it as JsonObject) }.toList()
     }
 
-
-
     private fun createModelElementClass(
         className: String,
         modelElement: JsonObject,
-        fieldsInParents: List<Map<String, List<String>>>,
+        fieldsInParents: MutableMap<String, MutableList<String>>,
         dirToSave: String,
         packageInfo: String,
         fileSuffix: String
-    ) {
+    ) : List<String>{
+
         val dirToSaveClass = getDirToSaveClass(dirToSave, packageInfo)
         val lines = Lines(dirToSave = dirToSaveClass, fileName = className, fileSuffix = fileSuffix)
 
@@ -278,21 +275,28 @@ object SysMLV2SchemaHandler {
         lines.addEmptyLine()
         lines.add(Line(language.declareClass(className)))
 
-        lines.block("(", ")") {
-            if (modelElement.has(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH)) {
-                setModelElementProperty(modelElement, fieldsInParents, lines)
-            } else if (modelElement.has(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF)) {
-                modelElement.getAsJsonArray(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF).forEach{
-                    if (it.asJsonObject.has(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH)) {
-                        setModelElementProperty(it.asJsonObject,fieldsInParents, lines)
-                        //TODO 处理继承关系
-                    }
-                }
+        val fieldsSchema = getProperties(modelElement)
+        val elementfieldInParent = mutableMapOf<String, Boolean>()
+        lines.block("(", ")", lineSeparatorAtLast = fieldsInParents.isEmpty()) {
+            if (fieldsSchema != null) {
+                elementfieldInParent.putAll(setModelElementProperty(fieldsSchema, fieldsInParents, lines))
             }
         }
 
+        createSuperclasses(lines, fieldsInParents, elementfieldInParent)
 
         lines.writeToFile()
+
+
+        return elementfieldInParent.filter{!it.value}.keys.toList()
+    }
+
+    private fun createSuperclasses(lines: Lines, fieldsInParents: MutableMap<String, MutableList<String>>, elementfieldInParent: MutableMap<String, Boolean>){
+        if (fieldsInParents.isEmpty()) return
+        lines.append(": ")
+        fieldsInParents.map { (t, u) ->
+            "$t(${u.joinToString(",") { p -> if (elementfieldInParent[p] == true)"$p=$p" else throw IllegalArgumentException("cannot find the property: $p in model elements") }})"
+        }.joinToString(",")
     }
 
     private fun getRoot(mapOfHierarchy: MutableMap<String, List<String>>) : Set<String>{
@@ -317,17 +321,37 @@ object SysMLV2SchemaHandler {
         return mapOfHierarchy.filter { it.value.contains(modelElement) }.keys
     }
 
-    private fun setModelElementProperty(modelElement: JsonObject, fieldsInParents: List<Map<String, List<String>>>, lines: Lines) {
-        modelElement.get(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH)
-            .asJsonObject
+    /**
+     * @return a list of info (field name to whether the field inherits from its parents) of field
+     * eg, (foo, true) represents a field namely foo inherited from its parents
+     */
+    private fun setModelElementProperty(fieldsSchema: JsonObject, fieldsInParents: MutableMap<String, MutableList<String>>, lines: Lines) : MutableMap<String, Boolean>{
+        val fields = mutableMapOf<String, Boolean>()
+        fieldsSchema
             .entrySet()
             .filter { !skippedProperty(it.key) }
             .apply {
                 forEach { p ->
                     val appendToken = if (p == last()) null else language.constructorPropertySeparator()
-                    addProperty(p.key, p.value as JsonObject, fieldsInParents, lines, appendToken)
+                    val inheritFromParent = fieldsInParents.any { it.value.contains(p.key) }
+                    fields[p.key] = inheritFromParent
+                    addProperty(p.key, p.value as JsonObject, inheritFromParent, lines, appendToken)
                 }
             }
+
+        return fields
+    }
+
+    private fun getProperties(modelElement: JsonObject) : JsonObject?{
+        if (modelElement.has(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH))
+            return modelElement.get(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH).asJsonObject
+        if (modelElement.has(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF)){
+            val ownProperties = modelElement.get(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF).asJsonArray.firstOrNull { it is JsonObject && it.has(
+                SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH) }
+            if (ownProperties == null) return null
+            return getProperties(ownProperties as JsonObject)
+        }
+        throw IllegalArgumentException("cannot handle properties of the model elements")
     }
 
     private fun getModelElementID(modelElement: JsonObject) : String{
@@ -345,11 +369,11 @@ object SysMLV2SchemaHandler {
 
     private fun skippedProperty(propertyName: String): Boolean = propertyName.contains("@")
 
-    private fun addProperty(propertyName: String, property: JsonObject, fieldsInParent: List<Map<String, List<String>>>, lines: Lines, appendToken: String? = null) {
+    private fun addProperty(propertyName: String, property: JsonObject, inheritFromParent: Boolean, lines: Lines, appendToken: String? = null) {
         val datatypeAndIsNullable = parseType(property)
         lines.add(
             Line(
-                if (fieldsInParent.any { f-> f.any { it.value.contains(propertyName)} }){
+                if (inheritFromParent){
                     language.declareArgument(
                         name = handleRequiredTokenInJson(propertyName),
                         datatype = datatypeAndIsNullable.first,

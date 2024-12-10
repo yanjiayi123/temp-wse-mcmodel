@@ -240,6 +240,9 @@ object SysMLV2SchemaHandler {
             .map { parseRef(it as JsonObject) }.toList()
     }
 
+    /**
+     * @return own fields in the constructor of this model element
+     */
     private fun createModelElementClass(
         className: String,
         modelElement: JsonObject,

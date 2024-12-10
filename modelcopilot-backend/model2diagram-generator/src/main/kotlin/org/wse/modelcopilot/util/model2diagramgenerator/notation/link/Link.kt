@@ -10,8 +10,12 @@ import net.sourceforge.plantuml.stereo.Stereotype
 import net.sourceforge.plantuml.style.*
 import org.wse.modelcopilot.util.model2diagramgenerator.Drawable
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Curve
+import org.wse.modelcopilot.util.model2diagramgenerator.change.BackColor
+import org.wse.modelcopilot.util.model2diagramgenerator.change.OColor
+import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.Node
+import java.awt.Color
 import java.lang.Math.PI
 import java.lang.Math.atan2
 
@@ -75,9 +79,7 @@ class Link (node1 : Node, node2 : Node, extremityType : String): Drawable {
         var arrowHeadColor = rainbow.arrowHeadColor
         var color = rainbow.color
 
-        graphic = graphic.apply(HColors.none().bg()).apply(color)
-        var stroke = UStroke(0.0, 0.0, 1.0)
-        graphic = graphic.apply(stroke)
+        graphic = graphic.apply(BackColor.WHITE()).apply(OColor(Color.BLACK))
 
         val todraw = curve
 
@@ -85,10 +87,10 @@ class Link (node1 : Node, node2 : Node, extremityType : String): Drawable {
 
 //        todraw.moveEndPoint(UTranslate(node2Port.first, node2Port.second))
 
-        graphic.apply(UTranslate(x, y))
+        graphic.apply(Position(x, y))
 
         graphic.draw(todraw)
-        extremity.draw(graphic.apply(UTranslate(node1Port.first, node1Port.second)))
+        extremity.draw(graphic.apply(Position(node1Port.first, node1Port.second)))
     }
 
     private fun getDefaultStyleDefinition(stereotype: Stereotype?, diagramType: UmlDiagramType): StyleSignature {

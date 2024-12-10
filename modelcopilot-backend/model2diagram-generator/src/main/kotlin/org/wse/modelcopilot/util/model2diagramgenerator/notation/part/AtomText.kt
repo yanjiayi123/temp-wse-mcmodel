@@ -6,6 +6,7 @@ import net.sourceforge.plantuml.klimt.font.StringBounder
 import net.sourceforge.plantuml.klimt.geom.XDimension2D
 import org.wse.modelcopilot.util.model2diagramgenerator.Drawable
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Text
+import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.withDimension
 import java.util.*
@@ -29,7 +30,7 @@ class AtomText(text: String, fontConfiguration: FontConfiguration) : withDimensi
         val ypos = rect.height / 2
         var x = 0.0
         val text = Text(text, fontConfiguration)
-        graphic.apply(UTranslate(x, ypos)).draw(text)
+        graphic.apply(Position(x, ypos)).draw(text)
     }
 
 }

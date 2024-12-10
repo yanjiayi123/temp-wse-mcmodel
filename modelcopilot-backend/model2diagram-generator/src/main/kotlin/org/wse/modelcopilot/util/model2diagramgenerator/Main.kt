@@ -1,5 +1,8 @@
 package org.wse.modelcopilot.util.model2diagramgenerator
 
+import net.sourceforge.plantuml.klimt.UTranslate
+import org.wse.modelcopilot.util.model2diagramgenerator.atom.Ellipse
+import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.enum.DiagramType
 import org.wse.modelcopilot.util.model2diagramgenerator.enum.FileFormatType
@@ -14,51 +17,34 @@ class Main {
 
         @JvmStatic
         fun main(args: Array<String>) {
-            val file = File("/Users/qingchen/WSE-ModelCopilot/modelcopilot-backend/model2diagram-generator/src/main/kotlin/org/wse/modelcopilot/util/model2diagramgenerator/pic/testForUse.svg")
+//            C:\Users\86135\Desktop\WSE-ModelCopilot\modelcopilot-backend\model2diagram-generator\src\main\kotlin\org\wse\modelcopilot\util\model2diagramgenerator\pic\\test
+            val file = File("C:\\Users\\86135\\Desktop\\WSE-ModelCopilot\\modelcopilot-backend\\model2diagram-generator\\src\\main\\kotlin\\org\\wse\\modelcopilot\\util\\model2diagramgenerator\\pic\\test.svg")
             val os: OutputStream = BufferedOutputStream(FileOutputStream(file))
-
-            val graphic = Graphic(FileFormatType.SVG, DiagramType.PART, os)
-            ////////////////////////////def///////////////////////////
-//            var startX = 0.0
-//            var startY = 0.0
-//            val drawable = buildClassDiagram()
+            var startX = 0.0
+            var startY = 0.0
+            var drawable = buildClassDiagram()
+            var graphic = Graphic(FileFormatType.SVG, DiagramType.PART, os)
 //            graphic.draw(drawable)
-//
-//
+
+            var e1 = Ellipse(5.0,5.0,0.0,0.0)
+
+            graphic.apply(Position(5.0,5.0)).draw(e1)
+            graphic.apply(Position(20.0,20.0))
+            graphic.draw(e1)
+
+
 //            startX = 20.0
 //            startY = 20.0
 //            var drawable2 = buildClassDiagram()
-//            //println(drawable2.getPos(graphic).minX)
-//            graphic.apply(UTranslate(startX,startY)).draw(drawable2)
-
-
-
-            /////////////////comment//////////////////////////////
-//            val drawableComment = buildComment()
-//            graphic.draw(drawableComment)
-
-            /////////////////////use//////////////////////
-            val drawableUse = buildUse()
-            graphic.draw(drawableUse)
+            //println(drawable2.getPos(graphic).minX)
+//            graphic.apply(Position(startX,startY)).draw(drawable2)
             graphic.flush()
         }
 
         fun buildClassDiagram(): Drawable {
-            val header = DefUseHeader("<<part def>>","ABC")
-            val body = DefUseBody(arrayListOf("Attribute A;", "Attribute B;"))
+            var header = DefUseHeader("PartDef","ABC")
+            var body = DefUseBody(arrayListOf("1"))
             return Def(header,body)
-        }
-
-        private fun buildComment(): Drawable {
-            val header = CommentHeader("<<comment>>","test_for_comment")
-            val body = CommentBody(arrayListOf("this is a comment for testing"))
-            return Comment(header, body)
-        }
-
-        private fun buildUse():Drawable {
-            val header = DefUseHeader("<<part>>","ABC")
-            val body = DefUseBody(arrayListOf("Attribute A;", "Attribute B;"))
-            return Use(header,body)
         }
     }
 }

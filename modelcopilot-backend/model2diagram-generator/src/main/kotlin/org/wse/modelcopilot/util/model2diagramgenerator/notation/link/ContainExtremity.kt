@@ -3,6 +3,8 @@ package org.wse.modelcopilot.util.model2diagramgenerator.notation.link
 import net.sourceforge.plantuml.klimt.color.HColors
 import net.sourceforge.plantuml.klimt.geom.XPoint2D
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Polygon
+import org.wse.modelcopilot.util.model2diagramgenerator.change.BackColor
+import org.wse.modelcopilot.util.model2diagramgenerator.change.OColor
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 
 class ContainExtremity (fill : Boolean, p0 : XPoint2D, angle : Double): org.wse.modelcopilot.util.model2diagramgenerator.notation.link.Extremity {
@@ -29,7 +31,7 @@ class ContainExtremity (fill : Boolean, p0 : XPoint2D, angle : Double): org.wse.
 
     override fun draw(graphic: Graphic) {
         var graphic = graphic
-        graphic = if (fill) graphic.apply(HColors.changeBack(graphic.getUg())) else graphic.apply(HColors.none().bg())
+        graphic = if (fill) graphic.apply(graphic.getColor().back()) else graphic.apply(BackColor.WHITE())
         graphic.draw(polygon)
     }
 }

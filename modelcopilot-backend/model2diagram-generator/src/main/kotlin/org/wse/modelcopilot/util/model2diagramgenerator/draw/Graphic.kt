@@ -3,8 +3,8 @@ package org.wse.modelcopilot.util.model2diagramgenerator.draw
 import net.atmp.ImageBuilder
 import net.sourceforge.plantuml.FileFormat
 import net.sourceforge.plantuml.FileFormatOption
-import net.sourceforge.plantuml.klimt.UChange
-import net.sourceforge.plantuml.klimt.UParam
+import net.sourceforge.plantuml.klimt.UTranslate
+import net.sourceforge.plantuml.klimt.color.HColorSimple
 import net.sourceforge.plantuml.klimt.color.HColors
 import net.sourceforge.plantuml.klimt.drawing.UGraphic
 import net.sourceforge.plantuml.klimt.drawing.svg.SvgOption
@@ -18,6 +18,10 @@ import net.sourceforge.plantuml.text.SvgCharSizeHack
 import org.wse.modelcopilot.util.model2diagramgenerator.Drawable
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.*
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Line
+import org.wse.modelcopilot.util.model2diagramgenerator.change.BackColor
+import org.wse.modelcopilot.util.model2diagramgenerator.change.Change
+import org.wse.modelcopilot.util.model2diagramgenerator.change.OColor
+import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.enum.DiagramType
 import org.wse.modelcopilot.util.model2diagramgenerator.enum.FileFormatType
 import java.io.OutputStream
@@ -25,12 +29,16 @@ import java.io.OutputStream
 
 class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: OutputStream) {
     private var uGraphic: UGraphic
+    private var skinParam : SkinParam
+
+
     private val os: OutputStream
     private var diagramType : DiagramType
     private var fileFormatType : FileFormatType
 
-    private var skinParam : SkinParam
-
+    private var position : Position = Position.none()
+    private var color : OColor = OColor.WHITE()
+    private var backColor : OColor = OColor.WHITE()
 
     init {
         this.diagramType = diagramType
@@ -68,38 +76,42 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
     }
 
     fun flush() {
-        uGraphic.flushUg()
-        uGraphic.writeToStream(os, null, 96)
+        uGraphic?.flushUg()
+        uGraphic?.writeToStream(os, null, 96)
         os.flush()
     }
 
     fun draw(shape: Any) {
+        var newUGraphic = uGraphic
+            .apply(UTranslate(position.x, position.y))
+            .apply(HColorSimple.create(color.getColor()))
+            .apply(HColorSimple.create(backColor.getColor()).bg())
         when (shape) {
             is Ellipse -> {
-                uGraphic.draw(UEllipse(shape.getMyWidth(), shape.getMyHeight(),shape.getMyStart(),shape.getMyExtend()))
+                newUGraphic?.draw(UEllipse(shape.getMyWidth(), shape.getMyHeight(),shape.getMyStart(),shape.getMyExtend()))
             }
             is Empty -> {
-                uGraphic.draw(UEmpty(shape.getMyWidth(), shape.getMyHeight()))
+                newUGraphic?.draw(UEmpty(shape.getMyWidth(), shape.getMyHeight()))
             }
             is Line -> {
-                uGraphic.draw(ULine(shape.getMyX(),shape.getMyY()))
+                newUGraphic?.draw(ULine(shape.getMyX(),shape.getMyY()))
             }
             is Curve -> {
-                uGraphic.draw(DotPath.fromBeziers(shape.getMyCubicList().stream().map { o ->
+                newUGraphic?.draw(DotPath.fromBeziers(shape.getMyCubicList().stream().map { o ->
                     XCubicCurve2D(o.p1.x, o.p1.y, o.ctrl1.x, o.ctrl1.y, o.ctrl2.x, o.ctrl2.y, o.p2.x, o.p2.y) }.toList()))
             }
             is Polygon -> {
-                val uPolygon = UPolygon()
+                var uPolygon = UPolygon()
                 for(pair in shape.getMyPoints()) {
                     uPolygon.addPoint(pair.first, pair.second)
                 }
-                uGraphic.draw(uPolygon)
+                newUGraphic?.draw(uPolygon)
             }
             is Rectangle -> {
-                uGraphic.draw(URectangle.build(shape.getMyWidth(), shape.getMyHeight()).rounded(shape.getMyRounded()))
+                newUGraphic?.draw(URectangle.build(shape.getMyWidth(), shape.getMyHeight()))
             }
             is Text -> {
-                uGraphic.draw(UText.build(shape.getMyText(),shape.fontConfiguration))
+                newUGraphic?.draw(UText.build(shape.getMyText(),shape.fontConfiguration))
             }
             is Drawable -> {
                 shape.draw(this)
@@ -110,22 +122,28 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
         }
     }
 
-    fun apply(uChange: UChange) : Graphic {
-//        return copy(uGraphic.apply(uChange))
-        uGraphic = uGraphic.apply(uChange)
-        return this
+    fun apply(change: Change) : Graphic {
+        var copy = copy(this)
+        when(change) {
+            is Position -> copy.position = copy.position.add(change)
+            is OColor -> copy.color = change
+            is BackColor -> copy.backColor = change.getBackColor()
+        }
+        return copy
     }
 
-    private fun copy(uGraphic: UGraphic) : Graphic {
-        return Graphic(this.fileFormatType, this.diagramType, this.os, uGraphic)
+
+
+    private fun copy(graphic: Graphic) : Graphic {
+        return Graphic(graphic.fileFormatType, graphic.diagramType, graphic.os, graphic.uGraphic)
     }
 
-    fun getParam(): UParam? {
-        return uGraphic?.param
+    fun getColor() : OColor {
+        return color
     }
 
     fun getStringBounder() : StringBounder? {
-        return uGraphic.stringBounder
+        return uGraphic?.stringBounder
     }
 
     fun getUg(): UGraphic? {

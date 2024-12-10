@@ -4,10 +4,10 @@ import org.wse.modelcopilot.util.model2diagramgenerator.Drawable
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.link.Link
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Part
-import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.PartDef
+import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Def
 
 class PartGraphic : Drawable {
-    var partDefList : List<PartDef>
+    var partDefList : List<Def>
     var partList : List<Part>
     var linkList : List<Link>
 

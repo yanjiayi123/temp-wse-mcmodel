@@ -11,7 +11,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import java.awt.Color
 import java.util.ArrayList
 
-class PartDefBody(body: ArrayList<String>) {
+class DefUseBody(body: ArrayList<String>) {
     var stereo : AtomText
     var body: ArrayList<AtomText>
 

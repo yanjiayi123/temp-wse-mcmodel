@@ -68,38 +68,38 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
     }
 
     fun flush() {
-        uGraphic?.flushUg()
-        uGraphic?.writeToStream(os, null, 96)
+        uGraphic.flushUg()
+        uGraphic.writeToStream(os, null, 96)
         os.flush()
     }
 
     fun draw(shape: Any) {
         when (shape) {
             is Ellipse -> {
-                uGraphic?.draw(UEllipse(shape.getMyWidth(), shape.getMyHeight(),shape.getMyStart(),shape.getMyExtend()))
+                uGraphic.draw(UEllipse(shape.getMyWidth(), shape.getMyHeight(),shape.getMyStart(),shape.getMyExtend()))
             }
             is Empty -> {
-                uGraphic?.draw(UEmpty(shape.getMyWidth(), shape.getMyHeight()))
+                uGraphic.draw(UEmpty(shape.getMyWidth(), shape.getMyHeight()))
             }
             is Line -> {
-                uGraphic?.draw(ULine(shape.getMyX(),shape.getMyY()))
+                uGraphic.draw(ULine(shape.getMyX(),shape.getMyY()))
             }
             is Curve -> {
-                uGraphic?.draw(DotPath.fromBeziers(shape.getMyCubicList().stream().map { o ->
+                uGraphic.draw(DotPath.fromBeziers(shape.getMyCubicList().stream().map { o ->
                     XCubicCurve2D(o.p1.x, o.p1.y, o.ctrl1.x, o.ctrl1.y, o.ctrl2.x, o.ctrl2.y, o.p2.x, o.p2.y) }.toList()))
             }
             is Polygon -> {
-                var uPolygon = UPolygon()
+                val uPolygon = UPolygon()
                 for(pair in shape.getMyPoints()) {
                     uPolygon.addPoint(pair.first, pair.second)
                 }
-                uGraphic?.draw(uPolygon)
+                uGraphic.draw(uPolygon)
             }
             is Rectangle -> {
-                uGraphic?.draw(URectangle.build(shape.getMyWidth(), shape.getMyHeight()))
+                uGraphic.draw(URectangle.build(shape.getMyWidth(), shape.getMyHeight()).rounded(shape.getMyRounded()))
             }
             is Text -> {
-                uGraphic?.draw(UText.build(shape.getMyText(),shape.fontConfiguration))
+                uGraphic.draw(UText.build(shape.getMyText(),shape.fontConfiguration))
             }
             is Drawable -> {
                 shape.draw(this)
@@ -111,11 +111,13 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
     }
 
     fun apply(uChange: UChange) : Graphic {
-        return copy(uGraphic.apply(uChange))
+//        return copy(uGraphic.apply(uChange))
+        uGraphic = uGraphic.apply(uChange)
+        return this
     }
 
     private fun copy(uGraphic: UGraphic) : Graphic {
-        return Graphic(this.fileFormatType, this.diagramType, this.os, this.uGraphic)
+        return Graphic(this.fileFormatType, this.diagramType, this.os, uGraphic)
     }
 
     fun getParam(): UParam? {
@@ -123,7 +125,7 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
     }
 
     fun getStringBounder() : StringBounder? {
-        return uGraphic?.stringBounder
+        return uGraphic.stringBounder
     }
 
     fun getUg(): UGraphic? {

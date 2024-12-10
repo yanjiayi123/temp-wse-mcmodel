@@ -21,13 +21,14 @@ class Lines(
         add(statement)
     }
 
-    fun block(startToken: String = "{", endToken: String="}", indentention: Int = 1, expression: () -> Any){
+    fun block(startToken: String = "{", endToken: String="}", indentention: Int = 1, lineSeparatorAtLast: Boolean = true,expression: () -> Any){
 
         append(startToken)
 
         indented(indentention, expression)
 
-        add(Line(endToken))
+        if (lineSeparatorAtLast)
+            add(Line(endToken))
     }
 
 

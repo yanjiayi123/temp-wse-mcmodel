@@ -4,18 +4,18 @@ import net.sourceforge.plantuml.klimt.UShape
 import net.sourceforge.plantuml.klimt.shape.ULine
 
 class Line(x : Double, y : Double) : Shape {
-    var x : Double
-    var y : Double
+    private var x : Double
+    private var y : Double
 
     init {
         this.x = x
         this.y = y
     }
 
-    fun getMyX() : Double {
+    fun getX() : Double {
         return this.x
     }
-    fun getMyY() : Double {
+    fun getY() : Double {
         return this.y
     }
 }

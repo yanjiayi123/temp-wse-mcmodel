@@ -98,7 +98,7 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
                 newUGraphic?.draw(UEmpty(shape.getMyWidth(), shape.getMyHeight()))
             }
             is Line -> {
-                newUGraphic?.draw(ULine(shape.getMyX(),shape.getMyY()))
+                newUGraphic?.draw(ULine(shape.getX(),shape.getY()))
             }
             is Curve -> {
                 newUGraphic?.draw(DotPath.fromBeziers(shape.getMyCubicList().stream().map { o ->

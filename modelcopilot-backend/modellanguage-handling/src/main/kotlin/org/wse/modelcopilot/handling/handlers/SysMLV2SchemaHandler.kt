@@ -42,6 +42,7 @@ object SysMLV2SchemaHandler {
 
     private const val MODEL_ELEMENT_PROPERTY_TYPE_ARRAY_VALUE = "array"
     private const val MODEL_ELEMENT_PROPERTY_TYPE_OBJECT_VALUE = "object"
+    private const val MODEL_ELEMENT_PROPERTY_TYPE_ENUM_VALUE = "enum"
 
     private const val MODEL_ELEMENT_PROPERTY_TYPE_STRING_VALUE = "string"
     private const val MODEL_ELEMENT_PROPERTY_TYPE_BOOLEAN_VALUE = "boolean"
@@ -177,18 +178,21 @@ object SysMLV2SchemaHandler {
         fileSuffix: String
     ) {
 
-        val all = schemaObject
+
+        val mapOfHierarchy = mutableMapOf<String, List<String>>()
+        val fieldsMap = mutableMapOf<String, MutableList<String>>()
+
+        extractHierarchyAndFieldsOfSchema(schemaObject, mapOfHierarchy, fieldsMap)
+
+        schemaObject
             .get(SYSMLV2_METAMODEL_JSON_DEF_PATH)
             .asJsonObject
-
-
-        val mapOfHierarchy = extractHierarchyOfSchema(schemaObject)
-        getRoot(mapOfHierarchy).forEach { r ->
-            val e = all.get(r) as JsonObject
-            val filedInParents = mutableMapOf <String, MutableList<String>>()
-            createModelElementClass(r, e, filedInParents , dirToSave, packageInfo, fileSuffix)
-        }
+            .entrySet()
+            .forEach { e ->
+                createModelElementClass(e.key, e.value as JsonObject, dirToSave, packageInfo, fileSuffix, mapOfHierarchy, fieldsMap)
+            }
     }
+
 
 
     fun validatePackageInfo(packageInfo: String): Boolean {
@@ -213,24 +217,41 @@ object SysMLV2SchemaHandler {
      * we only extract the model elements which have children
      * @return a map from the element and its children
      */
-    private fun extractHierarchyOfSchema(schemaObject: JsonObject): MutableMap<String, List<String>>{
-        val map = mutableMapOf<String, List<String>>()
+    private fun extractHierarchyAndFieldsOfSchema(schemaObject: JsonObject, mapOfHierarchy: MutableMap<String, List<String>>, fieldsMap: MutableMap<String, MutableList<String>>){
+
         schemaObject
             .get(SYSMLV2_METAMODEL_JSON_DEF_PATH)
             .asJsonObject
             .entrySet()
             .forEach { e ->
-                extractHierarchyOfElement(e.key, e.value as JsonObject, map)
+                extractHierarchyOfElementAndOwnFields(e.key, e.value as JsonObject, mapOfHierarchy, fieldsMap)
             }
 
-        return map
+        // remove
+//        fieldsMap.forEach { (t, u) ->
+//            val ps = getParents(t, mapOfHierarchy)
+//            val remove = u.filter { f ->
+//                ps.any { p-> fieldsMap[p]?.contains(f) == true }
+//            }
+//            u.removeAll(remove)
+//        }
+
     }
 
-    private fun extractHierarchyOfElement(elementName: String, modelElement: JsonObject, mapOfHierarchy: MutableMap<String, List<String>>){
+    private fun extractHierarchyOfElementAndOwnFields(elementName: String, modelElement: JsonObject, mapOfHierarchy: MutableMap<String, List<String>>, fieldsMap: MutableMap<String, MutableList<String>>){
         val list = extractChildren(modelElement)
         if (!list.isNullOrEmpty()) {
             mapOfHierarchy[elementName] = list
         }
+        if (!isEnumClass(modelElement)){
+            val fields = getProperties(modelElement)
+            fields?.entrySet()?.filter { !skippedProperty(it.key) }?.map { it.key }?.run {
+                if (isNotEmpty()){
+                    fieldsMap[elementName] = this.toMutableList()
+                }
+            }
+        }
+
     }
 
     private fun extractChildren(modelElement: JsonObject) : List<String>?{
@@ -240,17 +261,19 @@ object SysMLV2SchemaHandler {
             .map { parseRef(it as JsonObject) }.toList()
     }
 
+
     /**
      * @return own fields in the constructor of this model element
      */
     private fun createModelElementClass(
         className: String,
         modelElement: JsonObject,
-        fieldsInParents: MutableMap<String, MutableList<String>>,
         dirToSave: String,
         packageInfo: String,
-        fileSuffix: String
-    ) : List<String>{
+        fileSuffix: String,
+        mapOfHierarchy: MutableMap<String, List<String>>,
+        fieldsMap: MutableMap<String, MutableList<String>>
+    ) {
 
         val dirToSaveClass = getDirToSaveClass(dirToSave, packageInfo)
         val lines = Lines(dirToSave = dirToSaveClass, fileName = className, fileSuffix = fileSuffix)
@@ -276,30 +299,39 @@ object SysMLV2SchemaHandler {
         // data class
         // add
         lines.addEmptyLine()
-        lines.add(Line(language.declareClass(className)))
+        val isEnum = isEnumClass(modelElement)
 
-        val fieldsSchema = getProperties(modelElement)
-        val elementfieldInParent = mutableMapOf<String, Boolean>()
-        lines.block("(", ")", lineSeparatorAtLast = fieldsInParents.isEmpty()) {
-            if (fieldsSchema != null) {
-                elementfieldInParent.putAll(setModelElementProperty(fieldsSchema, fieldsInParents, lines))
+
+        if (isEnum){
+            lines.add(Line(language.declareEnum(className)))
+            lines.block("{", "}") {
+                listItemsOfEnum(lines, modelElement)
             }
+        }else{
+            val fieldsInParents = fieldsMap.filter { getParents(className, mapOfHierarchy).contains(it.key) }
+            lines.add(Line(language.declareClass(fieldsInParents.isNotEmpty(),className)))
+            val fieldsSchema = getProperties(modelElement)
+            lines.block("(", ")", lineSeparatorAtLast = mapOfHierarchy[className].isNullOrEmpty()) {
+                if (fieldsSchema != null) {
+                    setModelElementProperty(fieldsSchema, fieldsInParents, lines)
+                }
+            }
+
+            createSuperclasses(lines, fieldsInParents)
         }
 
-        createSuperclasses(lines, fieldsInParents, elementfieldInParent)
 
         lines.writeToFile()
 
 
-        return elementfieldInParent.filter{!it.value}.keys.toList()
     }
 
-    private fun createSuperclasses(lines: Lines, fieldsInParents: MutableMap<String, MutableList<String>>, elementfieldInParent: MutableMap<String, Boolean>){
+    private fun createSuperclasses(lines: Lines, fieldsInParents: Map<String, List<String>>){
         if (fieldsInParents.isEmpty()) return
-        lines.append(": ")
-        fieldsInParents.map { (t, u) ->
-            "$t(${u.joinToString(",") { p -> if (elementfieldInParent[p] == true)"$p=$p" else throw IllegalArgumentException("cannot find the property: $p in model elements") }})"
-        }.joinToString(",")
+        lines.append(": ${fieldsInParents.map { (t, u) ->
+            "$t(${u.joinToString(",") { p -> "$p=$p" }})"
+        }.joinToString(",")}")
+
     }
 
     private fun getRoot(mapOfHierarchy: MutableMap<String, List<String>>) : Set<String>{
@@ -328,8 +360,7 @@ object SysMLV2SchemaHandler {
      * @return a list of info (field name to whether the field inherits from its parents) of field
      * eg, (foo, true) represents a field namely foo inherited from its parents
      */
-    private fun setModelElementProperty(fieldsSchema: JsonObject, fieldsInParents: MutableMap<String, MutableList<String>>, lines: Lines) : MutableMap<String, Boolean>{
-        val fields = mutableMapOf<String, Boolean>()
+    private fun setModelElementProperty(fieldsSchema: JsonObject, fieldsInParents: Map<String, List<String>>, lines: Lines) {
         fieldsSchema
             .entrySet()
             .filter { !skippedProperty(it.key) }
@@ -337,12 +368,14 @@ object SysMLV2SchemaHandler {
                 forEach { p ->
                     val appendToken = if (p == last()) null else language.constructorPropertySeparator()
                     val inheritFromParent = fieldsInParents.any { it.value.contains(p.key) }
-                    fields[p.key] = inheritFromParent
                     addProperty(p.key, p.value as JsonObject, inheritFromParent, lines, appendToken)
                 }
             }
 
-        return fields
+    }
+
+    private fun listItemsOfEnum(lines: Lines, enumObject: JsonObject){
+        lines.add(Line(enumObject.get(MODEL_ELEMENT_PROPERTY_TYPE_ENUM_VALUE).asJsonArray.joinToString(", ") { it.asString }))
     }
 
     private fun getProperties(modelElement: JsonObject) : JsonObject?{
@@ -460,6 +493,10 @@ object SysMLV2SchemaHandler {
 
     private fun isPropertyRefObject(property: JsonObject) : Boolean{
         return property.has(MODEL_ELEMENT_PROPERTY_REF_PATH)
+    }
+
+    private fun isEnumClass(modelElement: JsonObject) : Boolean{
+        return modelElement.has(MODEL_ELEMENT_PROPERTY_TYPE_ENUM_VALUE)
     }
 
     private fun isArray(property: JsonObject): Boolean {

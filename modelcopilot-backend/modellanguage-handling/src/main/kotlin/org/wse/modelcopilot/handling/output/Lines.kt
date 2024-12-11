@@ -27,8 +27,7 @@ class Lines(
 
         indented(indentention, expression)
 
-        if (lineSeparatorAtLast)
-            add(Line(endToken))
+        add(Line(endToken))
     }
 
 

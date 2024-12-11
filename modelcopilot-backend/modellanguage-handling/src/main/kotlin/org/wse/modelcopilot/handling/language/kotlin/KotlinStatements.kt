@@ -3,9 +3,13 @@ package org.wse.modelcopilot.handling.language.kotlin
 import org.wse.modelcopilot.handling.language.Statements
 
 class KotlinStatements : Statements {
+    override fun publicAccessibleModifier(): String = "open"
+
     override fun interfaceKeyword(): String  = "interface"
 
     override fun classKeyword(): String = "class"
+
+    override fun enumKeyword(): String = "enum"
 
     override fun dataClassKeyword(): String = "data class"
 

@@ -10,6 +10,8 @@ interface Statements {
         const val COMMENTS_JOIN_SEPARATOR = ";"
     }
 
+    fun publicAccessibleModifier() : String
+
     fun packageKeyword() : String
 
     fun importKeyword() : String
@@ -17,6 +19,8 @@ interface Statements {
     fun interfaceKeyword() : String
 
     fun classKeyword() : String
+
+    fun enumKeyword() : String
 
     fun dataClassKeyword() : String
 
@@ -38,9 +42,13 @@ interface Statements {
 
     fun definePackage(path: String) : String = keywordPlusName(packageKeyword(), path)
 
+    fun definePublicAccessibleModifier() : String = definePublicAccessibleModifier()
+
     fun declareInterface(name:  String) : String = keywordPlusName(interfaceKeyword(), name)
 
-    fun declareClass(name: String) : String = keywordPlusName(classKeyword(), name)
+    fun declareClass(isPublicAccessibleModifier: Boolean, name: String) : String = "${if (isPublicAccessibleModifier) "${publicAccessibleModifier()} " else ""}${keywordPlusName(classKeyword(), name)}"
+
+    fun declareEnum(name: String) : String = keywordPlusName(enumKeyword(), name)
 
     fun declareDataClass(name: String) : String = keywordPlusName(dataClassKeyword(), name)
 

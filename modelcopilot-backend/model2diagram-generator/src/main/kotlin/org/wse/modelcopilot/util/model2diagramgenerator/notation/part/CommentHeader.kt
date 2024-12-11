@@ -7,6 +7,7 @@ import net.sourceforge.plantuml.klimt.font.FontConfiguration
 import net.sourceforge.plantuml.klimt.font.StringBounder
 import net.sourceforge.plantuml.klimt.font.UFont
 import net.sourceforge.plantuml.klimt.geom.XDimension2D
+import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import java.awt.Color
 
@@ -44,13 +45,13 @@ class CommentHeader(stereo : String, identification : String) {
         val diffHeight = height - stereoDim.height - idDim.height
         val xStereo = (widthStereoAndName - stereoDim.width) / 2 + h1
         val yStereo = diffHeight / 2
-        stereo.draw(graphic.apply(UTranslate(xStereo, yStereo)))
-        graphic.apply(UTranslate.dx(-xStereo))
+        stereo.draw(graphic.apply(Position(xStereo, yStereo)))
+        graphic.apply(Position.x(-xStereo))
 
         val xName = (widthStereoAndName - idDim.width) / 2 + h1
         val yName = diffHeight / 2 + stereoDim.height / 2
-        identification.draw(graphic.apply(UTranslate(xName, yName)))
+        identification.draw(graphic.apply(Position(xName, yName)))
 
-        graphic.apply(UTranslate.dx(-xName))
+        graphic.apply(Position.x(-xName))
     }
 }

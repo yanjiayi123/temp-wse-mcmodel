@@ -10,6 +10,7 @@ import net.sourceforge.plantuml.klimt.geom.XDimension2D
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Line
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Polygon
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Rectangle
+import org.wse.modelcopilot.util.model2diagramgenerator.change.OColor
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.withDimension
 import java.awt.Color
@@ -28,7 +29,7 @@ class Comment(header : CommentHeader,body : CommentBody) : withDimension {
         val stringBounder: StringBounder = graphic.getStringBounder()!!
         val dimTotal = calculateDimension(stringBounder).delta(6.0,0.0)
         val dimHeader = header.calculateDimension(stringBounder)
-        val hColor = HColorSimple.create(Color(0,0,0))
+        val color = OColor(Color(0,0,0))
 
         val border = Polygon()
         border.addPoint(0.0,0.0)
@@ -37,7 +38,7 @@ class Comment(header : CommentHeader,body : CommentBody) : withDimension {
         border.addPoint(dimTotal.width,10.0)
         border.addPoint(dimTotal.width-10,0.0)
         border.addPoint(0.0,0.0)
-        graphic.apply(hColor).draw(border)
+        graphic.apply(color).draw(border)
 
         var border2 = Polygon()
 
@@ -45,7 +46,7 @@ class Comment(header : CommentHeader,body : CommentBody) : withDimension {
         border2.addPoint(dimTotal.width-10,10.0)
         border2.addPoint(dimTotal.width,10.0)
         border2.addPoint(dimTotal.width-10,0.0)
-        graphic.apply(hColor).draw(border2)
+        graphic.apply(color).draw(border2)
 
         header.draw(graphic, dimTotal.width, dimHeader.height)
 

@@ -7,6 +7,8 @@ import net.sourceforge.plantuml.klimt.font.UFont
 import net.sourceforge.plantuml.klimt.geom.XDimension2D
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Line
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Rectangle
+import org.wse.modelcopilot.util.model2diagramgenerator.change.OColor
+import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.withDimension
 import java.awt.Color
@@ -24,9 +26,9 @@ class Def(header: DefUseHeader, body: DefUseBody) : withDimension {
         val stringBounder: StringBounder = graphic.getStringBounder()!!
         val dimTotal = calculateDimension(stringBounder).delta(6.0,0.0)
         val dimHeader = header.calculateDimension(stringBounder)
-        var hColor = HColorSimple.create(Color(0,0,0))
+        var oColor = OColor(Color(0,0,0))
         val border = Rectangle(dimTotal.width,dimTotal.height,0.0)
-        graphic.apply(hColor).draw(border)
+        graphic.apply(oColor).draw(border)
 
         header.draw(graphic, dimTotal.width, dimHeader.height)
 
@@ -34,7 +36,7 @@ class Def(header: DefUseHeader, body: DefUseBody) : withDimension {
             UFont.build("SansSerif", 0, 14),"a")
 
         val line = Line(dimTotal.width,0.0)
-        graphic.apply(UTranslate.dy(y/2)).draw(line)
+        graphic.apply(Position.y(y/2)).draw(line)
         body.draw(graphic,dimHeader.width)
     }
 

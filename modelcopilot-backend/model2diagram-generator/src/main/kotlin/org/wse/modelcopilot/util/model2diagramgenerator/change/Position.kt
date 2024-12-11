@@ -13,6 +13,14 @@ class Position(x: Double, y: Double) : Change {
         fun none() : Position {
             return Position(0.0, 0.0)
         }
+
+        fun x(x : Double) : Position {
+            return Position(x, 0.0)
+        }
+
+        fun y(y : Double) : Position {
+            return Position(0.0, y)
+        }
     }
 
     fun add(o: Position) : Position {

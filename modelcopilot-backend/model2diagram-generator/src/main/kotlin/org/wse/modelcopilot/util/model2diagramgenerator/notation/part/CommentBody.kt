@@ -7,6 +7,7 @@ import net.sourceforge.plantuml.klimt.font.FontConfiguration
 import net.sourceforge.plantuml.klimt.font.StringBounder
 import net.sourceforge.plantuml.klimt.font.UFont
 import net.sourceforge.plantuml.klimt.geom.XDimension2D
+import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import java.awt.Color
 import java.util.ArrayList
@@ -37,9 +38,9 @@ class CommentBody(body: ArrayList<String>) {
         var y = stringBounder.calculateDimension(UFont.build("SansSerif", 0, 14), this.body[0].toString()).height - stringBounder.getDescent(
             UFont.build("SansSerif", 0, 14),this.body[0].toString())
         y /= 2
-        graphic.apply(UTranslate(x,y))
+        graphic.apply(Position(x,y))
         for(i in this.body) {
-            i.draw(graphic.apply(UTranslate.dy(y)))
+            i.draw(graphic.apply(Position.y(y)))
             y = stringBounder.calculateDimension(UFont.build("SansSerif", 0, 14), i.toString()).height
         }
     }

@@ -7,6 +7,7 @@ import net.sourceforge.plantuml.klimt.font.FontConfiguration
 import net.sourceforge.plantuml.klimt.font.StringBounder
 import net.sourceforge.plantuml.klimt.font.UFont
 import net.sourceforge.plantuml.klimt.geom.XDimension2D
+import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import java.awt.Color
 import java.util.ArrayList
@@ -40,7 +41,7 @@ class DefUseBody(body: ArrayList<String>) {
         var x = 4.0
         var y = stringBounder.calculateDimension(UFont.build("SansSerif", 0, 14), this.body[0].toString()).height - stringBounder.getDescent(UFont.build("SansSerif", 0, 14),this.body[0].toString())
         y /= 2
-        graphic.apply(UTranslate.dx(x))
+        graphic.apply(Position.x(x ))
         var bodyWidth = 0.0
         for(i in this.body) {
             bodyWidth = Math.max(bodyWidth,i.calculateDimension(stringBounder).width)
@@ -51,10 +52,10 @@ class DefUseBody(body: ArrayList<String>) {
 
         val h1 = suppWith / 2
         val xStereo = (widthStereoAndBody - stereo.calculateDimension(stringBounder).width) / 2 + h1
-        stereo.draw(graphic.apply(UTranslate(xStereo, y)))
-        graphic.apply(UTranslate.dx(-xStereo))
+        stereo.draw(graphic.apply(Position(xStereo, y)))
+        graphic.apply(Position.x(-xStereo))
         for(i in this.body) {
-            i.draw(graphic.apply(UTranslate.dy(y)))
+            i.draw(graphic.apply(Position.y(y)))
             y = stringBounder.calculateDimension(UFont.build("SansSerif", 0, 14), i.toString()).height
         }
     }

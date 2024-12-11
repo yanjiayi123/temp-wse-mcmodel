@@ -9,7 +9,9 @@ class KotlinStatements : Statements {
 
     override fun classKeyword(): String = "class"
 
-    override fun enumKeyword(): String = "enum"
+    override fun enumKeyword(): String = "enum class"
+
+    override fun overrideKeyword() : String = "override"
 
     override fun dataClassKeyword(): String = "data class"
 
@@ -35,8 +37,8 @@ class KotlinStatements : Statements {
         return "${methodKeyword()} $name (${variables.joinToString(variableSeparatorInMethod())}) ${if (returnType == null) "" else ": $returnType"}"
     }
 
-    override fun declareVariable(isFinal: Boolean, name: String, datatype: String, isNullable: Boolean): String {
-        return "${variableKeyword(isFinal)} $name : $datatype${if (isNullable) nullableToken() else ""}"
+    override fun declareVariable(isFinal: Boolean, isOverride: Boolean, name: String, datatype: String, isNullable: Boolean): String {
+        return "${if (isOverride) "${overrideKeyword()} " else ""}${variableKeyword(isFinal)} $name : $datatype${if (isNullable) nullableToken() else ""}"
     }
 
     override fun declareArgument(name: String, datatype: String, isNullable: Boolean): String {

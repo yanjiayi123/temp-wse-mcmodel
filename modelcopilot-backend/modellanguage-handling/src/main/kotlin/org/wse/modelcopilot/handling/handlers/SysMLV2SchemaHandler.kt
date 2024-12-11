@@ -189,7 +189,10 @@ object SysMLV2SchemaHandler {
             .asJsonObject
             .entrySet()
             .forEach { e ->
-                createModelElementClass(e.key, e.value as JsonObject, dirToSave, packageInfo, fileSuffix, mapOfHierarchy, fieldsMap)
+                val needImpl = createModelElementClass(e.key, e.value as JsonObject, dirToSave, packageInfo, fileSuffix, mapOfHierarchy, fieldsMap)
+                if (needImpl){
+                    createModelElementClassImpl(e.key, e.value as JsonObject, dirToSave, "${packageInfo}.impl", packageInfo, fileSuffix)
+                }
             }
     }
 
@@ -258,7 +261,7 @@ object SysMLV2SchemaHandler {
         if (!modelElement.has(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF)) return null
         return modelElement.getAsJsonArray(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF)
             .filter { it is JsonObject && isPropertyRefObject(it as JsonObject)  }
-            .map { parseRef(it as JsonObject) }.toList()
+            .map { parseRef(it as JsonObject, null) }.toList()
     }
 
 
@@ -273,7 +276,7 @@ object SysMLV2SchemaHandler {
         fileSuffix: String,
         mapOfHierarchy: MutableMap<String, List<String>>,
         fieldsMap: MutableMap<String, MutableList<String>>
-    ) {
+    ) : Boolean{
 
         val dirToSaveClass = getDirToSaveClass(dirToSave, packageInfo)
         val lines = Lines(dirToSave = dirToSaveClass, fileName = className, fileSuffix = fileSuffix)
@@ -309,28 +312,76 @@ object SysMLV2SchemaHandler {
             }
         }else{
             val fieldsInParents = fieldsMap.filter { getParents(className, mapOfHierarchy).contains(it.key) }
-            lines.add(Line(language.declareClass(fieldsInParents.isNotEmpty(),className)))
+            lines.add(Line(language.declareInterface(className)))
+            if (fieldsInParents.isNotEmpty())
+                lines.append(": ${fieldsInParents.keys.joinToString(", ")}")
             val fieldsSchema = getProperties(modelElement)
-            lines.block("(", ")", lineSeparatorAtLast = mapOfHierarchy[className].isNullOrEmpty()) {
+            lines.block("{", "}", lineSeparatorAtLast = mapOfHierarchy[className].isNullOrEmpty()) {
                 if (fieldsSchema != null) {
-                    setModelElementProperty(fieldsSchema, fieldsInParents, lines)
+                    createModelElementProperty(fieldsSchema, fieldsInParents, lines, isInConstructor = false, isOverride = false, skipInheritFromParents = true, packageInfo)
                 }
             }
 
-            createSuperclasses(lines, fieldsInParents)
         }
 
 
         lines.writeToFile()
 
+        return !isEnum
 
     }
 
-    private fun createSuperclasses(lines: Lines, fieldsInParents: Map<String, List<String>>){
-        if (fieldsInParents.isEmpty()) return
-        lines.append(": ${fieldsInParents.map { (t, u) ->
-            "$t(${u.joinToString(",") { p -> "$p=$p" }})"
-        }.joinToString(",")}")
+
+    /**
+     * @return own fields in the constructor of this model element
+     */
+    private fun createModelElementClassImpl(
+        className: String,
+        modelElement: JsonObject,
+        dirToSave: String,
+        packageInfo: String,
+        importPackageInfo: String,
+        fileSuffix: String
+    ) {
+
+        val dirToSaveClass = getDirToSaveClass(dirToSave, packageInfo)
+        val lines = Lines(dirToSave = dirToSaveClass, fileName = className, fileSuffix = fileSuffix)
+
+        // package
+        lines.add(Line(language.definePackage(packageInfo)))
+
+        // imports
+
+
+        // add comments
+        lines.addEmptyLine()
+        lines.addLinesWithStartToken(
+            startTokenAtBegin = language.blockCommentStartToken(),
+            startTokenInMiddle = language.blockCommentMiddleToken(),
+            startTokenAtEnd = language.blockCommentEndToken(),
+            lines = listOf(
+                "This class namely ${className}Impl is automatically generated at ${LocalDateTime.now()}",
+                "More info can be conducted with ${getModelElementID(modelElement)}"
+            )
+        )
+
+        // data class
+        // add
+        lines.addEmptyLine()
+        lines.add(Line(language.declareClass(false,"${className}Impl")))
+
+        val fieldsSchema = getProperties(modelElement)
+        lines.block("(", ")") {
+            if (fieldsSchema != null) {
+                createModelElementProperty(fieldsSchema, emptyMap(), lines, isInConstructor = true, isOverride = true, skipInheritFromParents = false, importPackageInfo)
+            }
+        }
+        lines.append(": ${dataTypeWithPackage(className, importPackageInfo)}")
+
+
+
+        lines.writeToFile()
+
 
     }
 
@@ -360,22 +411,30 @@ object SysMLV2SchemaHandler {
      * @return a list of info (field name to whether the field inherits from its parents) of field
      * eg, (foo, true) represents a field namely foo inherited from its parents
      */
-    private fun setModelElementProperty(fieldsSchema: JsonObject, fieldsInParents: Map<String, List<String>>, lines: Lines) {
+
+    private fun createModelElementProperty(fieldsSchema: JsonObject, fieldsInParents: Map<String, List<String>>, lines: Lines, isInConstructor: Boolean, isOverride: Boolean, skipInheritFromParents: Boolean, packageInfo: String?) {
         fieldsSchema
             .entrySet()
             .filter { !skippedProperty(it.key) }
+            .filter { p->
+                if (skipInheritFromParents)
+                    !fieldsInParents.any { it.value.contains(p.key) }
+                else true
+            }
             .apply {
                 forEach { p ->
-                    val appendToken = if (p == last()) null else language.constructorPropertySeparator()
+                    val appendToken = if (isInConstructor) {
+                        if (p == last()) null else language.constructorPropertySeparator()
+                    }else
+                        null
                     val inheritFromParent = fieldsInParents.any { it.value.contains(p.key) }
-                    addProperty(p.key, p.value as JsonObject, inheritFromParent, lines, appendToken)
+                    addProperty(p.key, p.value as JsonObject, inheritFromParent,isOverride, lines, appendToken, packageInfo)
                 }
             }
-
     }
 
     private fun listItemsOfEnum(lines: Lines, enumObject: JsonObject){
-        lines.add(Line(enumObject.get(MODEL_ELEMENT_PROPERTY_TYPE_ENUM_VALUE).asJsonArray.joinToString(", ") { it.asString }))
+        lines.add(Line(enumObject.get(MODEL_ELEMENT_PROPERTY_TYPE_ENUM_VALUE).asJsonArray.joinToString(", ") { it.asString.uppercase() }))
     }
 
     private fun getProperties(modelElement: JsonObject) : JsonObject?{
@@ -405,19 +464,21 @@ object SysMLV2SchemaHandler {
 
     private fun skippedProperty(propertyName: String): Boolean = propertyName.contains("@")
 
-    private fun addProperty(propertyName: String, property: JsonObject, inheritFromParent: Boolean, lines: Lines, appendToken: String? = null) {
-        val datatypeAndIsNullable = parseType(property)
+    private fun addProperty(propertyName: String, property: JsonObject, inheritFromParent: Boolean, isOverride: Boolean, lines: Lines, appendToken: String? = null, packageInfo: String?) {
+        val datatypeAndIsNullable = parseType(property, packageInfo)
+
         lines.add(
             Line(
                 if (inheritFromParent){
                     language.declareArgument(
                         name = handleRequiredTokenInJson(propertyName),
-                        datatype = datatypeAndIsNullable.first,
+                        datatype =  datatypeAndIsNullable.first,
                         isNullable = datatypeAndIsNullable.second
                     )
                 }else{
                     language.declareVariable(
                         isFinal = false,
+                        isOverride = isOverride,
                         name = handleRequiredTokenInJson(propertyName),
                         datatype = datatypeAndIsNullable.first,
                         isNullable = datatypeAndIsNullable.second
@@ -431,7 +492,7 @@ object SysMLV2SchemaHandler {
         )
     }
 
-    private fun parseType(property: JsonObject): Pair<String, Boolean> {
+    private fun parseType(property: JsonObject, packageInfo: String?): Pair<String, Boolean> {
 
         var propertyToPerform = property
 
@@ -443,8 +504,8 @@ object SysMLV2SchemaHandler {
         }else false
 
         val dataType = when{
-            isPropertyRefObject(propertyToPerform) -> parseRef(propertyToPerform)
-            isArray(propertyToPerform) -> parseArray(propertyToPerform)
+            isPropertyRefObject(propertyToPerform) -> parseRef(propertyToPerform, packageInfo)
+            isArray(propertyToPerform) -> parseArray(propertyToPerform, packageInfo)
             isPrimitiveString(propertyToPerform) -> language.primitiveString()
             isPrimitiveBoolean(propertyToPerform) -> language.primitiveBoolean()
             isPrimitiveInteger(propertyToPerform) -> language.primitiveInt()
@@ -455,9 +516,9 @@ object SysMLV2SchemaHandler {
         return dataType to isNullable
     }
 
-    private fun parseArray(arrayObject: JsonObject) : String{
+    private fun parseArray(arrayObject: JsonObject, packageInfo: String?) : String{
         val genericItem = arrayObject.get(MODEL_ELEMENT_PROPERTY_ARRAY_ITEMS_PATH) as JsonObject
-        val genericTypeAndNullable = parseType(genericItem)
+        val genericTypeAndNullable = parseType(genericItem, packageInfo)
 
         val genericTypeAsString = if (genericTypeAndNullable.second)
             language.declareNullableType(genericTypeAndNullable.first)
@@ -474,19 +535,22 @@ object SysMLV2SchemaHandler {
     private fun hasOneOf(property: JsonObject): Boolean {
         return property.has(MODEL_ELEMENT_PROPERTY_ONEOF_PATH)
     }
+    private fun dataTypeWithPackage(type: String, packageInfo: String?): String{
+        return "${packageInfo?.run { "$packageInfo." }?:""}$type"
+    }
 
-    private fun parseRef(propertyRefObject: JsonObject) : String{
+    private fun parseRef(propertyRefObject: JsonObject, packageInfo: String?) : String{
 
         if (propertyRefObject.has(MODEL_ELEMENT_PROPERTY_COMMENT_PATH)) {
             val commentString = propertyRefObject.get(MODEL_ELEMENT_PROPERTY_COMMENT_PATH).asString
             if (commentString.startsWith(SYSMLV2_METAMODEL_COMMENT_PREFIX))
-                return commentString.removePrefix(SYSMLV2_METAMODEL_COMMENT_PREFIX)
+                return dataTypeWithPackage(commentString.removePrefix(SYSMLV2_METAMODEL_COMMENT_PREFIX), packageInfo)
         }
 
 
         val refString = propertyRefObject.get(MODEL_ELEMENT_PROPERTY_REF_PATH).asString
         if (refString.startsWith(SYSMLV2_METAMODEL_REF_PREFIX))
-            return refString.removePrefix(SYSMLV2_METAMODEL_REF_PREFIX)
+            return dataTypeWithPackage( refString.removePrefix(SYSMLV2_METAMODEL_REF_PREFIX), packageInfo)
 
         throw IllegalArgumentException("Undefined reference")
     }

@@ -20,6 +20,8 @@ interface Statements {
 
     fun classKeyword() : String
 
+    fun overrideKeyword() : String
+
     fun enumKeyword() : String
 
     fun dataClassKeyword() : String
@@ -58,7 +60,7 @@ interface Statements {
 
     fun declareMethod(name: String, variables: List<String>, returnType: String?) : String
 
-    fun declareVariable(isFinal: Boolean, name: String, datatype: String, isNullable: Boolean = false) : String
+    fun declareVariable(isFinal: Boolean, isOverride: Boolean, name: String, datatype: String, isNullable: Boolean = false) : String
 
     fun declareNullableType(typeAsString: String) : String
 

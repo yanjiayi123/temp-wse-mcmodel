@@ -56,7 +56,7 @@ object SysMLV2SchemaHandler {
 
     private val language = KotlinStatements()
 
-
+    private val skippedModelElements = listOf("Identified")
 
     fun generate(dirToSave: String, fileSuffix: String = MODEL_ELEMENT_CLASS_FILE_SUFFIX, genType: WSEGenerationType = WSEGenerationType.GENERATE_METAMODEL_CLASSES) {
 
@@ -188,6 +188,7 @@ object SysMLV2SchemaHandler {
             .get(SYSMLV2_METAMODEL_JSON_DEF_PATH)
             .asJsonObject
             .entrySet()
+            .filterNot { skippedModelElements.contains(it.key) }
             .forEach { e ->
                 val needImpl = createModelElementClass(e.key, e.value as JsonObject, dirToSave, packageInfo, fileSuffix, mapOfHierarchy, fieldsMap)
                 if (needImpl){
@@ -229,15 +230,6 @@ object SysMLV2SchemaHandler {
             .forEach { e ->
                 extractHierarchyOfElementAndOwnFields(e.key, e.value as JsonObject, mapOfHierarchy, fieldsMap)
             }
-
-        // remove
-//        fieldsMap.forEach { (t, u) ->
-//            val ps = getParents(t, mapOfHierarchy)
-//            val remove = u.filter { f ->
-//                ps.any { p-> fieldsMap[p]?.contains(f) == true }
-//            }
-//            u.removeAll(remove)
-//        }
 
     }
 

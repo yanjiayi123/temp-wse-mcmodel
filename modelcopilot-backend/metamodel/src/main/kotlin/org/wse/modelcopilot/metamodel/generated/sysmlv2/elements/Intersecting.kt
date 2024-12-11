@@ -1,36 +1,12 @@
 package org.wse.modelcopilot.metamodel.generated.sysmlv2.elements
 
 /**
- *  This class namely Intersecting is automatically generated at 2024-10-30T19:47:32.759578
+ *  This class namely Intersecting is automatically generated at 2024-12-12T01:07:59.855818
  *  More info can be conducted with https://www.omg.org/spec/SysML/20240201/Intersecting
  */
 
 
-class Intersecting (
-    var aliasIds : MutableList<String>,
-    var declaredName : String?,
-    var declaredShortName : String?,
-    var documentation : MutableList<Identified>,
-    var elementId : String?,
-    var intersectingType : Identified,
-    var isImplied : Boolean?,
-    var isImpliedIncluded : Boolean?,
-    var isLibraryElement : Boolean?,
-    var name : String?,
-    var ownedAnnotation : MutableList<Identified>,
-    var ownedElement : MutableList<Identified>,
-    var ownedRelatedElement : MutableList<Identified>,
-    var ownedRelationship : MutableList<Identified>,
-    var owner : Identified?,
-    var owningMembership : Identified?,
-    var owningNamespace : Identified?,
-    var owningRelatedElement : Identified?,
-    var owningRelationship : Identified?,
-    var qualifiedName : String?,
-    var relatedElement : MutableList<Identified>,
-    var shortName : String?,
-    var source : MutableList<Identified>,
-    var target : MutableList<Identified>,
-    var textualRepresentation : MutableList<Identified>,
-    var typeIntersected : Identified
-)
+interface Intersecting : Relationship {
+    var intersectingType : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Type
+    var typeIntersected : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Type
+}

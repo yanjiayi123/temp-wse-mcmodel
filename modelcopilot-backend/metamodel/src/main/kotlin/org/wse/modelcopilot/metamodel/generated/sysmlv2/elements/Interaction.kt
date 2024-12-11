@@ -1,10 +1,10 @@
 package org.wse.modelcopilot.metamodel.generated.sysmlv2.elements
 
 /**
- *  This class namely Interaction is automatically generated at 2024-10-30T19:47:32.755030
+ *  This class namely Interaction is automatically generated at 2024-12-12T01:07:59.841363
  *  More info can be conducted with https://www.omg.org/spec/SysML/20240201/Interaction
  */
 
 
-class Interaction (
-)
+interface Interaction : Association, Behavior {
+}

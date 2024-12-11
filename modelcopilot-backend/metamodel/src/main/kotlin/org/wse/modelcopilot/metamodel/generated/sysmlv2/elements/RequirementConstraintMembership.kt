@@ -1,10 +1,13 @@
 package org.wse.modelcopilot.metamodel.generated.sysmlv2.elements
 
 /**
- *  This class namely RequirementConstraintMembership is automatically generated at 2024-10-30T19:47:32.781863
+ *  This class namely RequirementConstraintMembership is automatically generated at 2024-12-12T01:07:59.901723
  *  More info can be conducted with https://www.omg.org/spec/SysML/20240201/RequirementConstraintMembership
  */
 
 
-class RequirementConstraintMembership (
-)
+interface RequirementConstraintMembership : FeatureMembership {
+    var kind : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.RequirementConstraintKind?
+    var ownedConstraint : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ConstraintUsage
+    var referencedConstraint : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ConstraintUsage
+}

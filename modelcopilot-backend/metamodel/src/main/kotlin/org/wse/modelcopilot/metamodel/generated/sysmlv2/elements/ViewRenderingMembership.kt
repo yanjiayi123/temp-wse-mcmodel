@@ -1,50 +1,12 @@
 package org.wse.modelcopilot.metamodel.generated.sysmlv2.elements
 
 /**
- *  This class namely ViewRenderingMembership is automatically generated at 2024-10-30T19:47:32.783591
+ *  This class namely ViewRenderingMembership is automatically generated at 2024-12-12T01:07:59.908251
  *  More info can be conducted with https://www.omg.org/spec/SysML/20240201/ViewRenderingMembership
  */
 
 
-class ViewRenderingMembership (
-    var aliasIds : MutableList<String>,
-    var declaredName : String?,
-    var declaredShortName : String?,
-    var documentation : MutableList<Identified>,
-    var elementId : String?,
-    var feature : Identified,
-    var isImplied : Boolean?,
-    var isImpliedIncluded : Boolean?,
-    var isLibraryElement : Boolean?,
-    var memberElement : Identified,
-    var memberElementId : String?,
-    var memberName : String?,
-    var memberShortName : String?,
-    var membershipOwningNamespace : Identified,
-    var name : String?,
-    var ownedAnnotation : MutableList<Identified>,
-    var ownedElement : MutableList<Identified>,
-    var ownedMemberElement : Identified,
-    var ownedMemberElementId : String?,
-    var ownedMemberFeature : Identified,
-    var ownedMemberName : String?,
-    var ownedMemberShortName : String?,
-    var ownedRelatedElement : MutableList<Identified>,
-    var ownedRelationship : MutableList<Identified>,
-    var ownedRendering : Identified,
-    var owner : Identified?,
-    var owningMembership : Identified?,
-    var owningNamespace : Identified?,
-    var owningRelatedElement : Identified?,
-    var owningRelationship : Identified?,
-    var owningType : Identified,
-    var qualifiedName : String?,
-    var referencedRendering : Identified,
-    var relatedElement : MutableList<Identified>,
-    var shortName : String?,
-    var source : MutableList<Identified>,
-    var target : MutableList<Identified>,
-    var textualRepresentation : MutableList<Identified>,
-    var type : Identified,
-    var visibility : VisibilityKind?
-)
+interface ViewRenderingMembership : FeatureMembership {
+    var ownedRendering : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.RenderingUsage
+    var referencedRendering : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.RenderingUsage
+}

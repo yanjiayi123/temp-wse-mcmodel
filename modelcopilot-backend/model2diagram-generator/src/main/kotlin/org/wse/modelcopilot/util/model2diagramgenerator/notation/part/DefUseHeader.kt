@@ -1,7 +1,6 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.part
 
 import net.sourceforge.plantuml.klimt.UStroke
-import net.sourceforge.plantuml.klimt.UTranslate
 import net.sourceforge.plantuml.klimt.color.HColorSimple
 import net.sourceforge.plantuml.klimt.font.FontConfiguration
 import net.sourceforge.plantuml.klimt.font.StringBounder
@@ -12,12 +11,12 @@ import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import java.awt.Color
 
 class DefUseHeader(stereo : String, name : String) {
-    var stereo : AtomText
-    var name : AtomText
+    var stereo : Text
+    var name : Text
 
     init {
-        this.name = AtomText(name, FontConfiguration.blackBlueTrue(UFont.build("SansSerif", 0, 14)))
-        this.stereo = AtomText("stereo", FontConfiguration.create(UFont.build("SansSerif",2,12),
+        this.name = Text(name, FontConfiguration.blackBlueTrue(UFont.build("SansSerif", 0, 14)))
+        this.stereo = Text("stereo", FontConfiguration.create(UFont.build("SansSerif",2,12),
             HColorSimple.create(Color(0,0,0)),HColorSimple.create(Color(0,0,255)),
             UStroke(0.0,0.0,1.0),8))
     }

@@ -110,7 +110,7 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
             is Rectangle -> {
                 newUGraphic?.draw(URectangle.build(shape.getMyWidth(), shape.getMyHeight()))
             }
-            is Text -> {
+            is AtomText -> {
                 newUGraphic?.draw(UText.build(shape.getMyText(),shape.fontConfiguration))
             }
             is Drawable -> {

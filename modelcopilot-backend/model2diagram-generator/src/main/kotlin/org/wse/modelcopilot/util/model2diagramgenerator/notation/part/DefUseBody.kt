@@ -1,7 +1,6 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.part
 
 import net.sourceforge.plantuml.klimt.UStroke
-import net.sourceforge.plantuml.klimt.UTranslate
 import net.sourceforge.plantuml.klimt.color.HColorSimple
 import net.sourceforge.plantuml.klimt.font.FontConfiguration
 import net.sourceforge.plantuml.klimt.font.StringBounder
@@ -13,15 +12,15 @@ import java.awt.Color
 import java.util.ArrayList
 
 class DefUseBody(body: ArrayList<String>) {
-    var stereo : AtomText
-    var body: ArrayList<AtomText>
+    var stereo : Text
+    var body: ArrayList<Text>
 
     init{
         this.body = arrayListOf()
         for (str in body) {
-            this.body.add(AtomText(str, FontConfiguration.blackBlueTrue(UFont.build("SansSerif", 0, 14))))
+            this.body.add(Text(str, FontConfiguration.blackBlueTrue(UFont.build("SansSerif", 0, 14))))
         }
-        stereo = AtomText("attributes", FontConfiguration.create(UFont.build("SansSerif",2,12),
+        stereo = Text("attributes", FontConfiguration.create(UFont.build("SansSerif",2,12),
             HColorSimple.create(Color(0,0,0)), HColorSimple.create(Color(0,0,255)),
             UStroke(0.0,0.0,1.0),8))
     }

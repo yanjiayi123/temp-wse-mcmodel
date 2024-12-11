@@ -1,24 +1,20 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.part
 
-import net.sourceforge.plantuml.klimt.UStroke
-import net.sourceforge.plantuml.klimt.UTranslate
-import net.sourceforge.plantuml.klimt.color.HColorSimple
 import net.sourceforge.plantuml.klimt.font.FontConfiguration
 import net.sourceforge.plantuml.klimt.font.StringBounder
 import net.sourceforge.plantuml.klimt.font.UFont
 import net.sourceforge.plantuml.klimt.geom.XDimension2D
 import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
-import java.awt.Color
 import java.util.ArrayList
 
 class CommentBody(body: ArrayList<String>) {
-    var body: ArrayList<AtomText>
+    var body: ArrayList<Text>
 
     init{
         this.body = arrayListOf()
         for (str in body) {
-            this.body.add(AtomText(str, FontConfiguration.blackBlueTrue(UFont.build("SansSerif", 0, 14))))
+            this.body.add(Text(str, FontConfiguration.blackBlueTrue(UFont.build("SansSerif", 0, 14))))
         }
     }
 

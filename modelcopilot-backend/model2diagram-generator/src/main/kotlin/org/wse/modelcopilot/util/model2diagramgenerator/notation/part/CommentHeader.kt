@@ -1,7 +1,6 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.part
 
 import net.sourceforge.plantuml.klimt.UStroke
-import net.sourceforge.plantuml.klimt.UTranslate
 import net.sourceforge.plantuml.klimt.color.HColorSimple
 import net.sourceforge.plantuml.klimt.font.FontConfiguration
 import net.sourceforge.plantuml.klimt.font.StringBounder
@@ -12,15 +11,15 @@ import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import java.awt.Color
 
 class CommentHeader(stereo : String, identification : String) {
-    var stereo : AtomText
-    var identification : AtomText
+    var stereo : Text
+    var identification : Text
 
     init {
-        this.stereo = AtomText(stereo, FontConfiguration.create(
+        this.stereo = Text(stereo, FontConfiguration.create(
             UFont.build("SansSerif",2,12),
             HColorSimple.create(Color(0,0,0)), HColorSimple.create(Color(0,0,255)),
             UStroke(0.0,0.0,1.0),8))
-        this.identification = AtomText(identification, FontConfiguration.blackBlueTrue(UFont.build("SansSerif", 0, 14)))
+        this.identification = Text(identification, FontConfiguration.blackBlueTrue(UFont.build("SansSerif", 0, 14)))
     }
 
     fun calculateDimension(stringBounder: StringBounder): XDimension2D {

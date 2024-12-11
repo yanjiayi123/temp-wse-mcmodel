@@ -10,6 +10,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.atom.Rectangle
 import org.wse.modelcopilot.util.model2diagramgenerator.change.OColor
 import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
+import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
 import org.wse.modelcopilot.util.model2diagramgenerator.withDimension
 import java.awt.Color
 
@@ -24,7 +25,7 @@ class Def(header: DefUseHeader, body: DefUseBody) : withDimension {
 
     override fun draw(graphic: Graphic) {
         val stringBounder: StringBounder = graphic.getStringBounder()!!
-        val dimTotal = calculateDimension(stringBounder).delta(6.0,0.0)
+        val dimTotal = calculateDimension(stringBounder).add(6.0,0.0)
         val dimHeader = header.calculateDimension(stringBounder)
         var oColor = OColor(Color(0,0,0))
         val border = Rectangle(dimTotal.width,dimTotal.height,0.0)
@@ -40,9 +41,9 @@ class Def(header: DefUseHeader, body: DefUseBody) : withDimension {
         body.draw(graphic,dimHeader.width)
     }
 
-    override fun calculateDimension(stringBounder: StringBounder): XDimension2D {
+    override fun calculateDimension(stringBounder: StringBounder): Dimension {
         val width = Math.max(header.calculateDimension(stringBounder).width,body.calculateDimension(stringBounder).width)
         val height = header.calculateDimension(stringBounder).height + body.calculateDimension(stringBounder).height
-        return XDimension2D(width, height)
+        return Dimension(width, height)
     }
 }

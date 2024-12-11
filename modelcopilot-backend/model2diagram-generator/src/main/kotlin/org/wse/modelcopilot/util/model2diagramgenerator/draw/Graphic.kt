@@ -54,9 +54,13 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
         this.os = os
     }
 
-    constructor(fileFormatType: FileFormatType, diagramType: DiagramType, os: OutputStream, uGraphic: UGraphic) :
-            this(fileFormatType, diagramType, os) {
-        this.uGraphic = uGraphic
+    constructor(o: Graphic) :
+            this(o.fileFormatType, o.diagramType, o.os) {
+        this.position = o.position
+        this.color = o.color
+        this.backColor = o.backColor
+
+        this.uGraphic = o.uGraphic
    }
 
     fun createGraphicSVG(skinParam : SkinParam): UGraphic {
@@ -135,7 +139,7 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
 
 
     private fun copy(graphic: Graphic) : Graphic {
-        return Graphic(graphic.fileFormatType, graphic.diagramType, graphic.os, graphic.uGraphic)
+        return Graphic(graphic)
     }
 
     fun getColor() : OColor {

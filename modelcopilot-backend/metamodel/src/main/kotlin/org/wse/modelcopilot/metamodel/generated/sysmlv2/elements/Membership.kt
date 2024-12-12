@@ -1,10 +1,16 @@
 package org.wse.modelcopilot.metamodel.generated.sysmlv2.elements
 
 /**
- *  This class namely Membership is automatically generated at 2024-10-30T19:47:32.765415
+ *  This class namely Membership is automatically generated at 2024-12-12T10:08:45.818620
  *  More info can be conducted with https://www.omg.org/spec/SysML/20240201/Membership
  */
 
 
-class Membership (
-)
+interface Membership : Relationship {
+    var memberElement : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Element
+    var memberElementId : String?
+    var memberName : String?
+    var memberShortName : String?
+    var membershipOwningNamespace : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Namespace
+    var visibility : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.VisibilityKind?
+}

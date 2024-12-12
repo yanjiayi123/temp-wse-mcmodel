@@ -1,7 +1,6 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.link
 
 import net.sourceforge.plantuml.decoration.Rainbow
-import net.sourceforge.plantuml.klimt.geom.XPoint2D
 import net.sourceforge.plantuml.skin.UmlDiagramType
 import net.sourceforge.plantuml.stereo.Stereotype
 import net.sourceforge.plantuml.style.*
@@ -48,14 +47,14 @@ class Link (node1 : Node, node2 : Node,
 
         var angle = ang
         if(angle == null) {
-            angle = calculateAngleInPi(node1Port.x, node1Port.y, node2Port.x, node2Port.y)
+            angle = calculateAngleInPi(node1Port.getX(), node1Port.getY(), node2Port.getX(), node2Port.getY())
         }
 
         extremity = when(extremityType) {
-            ExtremityType.NONCOMPOSITE -> DiamondExtremity(false, XPoint2D(0.0, 0.0), angle)
-            ExtremityType.COMPOSITE -> DiamondExtremity(true, XPoint2D(0.0, 0.0), angle)
-            ExtremityType.SUBCLASSIFICATION -> TriangleExtremity(false, XPoint2D(0.0, 0.0), angle)
-            else -> DiamondExtremity(true, XPoint2D(0.0, 0.0), angle)
+            ExtremityType.NONCOMPOSITE -> DiamondExtremity(false, Point(0.0, 0.0), angle)
+            ExtremityType.COMPOSITE -> DiamondExtremity(true, Point(0.0, 0.0), angle)
+            ExtremityType.SUBCLASSIFICATION -> TriangleExtremity(false, Point(0.0, 0.0), angle)
+            else -> DiamondExtremity(true, Point(0.0, 0.0), angle)
         }
     }
 
@@ -98,7 +97,7 @@ class Link (node1 : Node, node2 : Node,
         graphic.apply(Position(x, y))
 
         graphic.draw(todraw)
-        extremity.draw(graphic.apply(Position(node1Port.x, node1Port.y)))
+        extremity.draw(graphic.apply(Position(node1Port.getX(), node1Port.getY())))
     }
 
     private fun getDefaultStyleDefinition(stereotype: Stereotype?, diagramType: UmlDiagramType): StyleSignature {

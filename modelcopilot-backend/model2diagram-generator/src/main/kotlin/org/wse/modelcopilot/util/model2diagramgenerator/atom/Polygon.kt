@@ -32,7 +32,7 @@ class Polygon() : Shape{
 
     fun translate(dx: Double, dy: Double): Polygon {
         val result = Polygon()
-        for (pt in points) result.addPoint(pt.x + dx, pt.y + dy)
+        for (pt in points) result.addPoint(pt.getX() + dx, pt.getY() + dy)
         return result
     }
 

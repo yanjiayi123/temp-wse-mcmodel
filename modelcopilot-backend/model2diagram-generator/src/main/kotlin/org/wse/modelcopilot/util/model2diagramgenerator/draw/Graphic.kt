@@ -108,12 +108,12 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
             }
             is Curve -> {
                 newUGraphic?.draw(DotPath.fromBeziers(shape.getMyCubicList().stream().map { o ->
-                    XCubicCurve2D(o.p1.x, o.p1.y, o.ctrl1.x, o.ctrl1.y, o.ctrl2.x, o.ctrl2.y, o.p2.x, o.p2.y) }.toList()))
+                    XCubicCurve2D(o.p1.getX(), o.p1.getY(), o.ctrl1.getX(), o.ctrl1.getY(), o.ctrl2.getX(), o.ctrl2.getY(), o.p2.getX(), o.p2.getY()) }.toList()))
             }
             is Polygon -> {
                 var uPolygon = UPolygon()
                 for(pair in shape.getMyPoints()) {
-                    uPolygon.addPoint(pair.x, pair.y)
+                    uPolygon.addPoint(pair.getX(), pair.getY())
                 }
                 newUGraphic?.draw(uPolygon)
             }

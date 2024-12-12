@@ -14,21 +14,21 @@ class Curve(cubicList : List<CubicCurve>): Shape {
         // 调用主构造函数所需的 cubicList
         ArrayList<CubicCurve>().apply {
             val oneThirdPoint = calculateDivisionPoint(
-                start.x, start.y,
-                end.x, end.y,
+                start.getX(), start.getY(),
+                end.getX(), end.getY(),
                 1.0 / 3.0
             )
             val twoThirdPoint = calculateDivisionPoint(
-                start.x, start.y,
-                end.x, end.y,
+                start.getX(), start.getY(),
+                end.getX(), end.getY(),
                 2.0 / 3.0
             )
             add(
                 CubicCurve(
-                    start.x, start.y,
+                    start.getX(), start.getY(),
                     oneThirdPoint.first, oneThirdPoint.second,
                     twoThirdPoint.first, twoThirdPoint.second,
-                    end.x, end.y
+                    end.getX(), end.getY()
                 )
             )
         }

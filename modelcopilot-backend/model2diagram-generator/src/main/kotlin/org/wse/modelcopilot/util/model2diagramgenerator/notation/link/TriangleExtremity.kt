@@ -1,20 +1,19 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.link
 
-import net.sourceforge.plantuml.klimt.geom.XPoint2D
-import org.wse.modelcopilot.util.model2diagramgenerator.Main
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Polygon
 import org.wse.modelcopilot.util.model2diagramgenerator.change.BackColor
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
+import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Point
 
-class TriangleExtremity (fill : Boolean, p0 : XPoint2D, angle : Double): Extremity {
+class TriangleExtremity (fill : Boolean, p0 : Point, angle : Double): Extremity {
     private var polygon = Polygon()
     private val fill: Boolean
-    private val contact: XPoint2D
+    private val contact: Point
 
     init {
         var angle = angle
         this.fill = fill
-        contact = XPoint2D(p0.getX(), p0.getY())
+        contact = Point(p0.getX(), p0.getY())
         angle = manageround(angle)
         val xWing = 10
         val yAperture = 4

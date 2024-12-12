@@ -310,7 +310,7 @@ object SysMLV2SchemaHandler {
             val fieldsSchema = getProperties(modelElement)
             lines.block("{", "}", lineSeparatorAtLast = mapOfHierarchy[className].isNullOrEmpty()) {
                 if (fieldsSchema != null) {
-                    createModelElementProperty(fieldsSchema, fieldsInParents, lines, isInConstructor = false, isOverride = false, skipInheritFromParents = true, packageInfo)
+                    createModelElementProperty(fieldsSchema, fieldsInParents, lines, isInConstructor = false, isOverride = false, skipInheritFromParents = true, packageInfo, false)
                 }
             }
 
@@ -365,7 +365,7 @@ object SysMLV2SchemaHandler {
         val fieldsSchema = getProperties(modelElement)
         lines.block("(", ")") {
             if (fieldsSchema != null) {
-                createModelElementProperty(fieldsSchema, emptyMap(), lines, isInConstructor = true, isOverride = true, skipInheritFromParents = false, importPackageInfo)
+                createModelElementProperty(fieldsSchema, emptyMap(), lines, isInConstructor = true, isOverride = true, skipInheritFromParents = false, importPackageInfo, true)
             }
         }
         lines.append(": ${dataTypeWithPackage(className, importPackageInfo)}")
@@ -404,7 +404,7 @@ object SysMLV2SchemaHandler {
      * eg, (foo, true) represents a field namely foo inherited from its parents
      */
 
-    private fun createModelElementProperty(fieldsSchema: JsonObject, fieldsInParents: Map<String, List<String>>, lines: Lines, isInConstructor: Boolean, isOverride: Boolean, skipInheritFromParents: Boolean, packageInfo: String?) {
+    private fun createModelElementProperty(fieldsSchema: JsonObject, fieldsInParents: Map<String, List<String>>, lines: Lines, isInConstructor: Boolean, isOverride: Boolean, skipInheritFromParents: Boolean, packageInfo: String?, addDefaultValue: Boolean) {
         fieldsSchema
             .entrySet()
             .filter { !skippedProperty(it.key) }
@@ -420,7 +420,7 @@ object SysMLV2SchemaHandler {
                     }else
                         null
                     val inheritFromParent = fieldsInParents.any { it.value.contains(p.key) }
-                    addProperty(p.key, p.value as JsonObject, inheritFromParent,isOverride, lines, appendToken, packageInfo)
+                    addProperty(p.key, p.value as JsonObject, inheritFromParent,isOverride, lines, appendToken, packageInfo, addDefaultValue)
                 }
             }
     }
@@ -456,8 +456,8 @@ object SysMLV2SchemaHandler {
 
     private fun skippedProperty(propertyName: String): Boolean = propertyName.contains("@")
 
-    private fun addProperty(propertyName: String, property: JsonObject, inheritFromParent: Boolean, isOverride: Boolean, lines: Lines, appendToken: String? = null, packageInfo: String?) {
-        val datatypeAndIsNullable = parseType(property, packageInfo)
+    private fun addProperty(propertyName: String, property: JsonObject, inheritFromParent: Boolean, isOverride: Boolean, lines: Lines, appendToken: String? = null, packageInfo: String?, haveDefaultValue : Boolean) {
+        val datatypeAndIsNullable = parseType(property, packageInfo, false)!!
 
         lines.add(
             Line(
@@ -478,13 +478,20 @@ object SysMLV2SchemaHandler {
                 }
 
             ).apply {
+                if (haveDefaultValue){
+                    val default = parseType(property, packageInfo, true)
+                    if (default != null)
+                        append(" = ${default.first}")
+                }
+
                 if (appendToken != null)
                     append(appendToken)
             }
         )
     }
 
-    private fun parseType(property: JsonObject, packageInfo: String?): Pair<String, Boolean> {
+
+    private fun parseType(property: JsonObject, packageInfo: String?, showDefaultValue: Boolean): Pair<String, Boolean>? {
 
         var propertyToPerform = property
 
@@ -495,9 +502,19 @@ object SysMLV2SchemaHandler {
             getCandidatesOfOneOf(property).any { isPrimitiveNull(it) }
         }else false
 
+        if (isNullable && showDefaultValue)
+            return language.primitiveNull() to isNullable
+
+        if (showDefaultValue){
+            return if (isArray(propertyToPerform))
+                parseArray(propertyToPerform, packageInfo, true) to isNullable
+            else
+                null
+        }
+
         val dataType = when{
             isPropertyRefObject(propertyToPerform) -> parseRef(propertyToPerform, packageInfo)
-            isArray(propertyToPerform) -> parseArray(propertyToPerform, packageInfo)
+            isArray(propertyToPerform) -> parseArray(propertyToPerform, packageInfo, false)
             isPrimitiveString(propertyToPerform) -> language.primitiveString()
             isPrimitiveBoolean(propertyToPerform) -> language.primitiveBoolean()
             isPrimitiveInteger(propertyToPerform) -> language.primitiveInt()
@@ -508,15 +525,17 @@ object SysMLV2SchemaHandler {
         return dataType to isNullable
     }
 
-    private fun parseArray(arrayObject: JsonObject, packageInfo: String?) : String{
+    private fun parseArray(arrayObject: JsonObject, packageInfo: String?, showDefaultValue: Boolean) : String{
         val genericItem = arrayObject.get(MODEL_ELEMENT_PROPERTY_ARRAY_ITEMS_PATH) as JsonObject
-        val genericTypeAndNullable = parseType(genericItem, packageInfo)
+        val genericTypeAndNullable = parseType(genericItem, packageInfo, false)!!
 
         val genericTypeAsString = if (genericTypeAndNullable.second)
             language.declareNullableType(genericTypeAndNullable.first)
         else
             genericTypeAndNullable.first
 
+        if (showDefaultValue)
+            return language.defaultMutableList(null)
         return language.datatypeMutableList(genericTypeAsString)
     }
 

@@ -67,6 +67,10 @@ class KotlinStatements : Statements {
         return "MutableList${if (generic == null) "" else "<$generic>"}"
     }
 
+    override fun defaultMutableList(generic: String?): String {
+        return "mutableListOf${if (generic == null) "" else "<$generic>"}()"
+    }
+
 
     override fun singleCommentLineToken(): String  = "//"
 

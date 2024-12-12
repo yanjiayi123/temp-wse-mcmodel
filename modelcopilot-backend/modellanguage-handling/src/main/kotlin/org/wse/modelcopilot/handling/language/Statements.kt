@@ -86,6 +86,8 @@ interface Statements {
     // List
     fun datatypeMutableList(generic: String?): String
 
+    fun defaultMutableList(generic: String?): String
+
     // comment
     fun singleCommentLineToken() : String
 

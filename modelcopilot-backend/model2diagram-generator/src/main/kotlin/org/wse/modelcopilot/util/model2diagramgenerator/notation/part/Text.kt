@@ -2,12 +2,11 @@ package org.wse.modelcopilot.util.model2diagramgenerator.notation.part
 
 import net.sourceforge.plantuml.klimt.UStroke
 import net.sourceforge.plantuml.klimt.color.HColorSimple
-import net.sourceforge.plantuml.klimt.font.FontConfiguration
 import net.sourceforge.plantuml.klimt.font.StringBounder
 import net.sourceforge.plantuml.klimt.font.UFont
-import net.sourceforge.plantuml.klimt.geom.XDimension2D
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.AtomText
 import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
+import org.wse.modelcopilot.util.model2diagramgenerator.draw.FontConfiguration
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
 import org.wse.modelcopilot.util.model2diagramgenerator.withDimension
@@ -22,10 +21,7 @@ class Text(text: String, fontConfiguration: FontConfiguration) : withDimension {
         this.fontConfiguration = fontConfiguration
     }
 
-    constructor(text : String) : this(text, FontConfiguration.create(
-        UFont.build("SansSerif",2,12),
-        HColorSimple.create(Color(0,0,0)), HColorSimple.create(Color(0,0,0)),
-        UStroke(0.0,0.0,1.0),8))
+    constructor(text : String) : this(text, FontConfiguration.default())
 
     override fun calculateDimension(stringBounder: StringBounder): Dimension {
         val rect = stringBounder.calculateDimension(fontConfiguration.font, text)

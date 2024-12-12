@@ -1,10 +1,10 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.part
 
-import net.sourceforge.plantuml.klimt.font.FontConfiguration
 import net.sourceforge.plantuml.klimt.font.StringBounder
 import net.sourceforge.plantuml.klimt.font.UFont
 import net.sourceforge.plantuml.klimt.geom.XDimension2D
 import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
+import org.wse.modelcopilot.util.model2diagramgenerator.draw.FontConfiguration
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import java.util.ArrayList
 
@@ -14,7 +14,7 @@ class CommentBody(body: ArrayList<String>) {
     init{
         this.body = arrayListOf()
         for (str in body) {
-            this.body.add(Text(str, FontConfiguration.blackBlueTrue(UFont.build("SansSerif", 0, 14))))
+            this.body.add(Text(str, FontConfiguration.default(14)))
         }
     }
 

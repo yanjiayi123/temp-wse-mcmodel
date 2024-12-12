@@ -1,6 +1,7 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.atom
 
-import net.sourceforge.plantuml.klimt.font.FontConfiguration
+import org.wse.modelcopilot.util.model2diagramgenerator.draw.FontConfiguration
+
 
 class AtomText(text : String, fontConfiguration: FontConfiguration) : Shape{
     var text : String

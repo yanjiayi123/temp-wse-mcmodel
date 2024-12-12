@@ -1,12 +1,9 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.part
 
-import net.sourceforge.plantuml.klimt.UStroke
-import net.sourceforge.plantuml.klimt.color.HColorSimple
-import net.sourceforge.plantuml.klimt.font.FontConfiguration
 import net.sourceforge.plantuml.klimt.font.StringBounder
-import net.sourceforge.plantuml.klimt.font.UFont
 import net.sourceforge.plantuml.klimt.geom.XDimension2D
 import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
+import org.wse.modelcopilot.util.model2diagramgenerator.draw.FontConfiguration
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import java.awt.Color
 
@@ -15,10 +12,8 @@ class DefUseHeader(stereo : String, name : String) {
     var name : Text
 
     init {
-        this.name = Text(name, FontConfiguration.blackBlueTrue(UFont.build("SansSerif", 0, 14)))
-        this.stereo = Text("stereo", FontConfiguration.create(UFont.build("SansSerif",2,12),
-            HColorSimple.create(Color(0,0,0)),HColorSimple.create(Color(0,0,255)),
-            UStroke(0.0,0.0,1.0),8))
+        this.name = Text(name, FontConfiguration.default(14))
+        this.stereo = Text("stereo", FontConfiguration.default(12))
     }
 
     fun calculateDimension(stringBounder: StringBounder): XDimension2D {

@@ -1,8 +1,6 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.defAndUsage
 
 import net.sourceforge.plantuml.klimt.font.StringBounder
-import net.sourceforge.plantuml.klimt.geom.XDimension2D
-import org.wse.modelcopilot.util.model2diagramgenerator.Drawable
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Line
 import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic

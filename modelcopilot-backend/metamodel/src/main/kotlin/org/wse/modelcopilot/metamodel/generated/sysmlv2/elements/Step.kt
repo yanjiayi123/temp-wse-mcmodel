@@ -1,81 +1,12 @@
 package org.wse.modelcopilot.metamodel.generated.sysmlv2.elements
 
 /**
- *  This class namely Step is automatically generated at 2024-12-06T15:40:45.648242900
+ *  This class namely Step is automatically generated at 2024-12-12T10:08:45.793344
  *  More info can be conducted with https://www.omg.org/spec/SysML/20240201/Step
  */
 
 
-class Step (
-    var aliasIds : MutableList<String>,
-    var behavior : MutableList<Behavior>,
-    var chainingFeature : MutableList<Feature>,
-    var declaredName : String?,
-    var declaredShortName : String?,
-    var differencingType : MutableList<Type>,
-    var directedFeature : MutableList<Feature>,
-    var direction : FeatureDirectionKind?,
-    var documentation : MutableList<Documentation>,
-    var elementId : String?,
-    var endFeature : MutableList<Feature>,
-    var endOwningType : Type?,
-    var feature : MutableList<Feature>,
-    var featureMembership : MutableList<FeatureMembership>,
-    var featuringType : MutableList<Type>,
-    var importedMembership : MutableList<Membership>,
-    var inheritedFeature : MutableList<Feature>,
-    var inheritedMembership : MutableList<Membership>,
-    var input : MutableList<Feature>,
-    var intersectingType : MutableList<Type>,
-    var isAbstract : Boolean?,
-    var isComposite : Boolean?,
-    var isConjugated : Boolean?,
-    var isDerived : Boolean?,
-    var isEnd : Boolean?,
-    var isImpliedIncluded : Boolean?,
-    var isLibraryElement : Boolean?,
-    var isOrdered : Boolean?,
-    var isPortion : Boolean?,
-    var isReadOnly : Boolean?,
-    var isSufficient : Boolean?,
-    var isUnique : Boolean?,
-    var member : MutableList<Element>,
-    var membership : MutableList<Membership>,
-    var multiplicity : Multiplicity?,
-    var name : String?,
-    var output : MutableList<Feature>,
-    var ownedAnnotation : MutableList<Annotation>,
-    var ownedConjugator : Conjugation?,
-    var ownedDifferencing : MutableList<Differencing>,
-    var ownedDisjoining : MutableList<Disjoining>,
-    var ownedElement : MutableList<Element>,
-    var ownedEndFeature : MutableList<Feature>,
-    var ownedFeature : MutableList<Feature>,
-    var ownedFeatureChaining : MutableList<FeatureChaining>,
-    var ownedFeatureInverting : MutableList<FeatureInverting>,
-    var ownedFeatureMembership : MutableList<FeatureMembership>,
-    var ownedImport : MutableList<Import>,
-    var ownedIntersecting : MutableList<Intersecting>,
-    var ownedMember : MutableList<Element>,
-    var ownedMembership : MutableList<Membership>,
-    var ownedRedefinition : MutableList<Redefinition>,
-    var ownedReferenceSubsetting : ReferenceSubsetting?,
-    var ownedRelationship : MutableList<Relationship>,
-    var ownedSpecialization : MutableList<Specialization>,
-    var ownedSubsetting : MutableList<Subsetting>,
-    var ownedTypeFeaturing : MutableList<TypeFeaturing>,
-    var ownedTyping : MutableList<FeatureTyping>,
-    var ownedUnioning : MutableList<Unioning>,
-    var owner : Element?,
-    var owningFeatureMembership : FeatureMembership?,
-    var owningMembership : OwningMembership?,
-    var owningNamespace : Namespace?,
-    var owningRelationship : Relationship?,
-    var owningType : Type?,
-    var parameter : MutableList<Feature>,
-    var qualifiedName : String?,
-    var shortName : String?,
-    var textualRepresentation : MutableList<TextualRepresentation>,
-    var type : MutableList<Type>,
-    var unioningType : MutableList<Type>
-)
+interface Step : Feature {
+    var behavior : MutableList<org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Behavior>
+    var parameter : MutableList<org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Feature>
+}

@@ -1,79 +1,31 @@
 package org.wse.modelcopilot.metamodel.generated.sysmlv2.elements
 
 /**
- *  This class namely Feature is automatically generated at 2024-12-06T15:40:45.662359900
+ *  This class namely Feature is automatically generated at 2024-12-12T10:08:45.810856
  *  More info can be conducted with https://www.omg.org/spec/SysML/20240201/Feature
  */
 
 
-class Feature (
-    var aliasIds : MutableList<String>,
-    var chainingFeature : MutableList<Feature>,
-    var declaredName : String?,
-    var declaredShortName : String?,
-    var differencingType : MutableList<Type>,
-    var directedFeature : MutableList<Feature>,
-    var direction : FeatureDirectionKind?,
-    var documentation : MutableList<Documentation>,
-    var elementId : String?,
-    var endFeature : MutableList<Feature>,
-    var endOwningType : Type?,
-    var feature : MutableList<Feature>,
-    var featureMembership : MutableList<FeatureMembership>,
-    var featuringType : MutableList<Type>,
-    var importedMembership : MutableList<Membership>,
-    var inheritedFeature : MutableList<Feature>,
-    var inheritedMembership : MutableList<Membership>,
-    var input : MutableList<Feature>,
-    var intersectingType : MutableList<Type>,
-    var isAbstract : Boolean?,
-    var isComposite : Boolean?,
-    var isConjugated : Boolean?,
-    var isDerived : Boolean?,
-    var isEnd : Boolean?,
-    var isImpliedIncluded : Boolean?,
-    var isLibraryElement : Boolean?,
-    var isOrdered : Boolean?,
-    var isPortion : Boolean?,
-    var isReadOnly : Boolean?,
-    var isSufficient : Boolean?,
-    var isUnique : Boolean?,
-    var member : MutableList<Element>,
-    var membership : MutableList<Membership>,
-    var multiplicity : Multiplicity?,
-    var name : String?,
-    var output : MutableList<Feature>,
-    var ownedAnnotation : MutableList<Annotation>,
-    var ownedConjugator : Conjugation?,
-    var ownedDifferencing : MutableList<Differencing>,
-    var ownedDisjoining : MutableList<Disjoining>,
-    var ownedElement : MutableList<Element>,
-    var ownedEndFeature : MutableList<Feature>,
-    var ownedFeature : MutableList<Feature>,
-    var ownedFeatureChaining : MutableList<FeatureChaining>,
-    var ownedFeatureInverting : MutableList<FeatureInverting>,
-    var ownedFeatureMembership : MutableList<FeatureMembership>,
-    var ownedImport : MutableList<Import>,
-    var ownedIntersecting : MutableList<Intersecting>,
-    var ownedMember : MutableList<Element>,
-    var ownedMembership : MutableList<Membership>,
-    var ownedRedefinition : MutableList<Redefinition>,
-    var ownedReferenceSubsetting : ReferenceSubsetting?,
-    var ownedRelationship : MutableList<Relationship>,
-    var ownedSpecialization : MutableList<Specialization>,
-    var ownedSubsetting : MutableList<Subsetting>,
-    var ownedTypeFeaturing : MutableList<TypeFeaturing>,
-    var ownedTyping : MutableList<FeatureTyping>,
-    var ownedUnioning : MutableList<Unioning>,
-    var owner : Element?,
-    var owningFeatureMembership : FeatureMembership?,
-    var owningMembership : OwningMembership?,
-    var owningNamespace : Namespace?,
-    var owningRelationship : Relationship?,
-    var owningType : Type?,
-    var qualifiedName : String?,
-    var shortName : String?,
-    var textualRepresentation : MutableList<TextualRepresentation>,
-    var type : MutableList<Type>,
-    var unioningType : MutableList<Type>
-)
+interface Feature : Type {
+    var chainingFeature : MutableList<org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Feature>
+    var direction : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.FeatureDirectionKind?
+    var endOwningType : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Type?
+    var featuringType : MutableList<org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Type>
+    var isComposite : Boolean?
+    var isDerived : Boolean?
+    var isEnd : Boolean?
+    var isOrdered : Boolean?
+    var isPortion : Boolean?
+    var isReadOnly : Boolean?
+    var isUnique : Boolean?
+    var ownedFeatureChaining : MutableList<org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.FeatureChaining>
+    var ownedFeatureInverting : MutableList<org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.FeatureInverting>
+    var ownedRedefinition : MutableList<org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Redefinition>
+    var ownedReferenceSubsetting : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ReferenceSubsetting?
+    var ownedSubsetting : MutableList<org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Subsetting>
+    var ownedTypeFeaturing : MutableList<org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.TypeFeaturing>
+    var ownedTyping : MutableList<org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.FeatureTyping>
+    var owningFeatureMembership : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.FeatureMembership?
+    var owningType : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Type?
+    var type : MutableList<org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Type>
+}

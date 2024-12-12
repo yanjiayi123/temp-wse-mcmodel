@@ -1,16 +1,13 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.part
 
-import net.sourceforge.plantuml.klimt.UStroke
-import net.sourceforge.plantuml.klimt.color.HColorSimple
-import net.sourceforge.plantuml.klimt.font.StringBounder
-import net.sourceforge.plantuml.klimt.font.UFont
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.AtomText
 import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
-import org.wse.modelcopilot.util.model2diagramgenerator.draw.FontConfiguration
+import org.wse.modelcopilot.util.model2diagramgenerator.font.FontConfiguration
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
+import org.wse.modelcopilot.util.model2diagramgenerator.font.StringBounder
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
 import org.wse.modelcopilot.util.model2diagramgenerator.withDimension
-import java.awt.Color
+import java.awt.Font
 
 class Text(text: String, fontConfiguration: FontConfiguration) : withDimension {
     val text : String // 字符串暂时不支持有制表符，这层封装将来可以扩展支持边界留白、支持制表符的绘画
@@ -34,6 +31,10 @@ class Text(text: String, fontConfiguration: FontConfiguration) : withDimension {
         var x = 0.0
         val atomText = AtomText(text, fontConfiguration)
         graphic.apply(Position(x, ypos)).draw(atomText)
+    }
+
+    fun getFont() : Font {
+        return fontConfiguration.font
     }
 
 }

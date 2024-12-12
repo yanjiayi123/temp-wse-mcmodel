@@ -1,9 +1,10 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.defAndUsage
 
-import net.sourceforge.plantuml.klimt.font.StringBounder
+
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Line
 import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
+import org.wse.modelcopilot.util.model2diagramgenerator.font.StringBounder
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Text
 import org.wse.modelcopilot.util.model2diagramgenerator.withDimension
@@ -33,10 +34,10 @@ class CompartmentLine(lineLength : Double) : withDimension {
 
     override fun draw(graphic: Graphic) {
         graphic.draw(line)
-        var dimension = calculateDimension(graphic.getStringBounder()!!)
+        var dimension = calculateDimension(graphic.getStringBounder())
 
         if(text != null) {
-            var x = (dimension.width - text!!.calculateDimension(graphic.getStringBounder()!!).width) / 2
+            var x = (dimension.width - text!!.calculateDimension(graphic.getStringBounder()).width) / 2
             var y = 3.0
             text!!.draw(graphic.apply(Position(x, y)))
         }

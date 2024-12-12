@@ -1,17 +1,9 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.part
 
-import net.sourceforge.plantuml.klimt.UStroke
-import net.sourceforge.plantuml.klimt.UTranslate
-import net.sourceforge.plantuml.klimt.color.HColorSimple
-import net.sourceforge.plantuml.klimt.font.FontConfiguration
-import net.sourceforge.plantuml.klimt.font.StringBounder
-import net.sourceforge.plantuml.klimt.font.UFont
-import net.sourceforge.plantuml.klimt.geom.XDimension2D
-import org.wse.modelcopilot.util.model2diagramgenerator.atom.Line
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Polygon
-import org.wse.modelcopilot.util.model2diagramgenerator.atom.Rectangle
 import org.wse.modelcopilot.util.model2diagramgenerator.change.OColor
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
+import org.wse.modelcopilot.util.model2diagramgenerator.font.StringBounder
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
 import org.wse.modelcopilot.util.model2diagramgenerator.withDimension
 import java.awt.Color
@@ -27,7 +19,7 @@ class Comment(header : CommentHeader,body : CommentBody) : withDimension {
 
 
     override fun draw(graphic: Graphic) {
-        val stringBounder: StringBounder = graphic.getStringBounder()!!
+        val stringBounder: StringBounder = graphic.getStringBounder()
         val dimTotal = calculateDimension(stringBounder).add(6.0,0.0)
         val dimHeader = header.calculateDimension(stringBounder)
         val color = OColor(Color(0,0,0))

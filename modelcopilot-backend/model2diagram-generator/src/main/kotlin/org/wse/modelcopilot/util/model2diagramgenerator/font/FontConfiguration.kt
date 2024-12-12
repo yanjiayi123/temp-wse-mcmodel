@@ -1,11 +1,11 @@
-package org.wse.modelcopilot.util.model2diagramgenerator.draw
+package org.wse.modelcopilot.util.model2diagramgenerator.font
 
 import java.awt.Color
 import java.awt.Font
 
 class FontConfiguration(font: Font, color: Color) {
-    private var font : Font
-    private var color : Color
+    var font : Font
+    var color : Color
 
     init {
         this.font = font

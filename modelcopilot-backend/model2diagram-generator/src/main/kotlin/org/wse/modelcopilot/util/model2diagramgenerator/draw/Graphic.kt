@@ -9,7 +9,8 @@ import net.sourceforge.plantuml.klimt.color.HColors
 import net.sourceforge.plantuml.klimt.drawing.UGraphic
 import net.sourceforge.plantuml.klimt.drawing.svg.SvgOption
 import net.sourceforge.plantuml.klimt.drawing.svg.UGraphicSvg
-import net.sourceforge.plantuml.klimt.font.StringBounder
+import net.sourceforge.plantuml.klimt.font.FontConfiguration
+import net.sourceforge.plantuml.klimt.font.UFont
 import net.sourceforge.plantuml.klimt.geom.XCubicCurve2D
 import net.sourceforge.plantuml.klimt.shape.*
 import net.sourceforge.plantuml.skin.SkinParam
@@ -24,6 +25,9 @@ import org.wse.modelcopilot.util.model2diagramgenerator.change.OColor
 import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.enum.DiagramType
 import org.wse.modelcopilot.util.model2diagramgenerator.enum.FileFormatType
+import org.wse.modelcopilot.util.model2diagramgenerator.font.StringBounder
+import org.wse.modelcopilot.util.model2diagramgenerator.font.SvgStringBounder
+import java.awt.Color
 import java.io.OutputStream
 
 
@@ -40,6 +44,8 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
     private var color : OColor = OColor.WHITE()
     private var backColor : OColor = OColor.WHITE()
 
+    private var stringBounder : StringBounder
+
     init {
         this.diagramType = diagramType
         this.fileFormatType = fileFormatType
@@ -52,6 +58,7 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
             else -> createGraphicSVG(skinParam)
         }
         this.os = os
+        this.stringBounder = SvgStringBounder()
     }
 
     constructor(o: Graphic) :
@@ -65,7 +72,6 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
 
     fun createGraphicSVG(skinParam : SkinParam): UGraphic {
         val fileFormatOption = FileFormatOption(FileFormat.SVG, false)
-        val stringBounder: StringBounder = fileFormatOption.getDefaultStringBounder(SvgCharSizeHack.NO_HACK)
         val scaleFactor = 1.0
         val imageBuilder: ImageBuilder = ImageBuilder.imageBuilder(fileFormatOption)
         var option: SvgOption = SvgOption.basic().withPreserveAspectRatio(imageBuilder.getPreserveAspectRatio())
@@ -76,7 +82,7 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
         option = option.withLinkTarget(skinParam.svgLinkTarget)
         option = option.withLengthAdjust(skinParam.getlengthAdjust())
         option = option.withSvgDimensionStyle(skinParam.svgDimensionStyle())
-        return UGraphicSvg.build(option, false, 0, stringBounder)
+        return UGraphicSvg.build(option, false, 0, fileFormatOption.getDefaultStringBounder(SvgCharSizeHack.NO_HACK))
     }
 
     fun flush() {
@@ -115,7 +121,14 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
                 newUGraphic?.draw(URectangle.build(shape.getMyWidth(), shape.getMyHeight()))
             }
             is AtomText -> {
-                newUGraphic?.draw(UText.build(shape.getMyText(),shape.fontConfiguration))
+                newUGraphic?.draw(UText.build(shape.getMyText(),
+                    FontConfiguration.create(
+                        UFont.build(shape.fontConfiguration.font.fontName, 0, shape.fontConfiguration.font.size),
+                        HColorSimple.create(shape.fontConfiguration.color),
+                        HColorSimple.create(Color.BLACK),
+                        null,
+                        8
+                    )))
             }
             is Drawable -> {
                 shape.draw(this)
@@ -146,11 +159,11 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
         return color
     }
 
-    fun getStringBounder() : StringBounder? {
-        return uGraphic?.stringBounder
+    fun getStringBounder() : StringBounder {
+        return stringBounder
     }
 
-    fun getUg(): UGraphic? {
+    fun getUg(): UGraphic {
         return uGraphic
     }
 

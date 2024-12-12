@@ -1,13 +1,11 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.link
 
-import net.sourceforge.plantuml.klimt.color.HColors
 import net.sourceforge.plantuml.klimt.geom.XPoint2D
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Polygon
 import org.wse.modelcopilot.util.model2diagramgenerator.change.BackColor
-import org.wse.modelcopilot.util.model2diagramgenerator.change.OColor
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 
-class ContainExtremity (fill : Boolean, p0 : XPoint2D, angle : Double): org.wse.modelcopilot.util.model2diagramgenerator.notation.link.Extremity {
+class DiamondExtremity (fill : Boolean, p0 : XPoint2D, angle : Double): Extremity {
     private var polygon = Polygon()
     private val fill: Boolean
     private val contact: XPoint2D
@@ -24,9 +22,9 @@ class ContainExtremity (fill : Boolean, p0 : XPoint2D, angle : Double): org.wse.
         polygon.addPoint((-xWing * 2).toDouble(), 0.0)
         polygon.addPoint(-xWing.toDouble(), yAperture.toDouble())
         polygon.addPoint(0.0, 0.0)
-        //todo
-//        polygon.rotate(angle + Math.PI / 2)
-//        polygon = polygon.translate(p0.getX(), p0.getY())
+
+        polygon.rotate(Math.PI * 2 - angle)
+        polygon = polygon.translate(p0.getX(), p0.getY())
     }
 
     override fun draw(graphic: Graphic) {

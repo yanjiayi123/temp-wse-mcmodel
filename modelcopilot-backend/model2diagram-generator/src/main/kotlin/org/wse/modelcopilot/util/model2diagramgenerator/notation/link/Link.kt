@@ -1,9 +1,6 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.link
 
 import net.sourceforge.plantuml.decoration.Rainbow
-import net.sourceforge.plantuml.klimt.UStroke
-import net.sourceforge.plantuml.klimt.UTranslate
-import net.sourceforge.plantuml.klimt.color.HColors
 import net.sourceforge.plantuml.klimt.geom.XPoint2D
 import net.sourceforge.plantuml.skin.UmlDiagramType
 import net.sourceforge.plantuml.stereo.Stereotype
@@ -14,12 +11,16 @@ import org.wse.modelcopilot.util.model2diagramgenerator.change.BackColor
 import org.wse.modelcopilot.util.model2diagramgenerator.change.OColor
 import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
+import org.wse.modelcopilot.util.model2diagramgenerator.enum.ExtremityType
+import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Point
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.Node
 import java.awt.Color
 import java.lang.Math.PI
 import java.lang.Math.atan2
 
-class Link (node1 : Node, node2 : Node, extremityType : String): Drawable {
+class Link (node1 : Node, node2 : Node,
+            node1Port : Point, node2Port:Point,
+            ang : Double?, extremityType: ExtremityType): Drawable {
     private var dx : Double
     private var dy : Double
 
@@ -30,8 +31,8 @@ class Link (node1 : Node, node2 : Node, extremityType : String): Drawable {
 
     private var extremity : Extremity
 
-    var node1Port = Pair(30.0,30.0)
-    var node2Port = Pair(0.0, 0.0)
+    var node1Port : Point
+    var node2Port : Point
 
     init {
         this.dx = 0.0
@@ -40,14 +41,21 @@ class Link (node1 : Node, node2 : Node, extremityType : String): Drawable {
         this.node1 = node1
         this.node2 = node2
 
-        // TODO
+        this.node1Port = node1Port
+        this.node2Port = node2Port
+
         curve = Curve(node1Port, node2Port)
 
-        var angle = calculateAngleInPi(node1Port.first, node1Port.second, node2Port.first, node2Port.second)
+        var angle = ang
+        if(angle == null) {
+            angle = calculateAngleInPi(node1Port.x, node1Port.y, node2Port.x, node2Port.y)
+        }
 
         extremity = when(extremityType) {
-            "contain" -> ContainExtremity(true, XPoint2D(0.0, 0.0), angle)
-            else -> ContainExtremity(true, XPoint2D(0.0, 0.0), angle)
+            ExtremityType.NONCOMPOSITE -> DiamondExtremity(false, XPoint2D(0.0, 0.0), angle)
+            ExtremityType.COMPOSITE -> DiamondExtremity(true, XPoint2D(0.0, 0.0), angle)
+            ExtremityType.SUBCLASSIFICATION -> TriangleExtremity(false, XPoint2D(0.0, 0.0), angle)
+            else -> DiamondExtremity(true, XPoint2D(0.0, 0.0), angle)
         }
     }
 
@@ -90,7 +98,7 @@ class Link (node1 : Node, node2 : Node, extremityType : String): Drawable {
         graphic.apply(Position(x, y))
 
         graphic.draw(todraw)
-        extremity.draw(graphic.apply(Position(node1Port.first, node1Port.second)))
+        extremity.draw(graphic.apply(Position(node1Port.x, node1Port.y)))
     }
 
     private fun getDefaultStyleDefinition(stereotype: Stereotype?, diagramType: UmlDiagramType): StyleSignature {

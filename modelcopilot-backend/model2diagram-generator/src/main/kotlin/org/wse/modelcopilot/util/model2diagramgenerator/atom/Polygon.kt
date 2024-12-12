@@ -1,10 +1,11 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.atom
 
-import net.sourceforge.plantuml.klimt.UShape
 import net.sourceforge.plantuml.klimt.shape.UPolygon
+import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Point
+import java.awt.geom.AffineTransform
 
 class Polygon() : Shape{
-    var points : ArrayList<Pair<Double, Double>>
+    var points : ArrayList<Point>
 
 //    constructor() {
 //        uPolygon = UPolygon()
@@ -20,22 +21,26 @@ class Polygon() : Shape{
 //        }
 //    }
 
-
-    fun addPoint(d: Double, d1: Double) {
-        points.add(d to d1)
+    fun rotate(theta: Double) {
+        if (theta == 0.0) return
+        affine(AffineTransform.getRotateInstance(theta))
     }
 
-    //todo
-//    fun rotate(d: Double) {
-//        uPolygon.rotate(d)
-//    }
+    fun affine(rotate: AffineTransform) {
+        for (i in points.indices) points.set(i, points.get(i).transform(rotate))
+    }
 
-//    fun translate(x: Double, y: Double): Polygon {
-//        uPolygon = uPolygon.translate(x,y)
-//        return this
-//    }
+    fun translate(dx: Double, dy: Double): Polygon {
+        val result = Polygon()
+        for (pt in points) result.addPoint(pt.x + dx, pt.y + dy)
+        return result
+    }
 
-    fun getMyPoints(): ArrayList<Pair<Double, Double>> {
+    fun addPoint(x: Double, y: Double) {
+        points.add(Point(x,y))
+    }
+
+    fun getMyPoints(): ArrayList<Point> {
         return points
     }
 }

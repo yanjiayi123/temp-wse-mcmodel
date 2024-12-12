@@ -107,7 +107,7 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
             is Polygon -> {
                 var uPolygon = UPolygon()
                 for(pair in shape.getMyPoints()) {
-                    uPolygon.addPoint(pair.first, pair.second)
+                    uPolygon.addPoint(pair.x, pair.y)
                 }
                 newUGraphic?.draw(uPolygon)
             }

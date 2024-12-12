@@ -1,6 +1,7 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.atom
 
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.CubicCurve
+import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Point
 
 class Curve(cubicList : List<CubicCurve>): Shape {
     var cubicList : List<CubicCurve>
@@ -9,25 +10,25 @@ class Curve(cubicList : List<CubicCurve>): Shape {
         this.cubicList = cubicList
     }
 
-    constructor(start : Pair<Double, Double>, end : Pair<Double, Double>) : this(
+    constructor(start : Point, end : Point) : this(
         // 调用主构造函数所需的 cubicList
         ArrayList<CubicCurve>().apply {
             val oneThirdPoint = calculateDivisionPoint(
-                start.first, start.second,
-                end.first, end.second,
+                start.x, start.y,
+                end.x, end.y,
                 1.0 / 3.0
             )
             val twoThirdPoint = calculateDivisionPoint(
-                start.first, start.second,
-                end.first, end.second,
+                start.x, start.y,
+                end.x, end.y,
                 2.0 / 3.0
             )
             add(
                 CubicCurve(
-                    start.first, start.second,
+                    start.x, start.y,
                     oneThirdPoint.first, oneThirdPoint.second,
                     twoThirdPoint.first, twoThirdPoint.second,
-                    end.first, end.second
+                    end.x, end.y
                 )
             )
         }

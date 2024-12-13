@@ -12,7 +12,13 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitRootNamespace(ctx: SysmlParserParser.RootNamespaceContext?): Element? {
-        return super.visitRootNamespace(ctx)
+        return ctx?.let {
+            val namespace = NamespaceImpl()
+            ctx.packageBodyElement().forEach { packageBodyElementContext ->
+                namespace.ownedRelationship.add(visitPackageBodyElement(packageBodyElementContext) as Relationship)
+            }
+            return namespace
+        }
     }
 
     override fun visitMemberPrefix(ctx: SysmlParserParser.MemberPrefixContext?): Element? {
@@ -148,11 +154,19 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitPackageBodyElement(ctx: SysmlParserParser.PackageBodyElementContext?): Element? {
-        return super.visitPackageBodyElement(ctx)
+        return ctx?.let {
+            when {
+                ctx.packageMember() != null -> visitPackageMember(ctx.packageMember())
+                ctx.elementFilterMember() != null -> visitElementFilterMember(ctx.elementFilterMember())
+                ctx.aliasMember() != null -> visitAliasMember(ctx.aliasMember())
+                ctx.importRule() != null -> visitImportRule(ctx.importRule())
+                else -> null
+            }
+        }
     }
 
     override fun visitPackageMember(ctx: SysmlParserParser.PackageMemberContext?): Element? {
-        return super.visitPackageMember(ctx)
+        return RelationshipImpl()
     }
 
     override fun visitElementFilterMember(ctx: SysmlParserParser.ElementFilterMemberContext?): Element? {

@@ -3,6 +3,7 @@ package org.wse.modelcopilot.util.model2diagramgenerator.draw
 import net.atmp.ImageBuilder
 import net.sourceforge.plantuml.FileFormat
 import net.sourceforge.plantuml.FileFormatOption
+import net.sourceforge.plantuml.klimt.UStroke
 import net.sourceforge.plantuml.klimt.UTranslate
 import net.sourceforge.plantuml.klimt.color.HColorSimple
 import net.sourceforge.plantuml.klimt.color.HColors
@@ -19,10 +20,7 @@ import net.sourceforge.plantuml.text.SvgCharSizeHack
 import org.wse.modelcopilot.util.model2diagramgenerator.Drawable
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.*
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Line
-import org.wse.modelcopilot.util.model2diagramgenerator.change.BackColor
-import org.wse.modelcopilot.util.model2diagramgenerator.change.Change
-import org.wse.modelcopilot.util.model2diagramgenerator.change.OColor
-import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
+import org.wse.modelcopilot.util.model2diagramgenerator.change.*
 import org.wse.modelcopilot.util.model2diagramgenerator.enum.DiagramType
 import org.wse.modelcopilot.util.model2diagramgenerator.enum.FileFormatType
 import org.wse.modelcopilot.util.model2diagramgenerator.font.StringBounder
@@ -43,6 +41,7 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
     private var position : Position = Position.none()
     private var color : OColor = OColor.WHITE()
     private var backColor : OColor = OColor.WHITE()
+    private var stroke : OStroke = OStroke.default()
 
     private var stringBounder : StringBounder
 
@@ -67,6 +66,7 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
         this.color = o.color
         this.backColor = o.backColor
 
+        this.stroke = o.stroke
         this.uGraphic = o.uGraphic
    }
 
@@ -94,6 +94,7 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
     fun draw(shape: Any) {
         var newUGraphic = uGraphic
             .apply(UTranslate(position.x, position.y))
+            .apply(UStroke(stroke.getDashVisible(),stroke.getDashSpace(),stroke.getThickness()))
             .apply(HColorSimple.create(color.getColor()))
             .apply(HColorSimple.create(backColor.getColor()).bg())
         when (shape) {
@@ -111,14 +112,14 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
                     XCubicCurve2D(o.p1.getX(), o.p1.getY(), o.ctrl1.getX(), o.ctrl1.getY(), o.ctrl2.getX(), o.ctrl2.getY(), o.p2.getX(), o.p2.getY()) }.toList()))
             }
             is Polygon -> {
-                var uPolygon = UPolygon()
+                val uPolygon = UPolygon()
                 for(pair in shape.getMyPoints()) {
                     uPolygon.addPoint(pair.getX(), pair.getY())
                 }
                 newUGraphic?.draw(uPolygon)
             }
             is Rectangle -> {
-                newUGraphic?.draw(URectangle.build(shape.getMyWidth(), shape.getMyHeight()))
+                newUGraphic?.draw(URectangle.build(shape.getMyWidth(), shape.getMyHeight()).rounded(shape.getMyRounded()))
             }
             is AtomText -> {
                 newUGraphic?.draw(UText.build(shape.getMyText(),
@@ -140,11 +141,12 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
     }
 
     fun apply(change: Change) : Graphic {
-        var copy = copy(this)
+        val copy = copy(this)
         when(change) {
             is Position -> copy.position = copy.position.add(change)
             is OColor -> copy.color = change
             is BackColor -> copy.backColor = change.getBackColor()
+            is OStroke -> copy.stroke = change
         }
         return copy
     }

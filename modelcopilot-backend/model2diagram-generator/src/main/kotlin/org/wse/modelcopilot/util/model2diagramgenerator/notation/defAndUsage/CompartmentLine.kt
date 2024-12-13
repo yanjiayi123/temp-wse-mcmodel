@@ -34,11 +34,11 @@ class CompartmentLine(lineLength : Double) : withDimension {
 
     override fun draw(graphic: Graphic) {
         graphic.draw(line)
-        var dimension = calculateDimension(graphic.getStringBounder())
+        val dimension = calculateDimension(graphic.getStringBounder())
 
         if(text != null) {
-            var x = (dimension.width - text!!.calculateDimension(graphic.getStringBounder()).width) / 2
-            var y = 3.0
+            val x = (dimension.width - text!!.calculateDimension(graphic.getStringBounder()).width) / 2
+            val y = 3.0
             text!!.draw(graphic.apply(Position(x, y)))
         }
     }

@@ -1,15 +1,18 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.part
 
-import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.font.FontConfiguration
-import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.font.StringBounder
+import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
+import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
 import org.wse.modelcopilot.util.model2diagramgenerator.withDimension
 import java.util.ArrayList
 
-class CommentBody(body: ArrayList<String>) : withDimension {
-    var body: ArrayList<Text>
+class Body(body: ArrayList<String>) : withDimension{
+    private var body: ArrayList<Text>
+
+    private var width : Double = 0.0
+    private var ypos : Double = 0.0
 
     init{
         this.body = arrayListOf()
@@ -18,7 +21,7 @@ class CommentBody(body: ArrayList<String>) : withDimension {
         }
     }
 
-    override fun calculateDimension(stringBounder: StringBounder): Dimension {
+    override fun calculateDimension(stringBounder: StringBounder): Dimension{
         var width = 0.0
         var height = 10.0
         for(i in this.body) {
@@ -28,16 +31,33 @@ class CommentBody(body: ArrayList<String>) : withDimension {
         return Dimension(width, height)
     }
 
-    override fun draw(graphic : Graphic){
+    override fun draw(graphic: Graphic) {
         val stringBounder: StringBounder = graphic.getStringBounder()
-        var x = 4.0
+        val x = 4.0
         var y = stringBounder.calculateDimension(this.body[0].getFont(), this.body[0].toString()).height -
-                stringBounder.getDescent(this.body[0].getFont(), this.body[0].toString())
+                stringBounder.getDescent(this.body[0].getFont(),this.body[0].toString())
         y /= 2
-        graphic.apply(Position(x,y))
+        var bodyWidth = 0.0
         for(i in this.body) {
-            i.draw(graphic.apply(Position.y(y)))
+            bodyWidth = Math.max(bodyWidth,i.calculateDimension(stringBounder).width)
+        }
+        for(i in this.body) {
+            i.draw(graphic.apply(Position(x,y + ypos)))
             y = stringBounder.calculateDimension(i.getFont(), i.toString()).height
         }
+    }
+
+    private fun setWidth(width: Double) {
+        this.width = width
+    }
+
+    private fun setYPos(ypos: Double) {
+        this.ypos = ypos
+    }
+
+    fun draw(graphic : Graphic, width: Double, ypos: Double) {
+        setWidth(width)
+        setYPos(ypos)
+        draw(graphic)
     }
 }

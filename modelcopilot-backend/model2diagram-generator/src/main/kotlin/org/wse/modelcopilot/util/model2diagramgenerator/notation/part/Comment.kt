@@ -8,13 +8,19 @@ import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
 import org.wse.modelcopilot.util.model2diagramgenerator.withDimension
 import java.awt.Color
 
-class Comment(header : CommentHeader,body : CommentBody) : withDimension {
-    var header : CommentHeader
-    var body : CommentBody
+class Comment(name : String,text : ArrayList<String>) : withDimension {
+    private val stereo : String
+    private val name : String
+    private val text : ArrayList<String>
+    private val header : Header
+    private val body : Body
 
-    init{
-        this.header = header
-        this.body = body
+    init {
+        this.stereo = "<<comment>>"
+        this.name = name
+        this.text = text
+        this.header = Header(this.stereo,this.name)
+        this.body = Body(this.text)
     }
 
 
@@ -33,7 +39,7 @@ class Comment(header : CommentHeader,body : CommentBody) : withDimension {
         border.addPoint(0.0,0.0)
         graphic.apply(color).draw(border)
 
-        var border2 = Polygon()
+        val border2 = Polygon()
 
         border2.addPoint(dimTotal.width-10,0.0)
         border2.addPoint(dimTotal.width-10,10.0)
@@ -43,7 +49,7 @@ class Comment(header : CommentHeader,body : CommentBody) : withDimension {
 
         header.draw(graphic, dimTotal.width, dimHeader.height)
 
-        body.draw(graphic)
+        body.draw(graphic, dimHeader.width, dimHeader.height - 10)
     }
 
     override fun calculateDimension(stringBounder: StringBounder): Dimension {

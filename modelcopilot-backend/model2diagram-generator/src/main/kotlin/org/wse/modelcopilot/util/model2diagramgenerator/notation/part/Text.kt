@@ -26,9 +26,9 @@ class Text(text: String, fontConfiguration: FontConfiguration) : withDimension {
     }
 
     override fun draw(graphic: Graphic) {
-        val rect = graphic.getStringBounder()!!.calculateDimension(fontConfiguration.font, text)
+        val rect = graphic.getStringBounder().calculateDimension(fontConfiguration.font, text)
         val ypos = rect.height / 2
-        var x = 0.0
+        val x = 0.0
         val atomText = AtomText(text, fontConfiguration)
         graphic.apply(Position(x, ypos)).draw(atomText)
     }

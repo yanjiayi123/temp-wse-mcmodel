@@ -61,6 +61,7 @@ const handleImageError = () => {
 const fetchImage = async () => {
   loading.value = true;
   error.value = '';
+  editorStore.setErrorMessage('');
   
   try {
     // 构建当前选中的结构元素路径
@@ -93,17 +94,23 @@ const fetchImage = async () => {
     // 调用接口获取图像
     const response = await fetchImg(request);
     
-    // 假设后端返回base64格式的图像数据
-    if (response && response.imageData) {
+    if (response && response.message) {
+      error.value = response.message;
+      editorStore.setErrorMessage(response.message);
+      imageUrl.value = getDefaultImage();
+    } else if (response && response.imageData) {
+      // 假设后端返回base64格式的图像数据
       const cleanImageData = response.imageData.trim();
       const mimeType = selectedFormat.value === 'svg' ? 'image/svg+xml' : 'image/png';
       imageUrl.value = `data:${mimeType};base64,${cleanImageData}`;
-    } else {
-      throw new Error(response.message || '未获取到图像数据');
+      error.value = '';
+      editorStore.setErrorMessage('');
     }
   } catch (err) {
     console.error('获取图像失败:', err);
-    error.value = err instanceof Error ? err.message : '获取图像失败';
+    const message = err instanceof Error ? err.message : '获取图像失败';
+    error.value = message;
+    editorStore.setErrorMessage(message);
     imageUrl.value = getDefaultImage();
   } finally {
     loading.value = false;

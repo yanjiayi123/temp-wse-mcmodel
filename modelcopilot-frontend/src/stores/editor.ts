@@ -6,6 +6,7 @@ export const useEditorStore = defineStore('editor', () => {
   const currentContent = ref('')
   const currentFilePath = ref('')
   const currentStructurePath = ref('')
+  const errorMessage = ref('')
 
   const setContent = (content: string = '') => {
     currentContent.value = content
@@ -22,12 +23,18 @@ export const useEditorStore = defineStore('editor', () => {
     // console.log('store中的structurePath已更新:', path)
   }
 
+  const setErrorMessage = (message: string = '') => {
+    errorMessage.value = message
+  }
+
   return {
     currentContent,
     currentFilePath,
     currentStructurePath,
+    errorMessage,
     setContent,
     setFilePath,
-    setStructurePath
+    setStructurePath,
+    setErrorMessage
   }
 }) 

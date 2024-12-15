@@ -7,22 +7,6 @@
       </div>
       <div v-if="isRoot" class="upload-container">
         <!-- 文件夹上传输入框 -->
-        <input
-          type="file"
-          ref="fileInput"
-          @change="handleFileUpload"
-          style="display: none"
-          multiple
-          webkitdirectory
-          directory
-        />
-        <input
-          type="file"
-          ref="singleFileInput"
-          @change="handleFileUpload"
-          style="display: none"
-          accept=".txt,.sysml"
-        />
         <button class="upload-btn" @click="triggerFileUpload">上传文件/文件夹</button>
       </div>
     </div>
@@ -30,7 +14,7 @@
     <div v-if="errorMessage" class="error-message">
       {{ errorMessage }}
     </div>
-    <div v-else class="tree-node">
+    <div class="tree-node">
       <!-- 节点内容区域，支持高亮显示和点击事件 -->
       <div 
         class="node-content" 
@@ -70,6 +54,10 @@ import { onMounted, ref, computed, provide, inject } from 'vue'
 import { fetchModels } from '../api'
 import { useEditorStore } from '../stores/editor'
 import { useFileSystemStore } from '../stores/fileSystem'
+
+// 添加 store 实例
+const fileSystemStore = useFileSystemStore()
+const editorStore = useEditorStore()
 
 // 定义树节点接口
 interface TreeNode {
@@ -236,13 +224,27 @@ onMounted(async () => {
       if (modelData) {
         if (modelData.message) {
           errorMessage.value = modelData.message
+          editorStore.setErrorMessage(modelData.message)
+          // 如果有错误消息，生成目录结构树
+          if (fileSystemStore.fileContents.size > 0) {
+            currentNode.value = buildFileTree(Array.from(fileSystemStore.fileContents.entries())
+              .map(([path, file]) => ({
+                path,
+                name: path.split('/').pop() || '',
+                content: file.content
+              })))
+          }
         } else {
-        currentNode.value = processTreeData(modelData)
+          errorMessage.value = ''
+          editorStore.setErrorMessage('')
+          currentNode.value = processTreeData(modelData)
         }
       }
     } catch (error) {
       console.error('获取数据失败:', error)
-      errorMessage.value = error instanceof Error ? error.message : '获取数据失败'
+      const message = error instanceof Error ? error.message : '获取数据失败'
+      errorMessage.value = message
+      editorStore.setErrorMessage(message)
     }
   }
 })
@@ -364,6 +366,7 @@ const handleFilesWithHandle = async (
   editorStore.setContent('')
   editorStore.setFilePath('')
   editorStore.setStructurePath('')
+  editorStore.setErrorMessage('') // 清除错误消息
 
   // 添加文件大小限制常量（100MB）
   const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB in bytes
@@ -399,8 +402,19 @@ const handleFilesWithHandle = async (
   if (modelData) {
     if (modelData.message) {
       errorMessage.value = modelData.message
+      editorStore.setErrorMessage(modelData.message)
+      // 如果有错误消息，生成目录结构树
+      if (fileSystemStore.fileContents.size > 0) {
+        currentNode.value = buildFileTree(Array.from(fileSystemStore.fileContents.entries())
+          .map(([path, file]) => ({
+            path,
+            name: path.split('/').pop() || '',
+            content: file.content
+          })))
+      }
     } else {
       errorMessage.value = ''
+      editorStore.setErrorMessage('')
       currentNode.value = processTreeData(modelData)
     }
   }
@@ -431,8 +445,6 @@ const getFileHandle = async (
   return currentHandle.getFileHandle(fileName, { create: true })
 }
 
-const editorStore = useEditorStore()
-
 // 修改模板部分的高亮判断
 const isHighlighted = (node: TreeNode) => {
   if (!selectedNode.value) return false;
@@ -451,6 +463,43 @@ const clearTreeState = () => {
     isExpanded.value = true
     errorMessage.value = ''
   }
+}
+
+// 构建文件树的辅助函数
+function buildFileTree(files: Array<{path: string, content: string}>) {
+  const root = {
+    name: '上传文件',
+    type: 'directory' as const,
+    children: [] as Array<{
+      name: string;
+      type: 'directory' | 'structure';
+      children: any[];
+      filePath?: string;
+    }>
+  };
+
+  files.forEach(file => {
+    const paths = file.path.split('/');
+    let current = root;
+
+    paths.forEach((name, index) => {
+      if (!name) return;
+      
+      let child = current.children.find(c => c.name === name);
+      if (!child) {
+        child = {
+          name,
+          type: index === paths.length - 1 ? 'structure' : 'directory',
+          children: [],
+          filePath: index === paths.length - 1 ? file.path : undefined
+        };
+        current.children.push(child);
+      }
+      current = child;
+    });
+  });
+
+  return root;
 }
 </script>
 

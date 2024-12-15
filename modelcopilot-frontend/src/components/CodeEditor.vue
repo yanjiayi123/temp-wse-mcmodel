@@ -3,7 +3,31 @@
     <div class="editor-toolbar">
       <button class="format-btn" @click="formatCode">格式修正</button>
     </div>
-    <div ref="editorContainer" class="editor-container"></div>
+    <div ref="editorContainer" class="editor-container" :class="{ 'with-output': activeTab }"></div>
+    <div class="output-container" v-show="activeTab">
+      <div class="output-tabs">
+        <div 
+          class="tab error-tab" 
+          :class="{ active: activeTab === 'error' }"
+          @click="toggleTab('error')"
+        >
+          错误
+        </div>
+        <div 
+          class="tab output-tab" 
+          :class="{ active: activeTab === 'output' }"
+          @click="toggleTab('output')"
+        >
+          输出
+        </div>
+      </div>
+      <div v-if="activeTab === 'error'" class="error-message">
+        {{ editorStore.errorMessage }}
+      </div>
+      <div v-if="activeTab === 'output'" class="output-message">
+        <!-- 输出内容 -->
+      </div>
+    </div>
   </div>
 </template>
 
@@ -24,6 +48,7 @@ export default defineComponent({
     let cachedContent = ''; // 用于暂存编辑器内容
     const fileSystemStore = useFileSystemStore()
     const editorStore = useEditorStore()
+    const activeTab = ref<'error' | 'output' | null>(null)
 
     // 格式化代码的方法
     const formatCode = () => {
@@ -318,10 +343,25 @@ export default defineComponent({
       }
     })
 
+    const toggleTab = (tab: 'error' | 'output') => {
+      // 直接切换到选中的标签，不会关闭
+      activeTab.value = tab;
+    }
+
+    // 监听错误消息变化，自动显示错误标签
+    watch(() => editorStore.errorMessage, (newMessage) => {
+      if (newMessage) {
+        activeTab.value = 'error'
+      }
+    })
+
     return {
       editorContainer,
       formatCode,
-      setContent
+      setContent,
+      editorStore,
+      activeTab,
+      toggleTab
     };
   },
 });
@@ -329,22 +369,32 @@ export default defineComponent({
 
 <style scoped>
 .editor-wrapper {
-  width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
+  overflow: hidden; /* 防止出现滚动条 */
 }
 
 .editor-toolbar {
   padding: 8px;
-  background-color: #1e1e1e;
-  border-bottom: 1px solid #333;
+  background-color: #f5f5f5;
+  border-bottom: 1px solid #ddd;
+}
+
+.editor-container {
+  flex: 1;
+  min-height: 0; /* 允许容器缩小 */
+  transition: height 0.3s;
+}
+
+.editor-container.with-output {
+  height: calc(100% - 150px); /* 减去输出框高度 */
 }
 
 .format-btn {
-  padding: 4px 12px;
-  background-color: #4a4a4a;
-  color: #ffffff;
+  background-color: #4CAF50;
+  color: white;
+  padding: 6px 12px;
   border: none;
   border-radius: 4px;
   cursor: pointer;
@@ -352,12 +402,70 @@ export default defineComponent({
 }
 
 .format-btn:hover {
-  background-color: #5a5a5a;
+  background-color: #45a049;
 }
 
-.editor-container {
-  flex: 1;
+/* 提示框样式 */
+.output-container {
+  position: relative;
+  height: 150px;
+  min-height: 150px;
+  border-top: 1px solid #ddd;
+  background-color: #f8f8f8;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* 防止出现滚动条 */
+}
+
+.output-tabs {
+  flex-shrink: 0; /* 防止标签栏被压缩 */
+  display: flex;
+  gap: 2px;
+  padding: 4px 8px 0;
+  background-color: #e8e8e8;
+}
+
+.tab {
+  padding: 4px 12px;
+  border-radius: 4px 4px 0 0;
+  font-size: 12px;
+  cursor: pointer;
+  background-color: #f0f0f0;
   border: 1px solid #ddd;
+  border-bottom: none;
+}
+
+.error-tab {
+  color: #ff4444;
+}
+
+.error-tab.active {
+  background-color: #ffebee;
+  border-color: #ffcdd2;
+}
+
+.output-tab {
+  color: #2196F3;
+}
+
+.output-tab.active {
+  background-color: #E3F2FD;
+  border-color: #90CAF9;
+}
+
+.error-message, .output-message {
+  flex: 1;
+  overflow-y: auto; /* 只在消息内容区域显示滚动条 */
+  padding: 10px;
   border-radius: 0 0 4px 4px;
+  height: 100px;
+}
+
+.error-message {
+  background-color: #ffebee;
+}
+
+.output-message {
+  background-color: #E3F2FD;
 }
 </style>

@@ -49,41 +49,45 @@ onMounted(() => {
   --background-color: #ecf0f1;
   --text-color: #34495e;
   --border-color: #bdc3c7;
+  --tree-width: 20%;      /* 左侧树图宽度 */
+  --editor-width: 55%;    /* 中间编辑器宽度 */
+  --graph-width: 25%;     /* 右侧图形宽度 */
 }
 
 body {
+  margin: 0;
+  padding: 0;
   font-family: 'Roboto', sans-serif;
   background-color: var(--background-color);
   color: var(--text-color);
+  overflow: hidden;
 }
 
 .main-container {
-  display: flex;
-  min-height: 100vh;
-  width: 100%;
-}
-
-.tree-view > div, .code-editor, .graph-display {
-  padding: 20px;
-}
-
-.code-editor, .graph-display {
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+  display: grid;
+  grid-template-columns: var(--tree-width) var(--editor-width) var(--graph-width);
+  grid-template-areas: "tree editor graph";
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .tree-view {
-  flex: 1;
-  background-color: #f8f9fa;
+  grid-area: tree;
+  overflow-y: auto;
+  border-right: 1px solid var(--border-color);
 }
 
 .code-editor {
-  flex: 2;
-  border-right: 1px solid var(--border-color);
-  background-color: #ffffff;
+  grid-area: editor;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .graph-display {
-  flex: 1;
-  background-color: #ffffff;
+  grid-area: graph;
+  overflow-y: auto;
+  border-left: 1px solid var(--border-color);
 }
 </style>

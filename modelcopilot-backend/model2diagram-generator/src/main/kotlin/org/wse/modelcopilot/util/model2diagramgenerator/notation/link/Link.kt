@@ -58,6 +58,7 @@ class Link (node1 : Node, node2 : Node,
             ExtremityType.REF_SUBSETTING -> RefExtremity(false, Point(0.0, 0.0), angle)
             ExtremityType.REDEFINITION -> ReDefExtremity(false, Point(0.0, 0.0), angle)
             ExtremityType.UNOWNED ->  UnownedExtremity(false, angle)
+            ExtremityType.OWNED -> OwnedExtremity(false, angle)
             else -> DiamondExtremity(true, Point(0.0, 0.0), angle)
         }
     }

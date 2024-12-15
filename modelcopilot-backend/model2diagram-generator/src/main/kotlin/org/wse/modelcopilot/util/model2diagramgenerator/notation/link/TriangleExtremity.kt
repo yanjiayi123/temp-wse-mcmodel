@@ -15,8 +15,8 @@ class TriangleExtremity (fill : Boolean, p0 : Point, angle : Double): Extremity 
         this.fill = fill
         contact = Point(p0.getX(), p0.getY())
         angle = manageround(angle)
-        val xWing = 10
-        val yAperture = 4
+        val xWing = 12
+        val yAperture = 5
         angle = manageround(angle)
         polygon.addPoint(0.0, yAperture.toDouble())
         polygon.addPoint(0.0, -yAperture.toDouble())

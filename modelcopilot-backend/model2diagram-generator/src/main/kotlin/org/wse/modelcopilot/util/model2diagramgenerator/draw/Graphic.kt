@@ -99,7 +99,8 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
             .apply(HColorSimple.create(backColor.getColor()).bg())
         when (shape) {
             is Ellipse -> {
-                newUGraphic?.draw(UEllipse(shape.getMyWidth(), shape.getMyHeight(),shape.getMyStart(),shape.getMyExtend()))
+                newUGraphic?.apply(HColorSimple.create(color.getColor()).bg())
+                    ?.draw(UEllipse(shape.getMyWidth(), shape.getMyHeight(),shape.getMyStart(),shape.getMyExtend()))
             }
             is Empty -> {
                 newUGraphic?.draw(UEmpty(shape.getMyWidth(), shape.getMyHeight()))

@@ -54,6 +54,7 @@ class Link (node1 : Node, node2 : Node,
             ExtremityType.NONCOMPOSITE -> DiamondExtremity(false, Point(0.0, 0.0), angle)
             ExtremityType.COMPOSITE -> DiamondExtremity(true, Point(0.0, 0.0), angle)
             ExtremityType.SUBCLASSIFICATION -> TriangleExtremity(false, Point(0.0, 0.0), angle)
+            ExtremityType.DEFINITION -> DefExtremity(false, Point(0.0, 0.0), angle)
             else -> DiamondExtremity(true, Point(0.0, 0.0), angle)
         }
     }

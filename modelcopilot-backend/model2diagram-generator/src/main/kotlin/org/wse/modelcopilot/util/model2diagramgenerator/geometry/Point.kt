@@ -1,5 +1,6 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.geometry
 
+import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import java.awt.geom.AffineTransform
 import java.awt.geom.Point2D
 
@@ -29,5 +30,9 @@ class Point(x : Double, y : Double) {
 
     fun getY() : Double {
         return y
+    }
+
+    fun toPosition() : Position {
+        return Position(x,y)
     }
 }

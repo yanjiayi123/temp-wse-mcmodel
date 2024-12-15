@@ -20,11 +20,11 @@
         class="node-content" 
         :class="{ 
           'node': true, 
-          'highlighted': isHighlighted(currentNode),
+          'highlighted': isNodeHighlighted(currentNode),
           'directory': currentNode.type === 'directory',
           'structure': currentNode.type === 'structure'
         }"
-        @click.stop="handleNodeClick(currentNode)"
+        @click.stop="handleNodeClickWrapper(currentNode)"
       >
         <!-- 如果有子节点，显示展开/折叠图标 -->
         <span 
@@ -54,22 +54,12 @@ import { onMounted, ref, computed, provide, inject } from 'vue'
 import { fetchModels } from '../api'
 import { useEditorStore } from '../stores/editor'
 import { useFileSystemStore } from '../stores/fileSystem'
-import { getAllFilesFromDirectory, getFileHandle, buildFileTree, handleFiles } from '../utils/FileSolve'
+import { getAllFilesFromDirectory, buildFileTree, handleFiles } from '../utils/FileSolve'
+import { TreeNode, processTreeData, clearTreeState, handleNodeClick, isHighlighted } from '../utils/TreeSolve'
 
 // 添加 store 实例
 const fileSystemStore = useFileSystemStore()
 const editorStore = useEditorStore()
-
-// 定义树节点接口
-interface TreeNode {
-  name: string;          // 节点名称
-  children?: TreeNode[]; // 子节点数组
-  parent?: TreeNode;     // 父节点引用
-  type: 'directory' | 'structure'; // 节点类型
-  content?: string;      // 文件内容
-  filePath?: string;     // 文件路径
-  [key: string]: any;    // 其他可能的属性
-}
 
 // 组件属性接口
 interface Props {
@@ -121,89 +111,14 @@ const isExpanded = ref(true)
 // 当前节点数据
 const currentNode = ref<TreeNode>(props.initialNode)
 
-// 重建父节点引用
-const rebuildParentReferences = (node: TreeNode, parent?: TreeNode) => {
-  node.parent = parent;
-  (node.children || []).forEach(child => rebuildParentReferences(child, node));
-}
-
-// 在处理返回数据时重建父节点引用
-const processTreeData = (data: TreeNode) => {
-  rebuildParentReferences(data);
-  return data;
-}
-
 // 切换展开/折叠状态
 const toggleExpand = () => {
   isExpanded.value = !isExpanded.value
 }
 
-// 添加获取节点完整路径的函数
-const getNodePath = (node: TreeNode): string => {
-  const paths: string[] = [node.name]
-  let current = node
-  while (current.parent) {
-    paths.unshift(current.parent.name)
-    current = current.parent
-  }
-  return paths.join('/')
-}
-
-// 处理节点点击事件
-const handleNodeClick = (node: TreeNode) => {
-  // console.log('节点被点击:', node)
-  highlightedNodeName.value = node.name
-  selectedNode.value = node
-  
-  // 获取要打开的文件节点
-  if (node.type === 'structure') {
-    // 结构元素直接使用其 filePath 打开对应文件
-    if (node.filePath) {
-      const fileSystemStore = useFileSystemStore()
-      const fileData = fileSystemStore.getFile(node.filePath)
-      
-      if (fileData) {
-        // console.log('找到文件内容:', fileData)
-        editorStore.setContent(fileData.content)
-        editorStore.setFilePath(node.filePath)
-        editorStore.setStructurePath(currentPath.value)
-      } else {
-        // console.log('未找到文件内容:', node.filePath)
-      }
-    }
-  } else if (node.type === 'directory') {
-    // 目录文件打开其下第一个带有 filePath 的节点
-    const firstFileNode = findFirstFileNode(node)
-    if (firstFileNode && firstFileNode.filePath) {
-      const fileSystemStore = useFileSystemStore()
-      const fileData = fileSystemStore.getFile(firstFileNode.filePath)
-      
-      if (fileData) {
-        // console.log('找到文件内容:', fileData)
-        editorStore.setContent(fileData.content)
-        editorStore.setFilePath(firstFileNode.filePath)
-        editorStore.setStructurePath(currentPath.value)
-      } else {
-        // console.log('未找到文件内容:', firstFileNode.filePath)
-      }
-    }
-  }
-}
-
-// 查找目录下第一个文件节点
-const findFirstFileNode = (node: TreeNode): TreeNode | null => {
-  if (node.type === 'structure') {
-    if (node.filePath) return node
-  }
-  
-  if (node.children) {
-    for (const child of node.children) {
-      const fileNode = findFirstFileNode(child)
-      if (fileNode) return fileNode
-    }
-  }
-  
-  return null
+// 使用 handleNodeClick
+const handleNodeClickWrapper = (node: TreeNode) => {
+  handleNodeClick(node, highlightedNodeName, selectedNode, currentPath)
 }
 
 // 计算当前选中节点的完整路径
@@ -336,7 +251,16 @@ const handleFilesWithHandle = async (
   handle: FileSystemDirectoryHandle | FileSystemFileHandle
 ) => {
   try {
-    const formData = await handleFiles(files, handle, fileSystemStore, editorStore, clearTreeState)
+    const formData = await handleFiles(files, handle, fileSystemStore, editorStore, () => {
+      clearTreeState(
+        { isRoot: props.isRoot, initialNode: props.initialNode },
+        highlightedNodeName,
+        selectedNode,
+        currentNode,
+        isExpanded,
+        errorMessage
+      )
+    })
     
     // 获取模型数据
     const modelData = await fetchModels(formData)
@@ -367,25 +291,13 @@ const handleFilesWithHandle = async (
   }
 }
 
-// 修改模板部分的高亮判断
-const isHighlighted = (node: TreeNode) => {
-  if (!selectedNode.value) return false;
-  return getNodePath(node) === getNodePath(selectedNode.value);
+// 使用 isHighlighted 函数
+const isNodeHighlighted = (node: TreeNode) => {
+  return isHighlighted(node, selectedNode)
 }
 
 // 报错信息
 const errorMessage = ref('')
-
-// 清理树缓存
-const clearTreeState = () => {
-  if (props.isRoot) {
-    highlightedNodeName.value = ''
-    selectedNode.value = null
-    currentNode.value = props.initialNode
-    isExpanded.value = true
-    errorMessage.value = ''
-  }
-}
 </script>
 
 <style scoped>

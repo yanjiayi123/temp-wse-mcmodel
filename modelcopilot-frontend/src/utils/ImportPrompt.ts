@@ -257,35 +257,42 @@ export function searchLibraryElements(elements: string[]): string[] {
 
 export function createCompletionProvider(fileSystemStore: FileSystemStore) {
   return monaco.languages.registerCompletionItemProvider('*', {
-      triggerCharacters: [':'],
-      provideCompletionItems: (model, position) => {
-          const lineContent = model.getLineContent(position.lineNumber)
-          const wordUntilPosition = model.getWordUntilPosition(position)
-          
-          const beforeCursor = lineContent.substring(0, position.column - 1)
-          const importMatch = beforeCursor.match(/import\s+([^]+)/i)
-          
-          if (importMatch) {
-              const fullPath = importMatch[1].trim()
-              const elements = fullPath.split('::').filter(e => e.length > 0)
-              const suggestions = searchImportElements(elements, fileSystemStore.fileContents)
-              
-              return {
-                  suggestions: suggestions.map(path => ({
-                      label: path,
-                      kind: monaco.languages.CompletionItemKind.Reference,
-                      detail: '导入路径',
-                      insertText: path,
-                      range: {
-                          startLineNumber: position.lineNumber,
-                          endLineNumber: position.lineNumber,
-                          startColumn: wordUntilPosition.startColumn,
-                          endColumn: wordUntilPosition.endColumn
-                      }
-                  }))
-              }
-          }
-          return { suggestions: [] }
+    triggerCharacters: [':'],
+    provideCompletionItems: (model, position) => {
+      const lineContent = model.getLineContent(position.lineNumber)
+      const wordUntilPosition = model.getWordUntilPosition(position)
+      
+      const beforeCursor = lineContent.substring(0, position.column - 1)
+      
+      // 检查是否是单个双冒号触发
+      const lastThreeChars = beforeCursor.slice(-3)
+      if (lastThreeChars === ':::') {
+        return { suggestions: [] } // 如果是连续的双冒号，不提供建议
       }
+      
+      const importMatch = beforeCursor.match(/import\s+([^]+)/i)
+      
+      if (importMatch) {
+        const fullPath = importMatch[1].trim()
+        const elements = fullPath.split('::').filter(e => e.length > 0)
+        const suggestions = searchImportElements(elements, fileSystemStore.fileContents)
+        
+        return {
+          suggestions: suggestions.map(path => ({
+            label: path,
+            kind: monaco.languages.CompletionItemKind.Reference,
+            detail: '导入路径',
+            insertText: path,
+            range: {
+              startLineNumber: position.lineNumber,
+              endLineNumber: position.lineNumber,
+              startColumn: wordUntilPosition.startColumn,
+              endColumn: wordUntilPosition.endColumn
+            }
+          }))
+        }
+      }
+      return { suggestions: [] }
+    }
   })
 }

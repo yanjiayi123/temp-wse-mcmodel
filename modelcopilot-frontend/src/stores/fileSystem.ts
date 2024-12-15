@@ -11,8 +11,12 @@ interface FileContent {
 
 // 添加类型定义
 export interface FileSystemStore {
-    fileContents: Map<string, { content: string }>;
-    // ... 其他可能的属性和方法
+  fileContents: Map<string, FileContent>;
+  clearFiles: () => void;
+  saveFile: (path: string, content: string) => void;
+  saveFileHandle: (path: string, handle: FileSystemFileHandle) => void;
+  getFile: (path: string) => FileContent | undefined;
+  updateFile: (path: string, content: string) => Promise<void>;
 }
 
 export const useFileSystemStore = defineStore('fileSystem', () => {

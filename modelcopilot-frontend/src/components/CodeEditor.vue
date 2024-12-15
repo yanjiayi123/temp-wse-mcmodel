@@ -36,9 +36,8 @@ import { defineComponent, onMounted, ref, watch, onUnmounted, onBeforeUnmount } 
 import * as monaco from 'monaco-editor';
 import { useFileSystemStore } from '../stores/fileSystem';
 import { useEditorStore } from '../stores/editor';
-import { sysMLV2keywords, sysMLV2defKeywords } from '../config'
-import { createCompletionProvider } from '../utils/ImportPrompt'
-import { registerSysMLLanguage, registerCustomTheme, registerLanguageConfiguration, registerFormattingProvider } from '../utils/CodeFormat'
+import { createCompletionProvider } from '../utils/ImportPrompt';
+import { registerSysMLLanguage, registerCustomTheme, registerLanguageConfiguration, registerFormattingProvider } from '../utils/CodeFormat';
 
 export default defineComponent({
   name: 'CodeEditor',

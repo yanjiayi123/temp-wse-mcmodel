@@ -54,6 +54,7 @@ import { onMounted, ref, computed, provide, inject } from 'vue'
 import { fetchModels } from '../api'
 import { useEditorStore } from '../stores/editor'
 import { useFileSystemStore } from '../stores/fileSystem'
+import { getAllFilesFromDirectory, getFileHandle, buildFileTree, handleFiles } from '../utils/FileSolve'
 
 // 添加 store 实例
 const fileSystemStore = useFileSystemStore()
@@ -329,131 +330,40 @@ const triggerFileUpload = async () => {
   }
 }
 
-// 新增从目录获取所有文件的函数
-const getAllFilesFromDirectory = async (
-  dirHandle: FileSystemDirectoryHandle,
-  path: string = ''
-): Promise<File[]> => {
-  const files: File[] = []
-  for await (const entry of dirHandle.values()) {
-    const newPath = path ? `${path}/${entry.name}` : entry.name
-    if (entry.kind === 'file') {
-      const file = await entry.getFile()
-      const newFile = new File([file], newPath, { type: file.type })
-      Object.defineProperty(newFile, 'webkitRelativePath', {
-        value: newPath
-      })
-      files.push(newFile)
-    } else if (entry.kind === 'directory') {
-      const subFiles = await getAllFilesFromDirectory(entry, newPath)
-      files.push(...subFiles)
-    }
-  }
-  return files
-}
-
-// 新增处理文件和句柄的函数
+// 修改处理文件和句柄的函数
 const handleFilesWithHandle = async (
   files: File[],
   handle: FileSystemDirectoryHandle | FileSystemFileHandle
 ) => {
-  const fileSystemStore = useFileSystemStore()
-  const editorStore = useEditorStore()
-
-  // 清理状态
-  clearTreeState()
-  fileSystemStore.clearFiles()
-  editorStore.setContent('')
-  editorStore.setFilePath('')
-  editorStore.setStructurePath('')
-  editorStore.setErrorMessage('') // 清除错误消息
-
-  // 添加文件大小限制常量（100MB）
-  const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB in bytes
-  let totalSize = 0
-  for (const file of files) {
-    totalSize += file.size
-    if (totalSize > MAX_FILE_SIZE) {
-      throw new Error(`上传文件总大小不能超过100MB，当前大小：${(totalSize / (1024 * 1024)).toFixed(2)}MB`)
-    }
-  }
-
-  // 读取并保存文件
-  const formData = new FormData()
-  for (const file of files) {
-    const content = await file.text()
-    const filePath = file.webkitRelativePath || file.name
-    fileSystemStore.saveFile(filePath, content)
-    
-    if (handle.kind === 'directory') {
-      // 为文件夹中的每个文件创建句柄
-      const fileHandle = await getFileHandle(handle as FileSystemDirectoryHandle, filePath, true)
-      fileSystemStore.saveFileHandle(filePath, fileHandle)
-    } else {
-      // 单文件直接保存句柄
-      fileSystemStore.saveFileHandle(filePath, handle as FileSystemFileHandle)
-    }
-    
-    formData.append('files', file)
-  }
-
-  // 获取模型数据
-  const modelData = await fetchModels(formData)
-  if (modelData) {
-    if (modelData.message) {
-      errorMessage.value = modelData.message
-      editorStore.setErrorMessage(modelData.message)
-      // 如果有错误消息，生成目录结构树
-      if (fileSystemStore.fileContents.size > 0) {
-        currentNode.value = buildFileTree(Array.from(fileSystemStore.fileContents.entries())
-          .map(([path, file]) => ({
-            path,
-            name: path.split('/').pop() || '',
-            content: file.content
-          })))
-      }
-    } else {
-      errorMessage.value = ''
-      editorStore.setErrorMessage('')
-      currentNode.value = processTreeData(modelData)
-    }
-  }
-}
-
-// 修改获取文件句柄的函数
-const getFileHandle = async (
-  dirHandle: FileSystemDirectoryHandle, 
-  filePath: string,
-  isRoot: boolean = false
-): Promise<FileSystemFileHandle> => {
-  // 分割路径
-  const parts = filePath.split('/')
-  // console.log('处理后的路径部分:', parts)
-  
-  let currentHandle: FileSystemDirectoryHandle = dirHandle
-  
-  // 逐级获取目录句柄
-  for (let i = 0; i < parts.length - 1; i++) {
-    const part = parts[i]
-    if (!part) continue
-    
-    try {
-      // 获取或创建子目录句柄
-      currentHandle = await currentHandle.getDirectoryHandle(part, { create: true })
-    } catch (error) {
-      throw error
-    }
-  }
-
-  // 获取文件名（路径的最后一部分）
-  const fileName = parts[parts.length - 1]
-  
   try {
-    // 在最终目录中获取或创建文件句柄
-    const fileHandle = await currentHandle.getFileHandle(fileName, { create: true })
-    return fileHandle
+    const formData = await handleFiles(files, handle, fileSystemStore, editorStore, clearTreeState)
+    
+    // 获取模型数据
+    const modelData = await fetchModels(formData)
+    if (modelData) {
+      if (modelData.message) {
+        errorMessage.value = modelData.message
+        editorStore.setErrorMessage(modelData.message)
+        // 如果有错误消息，生成目录结构树
+        if (fileSystemStore.fileContents.size > 0) {
+          currentNode.value = buildFileTree(Array.from(fileSystemStore.fileContents.entries())
+            .map(([path, file]) => ({
+              path,
+              name: path.split('/').pop() || '',
+              content: file.content
+            })))
+        }
+      } else {
+        errorMessage.value = ''
+        editorStore.setErrorMessage('')
+        currentNode.value = processTreeData(modelData)
+      }
+    }
   } catch (error) {
-    throw error
+    if (error instanceof Error) {
+      errorMessage.value = error.message
+      editorStore.setErrorMessage(error.message)
+    }
   }
 }
 
@@ -475,43 +385,6 @@ const clearTreeState = () => {
     isExpanded.value = true
     errorMessage.value = ''
   }
-}
-
-// 构建文件树的辅助函数
-function buildFileTree(files: Array<{path: string, content: string}>) {
-  const root = {
-    name: '上传文件',
-    type: 'directory' as const,
-    children: [] as Array<{
-      name: string;
-      type: 'directory' | 'structure';
-      children: any[];
-      filePath?: string;
-    }>
-  };
-
-  files.forEach(file => {
-    const paths = file.path.split('/');
-    let current = root;
-
-    paths.forEach((name, index) => {
-      if (!name) return;
-      
-      let child = current.children.find(c => c.name === name);
-      if (!child) {
-        child = {
-          name,
-          type: index === paths.length - 1 ? 'structure' : 'directory',
-          children: [],
-          filePath: index === paths.length - 1 ? file.path : undefined
-        };
-        current.children.push(child);
-      }
-      current = child;
-    });
-  });
-
-  return root;
 }
 </script>
 

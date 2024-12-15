@@ -426,23 +426,35 @@ const getFileHandle = async (
   filePath: string,
   isRoot: boolean = false
 ): Promise<FileSystemFileHandle> => {
-  // 如果是根目录操作，移除第一个目录名（通常是上传的文件夹名）
+  // 分割路径
   const parts = filePath.split('/')
-  if (isRoot && parts.length > 1) {
-    parts.shift() // 移除第一个目录名
-  }
+  // console.log('处理后的路径部分:', parts)
   
-  let currentHandle = dirHandle
+  let currentHandle: FileSystemDirectoryHandle = dirHandle
   
-  // 创建目录结构
+  // 逐级获取目录句柄
   for (let i = 0; i < parts.length - 1; i++) {
-    if (!parts[i]) continue
-    currentHandle = await currentHandle.getDirectoryHandle(parts[i], { create: true })
+    const part = parts[i]
+    if (!part) continue
+    
+    try {
+      // 获取或创建子目录句柄
+      currentHandle = await currentHandle.getDirectoryHandle(part, { create: true })
+    } catch (error) {
+      throw error
+    }
   }
-  
-  // 获取或创建文件
+
+  // 获取文件名（路径的最后一部分）
   const fileName = parts[parts.length - 1]
-  return currentHandle.getFileHandle(fileName, { create: true })
+  
+  try {
+    // 在最终目录中获取或创建文件句柄
+    const fileHandle = await currentHandle.getFileHandle(fileName, { create: true })
+    return fileHandle
+  } catch (error) {
+    throw error
+  }
 }
 
 // 修改模板部分的高亮判断

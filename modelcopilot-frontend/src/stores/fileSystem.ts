@@ -44,6 +44,7 @@ export const useFileSystemStore = defineStore('fileSystem', () => {
       // 更新内存中的内容
       file.content = content
       file.lastModified = Date.now()
+      
       // 如果有文件句柄,则写入本地文件
       if (file.handle && 'createWritable' in file.handle) {
         try {
@@ -55,10 +56,14 @@ export const useFileSystemStore = defineStore('fileSystem', () => {
               throw new Error('没有文件写入权限')
             }
           }
+
+          // 获取完整的文件路径
+          const fullPath = file.path || path
+          // 直接使用文件句柄创建可写流
           const writable = await file.handle.createWritable()
           await writable.write(content)
           await writable.close()
-          console.log('文件已保存到本地:', path)
+          console.log('文件已保存到本地:', fullPath)
         } catch (error) {
           if (error instanceof Error) {
             throw new Error(`写入文件失败: ${error.message}`);

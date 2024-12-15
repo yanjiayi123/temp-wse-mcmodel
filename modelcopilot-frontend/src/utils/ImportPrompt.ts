@@ -43,7 +43,7 @@ export function searchInRange(content: string, start: number, end: number, _rema
         } else if (currentLevel === 0) {
             const restContent = content.slice(currentPosition, end)
             const match = restContent.match(elementPattern)
-            
+            // 确保搜索的是’元素‘
             if (match) {
                 const elementName = match[1]
                 const elementPath = parentPath ? `${parentPath}::${elementName}` : elementName
@@ -148,62 +148,60 @@ export function searchImportElements(elements: string[], files: Map<string, {con
     // 先搜索库文件
     const librarySuggestions = searchLibraryElements(elements)
   
-    // console.log('开始搜索导入元素:', elements);
+    console.log('开始搜索导入元素:', elements);
     const suggestions: string[] = []
     
-    for (const [, fileData] of files) {
-      // console.log('正在处理文件:', filePath);
-      const content = fileData.content.replace(/\r?\n/g, ' ')
-      let currentLevel = 0
-      let currentPosition = 0
-      let lockedRanges: Array<{start: number, end: number}> = []
-      
-      // 第一轮搜索：查找第一个元素
-      while (currentPosition < content.length) {
-        if (content[currentPosition] === '{') {
-          currentLevel++
-          // 如果找到了匹配的元素，这个左括号就是我们要找的范围起始点
-          if (currentLevel === 1 && content.slice(0, currentPosition).includes(elements[0])) {
-            const startPos = currentPosition + 1
-            const endPos = findMatchingBracket(content, currentPosition)
-            
-            // 如果有多个元素，递归查找嵌套范围
-            if (elements.length > 1) {
-              // console.log('开始查找嵌套范围，元素序列:', elements);
-              const nextRanges = findNestedRanges(
-                content,
-                startPos,
-                endPos,
-                elements.slice(1)
-              )
-              lockedRanges.push(...nextRanges)
-            } else {
-              lockedRanges.push({
-                start: startPos,
-                end: endPos
-              })
+    // 创建定义关键字模式
+    const defKeywords = sysMLV2defKeywords
+    const defKeywordsPattern = defKeywords.join('|')
+    const elementDefPattern = new RegExp(`\\b(?:${defKeywordsPattern})\\s+${elements[0]}\\b`)
+    
+    for (const [filePath, fileData] of files) {
+        const content = fileData.content.replace(/\r?\n/g, ' ')
+        let currentLevel = 0
+        let currentPosition = 0
+        let lockedRanges: Array<{start: number, end: number}> = []
+        
+        while (currentPosition < content.length) {
+            if (content[currentPosition] === '{') {
+                currentLevel++
+                // 检查前面的内容是否包含带有定义关键字的目标元素
+                const beforeBracket = content.slice(0, currentPosition)
+                if (currentLevel === 1 && elementDefPattern.test(beforeBracket)) {
+                    const startPos = currentPosition + 1
+                    const endPos = findMatchingBracket(content, currentPosition)
+                    
+                    if (elements.length > 1) {
+                        const nextRanges = findNestedRanges(
+                            content,
+                            startPos,
+                            endPos,
+                            elements.slice(1)
+                        )
+                        lockedRanges.push(...nextRanges)
+                    } else {
+                        lockedRanges.push({
+                            start: startPos,
+                            end: endPos
+                        })
+                    }
+                    
+                    if (lockedRanges.length > 0) {
+                        for (const range of lockedRanges) {
+                            const paths = searchInRange(content, range.start, range.end, [])
+                            suggestions.push(...paths)
+                        }
+                        return [...new Set(suggestions)]
+                    }
+                    
+                    currentPosition = endPos + 1
+                    continue
+                }
+            } else if (content[currentPosition] === '}') {
+                currentLevel--
             }
-            
-            // 如果找到了范围，处理并立即返回结果
-            if (lockedRanges.length > 0) {
-              // console.log('找到的锁定范围数量:', lockedRanges.length);
-              for (const range of lockedRanges) {
-                // console.log('处理锁定范围内容:', content.slice(range.start, range.end).trim());
-                const paths = searchInRange(content, range.start, range.end, [])
-                // console.log('在范围内找到的路径:', paths);
-                suggestions.push(...paths)
-              }
-              return [...new Set(suggestions)]
-            }
-            
-            currentPosition = endPos + 1
-            continue
-          }
-        } else if (content[currentPosition] === '}') {
-          currentLevel--
+            currentPosition++
         }
-        currentPosition++
-      }
     }
     return [...new Set([...librarySuggestions, ...suggestions])]
 }

@@ -11,7 +11,7 @@ import kotlin.math.sqrt
 class DefExtremity (fill : Boolean, p0 : Point, angle : Double): Extremity {
     private var polygon = Polygon()
     private var ellipses = HashMap<Point, Ellipse>()
-    private val dia = 2.0
+    private val dia = 2.5
     private val xWing = 12
     private val yAperture = 5
     private val fill: Boolean
@@ -64,8 +64,8 @@ class DefExtremity (fill : Boolean, p0 : Point, angle : Double): Extremity {
         }
 
 
-        var splitX: Double = p1.getX() + (p2.getX() - p1.getX()) / 5.0
-        var splitY: Double = p1.getY() + (p2.getY() - p1.getY()) / 5.0
+        var splitX: Double = p1.getX() + (p2.getX() - p1.getX()) / 4.0
+        var splitY: Double = p1.getY() + (p2.getY() - p1.getY()) / 4.0
 
         // 计算垂直点的坐标
         var distance = 5.0
@@ -74,7 +74,7 @@ class DefExtremity (fill : Boolean, p0 : Point, angle : Double): Extremity {
 
         ellipsePositions.add(Point(x1, y1))
 
-        distance = 8.0
+        distance = 7.5
         var x2 = x1 + ux * distance
         var y2 = y1 + uy * distance
 

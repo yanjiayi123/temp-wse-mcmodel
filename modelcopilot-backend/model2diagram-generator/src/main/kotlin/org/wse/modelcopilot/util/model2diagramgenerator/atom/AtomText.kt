@@ -2,7 +2,6 @@ package org.wse.modelcopilot.util.model2diagramgenerator.atom
 
 import org.wse.modelcopilot.util.model2diagramgenerator.font.FontConfiguration
 
-
 class AtomText(text : String, fontConfiguration: FontConfiguration) : Shape{
     var text : String
     var fontConfiguration : FontConfiguration

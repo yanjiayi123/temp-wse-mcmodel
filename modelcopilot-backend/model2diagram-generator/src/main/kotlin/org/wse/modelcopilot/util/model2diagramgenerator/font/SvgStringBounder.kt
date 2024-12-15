@@ -1,7 +1,5 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.font
 
-import net.sourceforge.plantuml.klimt.font.UFont
-import net.sourceforge.plantuml.klimt.font.UFontContext
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
 import java.awt.Font
 import java.awt.image.BufferedImage

@@ -1,6 +1,5 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.font
 
-import net.sourceforge.plantuml.klimt.font.FontParam
 import java.awt.Color
 import java.awt.Font
 

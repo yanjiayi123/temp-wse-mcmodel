@@ -1,25 +1,14 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.atom
 
-import net.sourceforge.plantuml.klimt.shape.UPolygon
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Point
 import java.awt.geom.AffineTransform
 
 class Polygon() : Shape{
     var points : ArrayList<Point>
 
-//    constructor() {
-//        uPolygon = UPolygon()
-//    }
-
     init{
         this.points = arrayListOf()
     }
-//    constructor (points : List<Pair<Double, Double>>) {
-//        uPolygon = UPolygon()
-//        for(pair in points) {
-//            uPolygon.addPoint(pair.first, pair.second)
-//        }
-//    }
 
     fun rotate(theta: Double) {
         if (theta == 0.0) return

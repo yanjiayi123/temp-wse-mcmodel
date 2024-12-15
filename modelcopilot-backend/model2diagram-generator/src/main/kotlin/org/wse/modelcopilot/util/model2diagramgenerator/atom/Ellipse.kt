@@ -29,6 +29,7 @@ class Ellipse(width: Double, height: Double, start: Double, extend: Double, fill
             this(width, height, 0.0, 0.0, fill)
 
     fun rotate(angle: Double) : Point {
+        // todo 圆的转动目前有问题，之后需要修改
         val point = Point(-0.5, height/2 - 0.5)
         return point.rotate(angle)
     }

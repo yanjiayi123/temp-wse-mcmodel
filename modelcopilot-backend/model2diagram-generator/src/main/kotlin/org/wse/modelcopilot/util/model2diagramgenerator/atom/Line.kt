@@ -15,4 +15,9 @@ class Line(x : Double, y : Double) : Shape {
     fun getY() : Double {
         return this.y
     }
+
+    fun rotate(theta: Double) {
+        if(theta == 0.0) return
+
+    }
 }

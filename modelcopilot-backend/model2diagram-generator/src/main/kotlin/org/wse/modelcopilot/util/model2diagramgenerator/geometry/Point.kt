@@ -12,6 +12,11 @@ class Point(x : Double, y : Double) {
         this.y = y
     }
 
+    fun rotate(theta: Double) : Point {
+        if (theta == 0.0) return this
+        return transform(AffineTransform.getRotateInstance(theta))
+    }
+
     fun transform(rotate: AffineTransform): Point {
         val tmp = Point2D.Double(x, y)
         rotate.transform(tmp, tmp)

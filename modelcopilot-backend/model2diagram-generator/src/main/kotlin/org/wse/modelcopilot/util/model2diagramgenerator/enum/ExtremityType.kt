@@ -8,4 +8,6 @@ enum class ExtremityType {
     REDEFINITION,
     COMPOSITE,
     NONCOMPOSITE,
+    OWNED,
+    UNOWNED
 }

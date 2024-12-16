@@ -36,6 +36,7 @@ class CompartmentLine(lineLength : Double) : withDimension {
         graphic.draw(line)
         val dimension = calculateDimension(graphic.getStringBounder())
 
+        // todo 斜体
         if(text != null) {
             val x = (dimension.width - text!!.calculateDimension(graphic.getStringBounder()).width) / 2
             val y = 3.0

@@ -34,12 +34,14 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
     private var uGraphic: UGraphic
     private var skinParam : SkinParam
 
-
     private val os: OutputStream
     private var diagramType : DiagramType
     private var fileFormatType : FileFormatType
 
+    //current starting position
     private var position : Position = Position.none()
+
+    // format configuration
     private var color : OColor = OColor.WHITE()
     private var backColor : OColor = OColor.WHITE()
     private var stroke : OStroke = OStroke.default()
@@ -143,6 +145,7 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
         }
     }
 
+    //
     fun apply(change: Change) : Graphic {
         val copy = copy(this)
         when(change) {

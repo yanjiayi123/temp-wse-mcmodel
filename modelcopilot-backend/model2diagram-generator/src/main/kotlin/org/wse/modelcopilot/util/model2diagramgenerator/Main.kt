@@ -28,21 +28,21 @@ class Main {
 //            val file = File("/Users/qingchen/WSE-ModelCopilot/modelcopilot-backend/model2diagram-generator/src/main/kotlin/org/wse/modelcopilot/util/model2diagramgenerator/pic/testForPartComment.svg")
             val file = File("C:\\Users\\86135\\Desktop\\WSE-ModelCopilot\\modelcopilot-backend\\model2diagram-generator\\src\\main\\kotlin\\org\\wse\\modelcopilot\\util\\model2diagramgenerator\\pic\\test.svg")
             val os: OutputStream = BufferedOutputStream(FileOutputStream(file))
+            //
             var graphic = Graphic(FileFormatType.SVG, DiagramType.PART, os)
             graphic = graphic.apply(Position(2.0,2.0))
 
             val packageNotation = PackageNotation("package", true, true)
             packageNotation.setBodyHeight(300.0)
-            packageNotation.setBodyWidth(100.0)
+            packageNotation.setBodyWidth(300.0)
             packageNotation.draw(graphic.apply(Position(0.0,0.0)))
 
-//            var drawable = buildClassDiagram()
-//            graphic.apply(Position(0.0,0.0)).draw(drawable)
-//            graphic = graphic.apply(Position(0.0, 40.0))
+            var drawable = buildClassDiagram()
+            graphic.apply(Position(100.0,40.0)).draw(drawable)
 
             var color = OColor(Color.ORANGE)
             graphic = graphic.apply(color)
-            var compartmentLine = CompartmentLine(60.0)
+            var compartmentLine = CompartmentLine(100.0)
             compartmentLine.setTitle("attributes")
             graphic.apply(Position(5.0, 40.0)).draw(compartmentLine)
 

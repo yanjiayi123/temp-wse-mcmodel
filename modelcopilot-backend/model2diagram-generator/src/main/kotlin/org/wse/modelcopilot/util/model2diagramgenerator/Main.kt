@@ -25,8 +25,8 @@ class Main {
 
         @JvmStatic
         fun main(args: Array<String>) {
-//            val file = File("/Users/qingchen/WSE-ModelCopilot/modelcopilot-backend/model2diagram-generator/src/main/kotlin/org/wse/modelcopilot/util/model2diagramgenerator/pic/testForPartComment.svg")
-            val file = File("C:\\Users\\86135\\Desktop\\WSE-ModelCopilot\\modelcopilot-backend\\model2diagram-generator\\src\\main\\kotlin\\org\\wse\\modelcopilot\\util\\model2diagramgenerator\\pic\\test.svg")
+            val file = File("/Users/qingchen/WSE-ModelCopilot/modelcopilot-backend/model2diagram-generator/src/main/kotlin/org/wse/modelcopilot/util/model2diagramgenerator/pic/testForPartDef.svg")
+//            val file = File("C:\\Users\\86135\\Desktop\\WSE-ModelCopilot\\modelcopilot-backend\\model2diagram-generator\\src\\main\\kotlin\\org\\wse\\modelcopilot\\util\\model2diagramgenerator\\pic\\test.svg")
             val os: OutputStream = BufferedOutputStream(FileOutputStream(file))
             //
             var graphic = Graphic(FileFormatType.SVG, DiagramType.PART, os)
@@ -78,7 +78,7 @@ class Main {
         }
 
         private fun buildClassDiagram(): withDimension {
-            return Comment("PartCommentTest",arrayListOf("attribute: A"))
+            return Def("PartDefTest",arrayListOf("attribute: A","Attribute B","attribute C"))
         }
     }
 }

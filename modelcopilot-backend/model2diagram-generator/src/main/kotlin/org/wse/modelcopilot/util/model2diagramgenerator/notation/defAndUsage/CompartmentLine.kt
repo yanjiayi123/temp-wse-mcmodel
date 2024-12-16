@@ -4,6 +4,7 @@ package org.wse.modelcopilot.util.model2diagramgenerator.notation.defAndUsage
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Line
 import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
+import org.wse.modelcopilot.util.model2diagramgenerator.font.FontConfiguration
 import org.wse.modelcopilot.util.model2diagramgenerator.font.StringBounder
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Text
@@ -18,7 +19,7 @@ class CompartmentLine(lineLength : Double) : withDimension {
     }
 
     fun setTitle(title : String) : CompartmentLine {
-        text = Text(title)
+        text = Text(title, FontConfiguration.stereo(14))
         return this
     }
 

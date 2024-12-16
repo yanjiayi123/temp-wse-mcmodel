@@ -43,7 +43,7 @@ class Body(body: ArrayList<String>) : withDimension{
         }
         for(i in this.body) {
             i.draw(graphic.apply(Position(x,y + ypos)))
-            y = stringBounder.calculateDimension(i.getFont(), i.toString()).height
+            y += stringBounder.calculateDimension(i.getFont(), i.toString()).height
         }
     }
 

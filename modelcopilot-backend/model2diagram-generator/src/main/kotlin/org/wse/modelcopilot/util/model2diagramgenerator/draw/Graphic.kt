@@ -13,6 +13,7 @@ import net.sourceforge.plantuml.klimt.drawing.svg.UGraphicSvg
 import net.sourceforge.plantuml.klimt.font.FontConfiguration
 import net.sourceforge.plantuml.klimt.font.UFont
 import net.sourceforge.plantuml.klimt.geom.XCubicCurve2D
+import net.sourceforge.plantuml.klimt.geom.XDimension2D
 import net.sourceforge.plantuml.klimt.shape.*
 import net.sourceforge.plantuml.skin.SkinParam
 import net.sourceforge.plantuml.skin.UmlDiagramType
@@ -78,6 +79,7 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
         option = option.withHoverPathColorRGB(null)
         option = option.withBackcolor(HColors.WHITE)
         option = option.withScale(scaleFactor)
+        option = option.withMinDim(XDimension2D(500.0, 300.0))
         option = option.withColorMapper(fileFormatOption.colorMapper)
         option = option.withLinkTarget(skinParam.svgLinkTarget)
         option = option.withLengthAdjust(skinParam.getlengthAdjust())

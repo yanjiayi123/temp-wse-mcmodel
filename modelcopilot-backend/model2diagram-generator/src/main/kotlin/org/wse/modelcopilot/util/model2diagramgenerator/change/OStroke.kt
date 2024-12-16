@@ -15,6 +15,10 @@ class OStroke(dashVisible : Double, dashSpace : Double, thickness : Double) : Ch
         fun default() : OStroke {
             return OStroke(0.0,0.0,1.0)
         }
+
+        fun defaultDotted() : OStroke {
+            return OStroke(4.0, 3.0, 1.0)
+        }
     }
 
     fun getDashVisible() : Double = dashVisible

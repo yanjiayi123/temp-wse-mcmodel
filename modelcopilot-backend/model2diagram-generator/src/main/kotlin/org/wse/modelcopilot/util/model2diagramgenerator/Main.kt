@@ -10,6 +10,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.enum.ExtremityType
 import org.wse.modelcopilot.util.model2diagramgenerator.enum.FileFormatType
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Point
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.Node
+import org.wse.modelcopilot.util.model2diagramgenerator.notation.PackageNotation
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.defAndUsage.CompartmentLine
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.link.Link
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.*
@@ -28,9 +29,16 @@ class Main {
             val file = File("C:\\Users\\86135\\Desktop\\WSE-ModelCopilot\\modelcopilot-backend\\model2diagram-generator\\src\\main\\kotlin\\org\\wse\\modelcopilot\\util\\model2diagramgenerator\\pic\\test.svg")
             val os: OutputStream = BufferedOutputStream(FileOutputStream(file))
             var graphic = Graphic(FileFormatType.SVG, DiagramType.PART, os)
-            var drawable = buildClassDiagram()
-            graphic.apply(Position(0.0,0.0)).draw(drawable)
-            graphic = graphic.apply(Position(0.0, 40.0))
+            graphic = graphic.apply(Position(2.0,2.0))
+
+            val packageNotation = PackageNotation("package", true, true)
+            packageNotation.setBodyHeight(300.0)
+            packageNotation.setBodyWidth(100.0)
+            packageNotation.draw(graphic.apply(Position(0.0,0.0)))
+
+//            var drawable = buildClassDiagram()
+//            graphic.apply(Position(0.0,0.0)).draw(drawable)
+//            graphic = graphic.apply(Position(0.0, 40.0))
 
             var color = OColor(Color.ORANGE)
             graphic = graphic.apply(color)

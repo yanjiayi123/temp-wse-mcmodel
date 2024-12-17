@@ -1,6 +1,5 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.part
 
-import org.wse.modelcopilot.util.model2diagramgenerator.atom.Line
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Rectangle
 import org.wse.modelcopilot.util.model2diagramgenerator.change.OColor
 import org.wse.modelcopilot.util.model2diagramgenerator.change.OStroke
@@ -8,12 +7,12 @@ import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.font.FontConfiguration
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
-import org.wse.modelcopilot.util.model2diagramgenerator.withDimension
+import org.wse.modelcopilot.util.model2diagramgenerator.WithDimension
 import org.wse.modelcopilot.util.model2diagramgenerator.font.StringBounder
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.defAndUsage.CompartmentLine
 import java.awt.Color
 
-class Ref (name : String,attributes : ArrayList<String>) : withDimension{
+class Ref (name : String,attributes : ArrayList<String>) : WithDimension{
     private val stereo : String
     private val name : String
     private val attributes : ArrayList<String>

@@ -7,9 +7,9 @@ import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.font.StringBounder
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Text
-import org.wse.modelcopilot.util.model2diagramgenerator.withDimension
+import org.wse.modelcopilot.util.model2diagramgenerator.WithDimension
 
-class CompartmentLine(lineLength : Double) : withDimension {
+class CompartmentLine(lineLength : Double) : WithDimension {
     private var line: Line
     private var text : Text? = null
 

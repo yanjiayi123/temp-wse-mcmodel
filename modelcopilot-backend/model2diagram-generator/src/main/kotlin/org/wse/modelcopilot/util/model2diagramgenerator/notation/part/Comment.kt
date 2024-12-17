@@ -1,14 +1,16 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.part
 
+import org.wse.modelcopilot.util.model2diagramgenerator.EntityImage
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Polygon
 import org.wse.modelcopilot.util.model2diagramgenerator.change.OColor
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.font.StringBounder
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
-import org.wse.modelcopilot.util.model2diagramgenerator.withDimension
+import org.wse.modelcopilot.util.model2diagramgenerator.WithDimension
+import org.wse.modelcopilot.util.model2diagramgenerator.enum.ShapeType
 import java.awt.Color
 
-class Comment(name : String,text : ArrayList<String>) : withDimension {
+class Comment(name : String,text : ArrayList<String>) : EntityImage {
     private val stereo : String
     private val name : String
     private val text : ArrayList<String>
@@ -56,5 +58,9 @@ class Comment(name : String,text : ArrayList<String>) : withDimension {
         val width = Math.max(header.calculateDimension(stringBounder).width,body.calculateDimension(stringBounder).width)
         val height = header.calculateDimension(stringBounder).height + body.calculateDimension(stringBounder).height
         return Dimension(width, height)
+    }
+
+    override fun getShapeType(): ShapeType {
+        return ShapeType.RECTANGLE
     }
 }

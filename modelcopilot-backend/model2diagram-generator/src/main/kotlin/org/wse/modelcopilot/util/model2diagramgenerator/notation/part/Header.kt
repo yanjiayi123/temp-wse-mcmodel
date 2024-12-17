@@ -5,9 +5,9 @@ import org.wse.modelcopilot.util.model2diagramgenerator.font.FontConfiguration
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.font.StringBounder
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
-import org.wse.modelcopilot.util.model2diagramgenerator.withDimension
+import org.wse.modelcopilot.util.model2diagramgenerator.WithDimension
 
-class Header(stereo : String, name : String) : withDimension {
+class Header(stereo : String, name : String) : WithDimension {
     var stereo : Text
     var name : Text
 

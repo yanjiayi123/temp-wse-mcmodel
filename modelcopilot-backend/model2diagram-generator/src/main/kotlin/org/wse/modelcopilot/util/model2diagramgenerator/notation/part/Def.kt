@@ -1,6 +1,5 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.part
 
-import org.wse.modelcopilot.util.model2diagramgenerator.atom.Line
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Rectangle
 import org.wse.modelcopilot.util.model2diagramgenerator.change.OColor
 import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
@@ -9,10 +8,11 @@ import org.wse.modelcopilot.util.model2diagramgenerator.font.FontConfiguration
 import org.wse.modelcopilot.util.model2diagramgenerator.font.StringBounder
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.defAndUsage.CompartmentLine
-import org.wse.modelcopilot.util.model2diagramgenerator.withDimension
+import org.wse.modelcopilot.util.model2diagramgenerator.enum.ShapeType
+import org.wse.modelcopilot.util.model2diagramgenerator.EntityImage
 import java.awt.Color
 
-class Def(name : String,attributes : ArrayList<String>) : withDimension {
+class Def(name : String,attributes : ArrayList<String>) : EntityImage {
     private val stereo : String
     private val name : String
     private val attributes : ArrayList<String>
@@ -50,5 +50,9 @@ class Def(name : String,attributes : ArrayList<String>) : withDimension {
         val width = header.calculateDimension(stringBounder).width.coerceAtLeast(body.calculateDimension(stringBounder).width)
         val height = header.calculateDimension(stringBounder).height + body.calculateDimension(stringBounder).height
         return Dimension(width, height)
+    }
+
+    override fun getShapeType(): ShapeType {
+        return ShapeType.RECTANGLE
     }
 }

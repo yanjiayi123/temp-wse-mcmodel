@@ -5,10 +5,10 @@ import org.wse.modelcopilot.util.model2diagramgenerator.font.StringBounder
 import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
-import org.wse.modelcopilot.util.model2diagramgenerator.withDimension
+import org.wse.modelcopilot.util.model2diagramgenerator.WithDimension
 import java.util.ArrayList
 
-class Body(body: ArrayList<String>) : withDimension{
+class Body(body: ArrayList<String>) : WithDimension{
     private var body: ArrayList<Text>
 
     private var width : Double = 0.0

@@ -6,10 +6,10 @@ import org.wse.modelcopilot.util.model2diagramgenerator.font.FontConfiguration
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.font.StringBounder
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
-import org.wse.modelcopilot.util.model2diagramgenerator.withDimension
+import org.wse.modelcopilot.util.model2diagramgenerator.WithDimension
 import java.awt.Font
 
-class Text(text: String, fontConfiguration: FontConfiguration) : withDimension {
+class Text(text: String, fontConfiguration: FontConfiguration) : WithDimension {
     val text : String // 字符串暂时不支持有制表符，这层封装将来可以扩展支持边界留白、支持制表符的绘画
     val fontConfiguration : FontConfiguration
 

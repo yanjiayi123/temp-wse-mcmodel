@@ -27,6 +27,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.enum.FileFormatType
 import org.wse.modelcopilot.util.model2diagramgenerator.font.StringBounder
 import org.wse.modelcopilot.util.model2diagramgenerator.font.SvgStringBounder
 import java.awt.Color
+import java.awt.Font
 import java.io.OutputStream
 
 
@@ -129,7 +130,7 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
             is AtomText -> {
                 newUGraphic?.draw(UText.build(shape.getMyText(),
                     FontConfiguration.create(
-                        UFont.build(shape.fontConfiguration.font.fontName, 0, shape.fontConfiguration.font.size),
+                        UFont.build(shape.fontConfiguration.font.fontName, shape.getMyFont().getStyle(), shape.fontConfiguration.font.size),
                         HColorSimple.create(shape.fontConfiguration.color),
                         HColorSimple.create(Color.BLACK),
                         null,

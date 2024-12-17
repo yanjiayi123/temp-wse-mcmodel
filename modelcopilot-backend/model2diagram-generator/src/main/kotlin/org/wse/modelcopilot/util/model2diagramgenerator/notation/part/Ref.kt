@@ -20,7 +20,7 @@ class Ref (name : String,attributes : ArrayList<String>) : WithDimension{
     private val body : Body
 
     init {
-        this.stereo = "<<ref>>"
+        this.stereo = Char(171) + "ref" + Char(187)
         this.name = name
         this.attributes = attributes
         this.header = Header(this.stereo,this.name)

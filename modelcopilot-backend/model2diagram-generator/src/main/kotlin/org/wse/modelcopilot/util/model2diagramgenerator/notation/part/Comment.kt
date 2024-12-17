@@ -18,7 +18,7 @@ class Comment(name : String,text : ArrayList<String>) : EntityImage {
     private val body : Body
 
     init {
-        this.stereo = "<<comment>>"
+        this.stereo = Char(171) + "comment" + Char(187)
         this.name = name
         this.text = text
         this.header = Header(this.stereo,this.name)

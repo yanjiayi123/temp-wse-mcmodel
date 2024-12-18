@@ -1,11 +1,10 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.link
 
-import net.sourceforge.plantuml.decoration.LinkType
 import net.sourceforge.plantuml.decoration.Rainbow
 import net.sourceforge.plantuml.skin.UmlDiagramType
 import net.sourceforge.plantuml.stereo.Stereotype
 import net.sourceforge.plantuml.style.*
-import org.wse.modelcopilot.util.model2diagramgenerator.Drawable
+import org.wse.modelcopilot.util.model2diagramgenerator.*
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Curve
 import org.wse.modelcopilot.util.model2diagramgenerator.change.BackColor
 import org.wse.modelcopilot.util.model2diagramgenerator.change.OColor
@@ -21,9 +20,8 @@ import java.awt.Color
 import java.lang.Math.PI
 import java.lang.Math.atan2
 
-class Link (node1 : Node, node2 : Node,
-            node1Port : Point, node2Port:Point,
-            ang : Double?, extremityType: ExtremityType): Drawable {
+
+class Link (node1 : Node, node2 : Node, extremityType: ExtremityType): Drawable {
     private var dx : Double
     private var dy : Double
 
@@ -32,12 +30,13 @@ class Link (node1 : Node, node2 : Node,
     private var node1 : Node
     private var node2 : Node
 
-    private var extremity : Extremity
+    private var extremity : Extremity? = null
+    private var extremityType : ExtremityType
 
-    var node1Port : Point
-    var node2Port : Point
+    var node1Port : Point? = null
+    var node2Port : Point? = null
 
-    private val color : Int
+    private val color : Int //todo 表示node和link的编号，不过为啥叫color呢
 
     init {
         this.dx = 0.0
@@ -46,15 +45,33 @@ class Link (node1 : Node, node2 : Node,
         this.node1 = node1
         this.node2 = node2
 
-        this.node1Port = node1Port
-        this.node2Port = node2Port
-
         this.color = ColorCounter.get()
 
-        var angle = ang
-        if(angle == null) {
-            angle = calculateAngleInPi(node1Port.getX(), node1Port.getY(), node2Port.getX(), node2Port.getY())
-        }
+        this.extremityType = extremityType
+    }
+
+    fun setCurve(p0 : Point, p1 : Point, p2 : Point, p3 : Point) {
+        curve = Curve(arrayListOf(CubicCurve(p0,p1,p2,p3)))
+        setPort(p3, p0)
+    }
+
+    fun setPort(p0 : Point, p1 : Point) {
+        var angle = calculateAngleInPi(p0.getX(), p0.getY(), p1.getX(), p1.getY())
+
+        val length = 12.0
+
+        val x = length * Math.cos(angle)
+        val y = length * Math.sin(angle)
+
+        p0.delta(Point(x, y))
+        node1Port = p0
+        node2Port = p1
+
+        setExtremity(angle)
+    }
+
+    fun setExtremity(angle : Double) {
+        var angle = angle
 
         extremity = when(extremityType) {
             ExtremityType.NONCOMPOSITE -> DiamondExtremity(false, Point(0.0, 0.0), angle)
@@ -67,10 +84,6 @@ class Link (node1 : Node, node2 : Node,
             ExtremityType.OWNED -> OwnedExtremity(false, angle)
             else -> DiamondExtremity(true, Point(0.0, 0.0), angle)
         }
-    }
-
-    fun setCurve(p0 : Point, p1 : Point, p2 : Point, p3 : Point) {
-        curve = Curve(arrayListOf(CubicCurve(p0,p1,p2,p3)))
     }
 
     fun calculateAngleInPi(x1: Double, y1: Double, x2: Double, y2: Double): Double {
@@ -112,7 +125,7 @@ class Link (node1 : Node, node2 : Node,
         graphic.apply(Position(x, y))
 
         graphic.draw(todraw!!)
-        extremity.draw(graphic.apply(Position(node1Port.getX(), node1Port.getY())))
+        extremity!!.draw(graphic.apply(Position(node1Port!!.getX(), node1Port!!.getY())))
     }
 
     private fun getDefaultStyleDefinition(stereotype: Stereotype?, diagramType: UmlDiagramType): StyleSignature {

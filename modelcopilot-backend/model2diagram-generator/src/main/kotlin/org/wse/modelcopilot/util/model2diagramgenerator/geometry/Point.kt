@@ -35,4 +35,9 @@ class Point(x : Double, y : Double) {
     fun toPosition() : Position {
         return Position(x,y)
     }
+
+    fun delta(p : Point) {
+        this.x  -= p.x
+        this.y -= p.y
+    }
 }

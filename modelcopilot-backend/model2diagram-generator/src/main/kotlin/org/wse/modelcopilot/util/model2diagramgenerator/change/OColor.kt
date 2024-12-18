@@ -4,6 +4,7 @@ import java.awt.Color
 
 class OColor(color : Color) : Change {
     private var color : Color
+    private val TRANSPARENT = Color.WHITE
 
     init {
         this.color = color
@@ -21,5 +22,9 @@ class OColor(color : Color) : Change {
 
     fun back() : BackColor {
         return BackColor(this)
+    }
+
+    fun none() : OColor {
+        return OColor(TRANSPARENT)
     }
 }

@@ -12,19 +12,17 @@ import org.wse.modelcopilot.util.model2diagramgenerator.font.StringBounder
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.defAndUsage.CompartmentLine
 import java.awt.Color
 
-class Ref (name : String,attributes : ArrayList<String>) : WithDimension{
+class Ref (name : String,bodies : ArrayList<Body>) : WithDimension{
     private val stereo : String
     private val name : String
-    private val attributes : ArrayList<String>
     private val header : Header
-    private val body : Body
+    private val bodies : ArrayList<Body>
 
     init {
         this.stereo = Char(171) + "ref" + Char(187)
         this.name = name
-        this.attributes = attributes
         this.header = Header(this.stereo,this.name)
-        this.body = Body(this.attributes)
+        this.bodies = bodies
     }
 
     override fun draw(graphic: Graphic) {
@@ -38,20 +36,23 @@ class Ref (name : String,attributes : ArrayList<String>) : WithDimension{
 
         header.draw(graphic, dimTotal.width, dimHeader.height)
 
-        val y = stringBounder.calculateDimension(FontConfiguration.default(14).font, "a").height - stringBounder.getDescent(
-            FontConfiguration.default(14).font,"a")
+        var ypos = -stringBounder.calculateDimension(FontConfiguration.default(14).font, "a").height -
+                stringBounder.getDescent(FontConfiguration.default(14).font,"a")
+        ypos /= 2
 
-        val compartmentLine = CompartmentLine(dimTotal.width)
-        compartmentLine.setTitle("attributes")
-        graphic.apply(oColor).apply(Position.y(header.calculateDimension(stringBounder).height - y/2)).draw(compartmentLine)
-
-        body.draw(graphic,dimHeader.width,dimHeader.height + compartmentLine.calculateDimension(stringBounder).height - y/2 - 10)
+        for (body in bodies) {
+            body.draw(graphic, dimTotal.width,dimHeader.height + ypos)
+            ypos += body.calculateDimension(stringBounder).height
+        }
     }
 
     override fun calculateDimension(stringBounder: StringBounder): Dimension {
-        val width =
-            header.calculateDimension(stringBounder).width.coerceAtLeast(body.calculateDimension(stringBounder).width)
-        val height = header.calculateDimension(stringBounder).height + body.calculateDimension(stringBounder).height
+        var width = header.calculateDimension(stringBounder).width
+        var height = header.calculateDimension(stringBounder).height
+        for(body in bodies){
+            width = width.coerceAtLeast(body.calculateDimension(stringBounder).width)
+            height += body.calculateDimension(stringBounder).height
+        }
         return Dimension(width, height)
     }
 }

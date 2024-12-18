@@ -27,6 +27,12 @@ class FontConfiguration(font: Font, color: Color) {
         fun default(fontSize : Int) : FontConfiguration {
             return FontConfiguration(Font("SansSerif", Font.PLAIN, fontSize), Color.BLACK)
         }
+
+        fun bold(fontSize : Int) : FontConfiguration {
+            val config = FontConfiguration(Font("SansSerif", Font.BOLD, fontSize), Color.BLACK)
+            config.setStyle(Font.BOLD)
+            return config
+        }
     }
 
     fun setStyle(style: Int) {

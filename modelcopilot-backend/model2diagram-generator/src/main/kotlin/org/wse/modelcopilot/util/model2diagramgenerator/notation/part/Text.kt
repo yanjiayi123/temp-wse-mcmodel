@@ -10,7 +10,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.WithDimension
 import java.awt.Font
 
 class Text(text: String, fontConfiguration: FontConfiguration) : WithDimension {
-    val text : String // 字符串暂时不支持有制表符，这层封装将来可以扩展支持边界留白、支持制表符的绘画
+    private val text : String // 字符串暂时不支持有制表符，这层封装将来可以扩展支持边界留白、支持制表符的绘画
     val fontConfiguration : FontConfiguration
 
     init {
@@ -35,6 +35,10 @@ class Text(text: String, fontConfiguration: FontConfiguration) : WithDimension {
 
     fun getFont() : Font {
         return fontConfiguration.font
+    }
+
+    fun getText() : String {
+        return text
     }
 
 }

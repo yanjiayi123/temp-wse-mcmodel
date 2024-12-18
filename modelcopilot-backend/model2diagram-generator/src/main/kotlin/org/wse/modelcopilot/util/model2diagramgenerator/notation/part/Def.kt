@@ -1,5 +1,7 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.notation.part
 
+import org.wse.modelcopilot.util.model2diagramgenerator.EntityImage
+import org.wse.modelcopilot.util.model2diagramgenerator.atom.Line
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Rectangle
 import org.wse.modelcopilot.util.model2diagramgenerator.change.OColor
 import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
@@ -8,23 +10,21 @@ import org.wse.modelcopilot.util.model2diagramgenerator.font.FontConfiguration
 import org.wse.modelcopilot.util.model2diagramgenerator.font.StringBounder
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.defAndUsage.CompartmentLine
+import org.wse.modelcopilot.util.model2diagramgenerator.WithDimension
 import org.wse.modelcopilot.util.model2diagramgenerator.enum.ShapeType
-import org.wse.modelcopilot.util.model2diagramgenerator.EntityImage
 import java.awt.Color
 
-class Def(name : String,attributes : ArrayList<String>) : EntityImage {
+class Def(name : String,bodies : ArrayList<Body>) : EntityImage {
     private val stereo : String
     private val name : String
-    private val attributes : ArrayList<String>
     private val header : Header
-    private val body : Body
+    private val bodies : ArrayList<Body>
 
     init {
         this.stereo = Char(171) + "part def" + Char(187)
         this.name = name
-        this.attributes = attributes
         this.header = Header(this.stereo,this.name)
-        this.body = Body(this.attributes)
+        this.bodies = bodies
     }
 
     override fun draw(graphic: Graphic) {
@@ -37,21 +37,25 @@ class Def(name : String,attributes : ArrayList<String>) : EntityImage {
 
         header.draw(graphic, dimTotal.width, dimHeader.height)
 
-        val y = stringBounder.calculateDimension(FontConfiguration.default(14).font, "a").height -
+        var ypos = -stringBounder.calculateDimension(FontConfiguration.default(14).font, "a").height -
                 stringBounder.getDescent(FontConfiguration.default(14).font,"a")
-        val compartmentLine = CompartmentLine(dimTotal.width)
-        compartmentLine.setTitle("attributes")
-        graphic.apply(oColor).apply(Position.y(header.calculateDimension(stringBounder).height - y/2)).draw(compartmentLine)
+        ypos /= 2
 
-        body.draw(graphic, dimHeader.width,dimHeader.height + compartmentLine.calculateDimension(stringBounder).height - y/2 - 10)
+        for (body in bodies) {
+            body.draw(graphic, dimTotal.width,dimHeader.height + ypos)
+            ypos += body.calculateDimension(stringBounder).height
+        }
     }
 
     override fun calculateDimension(stringBounder: StringBounder): Dimension {
-        val width = header.calculateDimension(stringBounder).width.coerceAtLeast(body.calculateDimension(stringBounder).width)
-        val height = header.calculateDimension(stringBounder).height + body.calculateDimension(stringBounder).height
+        var width = header.calculateDimension(stringBounder).width
+        var height = header.calculateDimension(stringBounder).height
+        for(body in bodies){
+            width = width.coerceAtLeast(body.calculateDimension(stringBounder).width)
+            height += body.calculateDimension(stringBounder).height
+        }
         return Dimension(width, height)
     }
-
     override fun getShapeType(): ShapeType {
         return ShapeType.RECTANGLE
     }

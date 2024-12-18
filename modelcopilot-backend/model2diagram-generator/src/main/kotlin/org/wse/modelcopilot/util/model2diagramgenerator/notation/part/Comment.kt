@@ -22,7 +22,7 @@ class Comment(name : String,text : ArrayList<String>) : EntityImage {
         this.name = name
         this.text = text
         this.header = Header(this.stereo,this.name)
-        this.body = Body(this.text)
+        this.body = Body("",this.text)
     }
 
 
@@ -51,11 +51,12 @@ class Comment(name : String,text : ArrayList<String>) : EntityImage {
 
         header.draw(graphic, dimTotal.width, dimHeader.height)
 
-        body.draw(graphic, dimHeader.width, dimHeader.height - 10)
+        body.draw(graphic, dimTotal.width, dimHeader.height - 10)
     }
 
     override fun calculateDimension(stringBounder: StringBounder): Dimension {
-        val width = Math.max(header.calculateDimension(stringBounder).width,body.calculateDimension(stringBounder).width)
+        val width =
+            header.calculateDimension(stringBounder).width.coerceAtLeast(body.calculateDimension(stringBounder).width)
         val height = header.calculateDimension(stringBounder).height + body.calculateDimension(stringBounder).height
         return Dimension(width, height)
     }

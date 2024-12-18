@@ -19,7 +19,7 @@ class CompartmentLine(lineLength : Double) : WithDimension {
     }
 
     fun setTitle(title : String) : CompartmentLine {
-        text = Text(title, FontConfiguration.stereo(14))
+        text = Text(title, FontConfiguration.stereo(12))
         return this
     }
 
@@ -37,7 +37,6 @@ class CompartmentLine(lineLength : Double) : WithDimension {
         graphic.draw(line)
         val dimension = calculateDimension(graphic.getStringBounder())
 
-        // todo 斜体
         if(text != null) {
             val x = (dimension.width - text!!.calculateDimension(graphic.getStringBounder()).width) / 2
             val y = 3.0

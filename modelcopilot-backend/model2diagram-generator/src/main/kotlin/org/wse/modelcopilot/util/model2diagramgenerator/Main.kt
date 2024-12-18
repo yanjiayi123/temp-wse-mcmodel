@@ -24,8 +24,8 @@ class Main {
 
         @JvmStatic
         fun main(args: Array<String>) {
-//            val file = File("/Users/qingchen/WSE-ModelCopilot/modelcopilot-backend/model2diagram-generator/src/main/kotlin/org/wse/modelcopilot/util/model2diagramgenerator/pic/testForPartComment.svg")
-            val file = File("C:\\Users\\86135\\Desktop\\WSE-ModelCopilot\\modelcopilot-backend\\model2diagram-generator\\src\\main\\kotlin\\org\\wse\\modelcopilot\\util\\model2diagramgenerator\\pic\\test.svg")
+            val file = File("/Users/qingchen/WSE-ModelCopilot/modelcopilot-backend/model2diagram-generator/src/main/kotlin/org/wse/modelcopilot/util/model2diagramgenerator/pic/testForPart.svg")
+//            val file = File("C:\\Users\\86135\\Desktop\\WSE-ModelCopilot\\modelcopilot-backend\\model2diagram-generator\\src\\main\\kotlin\\org\\wse\\modelcopilot\\util\\model2diagramgenerator\\pic\\test.svg")
             val os: OutputStream = BufferedOutputStream(FileOutputStream(file))
             //
             var graphic = Graphic(FileFormatType.SVG, DiagramType.PART, os)
@@ -74,8 +74,8 @@ class Main {
 //            graphic.apply(Position(5.0, 200.0)).draw(link)
 
             graphic = graphic.apply(Position(50.0,50.0))
-            var partDet = Def("ccc", arrayListOf("attributes: B"))
-            var part = Use("bbb", arrayListOf("attributes: A"))
+            var partDet = Def("ccc", arrayListOf(Body("attributes", arrayListOf("attribute:A"))))
+            var part = Use("bbb", arrayListOf(Body("attributes", arrayListOf("attribute:B"))))
             var n2 = Node(partDet, graphic.getStringBounder())
             var n1 = Node(part, graphic.getStringBounder())
 

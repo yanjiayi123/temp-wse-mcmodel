@@ -100,8 +100,8 @@ class Graphic(fileFormatType: FileFormatType, diagramType: DiagramType, os: Outp
         var newUGraphic = uGraphic
             .apply(UTranslate(position.x, position.y))
             .apply(UStroke(stroke.getDashVisible(),stroke.getDashSpace(),stroke.getThickness()))
-            .apply(HColorSimple.create(color.getColor()))
             .apply(HColorSimple.create(backColor.getColor()).bg())
+            .apply(HColorSimple.create(color.getColor()))
         when (shape) {
             is Ellipse -> {
                 if(shape.fill) newUGraphic = newUGraphic.apply(HColorSimple.create(color.getColor()).bg())

@@ -1,0 +1,2044 @@
+package org.wse.modelcopilot.util.text2modelparser.sysmlv2
+
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Element
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
+import org.wse.modelcopilot.text2modelparser.SysmlParserBaseVisitor
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser
+
+class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
+    override fun visitRoot(ctx: SysmlParserParser.RootContext?): Element? {
+        return super.visitRoot(ctx)
+    }
+
+    override fun visitRootNamespace(ctx: SysmlParserParser.RootNamespaceContext?): Element? {
+        if (ctx == null) return null
+
+        val namespace: Namespace = NamespaceImpl()
+        ctx.packageBodyElement().forEach { packageBodyElementContext ->
+            namespace.ownedRelationship.add(visitPackageBodyElement(packageBodyElementContext) as Relationship)
+        }
+        return namespace
+    }
+
+    override fun visitMemberPrefix(ctx: SysmlParserParser.MemberPrefixContext?): Element? {
+        return super.visitMemberPrefix(ctx)
+    }
+
+    override fun visitVisibilityIndicator(ctx: SysmlParserParser.VisibilityIndicatorContext?): Element? {
+        return super.visitVisibilityIndicator(ctx)
+    }
+
+    override fun visitIdentification(ctx: SysmlParserParser.IdentificationContext?): Element? {
+        return super.visitIdentification(ctx)
+    }
+
+    override fun visitName(ctx: SysmlParserParser.NameContext?): Element? {
+        return super.visitName(ctx)
+    }
+
+    override fun visitRelationshipBody(ctx: SysmlParserParser.RelationshipBodyContext?): Element? {
+        return super.visitRelationshipBody(ctx)
+    }
+
+    override fun visitQualifiedName(ctx: SysmlParserParser.QualifiedNameContext?): Element? {
+        return super.visitQualifiedName(ctx)
+    }
+
+    override fun visitQualification(ctx: SysmlParserParser.QualificationContext?): Element? {
+        return super.visitQualification(ctx)
+    }
+
+    override fun visitDependency(ctx: SysmlParserParser.DependencyContext?): Element? {
+        return super.visitDependency(ctx)
+    }
+
+    override fun visitDependencyDeclaration(ctx: SysmlParserParser.DependencyDeclarationContext?): Element? {
+        return super.visitDependencyDeclaration(ctx)
+    }
+
+    override fun visitAnnotation(ctx: SysmlParserParser.AnnotationContext?): Element? {
+        return super.visitAnnotation(ctx)
+    }
+
+    override fun visitOwnedAnnotation(ctx: SysmlParserParser.OwnedAnnotationContext?): Element? {
+        return super.visitOwnedAnnotation(ctx)
+    }
+
+    override fun visitAnnotatingMember(ctx: SysmlParserParser.AnnotatingMemberContext?): Element? {
+        return super.visitAnnotatingMember(ctx)
+    }
+
+    override fun visitAnnotatingElement(ctx: SysmlParserParser.AnnotatingElementContext?): Element? {
+        return super.visitAnnotatingElement(ctx)
+    }
+
+    override fun visitComment(ctx: SysmlParserParser.CommentContext?): Element? {
+        return super.visitComment(ctx)
+    }
+
+    override fun visitDocumentation(ctx: SysmlParserParser.DocumentationContext?): Element? {
+        return super.visitDocumentation(ctx)
+    }
+
+    override fun visitTextualRepresentation(ctx: SysmlParserParser.TextualRepresentationContext?): Element? {
+        return super.visitTextualRepresentation(ctx)
+    }
+
+    override fun visitMetadataKeyword(ctx: SysmlParserParser.MetadataKeywordContext?): Element? {
+        return super.visitMetadataKeyword(ctx)
+    }
+
+    override fun visitMetadataDefKeyword(ctx: SysmlParserParser.MetadataDefKeywordContext?): Element? {
+        return super.visitMetadataDefKeyword(ctx)
+    }
+
+    override fun visitMetadataUsageKeyword(ctx: SysmlParserParser.MetadataUsageKeywordContext?): Element? {
+        return super.visitMetadataUsageKeyword(ctx)
+    }
+
+    override fun visitMetadataDefinition(ctx: SysmlParserParser.MetadataDefinitionContext?): Element? {
+        return super.visitMetadataDefinition(ctx)
+    }
+
+    override fun visitMetadataTyping(ctx: SysmlParserParser.MetadataTypingContext?): Element? {
+        return super.visitMetadataTyping(ctx)
+    }
+
+    override fun visitMetadataUsage(ctx: SysmlParserParser.MetadataUsageContext?): Element? {
+        return super.visitMetadataUsage(ctx)
+    }
+
+    override fun visitMetadataUsageDeclaration(ctx: SysmlParserParser.MetadataUsageDeclarationContext?): Element? {
+        return super.visitMetadataUsageDeclaration(ctx)
+    }
+
+    override fun visitMetadataBody(ctx: SysmlParserParser.MetadataBodyContext?): Element? {
+        return super.visitMetadataBody(ctx)
+    }
+
+    override fun visitMetadataBodyUsage(ctx: SysmlParserParser.MetadataBodyUsageContext?): Element? {
+        return super.visitMetadataBodyUsage(ctx)
+    }
+
+    override fun visitMetadataBodyUsageMember(ctx: SysmlParserParser.MetadataBodyUsageMemberContext?): Element? {
+        return super.visitMetadataBodyUsageMember(ctx)
+    }
+
+    override fun visitPrefixMetadataMember(ctx: SysmlParserParser.PrefixMetadataMemberContext?): Element? {
+        return super.visitPrefixMetadataMember(ctx)
+    }
+
+    override fun visitPrefixMetadataUsage(ctx: SysmlParserParser.PrefixMetadataUsageContext?): Element? {
+        return super.visitPrefixMetadataUsage(ctx)
+    }
+
+    override fun visitPrefixMetadataAnnotation(ctx: SysmlParserParser.PrefixMetadataAnnotationContext?): Element? {
+        return super.visitPrefixMetadataAnnotation(ctx)
+    }
+
+    override fun visitPackage(ctx: SysmlParserParser.PackageContext?): Element? {
+        return super.visitPackage(ctx)
+    }
+
+    override fun visitLibraryPackage(ctx: SysmlParserParser.LibraryPackageContext?): Element? {
+        return super.visitLibraryPackage(ctx)
+    }
+
+    override fun visitPackageDeclaration(ctx: SysmlParserParser.PackageDeclarationContext?): Element? {
+        return super.visitPackageDeclaration(ctx)
+    }
+
+    override fun visitPackageBody(ctx: SysmlParserParser.PackageBodyContext?): Element? {
+        return super.visitPackageBody(ctx)
+    }
+
+    override fun visitPackageBodyElement(ctx: SysmlParserParser.PackageBodyElementContext?): Element? {
+        if (ctx == null) return null
+
+        return when {
+            ctx.packageMember() != null -> visitPackageMember(ctx.packageMember())
+            ctx.elementFilterMember() != null -> visitElementFilterMember(ctx.elementFilterMember())
+            ctx.aliasMember() != null -> visitAliasMember(ctx.aliasMember())
+            ctx.importRule() != null -> visitImportRule(ctx.importRule())
+            else -> throw IllegalArgumentException()//TODO 自定义异常
+        }
+    }
+
+    override fun visitPackageMember(ctx: SysmlParserParser.PackageMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val owningMembership = OwningMembershipImpl(
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedMemberElement = ElementImpl()
+        )
+        //TODO MemberPrefix处理
+        visitDefinitionElement(ctx.definitionElement())?.let { owningMembership.relatedElement.add(it) }
+        visitUsageElement(ctx.usageElement())?.let { owningMembership.relatedElement.add(it) }
+
+        return owningMembership
+    }
+
+    override fun visitElementFilterMember(ctx: SysmlParserParser.ElementFilterMemberContext?): Element? {
+        return super.visitElementFilterMember(ctx)
+    }
+
+    override fun visitAliasMember(ctx: SysmlParserParser.AliasMemberContext?): Element? {
+        return super.visitAliasMember(ctx)
+    }
+
+    override fun visitImportPrefix(ctx: SysmlParserParser.ImportPrefixContext?): Element? {
+        return super.visitImportPrefix(ctx)
+    }
+
+    override fun visitImportRule(ctx: SysmlParserParser.ImportRuleContext?): Element? {
+        return super.visitImportRule(ctx)
+    }
+
+    override fun visitMembershipImport(ctx: SysmlParserParser.MembershipImportContext?): Element? {
+        return super.visitMembershipImport(ctx)
+    }
+
+    override fun visitImportedMembership(ctx: SysmlParserParser.ImportedMembershipContext?): Element? {
+        return super.visitImportedMembership(ctx)
+    }
+
+    override fun visitNamespaceImport(ctx: SysmlParserParser.NamespaceImportContext?): Element? {
+        return super.visitNamespaceImport(ctx)
+    }
+
+    override fun visitImportedNamespace(ctx: SysmlParserParser.ImportedNamespaceContext?): Element? {
+        return super.visitImportedNamespace(ctx)
+    }
+
+    override fun visitFilterPackage(ctx: SysmlParserParser.FilterPackageContext?): Element? {
+        return super.visitFilterPackage(ctx)
+    }
+
+    override fun visitFilterPackageImport(ctx: SysmlParserParser.FilterPackageImportContext?): Element? {
+        return super.visitFilterPackageImport(ctx)
+    }
+
+    override fun visitFilterPackageMembershipImport(ctx: SysmlParserParser.FilterPackageMembershipImportContext?): Element? {
+        return super.visitFilterPackageMembershipImport(ctx)
+    }
+
+    override fun visitFilterPackageNamespaceImport(ctx: SysmlParserParser.FilterPackageNamespaceImportContext?): Element? {
+        return super.visitFilterPackageNamespaceImport(ctx)
+    }
+
+    override fun visitFilterPackageMember(ctx: SysmlParserParser.FilterPackageMemberContext?): Element? {
+        return super.visitFilterPackageMember(ctx)
+    }
+
+    override fun visitDefinitionElement(ctx: SysmlParserParser.DefinitionElementContext?): Element? {
+        if (ctx == null) return null
+        return ElementImpl()//TODO
+    }
+
+    override fun visitUsageElement(ctx: SysmlParserParser.UsageElementContext?): Element? {
+        if (ctx == null) return null
+        return UsageImpl()//TODO
+    }
+
+    override fun visitSubclassificationPart(ctx: SysmlParserParser.SubclassificationPartContext?): Element? {
+        return super.visitSubclassificationPart(ctx)
+    }
+
+    override fun visitSpecializesKeyword(ctx: SysmlParserParser.SpecializesKeywordContext?): Element? {
+        return super.visitSpecializesKeyword(ctx)
+    }
+
+    override fun visitOwnedSubclassification(ctx: SysmlParserParser.OwnedSubclassificationContext?): Element? {
+        return super.visitOwnedSubclassification(ctx)
+    }
+
+    override fun visitFeatureDeclaration(ctx: SysmlParserParser.FeatureDeclarationContext?): Element? {
+        return super.visitFeatureDeclaration(ctx)
+    }
+
+    override fun visitFeatureSpecializationPart(ctx: SysmlParserParser.FeatureSpecializationPartContext?): Element? {
+        return super.visitFeatureSpecializationPart(ctx)
+    }
+
+    override fun visitMultiplicityPart(ctx: SysmlParserParser.MultiplicityPartContext?): Element? {
+        return super.visitMultiplicityPart(ctx)
+    }
+
+    override fun visitFeatureSpecialization(ctx: SysmlParserParser.FeatureSpecializationContext?): Element? {
+        return super.visitFeatureSpecialization(ctx)
+    }
+
+    override fun visitTypings(ctx: SysmlParserParser.TypingsContext?): Element? {
+        return super.visitTypings(ctx)
+    }
+
+    override fun visitTypedBy(ctx: SysmlParserParser.TypedByContext?): Element? {
+        return super.visitTypedBy(ctx)
+    }
+
+    override fun visitDefinedByKeyword(ctx: SysmlParserParser.DefinedByKeywordContext?): Element? {
+        return super.visitDefinedByKeyword(ctx)
+    }
+
+    override fun visitSubsettings(ctx: SysmlParserParser.SubsettingsContext?): Element? {
+        return super.visitSubsettings(ctx)
+    }
+
+    override fun visitSubsets(ctx: SysmlParserParser.SubsetsContext?): Element? {
+        return super.visitSubsets(ctx)
+    }
+
+    override fun visitSubsetsKeyword(ctx: SysmlParserParser.SubsetsKeywordContext?): Element? {
+        return super.visitSubsetsKeyword(ctx)
+    }
+
+    override fun visitReferences(ctx: SysmlParserParser.ReferencesContext?): Element? {
+        return super.visitReferences(ctx)
+    }
+
+    override fun visitReferencesKeyword(ctx: SysmlParserParser.ReferencesKeywordContext?): Element? {
+        return super.visitReferencesKeyword(ctx)
+    }
+
+    override fun visitRedefinitions(ctx: SysmlParserParser.RedefinitionsContext?): Element? {
+        return super.visitRedefinitions(ctx)
+    }
+
+    override fun visitRedefines(ctx: SysmlParserParser.RedefinesContext?): Element? {
+        return super.visitRedefines(ctx)
+    }
+
+    override fun visitRedefinesKeyword(ctx: SysmlParserParser.RedefinesKeywordContext?): Element? {
+        return super.visitRedefinesKeyword(ctx)
+    }
+
+    override fun visitFeatureTyping(ctx: SysmlParserParser.FeatureTypingContext?): Element? {
+        return super.visitFeatureTyping(ctx)
+    }
+
+    override fun visitOwnedSubsetting(ctx: SysmlParserParser.OwnedSubsettingContext?): Element? {
+        return super.visitOwnedSubsetting(ctx)
+    }
+
+    override fun visitOwnedReferenceSubsetting(ctx: SysmlParserParser.OwnedReferenceSubsettingContext?): Element? {
+        return super.visitOwnedReferenceSubsetting(ctx)
+    }
+
+    override fun visitOwnedRedefinition(ctx: SysmlParserParser.OwnedRedefinitionContext?): Element? {
+        return super.visitOwnedRedefinition(ctx)
+    }
+
+    override fun visitOwnedMultiplicity(ctx: SysmlParserParser.OwnedMultiplicityContext?): Element? {
+        return super.visitOwnedMultiplicity(ctx)
+    }
+
+    override fun visitMultiplicityRange(ctx: SysmlParserParser.MultiplicityRangeContext?): Element? {
+        return super.visitMultiplicityRange(ctx)
+    }
+
+    override fun visitMultiplicityExpressionMember(ctx: SysmlParserParser.MultiplicityExpressionMemberContext?): Element? {
+        return super.visitMultiplicityExpressionMember(ctx)
+    }
+
+    override fun visitBasicDefinitionPrefix(ctx: SysmlParserParser.BasicDefinitionPrefixContext?): Element? {
+        return super.visitBasicDefinitionPrefix(ctx)
+    }
+
+    override fun visitDefinitionExtensionKeyword(ctx: SysmlParserParser.DefinitionExtensionKeywordContext?): Element? {
+        return super.visitDefinitionExtensionKeyword(ctx)
+    }
+
+    override fun visitDefinitionPrefix(ctx: SysmlParserParser.DefinitionPrefixContext?): Element? {
+        return super.visitDefinitionPrefix(ctx)
+    }
+
+    override fun visitDefinition(ctx: SysmlParserParser.DefinitionContext?): Element? {
+        return super.visitDefinition(ctx)
+    }
+
+    override fun visitDefinitionDeclaration(ctx: SysmlParserParser.DefinitionDeclarationContext?): Element? {
+        return super.visitDefinitionDeclaration(ctx)
+    }
+
+    override fun visitDefinitionBody(ctx: SysmlParserParser.DefinitionBodyContext?): Element? {
+        return super.visitDefinitionBody(ctx)
+    }
+
+    override fun visitDefinitionBodyItem(ctx: SysmlParserParser.DefinitionBodyItemContext?): Element? {
+        return super.visitDefinitionBodyItem(ctx)
+    }
+
+    override fun visitDefinitionMember(ctx: SysmlParserParser.DefinitionMemberContext?): Element? {
+        return super.visitDefinitionMember(ctx)
+    }
+
+    override fun visitVariantUsageMember(ctx: SysmlParserParser.VariantUsageMemberContext?): Element? {
+        return super.visitVariantUsageMember(ctx)
+    }
+
+    override fun visitNonOccurrenceUsageMember(ctx: SysmlParserParser.NonOccurrenceUsageMemberContext?): Element? {
+        return super.visitNonOccurrenceUsageMember(ctx)
+    }
+
+    override fun visitOccurrenceUsageMember(ctx: SysmlParserParser.OccurrenceUsageMemberContext?): Element? {
+        return super.visitOccurrenceUsageMember(ctx)
+    }
+
+    override fun visitStructureUsageMember(ctx: SysmlParserParser.StructureUsageMemberContext?): Element? {
+        return super.visitStructureUsageMember(ctx)
+    }
+
+    override fun visitBehaviorUsageMember(ctx: SysmlParserParser.BehaviorUsageMemberContext?): Element? {
+        return super.visitBehaviorUsageMember(ctx)
+    }
+
+    override fun visitFeatureDirection(ctx: SysmlParserParser.FeatureDirectionContext?): Element? {
+        return super.visitFeatureDirection(ctx)
+    }
+
+    override fun visitRefPrefix(ctx: SysmlParserParser.RefPrefixContext?): Element? {
+        return super.visitRefPrefix(ctx)
+    }
+
+    override fun visitBasicUsagePrefix(ctx: SysmlParserParser.BasicUsagePrefixContext?): Element? {
+        return super.visitBasicUsagePrefix(ctx)
+    }
+
+    override fun visitUsageExtensionKeyword(ctx: SysmlParserParser.UsageExtensionKeywordContext?): Element? {
+        return super.visitUsageExtensionKeyword(ctx)
+    }
+
+    override fun visitUsagePrefix(ctx: SysmlParserParser.UsagePrefixContext?): Element? {
+        return super.visitUsagePrefix(ctx)
+    }
+
+    override fun visitUsage(ctx: SysmlParserParser.UsageContext?): Element? {
+        return super.visitUsage(ctx)
+    }
+
+    override fun visitUsageDeclaration(ctx: SysmlParserParser.UsageDeclarationContext?): Element? {
+        return super.visitUsageDeclaration(ctx)
+    }
+
+    override fun visitUsageCompletion(ctx: SysmlParserParser.UsageCompletionContext?): Element? {
+        return super.visitUsageCompletion(ctx)
+    }
+
+    override fun visitUsageBody(ctx: SysmlParserParser.UsageBodyContext?): Element? {
+        return super.visitUsageBody(ctx)
+    }
+
+    override fun visitValuePart(ctx: SysmlParserParser.ValuePartContext?): Element? {
+        return super.visitValuePart(ctx)
+    }
+
+    override fun visitFeatureValue(ctx: SysmlParserParser.FeatureValueContext?): Element? {
+        return super.visitFeatureValue(ctx)
+    }
+
+    override fun visitReferenceKeyword(ctx: SysmlParserParser.ReferenceKeywordContext?): Element? {
+        return super.visitReferenceKeyword(ctx)
+    }
+
+    override fun visitReferenceUsageKeyword(ctx: SysmlParserParser.ReferenceUsageKeywordContext?): Element? {
+        return super.visitReferenceUsageKeyword(ctx)
+    }
+
+    override fun visitDefaultReferenceUsage(ctx: SysmlParserParser.DefaultReferenceUsageContext?): Element? {
+        return super.visitDefaultReferenceUsage(ctx)
+    }
+
+    override fun visitReferenceUsage(ctx: SysmlParserParser.ReferenceUsageContext?): Element? {
+        return super.visitReferenceUsage(ctx)
+    }
+
+    override fun visitVariantReference(ctx: SysmlParserParser.VariantReferenceContext?): Element? {
+        return super.visitVariantReference(ctx)
+    }
+
+    override fun visitNonOccurrenceUsageElement(ctx: SysmlParserParser.NonOccurrenceUsageElementContext?): Element? {
+        return super.visitNonOccurrenceUsageElement(ctx)
+    }
+
+    override fun visitOccurrenceUsageElement(ctx: SysmlParserParser.OccurrenceUsageElementContext?): Element? {
+        return super.visitOccurrenceUsageElement(ctx)
+    }
+
+    override fun visitStructureUsageElement(ctx: SysmlParserParser.StructureUsageElementContext?): Element? {
+        return super.visitStructureUsageElement(ctx)
+    }
+
+    override fun visitBehaviorUsageElement(ctx: SysmlParserParser.BehaviorUsageElementContext?): Element? {
+        return super.visitBehaviorUsageElement(ctx)
+    }
+
+    override fun visitVariantUsageElement(ctx: SysmlParserParser.VariantUsageElementContext?): Element? {
+        return super.visitVariantUsageElement(ctx)
+    }
+
+    override fun visitExtendedDefinition(ctx: SysmlParserParser.ExtendedDefinitionContext?): Element? {
+        return super.visitExtendedDefinition(ctx)
+    }
+
+    override fun visitExtendedUsage(ctx: SysmlParserParser.ExtendedUsageContext?): Element? {
+        return super.visitExtendedUsage(ctx)
+    }
+
+    override fun visitAttributeKeyword(ctx: SysmlParserParser.AttributeKeywordContext?): Element? {
+        return super.visitAttributeKeyword(ctx)
+    }
+
+    override fun visitAttributeDefKeyword(ctx: SysmlParserParser.AttributeDefKeywordContext?): Element? {
+        return super.visitAttributeDefKeyword(ctx)
+    }
+
+    override fun visitAttributeUsageKeyword(ctx: SysmlParserParser.AttributeUsageKeywordContext?): Element? {
+        return super.visitAttributeUsageKeyword(ctx)
+    }
+
+    override fun visitAttributeDefinition(ctx: SysmlParserParser.AttributeDefinitionContext?): Element? {
+        return super.visitAttributeDefinition(ctx)
+    }
+
+    override fun visitAttributeUsage(ctx: SysmlParserParser.AttributeUsageContext?): Element? {
+        return super.visitAttributeUsage(ctx)
+    }
+
+    override fun visitEnumerationDefKeyword(ctx: SysmlParserParser.EnumerationDefKeywordContext?): Element? {
+        return super.visitEnumerationDefKeyword(ctx)
+    }
+
+    override fun visitEnumerationUsageKeyword(ctx: SysmlParserParser.EnumerationUsageKeywordContext?): Element? {
+        return super.visitEnumerationUsageKeyword(ctx)
+    }
+
+    override fun visitEnumerationDefinition(ctx: SysmlParserParser.EnumerationDefinitionContext?): Element? {
+        return super.visitEnumerationDefinition(ctx)
+    }
+
+    override fun visitEnumerationBody(ctx: SysmlParserParser.EnumerationBodyContext?): Element? {
+        return super.visitEnumerationBody(ctx)
+    }
+
+    override fun visitEnumerationUsageMember(ctx: SysmlParserParser.EnumerationUsageMemberContext?): Element? {
+        return super.visitEnumerationUsageMember(ctx)
+    }
+
+    override fun visitEnumeratedValue(ctx: SysmlParserParser.EnumeratedValueContext?): Element? {
+        return super.visitEnumeratedValue(ctx)
+    }
+
+    override fun visitEnumerationUsage(ctx: SysmlParserParser.EnumerationUsageContext?): Element? {
+        return super.visitEnumerationUsage(ctx)
+    }
+
+    override fun visitOccurrenceKeyword(ctx: SysmlParserParser.OccurrenceKeywordContext?): Element? {
+        return super.visitOccurrenceKeyword(ctx)
+    }
+
+    override fun visitOccurrenceDefKeyword(ctx: SysmlParserParser.OccurrenceDefKeywordContext?): Element? {
+        return super.visitOccurrenceDefKeyword(ctx)
+    }
+
+    override fun visitOccurrenceDefinitionPrefix(ctx: SysmlParserParser.OccurrenceDefinitionPrefixContext?): Element? {
+        return super.visitOccurrenceDefinitionPrefix(ctx)
+    }
+
+    override fun visitOccurrenceDefinition(ctx: SysmlParserParser.OccurrenceDefinitionContext?): Element? {
+        return super.visitOccurrenceDefinition(ctx)
+    }
+
+    override fun visitIndividualDefinition(ctx: SysmlParserParser.IndividualDefinitionContext?): Element? {
+        return super.visitIndividualDefinition(ctx)
+    }
+
+    override fun visitLifeClassMembership(ctx: SysmlParserParser.LifeClassMembershipContext?): Element? {
+        return super.visitLifeClassMembership(ctx)
+    }
+
+    override fun visitLifeClass(ctx: SysmlParserParser.LifeClassContext?): Element? {
+        return super.visitLifeClass(ctx)
+    }
+
+    override fun visitOccurrenceUsageKeyword(ctx: SysmlParserParser.OccurrenceUsageKeywordContext?): Element? {
+        return super.visitOccurrenceUsageKeyword(ctx)
+    }
+
+    override fun visitOccurrenceUsagePrefix(ctx: SysmlParserParser.OccurrenceUsagePrefixContext?): Element? {
+        return super.visitOccurrenceUsagePrefix(ctx)
+    }
+
+    override fun visitOccurrenceUsage(ctx: SysmlParserParser.OccurrenceUsageContext?): Element? {
+        return super.visitOccurrenceUsage(ctx)
+    }
+
+    override fun visitIndividualUsage(ctx: SysmlParserParser.IndividualUsageContext?): Element? {
+        return super.visitIndividualUsage(ctx)
+    }
+
+    override fun visitPortionUsage(ctx: SysmlParserParser.PortionUsageContext?): Element? {
+        return super.visitPortionUsage(ctx)
+    }
+
+    override fun visitPortionKind(ctx: SysmlParserParser.PortionKindContext?): Element? {
+        return super.visitPortionKind(ctx)
+    }
+
+    override fun visitEventOccurrenceUsage(ctx: SysmlParserParser.EventOccurrenceUsageContext?): Element? {
+        return super.visitEventOccurrenceUsage(ctx)
+    }
+
+    override fun visitEmptySuccessionMember(ctx: SysmlParserParser.EmptySuccessionMemberContext?): Element? {
+        return super.visitEmptySuccessionMember(ctx)
+    }
+
+    override fun visitEmptySuccession(ctx: SysmlParserParser.EmptySuccessionContext?): Element? {
+        return super.visitEmptySuccession(ctx)
+    }
+
+    override fun visitMultiplicitySourceEndMember(ctx: SysmlParserParser.MultiplicitySourceEndMemberContext?): Element? {
+        return super.visitMultiplicitySourceEndMember(ctx)
+    }
+
+    override fun visitMultiplicitySourceEnd(ctx: SysmlParserParser.MultiplicitySourceEndContext?): Element? {
+        return super.visitMultiplicitySourceEnd(ctx)
+    }
+
+    override fun visitEmptyTargetEndMember(ctx: SysmlParserParser.EmptyTargetEndMemberContext?): Element? {
+        return super.visitEmptyTargetEndMember(ctx)
+    }
+
+    override fun visitEmptyTargetEnd(ctx: SysmlParserParser.EmptyTargetEndContext?): Element? {
+        return super.visitEmptyTargetEnd(ctx)
+    }
+
+    override fun visitItemKeyword(ctx: SysmlParserParser.ItemKeywordContext?): Element? {
+        return super.visitItemKeyword(ctx)
+    }
+
+    override fun visitItemDefKeyword(ctx: SysmlParserParser.ItemDefKeywordContext?): Element? {
+        return super.visitItemDefKeyword(ctx)
+    }
+
+    override fun visitItemUsageKeyword(ctx: SysmlParserParser.ItemUsageKeywordContext?): Element? {
+        return super.visitItemUsageKeyword(ctx)
+    }
+
+    override fun visitItemDefinition(ctx: SysmlParserParser.ItemDefinitionContext?): Element? {
+        return super.visitItemDefinition(ctx)
+    }
+
+    override fun visitItemUsage(ctx: SysmlParserParser.ItemUsageContext?): Element? {
+        return super.visitItemUsage(ctx)
+    }
+
+    override fun visitPartDefinition(ctx: SysmlParserParser.PartDefinitionContext?): Element? {
+        return super.visitPartDefinition(ctx)
+    }
+
+    override fun visitPartUsage(ctx: SysmlParserParser.PartUsageContext?): Element? {
+        return super.visitPartUsage(ctx)
+    }
+
+    override fun visitPartUsageKeyword(ctx: SysmlParserParser.PartUsageKeywordContext?): Element? {
+        return super.visitPartUsageKeyword(ctx)
+    }
+
+    override fun visitPortDefKeyword(ctx: SysmlParserParser.PortDefKeywordContext?): Element? {
+        return super.visitPortDefKeyword(ctx)
+    }
+
+    override fun visitPortDefinition(ctx: SysmlParserParser.PortDefinitionContext?): Element? {
+        return super.visitPortDefinition(ctx)
+    }
+
+    override fun visitConjugatedPortDefinitionMember(ctx: SysmlParserParser.ConjugatedPortDefinitionMemberContext?): Element? {
+        return super.visitConjugatedPortDefinitionMember(ctx)
+    }
+
+    override fun visitConjugatedPortDefinition(ctx: SysmlParserParser.ConjugatedPortDefinitionContext?): Element? {
+        return super.visitConjugatedPortDefinition(ctx)
+    }
+
+    override fun visitPortConjugation(ctx: SysmlParserParser.PortConjugationContext?): Element? {
+        return super.visitPortConjugation(ctx)
+    }
+
+    override fun visitConjugatedPortTyping(ctx: SysmlParserParser.ConjugatedPortTypingContext?): Element? {
+        return super.visitConjugatedPortTyping(ctx)
+    }
+
+    override fun visitConjugatedQualifiedName(ctx: SysmlParserParser.ConjugatedQualifiedNameContext?): Element? {
+        return super.visitConjugatedQualifiedName(ctx)
+    }
+
+    override fun visitPortUsageKeyword(ctx: SysmlParserParser.PortUsageKeywordContext?): Element? {
+        return super.visitPortUsageKeyword(ctx)
+    }
+
+    override fun visitPortUsage(ctx: SysmlParserParser.PortUsageContext?): Element? {
+        return super.visitPortUsage(ctx)
+    }
+
+    override fun visitConnectorEndMember(ctx: SysmlParserParser.ConnectorEndMemberContext?): Element? {
+        return super.visitConnectorEndMember(ctx)
+    }
+
+    override fun visitConnectorEnd(ctx: SysmlParserParser.ConnectorEndContext?): Element? {
+        return super.visitConnectorEnd(ctx)
+    }
+
+    override fun visitBindingKeyword(ctx: SysmlParserParser.BindingKeywordContext?): Element? {
+        return super.visitBindingKeyword(ctx)
+    }
+
+    override fun visitBindingConnectorAsUsage(ctx: SysmlParserParser.BindingConnectorAsUsageContext?): Element? {
+        return super.visitBindingConnectorAsUsage(ctx)
+    }
+
+    override fun visitSuccessionKeyword(ctx: SysmlParserParser.SuccessionKeywordContext?): Element? {
+        return super.visitSuccessionKeyword(ctx)
+    }
+
+    override fun visitSuccessionAsUsage(ctx: SysmlParserParser.SuccessionAsUsageContext?): Element? {
+        return super.visitSuccessionAsUsage(ctx)
+    }
+
+    override fun visitConnectionKeyword(ctx: SysmlParserParser.ConnectionKeywordContext?): Element? {
+        return super.visitConnectionKeyword(ctx)
+    }
+
+    override fun visitConnectionDefKeyword(ctx: SysmlParserParser.ConnectionDefKeywordContext?): Element? {
+        return super.visitConnectionDefKeyword(ctx)
+    }
+
+    override fun visitConnectionDefinition(ctx: SysmlParserParser.ConnectionDefinitionContext?): Element? {
+        return super.visitConnectionDefinition(ctx)
+    }
+
+    override fun visitConnectorKeyword(ctx: SysmlParserParser.ConnectorKeywordContext?): Element? {
+        return super.visitConnectorKeyword(ctx)
+    }
+
+    override fun visitConnectionUsageKeyword(ctx: SysmlParserParser.ConnectionUsageKeywordContext?): Element? {
+        return super.visitConnectionUsageKeyword(ctx)
+    }
+
+    override fun visitConnectionUsage(ctx: SysmlParserParser.ConnectionUsageContext?): Element? {
+        return super.visitConnectionUsage(ctx)
+    }
+
+    override fun visitConnectorPart(ctx: SysmlParserParser.ConnectorPartContext?): Element? {
+        return super.visitConnectorPart(ctx)
+    }
+
+    override fun visitBinaryConnectorPart(ctx: SysmlParserParser.BinaryConnectorPartContext?): Element? {
+        return super.visitBinaryConnectorPart(ctx)
+    }
+
+    override fun visitNaryConnectorPart(ctx: SysmlParserParser.NaryConnectorPartContext?): Element? {
+        return super.visitNaryConnectorPart(ctx)
+    }
+
+    override fun visitEmptySourceEndMember(ctx: SysmlParserParser.EmptySourceEndMemberContext?): Element? {
+        return super.visitEmptySourceEndMember(ctx)
+    }
+
+    override fun visitEmptySourceEnd(ctx: SysmlParserParser.EmptySourceEndContext?): Element? {
+        return super.visitEmptySourceEnd(ctx)
+    }
+
+    override fun visitFlowConnectionKeyword(ctx: SysmlParserParser.FlowConnectionKeywordContext?): Element? {
+        return super.visitFlowConnectionKeyword(ctx)
+    }
+
+    override fun visitFlowConnectionDefKeyword(ctx: SysmlParserParser.FlowConnectionDefKeywordContext?): Element? {
+        return super.visitFlowConnectionDefKeyword(ctx)
+    }
+
+    override fun visitFlowConnectionDefinition(ctx: SysmlParserParser.FlowConnectionDefinitionContext?): Element? {
+        return super.visitFlowConnectionDefinition(ctx)
+    }
+
+    override fun visitMessageKeyword(ctx: SysmlParserParser.MessageKeywordContext?): Element? {
+        return super.visitMessageKeyword(ctx)
+    }
+
+    override fun visitMessage(ctx: SysmlParserParser.MessageContext?): Element? {
+        return super.visitMessage(ctx)
+    }
+
+    override fun visitMessageDeclaration(ctx: SysmlParserParser.MessageDeclarationContext?): Element? {
+        return super.visitMessageDeclaration(ctx)
+    }
+
+    override fun visitMessageEventMember(ctx: SysmlParserParser.MessageEventMemberContext?): Element? {
+        return super.visitMessageEventMember(ctx)
+    }
+
+    override fun visitMessageEvent(ctx: SysmlParserParser.MessageEventContext?): Element? {
+        return super.visitMessageEvent(ctx)
+    }
+
+    override fun visitFlowConnectionUsage(ctx: SysmlParserParser.FlowConnectionUsageContext?): Element? {
+        return super.visitFlowConnectionUsage(ctx)
+    }
+
+    override fun visitSuccessionFlowConnectionKeyword(ctx: SysmlParserParser.SuccessionFlowConnectionKeywordContext?): Element? {
+        return super.visitSuccessionFlowConnectionKeyword(ctx)
+    }
+
+    override fun visitSuccessionFlowConnectionUsage(ctx: SysmlParserParser.SuccessionFlowConnectionUsageContext?): Element? {
+        return super.visitSuccessionFlowConnectionUsage(ctx)
+    }
+
+    override fun visitFlowConnectionDeclaration(ctx: SysmlParserParser.FlowConnectionDeclarationContext?): Element? {
+        return super.visitFlowConnectionDeclaration(ctx)
+    }
+
+    override fun visitItemFeatureMember(ctx: SysmlParserParser.ItemFeatureMemberContext?): Element? {
+        return super.visitItemFeatureMember(ctx)
+    }
+
+    override fun visitItemFeature(ctx: SysmlParserParser.ItemFeatureContext?): Element? {
+        return super.visitItemFeature(ctx)
+    }
+
+    override fun visitPayloadFeature(ctx: SysmlParserParser.PayloadFeatureContext?): Element? {
+        return super.visitPayloadFeature(ctx)
+    }
+
+    override fun visitPayloadFeatureSpecializationPart(ctx: SysmlParserParser.PayloadFeatureSpecializationPartContext?): Element? {
+        return super.visitPayloadFeatureSpecializationPart(ctx)
+    }
+
+    override fun visitFlowEndMember(ctx: SysmlParserParser.FlowEndMemberContext?): Element? {
+        return super.visitFlowEndMember(ctx)
+    }
+
+    override fun visitFlowEnd(ctx: SysmlParserParser.FlowEndContext?): Element? {
+        return super.visitFlowEnd(ctx)
+    }
+
+    override fun visitFlowEndSubsetting(ctx: SysmlParserParser.FlowEndSubsettingContext?): Element? {
+        return super.visitFlowEndSubsetting(ctx)
+    }
+
+    override fun visitFeatureChainPrefix(ctx: SysmlParserParser.FeatureChainPrefixContext?): Element? {
+        return super.visitFeatureChainPrefix(ctx)
+    }
+
+    override fun visitFlowFeatureMember(ctx: SysmlParserParser.FlowFeatureMemberContext?): Element? {
+        return super.visitFlowFeatureMember(ctx)
+    }
+
+    override fun visitFlowFeature(ctx: SysmlParserParser.FlowFeatureContext?): Element? {
+        return super.visitFlowFeature(ctx)
+    }
+
+    override fun visitFlowRedefinition(ctx: SysmlParserParser.FlowRedefinitionContext?): Element? {
+        return super.visitFlowRedefinition(ctx)
+    }
+
+    override fun visitInterfaceKeyword(ctx: SysmlParserParser.InterfaceKeywordContext?): Element? {
+        return super.visitInterfaceKeyword(ctx)
+    }
+
+    override fun visitInterfaceDefKeyword(ctx: SysmlParserParser.InterfaceDefKeywordContext?): Element? {
+        return super.visitInterfaceDefKeyword(ctx)
+    }
+
+    override fun visitInterfaceDefinition(ctx: SysmlParserParser.InterfaceDefinitionContext?): Element? {
+        return super.visitInterfaceDefinition(ctx)
+    }
+
+    override fun visitInterfaceBody(ctx: SysmlParserParser.InterfaceBodyContext?): Element? {
+        return super.visitInterfaceBody(ctx)
+    }
+
+    override fun visitInterfaceBodyItem(ctx: SysmlParserParser.InterfaceBodyItemContext?): Element? {
+        return super.visitInterfaceBodyItem(ctx)
+    }
+
+    override fun visitInterfaceNonOccurrenceUsageMember(ctx: SysmlParserParser.InterfaceNonOccurrenceUsageMemberContext?): Element? {
+        return super.visitInterfaceNonOccurrenceUsageMember(ctx)
+    }
+
+    override fun visitInterfaceNonOccurrenceUsageElement(ctx: SysmlParserParser.InterfaceNonOccurrenceUsageElementContext?): Element? {
+        return super.visitInterfaceNonOccurrenceUsageElement(ctx)
+    }
+
+    override fun visitInterfaceOccurrenceUsageMember(ctx: SysmlParserParser.InterfaceOccurrenceUsageMemberContext?): Element? {
+        return super.visitInterfaceOccurrenceUsageMember(ctx)
+    }
+
+    override fun visitInterfaceOccurrenceUsageElement(ctx: SysmlParserParser.InterfaceOccurrenceUsageElementContext?): Element? {
+        return super.visitInterfaceOccurrenceUsageElement(ctx)
+    }
+
+    override fun visitDefaultInterfaceEnd(ctx: SysmlParserParser.DefaultInterfaceEndContext?): Element? {
+        return super.visitDefaultInterfaceEnd(ctx)
+    }
+
+    override fun visitInterfaceUsageKeyword(ctx: SysmlParserParser.InterfaceUsageKeywordContext?): Element? {
+        return super.visitInterfaceUsageKeyword(ctx)
+    }
+
+    override fun visitInterfaceUsage(ctx: SysmlParserParser.InterfaceUsageContext?): Element? {
+        return super.visitInterfaceUsage(ctx)
+    }
+
+    override fun visitInterfaceUsageDeclaration(ctx: SysmlParserParser.InterfaceUsageDeclarationContext?): Element? {
+        return super.visitInterfaceUsageDeclaration(ctx)
+    }
+
+    override fun visitInterfacePart(ctx: SysmlParserParser.InterfacePartContext?): Element? {
+        return super.visitInterfacePart(ctx)
+    }
+
+    override fun visitBinaryInterfacePart(ctx: SysmlParserParser.BinaryInterfacePartContext?): Element? {
+        return super.visitBinaryInterfacePart(ctx)
+    }
+
+    override fun visitNaryInterfacePart(ctx: SysmlParserParser.NaryInterfacePartContext?): Element? {
+        return super.visitNaryInterfacePart(ctx)
+    }
+
+    override fun visitInterfaceEndMember(ctx: SysmlParserParser.InterfaceEndMemberContext?): Element? {
+        return super.visitInterfaceEndMember(ctx)
+    }
+
+    override fun visitInterfaceEnd(ctx: SysmlParserParser.InterfaceEndContext?): Element? {
+        return super.visitInterfaceEnd(ctx)
+    }
+
+    override fun visitAllocationKeyword(ctx: SysmlParserParser.AllocationKeywordContext?): Element? {
+        return super.visitAllocationKeyword(ctx)
+    }
+
+    override fun visitAllocationDefKeyword(ctx: SysmlParserParser.AllocationDefKeywordContext?): Element? {
+        return super.visitAllocationDefKeyword(ctx)
+    }
+
+    override fun visitAllocationDefinition(ctx: SysmlParserParser.AllocationDefinitionContext?): Element? {
+        return super.visitAllocationDefinition(ctx)
+    }
+
+    override fun visitAllocationUsageKeyword(ctx: SysmlParserParser.AllocationUsageKeywordContext?): Element? {
+        return super.visitAllocationUsageKeyword(ctx)
+    }
+
+    override fun visitAllocateKeyword(ctx: SysmlParserParser.AllocateKeywordContext?): Element? {
+        return super.visitAllocateKeyword(ctx)
+    }
+
+    override fun visitAllocationUsage(ctx: SysmlParserParser.AllocationUsageContext?): Element? {
+        return super.visitAllocationUsage(ctx)
+    }
+
+    override fun visitAllocationUsageDeclaration(ctx: SysmlParserParser.AllocationUsageDeclarationContext?): Element? {
+        return super.visitAllocationUsageDeclaration(ctx)
+    }
+
+    override fun visitActionKeyword(ctx: SysmlParserParser.ActionKeywordContext?): Element? {
+        return super.visitActionKeyword(ctx)
+    }
+
+    override fun visitActionDefKeyword(ctx: SysmlParserParser.ActionDefKeywordContext?): Element? {
+        return super.visitActionDefKeyword(ctx)
+    }
+
+    override fun visitActionDefinition(ctx: SysmlParserParser.ActionDefinitionContext?): Element? {
+        return super.visitActionDefinition(ctx)
+    }
+
+    override fun visitActionBody(ctx: SysmlParserParser.ActionBodyContext?): Element? {
+        return super.visitActionBody(ctx)
+    }
+
+    override fun visitActionBodyItem(ctx: SysmlParserParser.ActionBodyItemContext?): Element? {
+        return super.visitActionBodyItem(ctx)
+    }
+
+    override fun visitInitialNodeMember(ctx: SysmlParserParser.InitialNodeMemberContext?): Element? {
+        return super.visitInitialNodeMember(ctx)
+    }
+
+    override fun visitActionNodeMember(ctx: SysmlParserParser.ActionNodeMemberContext?): Element? {
+        return super.visitActionNodeMember(ctx)
+    }
+
+    override fun visitTargetSuccessionMember(ctx: SysmlParserParser.TargetSuccessionMemberContext?): Element? {
+        return super.visitTargetSuccessionMember(ctx)
+    }
+
+    override fun visitGuardedSuccessionMember(ctx: SysmlParserParser.GuardedSuccessionMemberContext?): Element? {
+        return super.visitGuardedSuccessionMember(ctx)
+    }
+
+    override fun visitActionUsageKeyword(ctx: SysmlParserParser.ActionUsageKeywordContext?): Element? {
+        return super.visitActionUsageKeyword(ctx)
+    }
+
+    override fun visitActionUsage(ctx: SysmlParserParser.ActionUsageContext?): Element? {
+        return super.visitActionUsage(ctx)
+    }
+
+    override fun visitPerformActionUsage(ctx: SysmlParserParser.PerformActionUsageContext?): Element? {
+        return super.visitPerformActionUsage(ctx)
+    }
+
+    override fun visitPerformActionUsageDeclaration(ctx: SysmlParserParser.PerformActionUsageDeclarationContext?): Element? {
+        return super.visitPerformActionUsageDeclaration(ctx)
+    }
+
+    override fun visitActionUsageDeclaration(ctx: SysmlParserParser.ActionUsageDeclarationContext?): Element? {
+        return super.visitActionUsageDeclaration(ctx)
+    }
+
+    override fun visitActionNode(ctx: SysmlParserParser.ActionNodeContext?): Element? {
+        return super.visitActionNode(ctx)
+    }
+
+    override fun visitActionNodeUsageDeclaration(ctx: SysmlParserParser.ActionNodeUsageDeclarationContext?): Element? {
+        return super.visitActionNodeUsageDeclaration(ctx)
+    }
+
+    override fun visitActionNodePrefix(ctx: SysmlParserParser.ActionNodePrefixContext?): Element? {
+        return super.visitActionNodePrefix(ctx)
+    }
+
+    override fun visitAcceptNode(ctx: SysmlParserParser.AcceptNodeContext?): Element? {
+        return super.visitAcceptNode(ctx)
+    }
+
+    override fun visitAcceptNodeDeclaration(ctx: SysmlParserParser.AcceptNodeDeclarationContext?): Element? {
+        return super.visitAcceptNodeDeclaration(ctx)
+    }
+
+    override fun visitAcceptParameterPart(ctx: SysmlParserParser.AcceptParameterPartContext?): Element? {
+        return super.visitAcceptParameterPart(ctx)
+    }
+
+    override fun visitPayloadParameterMember(ctx: SysmlParserParser.PayloadParameterMemberContext?): Element? {
+        return super.visitPayloadParameterMember(ctx)
+    }
+
+    override fun visitPayloadParameter(ctx: SysmlParserParser.PayloadParameterContext?): Element? {
+        return super.visitPayloadParameter(ctx)
+    }
+
+    override fun visitTriggerValuePart(ctx: SysmlParserParser.TriggerValuePartContext?): Element? {
+        return super.visitTriggerValuePart(ctx)
+    }
+
+    override fun visitTriggerFeatureValue(ctx: SysmlParserParser.TriggerFeatureValueContext?): Element? {
+        return super.visitTriggerFeatureValue(ctx)
+    }
+
+    override fun visitTriggerExpression(ctx: SysmlParserParser.TriggerExpressionContext?): Element? {
+        return super.visitTriggerExpression(ctx)
+    }
+
+    override fun visitTimeTriggerKind(ctx: SysmlParserParser.TimeTriggerKindContext?): Element? {
+        return super.visitTimeTriggerKind(ctx)
+    }
+
+    override fun visitChangeTriggerKind(ctx: SysmlParserParser.ChangeTriggerKindContext?): Element? {
+        return super.visitChangeTriggerKind(ctx)
+    }
+
+    override fun visitArgumentExpressionMember(ctx: SysmlParserParser.ArgumentExpressionMemberContext?): Element? {
+        return super.visitArgumentExpressionMember(ctx)
+    }
+
+    override fun visitArgumentExpression(ctx: SysmlParserParser.ArgumentExpressionContext?): Element? {
+        return super.visitArgumentExpression(ctx)
+    }
+
+    override fun visitArgumentExpressionValue(ctx: SysmlParserParser.ArgumentExpressionValueContext?): Element? {
+        return super.visitArgumentExpressionValue(ctx)
+    }
+
+    override fun visitSendNode(ctx: SysmlParserParser.SendNodeContext?): Element? {
+        return super.visitSendNode(ctx)
+    }
+
+    override fun visitSendNodeDeclaration(ctx: SysmlParserParser.SendNodeDeclarationContext?): Element? {
+        return super.visitSendNodeDeclaration(ctx)
+    }
+
+    override fun visitNodeParameterMember(ctx: SysmlParserParser.NodeParameterMemberContext?): Element? {
+        return super.visitNodeParameterMember(ctx)
+    }
+
+    override fun visitNodeParameter(ctx: SysmlParserParser.NodeParameterContext?): Element? {
+        return super.visitNodeParameter(ctx)
+    }
+
+    override fun visitFeatureBinding(ctx: SysmlParserParser.FeatureBindingContext?): Element? {
+        return super.visitFeatureBinding(ctx)
+    }
+
+    override fun visitAssignmentNode(ctx: SysmlParserParser.AssignmentNodeContext?): Element? {
+        return super.visitAssignmentNode(ctx)
+    }
+
+    override fun visitAssignmentNodeDeclaration(ctx: SysmlParserParser.AssignmentNodeDeclarationContext?): Element? {
+        return super.visitAssignmentNodeDeclaration(ctx)
+    }
+
+    override fun visitFeatureChainMember(ctx: SysmlParserParser.FeatureChainMemberContext?): Element? {
+        return super.visitFeatureChainMember(ctx)
+    }
+
+    override fun visitOwnedFeatureChainMember(ctx: SysmlParserParser.OwnedFeatureChainMemberContext?): Element? {
+        return super.visitOwnedFeatureChainMember(ctx)
+    }
+
+    override fun visitAssignmentTargetMember(ctx: SysmlParserParser.AssignmentTargetMemberContext?): Element? {
+        return super.visitAssignmentTargetMember(ctx)
+    }
+
+    override fun visitTargetParameter(ctx: SysmlParserParser.TargetParameterContext?): Element? {
+        return super.visitTargetParameter(ctx)
+    }
+
+    override fun visitTargetFeatureMember(ctx: SysmlParserParser.TargetFeatureMemberContext?): Element? {
+        return super.visitTargetFeatureMember(ctx)
+    }
+
+    override fun visitTargetFeature(ctx: SysmlParserParser.TargetFeatureContext?): Element? {
+        return super.visitTargetFeature(ctx)
+    }
+
+    override fun visitTargetAccessedFeatureMember(ctx: SysmlParserParser.TargetAccessedFeatureMemberContext?): Element? {
+        return super.visitTargetAccessedFeatureMember(ctx)
+    }
+
+    override fun visitTargetBinding(ctx: SysmlParserParser.TargetBindingContext?): Element? {
+        return super.visitTargetBinding(ctx)
+    }
+
+    override fun visitTargetExpression(ctx: SysmlParserParser.TargetExpressionContext?): Element? {
+        return super.visitTargetExpression(ctx)
+    }
+
+    override fun visitExpressionParameterMember(ctx: SysmlParserParser.ExpressionParameterMemberContext?): Element? {
+        return super.visitExpressionParameterMember(ctx)
+    }
+
+    override fun visitIfNode(ctx: SysmlParserParser.IfNodeContext?): Element? {
+        return super.visitIfNode(ctx)
+    }
+
+    override fun visitActionBodyParameterMember(ctx: SysmlParserParser.ActionBodyParameterMemberContext?): Element? {
+        return super.visitActionBodyParameterMember(ctx)
+    }
+
+    override fun visitActionBodyParameter(ctx: SysmlParserParser.ActionBodyParameterContext?): Element? {
+        return super.visitActionBodyParameter(ctx)
+    }
+
+    override fun visitIfNodeParameterMember(ctx: SysmlParserParser.IfNodeParameterMemberContext?): Element? {
+        return super.visitIfNodeParameterMember(ctx)
+    }
+
+    override fun visitWhileLoopNode(ctx: SysmlParserParser.WhileLoopNodeContext?): Element? {
+        return super.visitWhileLoopNode(ctx)
+    }
+
+    override fun visitForLoopNode(ctx: SysmlParserParser.ForLoopNodeContext?): Element? {
+        return super.visitForLoopNode(ctx)
+    }
+
+    override fun visitForVariableDeclarationMember(ctx: SysmlParserParser.ForVariableDeclarationMemberContext?): Element? {
+        return super.visitForVariableDeclarationMember(ctx)
+    }
+
+    override fun visitForVariableDeclaration(ctx: SysmlParserParser.ForVariableDeclarationContext?): Element? {
+        return super.visitForVariableDeclaration(ctx)
+    }
+
+    override fun visitControlNode(ctx: SysmlParserParser.ControlNodeContext?): Element? {
+        return super.visitControlNode(ctx)
+    }
+
+    override fun visitControlNodePrefix(ctx: SysmlParserParser.ControlNodePrefixContext?): Element? {
+        return super.visitControlNodePrefix(ctx)
+    }
+
+    override fun visitMergeNode(ctx: SysmlParserParser.MergeNodeContext?): Element? {
+        return super.visitMergeNode(ctx)
+    }
+
+    override fun visitDecisionNode(ctx: SysmlParserParser.DecisionNodeContext?): Element? {
+        return super.visitDecisionNode(ctx)
+    }
+
+    override fun visitJoinNode(ctx: SysmlParserParser.JoinNodeContext?): Element? {
+        return super.visitJoinNode(ctx)
+    }
+
+    override fun visitForkNode(ctx: SysmlParserParser.ForkNodeContext?): Element? {
+        return super.visitForkNode(ctx)
+    }
+
+    override fun visitActionNodeBody(ctx: SysmlParserParser.ActionNodeBodyContext?): Element? {
+        return super.visitActionNodeBody(ctx)
+    }
+
+    override fun visitEmptyParameterMember(ctx: SysmlParserParser.EmptyParameterMemberContext?): Element? {
+        return super.visitEmptyParameterMember(ctx)
+    }
+
+    override fun visitEmptyUsage(ctx: SysmlParserParser.EmptyUsageContext?): Element? {
+        return super.visitEmptyUsage(ctx)
+    }
+
+    override fun visitActionTargetSuccession(ctx: SysmlParserParser.ActionTargetSuccessionContext?): Element? {
+        return super.visitActionTargetSuccession(ctx)
+    }
+
+    override fun visitTargetSuccession(ctx: SysmlParserParser.TargetSuccessionContext?): Element? {
+        return super.visitTargetSuccession(ctx)
+    }
+
+    override fun visitGuardedTargetSuccession(ctx: SysmlParserParser.GuardedTargetSuccessionContext?): Element? {
+        return super.visitGuardedTargetSuccession(ctx)
+    }
+
+    override fun visitDefaultTargetSuccession(ctx: SysmlParserParser.DefaultTargetSuccessionContext?): Element? {
+        return super.visitDefaultTargetSuccession(ctx)
+    }
+
+    override fun visitGuardedSuccession(ctx: SysmlParserParser.GuardedSuccessionContext?): Element? {
+        return super.visitGuardedSuccession(ctx)
+    }
+
+    override fun visitStateKeyword(ctx: SysmlParserParser.StateKeywordContext?): Element? {
+        return super.visitStateKeyword(ctx)
+    }
+
+    override fun visitStateDefKeyword(ctx: SysmlParserParser.StateDefKeywordContext?): Element? {
+        return super.visitStateDefKeyword(ctx)
+    }
+
+    override fun visitStateDefinition(ctx: SysmlParserParser.StateDefinitionContext?): Element? {
+        return super.visitStateDefinition(ctx)
+    }
+
+    override fun visitStateDefBody(ctx: SysmlParserParser.StateDefBodyContext?): Element? {
+        return super.visitStateDefBody(ctx)
+    }
+
+    override fun visitStateBodyPart(ctx: SysmlParserParser.StateBodyPartContext?): Element? {
+        return super.visitStateBodyPart(ctx)
+    }
+
+    override fun visitStateBodyItem(ctx: SysmlParserParser.StateBodyItemContext?): Element? {
+        return super.visitStateBodyItem(ctx)
+    }
+
+    override fun visitEntryActionMember(ctx: SysmlParserParser.EntryActionMemberContext?): Element? {
+        return super.visitEntryActionMember(ctx)
+    }
+
+    override fun visitEntryActionKind(ctx: SysmlParserParser.EntryActionKindContext?): Element? {
+        return super.visitEntryActionKind(ctx)
+    }
+
+    override fun visitDoActionMember(ctx: SysmlParserParser.DoActionMemberContext?): Element? {
+        return super.visitDoActionMember(ctx)
+    }
+
+    override fun visitDoActionKind(ctx: SysmlParserParser.DoActionKindContext?): Element? {
+        return super.visitDoActionKind(ctx)
+    }
+
+    override fun visitExitActionMember(ctx: SysmlParserParser.ExitActionMemberContext?): Element? {
+        return super.visitExitActionMember(ctx)
+    }
+
+    override fun visitExitActionKind(ctx: SysmlParserParser.ExitActionKindContext?): Element? {
+        return super.visitExitActionKind(ctx)
+    }
+
+    override fun visitEntryTransitionMember(ctx: SysmlParserParser.EntryTransitionMemberContext?): Element? {
+        return super.visitEntryTransitionMember(ctx)
+    }
+
+    override fun visitStateActionUsage(ctx: SysmlParserParser.StateActionUsageContext?): Element? {
+        return super.visitStateActionUsage(ctx)
+    }
+
+    override fun visitEmptyActionUsage(ctx: SysmlParserParser.EmptyActionUsageContext?): Element? {
+        return super.visitEmptyActionUsage(ctx)
+    }
+
+    override fun visitPerformedActionUsage(ctx: SysmlParserParser.PerformedActionUsageContext?): Element? {
+        return super.visitPerformedActionUsage(ctx)
+    }
+
+    override fun visitTransitionUsageMember(ctx: SysmlParserParser.TransitionUsageMemberContext?): Element? {
+        return super.visitTransitionUsageMember(ctx)
+    }
+
+    override fun visitTargetTransitionUsageMember(ctx: SysmlParserParser.TargetTransitionUsageMemberContext?): Element? {
+        return super.visitTargetTransitionUsageMember(ctx)
+    }
+
+    override fun visitStateUsageKeyword(ctx: SysmlParserParser.StateUsageKeywordContext?): Element? {
+        return super.visitStateUsageKeyword(ctx)
+    }
+
+    override fun visitStateUsage(ctx: SysmlParserParser.StateUsageContext?): Element? {
+        return super.visitStateUsage(ctx)
+    }
+
+    override fun visitStateUsageBody(ctx: SysmlParserParser.StateUsageBodyContext?): Element? {
+        return super.visitStateUsageBody(ctx)
+    }
+
+    override fun visitExhibitStateUsage(ctx: SysmlParserParser.ExhibitStateUsageContext?): Element? {
+        return super.visitExhibitStateUsage(ctx)
+    }
+
+    override fun visitTransitionUsageKeyword(ctx: SysmlParserParser.TransitionUsageKeywordContext?): Element? {
+        return super.visitTransitionUsageKeyword(ctx)
+    }
+
+    override fun visitTransitionUsage(ctx: SysmlParserParser.TransitionUsageContext?): Element? {
+        return super.visitTransitionUsage(ctx)
+    }
+
+    override fun visitTargetTransitionUsage(ctx: SysmlParserParser.TargetTransitionUsageContext?): Element? {
+        return super.visitTargetTransitionUsage(ctx)
+    }
+
+    override fun visitTransitionSourceMember(ctx: SysmlParserParser.TransitionSourceMemberContext?): Element? {
+        return super.visitTransitionSourceMember(ctx)
+    }
+
+    override fun visitTriggerActionMember(ctx: SysmlParserParser.TriggerActionMemberContext?): Element? {
+        return super.visitTriggerActionMember(ctx)
+    }
+
+    override fun visitTriggerAction(ctx: SysmlParserParser.TriggerActionContext?): Element? {
+        return super.visitTriggerAction(ctx)
+    }
+
+    override fun visitGuardExpressionMember(ctx: SysmlParserParser.GuardExpressionMemberContext?): Element? {
+        return super.visitGuardExpressionMember(ctx)
+    }
+
+    override fun visitEffectBehaviorMember(ctx: SysmlParserParser.EffectBehaviorMemberContext?): Element? {
+        return super.visitEffectBehaviorMember(ctx)
+    }
+
+    override fun visitEffectBehaviorUsage(ctx: SysmlParserParser.EffectBehaviorUsageContext?): Element? {
+        return super.visitEffectBehaviorUsage(ctx)
+    }
+
+    override fun visitTransitionSuccessionMember(ctx: SysmlParserParser.TransitionSuccessionMemberContext?): Element? {
+        return super.visitTransitionSuccessionMember(ctx)
+    }
+
+    override fun visitTransitionSuccession(ctx: SysmlParserParser.TransitionSuccessionContext?): Element? {
+        return super.visitTransitionSuccession(ctx)
+    }
+
+    override fun visitCalculationKeyword(ctx: SysmlParserParser.CalculationKeywordContext?): Element? {
+        return super.visitCalculationKeyword(ctx)
+    }
+
+    override fun visitCalculationDefKeyword(ctx: SysmlParserParser.CalculationDefKeywordContext?): Element? {
+        return super.visitCalculationDefKeyword(ctx)
+    }
+
+    override fun visitCalculationDefinition(ctx: SysmlParserParser.CalculationDefinitionContext?): Element? {
+        return super.visitCalculationDefinition(ctx)
+    }
+
+    override fun visitCalculationBody(ctx: SysmlParserParser.CalculationBodyContext?): Element? {
+        return super.visitCalculationBody(ctx)
+    }
+
+    override fun visitCalculationBodyPart(ctx: SysmlParserParser.CalculationBodyPartContext?): Element? {
+        return super.visitCalculationBodyPart(ctx)
+    }
+
+    override fun visitCalculationBodyItem(ctx: SysmlParserParser.CalculationBodyItemContext?): Element? {
+        return super.visitCalculationBodyItem(ctx)
+    }
+
+    override fun visitReturnParameterMember(ctx: SysmlParserParser.ReturnParameterMemberContext?): Element? {
+        return super.visitReturnParameterMember(ctx)
+    }
+
+    override fun visitResultExpressionMember(ctx: SysmlParserParser.ResultExpressionMemberContext?): Element? {
+        return super.visitResultExpressionMember(ctx)
+    }
+
+    override fun visitCalculationUsageKeyword(ctx: SysmlParserParser.CalculationUsageKeywordContext?): Element? {
+        return super.visitCalculationUsageKeyword(ctx)
+    }
+
+    override fun visitCalculationUsage(ctx: SysmlParserParser.CalculationUsageContext?): Element? {
+        return super.visitCalculationUsage(ctx)
+    }
+
+    override fun visitConstraintKeyword(ctx: SysmlParserParser.ConstraintKeywordContext?): Element? {
+        return super.visitConstraintKeyword(ctx)
+    }
+
+    override fun visitConstraintDefKeyword(ctx: SysmlParserParser.ConstraintDefKeywordContext?): Element? {
+        return super.visitConstraintDefKeyword(ctx)
+    }
+
+    override fun visitConstraintDefinition(ctx: SysmlParserParser.ConstraintDefinitionContext?): Element? {
+        return super.visitConstraintDefinition(ctx)
+    }
+
+    override fun visitConstraintUsageKeyword(ctx: SysmlParserParser.ConstraintUsageKeywordContext?): Element? {
+        return super.visitConstraintUsageKeyword(ctx)
+    }
+
+    override fun visitConstraintUsage(ctx: SysmlParserParser.ConstraintUsageContext?): Element? {
+        return super.visitConstraintUsage(ctx)
+    }
+
+    override fun visitAssertConstraintUsage(ctx: SysmlParserParser.AssertConstraintUsageContext?): Element? {
+        return super.visitAssertConstraintUsage(ctx)
+    }
+
+    override fun visitConstraintUsageDeclaration(ctx: SysmlParserParser.ConstraintUsageDeclarationContext?): Element? {
+        return super.visitConstraintUsageDeclaration(ctx)
+    }
+
+    override fun visitRequirementKeyword(ctx: SysmlParserParser.RequirementKeywordContext?): Element? {
+        return super.visitRequirementKeyword(ctx)
+    }
+
+    override fun visitRequirementDefKeyword(ctx: SysmlParserParser.RequirementDefKeywordContext?): Element? {
+        return super.visitRequirementDefKeyword(ctx)
+    }
+
+    override fun visitRequirementDefinition(ctx: SysmlParserParser.RequirementDefinitionContext?): Element? {
+        return super.visitRequirementDefinition(ctx)
+    }
+
+    override fun visitRequirementBody(ctx: SysmlParserParser.RequirementBodyContext?): Element? {
+        return super.visitRequirementBody(ctx)
+    }
+
+    override fun visitRequirementBodyItem(ctx: SysmlParserParser.RequirementBodyItemContext?): Element? {
+        return super.visitRequirementBodyItem(ctx)
+    }
+
+    override fun visitSubjectMember(ctx: SysmlParserParser.SubjectMemberContext?): Element? {
+        return super.visitSubjectMember(ctx)
+    }
+
+    override fun visitSubjectUsage(ctx: SysmlParserParser.SubjectUsageContext?): Element? {
+        return super.visitSubjectUsage(ctx)
+    }
+
+    override fun visitRequirementConstraintMember(ctx: SysmlParserParser.RequirementConstraintMemberContext?): Element? {
+        return super.visitRequirementConstraintMember(ctx)
+    }
+
+    override fun visitRequirementConstraintUsage(ctx: SysmlParserParser.RequirementConstraintUsageContext?): Element? {
+        return super.visitRequirementConstraintUsage(ctx)
+    }
+
+    override fun visitFramedConcernMember(ctx: SysmlParserParser.FramedConcernMemberContext?): Element? {
+        return super.visitFramedConcernMember(ctx)
+    }
+
+    override fun visitFramedConcernUsage(ctx: SysmlParserParser.FramedConcernUsageContext?): Element? {
+        return super.visitFramedConcernUsage(ctx)
+    }
+
+    override fun visitActorMember(ctx: SysmlParserParser.ActorMemberContext?): Element? {
+        return super.visitActorMember(ctx)
+    }
+
+    override fun visitActorUsage(ctx: SysmlParserParser.ActorUsageContext?): Element? {
+        return super.visitActorUsage(ctx)
+    }
+
+    override fun visitStakeholderMember(ctx: SysmlParserParser.StakeholderMemberContext?): Element? {
+        return super.visitStakeholderMember(ctx)
+    }
+
+    override fun visitStakeholderUsage(ctx: SysmlParserParser.StakeholderUsageContext?): Element? {
+        return super.visitStakeholderUsage(ctx)
+    }
+
+    override fun visitRequirementUsageKeyword(ctx: SysmlParserParser.RequirementUsageKeywordContext?): Element? {
+        return super.visitRequirementUsageKeyword(ctx)
+    }
+
+    override fun visitRequirementUsage(ctx: SysmlParserParser.RequirementUsageContext?): Element? {
+        return super.visitRequirementUsage(ctx)
+    }
+
+    override fun visitSatisfyRequirementUsage(ctx: SysmlParserParser.SatisfyRequirementUsageContext?): Element? {
+        return super.visitSatisfyRequirementUsage(ctx)
+    }
+
+    override fun visitSatisfactionSubjectMember(ctx: SysmlParserParser.SatisfactionSubjectMemberContext?): Element? {
+        return super.visitSatisfactionSubjectMember(ctx)
+    }
+
+    override fun visitSatisfactionParameter(ctx: SysmlParserParser.SatisfactionParameterContext?): Element? {
+        return super.visitSatisfactionParameter(ctx)
+    }
+
+    override fun visitSatisfactionFeatureValue(ctx: SysmlParserParser.SatisfactionFeatureValueContext?): Element? {
+        return super.visitSatisfactionFeatureValue(ctx)
+    }
+
+    override fun visitSatisfactionReferenceExpression(ctx: SysmlParserParser.SatisfactionReferenceExpressionContext?): Element? {
+        return super.visitSatisfactionReferenceExpression(ctx)
+    }
+
+    override fun visitConcernKeyword(ctx: SysmlParserParser.ConcernKeywordContext?): Element? {
+        return super.visitConcernKeyword(ctx)
+    }
+
+    override fun visitConcernDefKeyword(ctx: SysmlParserParser.ConcernDefKeywordContext?): Element? {
+        return super.visitConcernDefKeyword(ctx)
+    }
+
+    override fun visitConcernDefinition(ctx: SysmlParserParser.ConcernDefinitionContext?): Element? {
+        return super.visitConcernDefinition(ctx)
+    }
+
+    override fun visitConcernUsageKeyword(ctx: SysmlParserParser.ConcernUsageKeywordContext?): Element? {
+        return super.visitConcernUsageKeyword(ctx)
+    }
+
+    override fun visitConcernUsage(ctx: SysmlParserParser.ConcernUsageContext?): Element? {
+        return super.visitConcernUsage(ctx)
+    }
+
+    override fun visitCaseDefinition(ctx: SysmlParserParser.CaseDefinitionContext?): Element? {
+        return super.visitCaseDefinition(ctx)
+    }
+
+    override fun visitCaseBody(ctx: SysmlParserParser.CaseBodyContext?): Element? {
+        return super.visitCaseBody(ctx)
+    }
+
+    override fun visitCaseBodyItem(ctx: SysmlParserParser.CaseBodyItemContext?): Element? {
+        return super.visitCaseBodyItem(ctx)
+    }
+
+    override fun visitObjectiveMember(ctx: SysmlParserParser.ObjectiveMemberContext?): Element? {
+        return super.visitObjectiveMember(ctx)
+    }
+
+    override fun visitObjectiveRequirementUsage(ctx: SysmlParserParser.ObjectiveRequirementUsageContext?): Element? {
+        return super.visitObjectiveRequirementUsage(ctx)
+    }
+
+    override fun visitCaseUsage(ctx: SysmlParserParser.CaseUsageContext?): Element? {
+        return super.visitCaseUsage(ctx)
+    }
+
+    override fun visitAnalysisCaseDefinition(ctx: SysmlParserParser.AnalysisCaseDefinitionContext?): Element? {
+        return super.visitAnalysisCaseDefinition(ctx)
+    }
+
+    override fun visitAnalysisCaseUsage(ctx: SysmlParserParser.AnalysisCaseUsageContext?): Element? {
+        return super.visitAnalysisCaseUsage(ctx)
+    }
+
+    override fun visitVerificationCaseDefinition(ctx: SysmlParserParser.VerificationCaseDefinitionContext?): Element? {
+        return super.visitVerificationCaseDefinition(ctx)
+    }
+
+    override fun visitVerificationCaseUsage(ctx: SysmlParserParser.VerificationCaseUsageContext?): Element? {
+        return super.visitVerificationCaseUsage(ctx)
+    }
+
+    override fun visitRequirementVerificationMember(ctx: SysmlParserParser.RequirementVerificationMemberContext?): Element? {
+        return super.visitRequirementVerificationMember(ctx)
+    }
+
+    override fun visitRequirementVerificationUsage(ctx: SysmlParserParser.RequirementVerificationUsageContext?): Element? {
+        return super.visitRequirementVerificationUsage(ctx)
+    }
+
+    override fun visitUseCaseDefinition(ctx: SysmlParserParser.UseCaseDefinitionContext?): Element? {
+        return super.visitUseCaseDefinition(ctx)
+    }
+
+    override fun visitUseCaseUsage(ctx: SysmlParserParser.UseCaseUsageContext?): Element? {
+        return super.visitUseCaseUsage(ctx)
+    }
+
+    override fun visitIncludeUseCaseUsage(ctx: SysmlParserParser.IncludeUseCaseUsageContext?): Element? {
+        return super.visitIncludeUseCaseUsage(ctx)
+    }
+
+    override fun visitViewKeyword(ctx: SysmlParserParser.ViewKeywordContext?): Element? {
+        return super.visitViewKeyword(ctx)
+    }
+
+    override fun visitViewDefKeyword(ctx: SysmlParserParser.ViewDefKeywordContext?): Element? {
+        return super.visitViewDefKeyword(ctx)
+    }
+
+    override fun visitViewDefinition(ctx: SysmlParserParser.ViewDefinitionContext?): Element? {
+        return super.visitViewDefinition(ctx)
+    }
+
+    override fun visitViewDefinitionBody(ctx: SysmlParserParser.ViewDefinitionBodyContext?): Element? {
+        return super.visitViewDefinitionBody(ctx)
+    }
+
+    override fun visitViewDefinitionBodyItem(ctx: SysmlParserParser.ViewDefinitionBodyItemContext?): Element? {
+        return super.visitViewDefinitionBodyItem(ctx)
+    }
+
+    override fun visitViewRenderingMember(ctx: SysmlParserParser.ViewRenderingMemberContext?): Element? {
+        return super.visitViewRenderingMember(ctx)
+    }
+
+    override fun visitViewRenderingUsage(ctx: SysmlParserParser.ViewRenderingUsageContext?): Element? {
+        return super.visitViewRenderingUsage(ctx)
+    }
+
+    override fun visitViewUsageKeyword(ctx: SysmlParserParser.ViewUsageKeywordContext?): Element? {
+        return super.visitViewUsageKeyword(ctx)
+    }
+
+    override fun visitViewUsage(ctx: SysmlParserParser.ViewUsageContext?): Element? {
+        return super.visitViewUsage(ctx)
+    }
+
+    override fun visitViewBody(ctx: SysmlParserParser.ViewBodyContext?): Element? {
+        return super.visitViewBody(ctx)
+    }
+
+    override fun visitViewBodyItem(ctx: SysmlParserParser.ViewBodyItemContext?): Element? {
+        return super.visitViewBodyItem(ctx)
+    }
+
+    override fun visitExposePrefix(ctx: SysmlParserParser.ExposePrefixContext?): Element? {
+        return super.visitExposePrefix(ctx)
+    }
+
+    override fun visitExpose(ctx: SysmlParserParser.ExposeContext?): Element? {
+        return super.visitExpose(ctx)
+    }
+
+    override fun visitMembershipExpose(ctx: SysmlParserParser.MembershipExposeContext?): Element? {
+        return super.visitMembershipExpose(ctx)
+    }
+
+    override fun visitNamespaceExpose(ctx: SysmlParserParser.NamespaceExposeContext?): Element? {
+        return super.visitNamespaceExpose(ctx)
+    }
+
+    override fun visitViewpointKeyword(ctx: SysmlParserParser.ViewpointKeywordContext?): Element? {
+        return super.visitViewpointKeyword(ctx)
+    }
+
+    override fun visitViewpointDefKeyword(ctx: SysmlParserParser.ViewpointDefKeywordContext?): Element? {
+        return super.visitViewpointDefKeyword(ctx)
+    }
+
+    override fun visitViewpointUsageKeyword(ctx: SysmlParserParser.ViewpointUsageKeywordContext?): Element? {
+        return super.visitViewpointUsageKeyword(ctx)
+    }
+
+    override fun visitViewpointDefinition(ctx: SysmlParserParser.ViewpointDefinitionContext?): Element? {
+        return super.visitViewpointDefinition(ctx)
+    }
+
+    override fun visitViewpointUsage(ctx: SysmlParserParser.ViewpointUsageContext?): Element? {
+        return super.visitViewpointUsage(ctx)
+    }
+
+    override fun visitRenderingKeyword(ctx: SysmlParserParser.RenderingKeywordContext?): Element? {
+        return super.visitRenderingKeyword(ctx)
+    }
+
+    override fun visitRenderingDefKeyword(ctx: SysmlParserParser.RenderingDefKeywordContext?): Element? {
+        return super.visitRenderingDefKeyword(ctx)
+    }
+
+    override fun visitRenderingDefinition(ctx: SysmlParserParser.RenderingDefinitionContext?): Element? {
+        return super.visitRenderingDefinition(ctx)
+    }
+
+    override fun visitRenderingUsageKeyword(ctx: SysmlParserParser.RenderingUsageKeywordContext?): Element? {
+        return super.visitRenderingUsageKeyword(ctx)
+    }
+
+    override fun visitRenderingUsage(ctx: SysmlParserParser.RenderingUsageContext?): Element? {
+        return super.visitRenderingUsage(ctx)
+    }
+
+    override fun visitExpressionBody(ctx: SysmlParserParser.ExpressionBodyContext?): Element? {
+        return super.visitExpressionBody(ctx)
+    }
+
+    override fun visitOwnedExpressionMember(ctx: SysmlParserParser.OwnedExpressionMemberContext?): Element? {
+        return super.visitOwnedExpressionMember(ctx)
+    }
+
+    override fun visitOwnedExpression(ctx: SysmlParserParser.OwnedExpressionContext?): Element? {
+        return super.visitOwnedExpression(ctx)
+    }
+
+    override fun visitOwnedExpressionReference(ctx: SysmlParserParser.OwnedExpressionReferenceContext?): Element? {
+        return super.visitOwnedExpressionReference(ctx)
+    }
+
+    override fun visitConditionalExpression(ctx: SysmlParserParser.ConditionalExpressionContext?): Element? {
+        return super.visitConditionalExpression(ctx)
+    }
+
+    override fun visitConditionalOperator(ctx: SysmlParserParser.ConditionalOperatorContext?): Element? {
+        return super.visitConditionalOperator(ctx)
+    }
+
+    override fun visitNullCoalescingExpression(ctx: SysmlParserParser.NullCoalescingExpressionContext?): Element? {
+        return super.visitNullCoalescingExpression(ctx)
+    }
+
+    override fun visitNullCoalescingOperator(ctx: SysmlParserParser.NullCoalescingOperatorContext?): Element? {
+        return super.visitNullCoalescingOperator(ctx)
+    }
+
+    override fun visitImpliesExpressionReference(ctx: SysmlParserParser.ImpliesExpressionReferenceContext?): Element? {
+        return super.visitImpliesExpressionReference(ctx)
+    }
+
+    override fun visitImpliesExpressionMember(ctx: SysmlParserParser.ImpliesExpressionMemberContext?): Element? {
+        return super.visitImpliesExpressionMember(ctx)
+    }
+
+    override fun visitImpliesExpression(ctx: SysmlParserParser.ImpliesExpressionContext?): Element? {
+        return super.visitImpliesExpression(ctx)
+    }
+
+    override fun visitImpliesOperator(ctx: SysmlParserParser.ImpliesOperatorContext?): Element? {
+        return super.visitImpliesOperator(ctx)
+    }
+
+    override fun visitOrExpressionReference(ctx: SysmlParserParser.OrExpressionReferenceContext?): Element? {
+        return super.visitOrExpressionReference(ctx)
+    }
+
+    override fun visitOrExpressionMember(ctx: SysmlParserParser.OrExpressionMemberContext?): Element? {
+        return super.visitOrExpressionMember(ctx)
+    }
+
+    override fun visitOrExpression(ctx: SysmlParserParser.OrExpressionContext?): Element? {
+        return super.visitOrExpression(ctx)
+    }
+
+    override fun visitOrOperator(ctx: SysmlParserParser.OrOperatorContext?): Element? {
+        return super.visitOrOperator(ctx)
+    }
+
+    override fun visitConditionalOrOperator(ctx: SysmlParserParser.ConditionalOrOperatorContext?): Element? {
+        return super.visitConditionalOrOperator(ctx)
+    }
+
+    override fun visitXorExpressionReference(ctx: SysmlParserParser.XorExpressionReferenceContext?): Element? {
+        return super.visitXorExpressionReference(ctx)
+    }
+
+    override fun visitXorExpressionMember(ctx: SysmlParserParser.XorExpressionMemberContext?): Element? {
+        return super.visitXorExpressionMember(ctx)
+    }
+
+    override fun visitXorExpression(ctx: SysmlParserParser.XorExpressionContext?): Element? {
+        return super.visitXorExpression(ctx)
+    }
+
+    override fun visitXorOperator(ctx: SysmlParserParser.XorOperatorContext?): Element? {
+        return super.visitXorOperator(ctx)
+    }
+
+    override fun visitAndExpression(ctx: SysmlParserParser.AndExpressionContext?): Element? {
+        return super.visitAndExpression(ctx)
+    }
+
+    override fun visitAndOperator(ctx: SysmlParserParser.AndOperatorContext?): Element? {
+        return super.visitAndOperator(ctx)
+    }
+
+    override fun visitConditionalAndOperator(ctx: SysmlParserParser.ConditionalAndOperatorContext?): Element? {
+        return super.visitConditionalAndOperator(ctx)
+    }
+
+    override fun visitEqualityExpressionReference(ctx: SysmlParserParser.EqualityExpressionReferenceContext?): Element? {
+        return super.visitEqualityExpressionReference(ctx)
+    }
+
+    override fun visitEqualityExpressionMember(ctx: SysmlParserParser.EqualityExpressionMemberContext?): Element? {
+        return super.visitEqualityExpressionMember(ctx)
+    }
+
+    override fun visitEqualityExpression(ctx: SysmlParserParser.EqualityExpressionContext?): Element? {
+        return super.visitEqualityExpression(ctx)
+    }
+
+    override fun visitEqualityOperator(ctx: SysmlParserParser.EqualityOperatorContext?): Element? {
+        return super.visitEqualityOperator(ctx)
+    }
+
+    override fun visitClassificationExpression(ctx: SysmlParserParser.ClassificationExpressionContext?): Element? {
+        return super.visitClassificationExpression(ctx)
+    }
+
+    override fun visitClassificationTestOperator(ctx: SysmlParserParser.ClassificationTestOperatorContext?): Element? {
+        return super.visitClassificationTestOperator(ctx)
+    }
+
+    override fun visitMetaClassificationTestOperator(ctx: SysmlParserParser.MetaClassificationTestOperatorContext?): Element? {
+        return super.visitMetaClassificationTestOperator(ctx)
+    }
+
+    override fun visitCastOperator(ctx: SysmlParserParser.CastOperatorContext?): Element? {
+        return super.visitCastOperator(ctx)
+    }
+
+    override fun visitMetaCastOperator(ctx: SysmlParserParser.MetaCastOperatorContext?): Element? {
+        return super.visitMetaCastOperator(ctx)
+    }
+
+    override fun visitMetadataReference(ctx: SysmlParserParser.MetadataReferenceContext?): Element? {
+        return super.visitMetadataReference(ctx)
+    }
+
+    override fun visitTypeReferenceMember(ctx: SysmlParserParser.TypeReferenceMemberContext?): Element? {
+        return super.visitTypeReferenceMember(ctx)
+    }
+
+    override fun visitTypeResultMember(ctx: SysmlParserParser.TypeResultMemberContext?): Element? {
+        return super.visitTypeResultMember(ctx)
+    }
+
+    override fun visitTypeReference(ctx: SysmlParserParser.TypeReferenceContext?): Element? {
+        return super.visitTypeReference(ctx)
+    }
+
+    override fun visitReferenceTyping(ctx: SysmlParserParser.ReferenceTypingContext?): Element? {
+        return super.visitReferenceTyping(ctx)
+    }
+
+    override fun visitSelfReferenceExpression(ctx: SysmlParserParser.SelfReferenceExpressionContext?): Element? {
+        return super.visitSelfReferenceExpression(ctx)
+    }
+
+    override fun visitSelfReferenceMember(ctx: SysmlParserParser.SelfReferenceMemberContext?): Element? {
+        return super.visitSelfReferenceMember(ctx)
+    }
+
+    override fun visitEmptyFeature(ctx: SysmlParserParser.EmptyFeatureContext?): Element? {
+        return super.visitEmptyFeature(ctx)
+    }
+
+    override fun visitRelationalExpression(ctx: SysmlParserParser.RelationalExpressionContext?): Element? {
+        return super.visitRelationalExpression(ctx)
+    }
+
+    override fun visitRelationalOperator(ctx: SysmlParserParser.RelationalOperatorContext?): Element? {
+        return super.visitRelationalOperator(ctx)
+    }
+
+    override fun visitRangeExpression(ctx: SysmlParserParser.RangeExpressionContext?): Element? {
+        return super.visitRangeExpression(ctx)
+    }
+
+    override fun visitAdditiveExpression(ctx: SysmlParserParser.AdditiveExpressionContext?): Element? {
+        return super.visitAdditiveExpression(ctx)
+    }
+
+    override fun visitAdditiveOperator(ctx: SysmlParserParser.AdditiveOperatorContext?): Element? {
+        return super.visitAdditiveOperator(ctx)
+    }
+
+    override fun visitMultiplicativeExpression(ctx: SysmlParserParser.MultiplicativeExpressionContext?): Element? {
+        return super.visitMultiplicativeExpression(ctx)
+    }
+
+    override fun visitMultiplicativeOperator(ctx: SysmlParserParser.MultiplicativeOperatorContext?): Element? {
+        return super.visitMultiplicativeOperator(ctx)
+    }
+
+    override fun visitExponentiationExpression(ctx: SysmlParserParser.ExponentiationExpressionContext?): Element? {
+        return super.visitExponentiationExpression(ctx)
+    }
+
+    override fun visitExponentiationOperator(ctx: SysmlParserParser.ExponentiationOperatorContext?): Element? {
+        return super.visitExponentiationOperator(ctx)
+    }
+
+    override fun visitUnaryExpression(ctx: SysmlParserParser.UnaryExpressionContext?): Element? {
+        return super.visitUnaryExpression(ctx)
+    }
+
+    override fun visitUnaryOperator(ctx: SysmlParserParser.UnaryOperatorContext?): Element? {
+        return super.visitUnaryOperator(ctx)
+    }
+
+    override fun visitExtentExpression(ctx: SysmlParserParser.ExtentExpressionContext?): Element? {
+        return super.visitExtentExpression(ctx)
+    }
+
+    override fun visitPrimaryExpression(ctx: SysmlParserParser.PrimaryExpressionContext?): Element? {
+        return super.visitPrimaryExpression(ctx)
+    }
+
+    override fun visitFunctionReferenceExpression(ctx: SysmlParserParser.FunctionReferenceExpressionContext?): Element? {
+        return super.visitFunctionReferenceExpression(ctx)
+    }
+
+    override fun visitFunctionReferenceMember(ctx: SysmlParserParser.FunctionReferenceMemberContext?): Element? {
+        return super.visitFunctionReferenceMember(ctx)
+    }
+
+    override fun visitFunctionReference(ctx: SysmlParserParser.FunctionReferenceContext?): Element? {
+        return super.visitFunctionReference(ctx)
+    }
+
+    override fun visitBaseExpression(ctx: SysmlParserParser.BaseExpressionContext?): Element? {
+        return super.visitBaseExpression(ctx)
+    }
+
+    override fun visitBodyExpression(ctx: SysmlParserParser.BodyExpressionContext?): Element? {
+        return super.visitBodyExpression(ctx)
+    }
+
+    override fun visitExpressionBodyMember(ctx: SysmlParserParser.ExpressionBodyMemberContext?): Element? {
+        return super.visitExpressionBodyMember(ctx)
+    }
+
+    override fun visitBodyParameterMember(ctx: SysmlParserParser.BodyParameterMemberContext?): Element? {
+        return super.visitBodyParameterMember(ctx)
+    }
+
+    override fun visitBodyParameter(ctx: SysmlParserParser.BodyParameterContext?): Element? {
+        return super.visitBodyParameter(ctx)
+    }
+
+    override fun visitSequenceExpression(ctx: SysmlParserParser.SequenceExpressionContext?): Element? {
+        return super.visitSequenceExpression(ctx)
+    }
+
+    override fun visitFeatureReferenceExpression(ctx: SysmlParserParser.FeatureReferenceExpressionContext?): Element? {
+        return super.visitFeatureReferenceExpression(ctx)
+    }
+
+    override fun visitFeatureReferenceMember(ctx: SysmlParserParser.FeatureReferenceMemberContext?): Element? {
+        return super.visitFeatureReferenceMember(ctx)
+    }
+
+    override fun visitMetadataAccessExpression(ctx: SysmlParserParser.MetadataAccessExpressionContext?): Element? {
+        return super.visitMetadataAccessExpression(ctx)
+    }
+
+    override fun visitInvocationExpression(ctx: SysmlParserParser.InvocationExpressionContext?): Element? {
+        return super.visitInvocationExpression(ctx)
+    }
+
+    override fun visitOwnedFeatureTyping(ctx: SysmlParserParser.OwnedFeatureTypingContext?): Element? {
+        return super.visitOwnedFeatureTyping(ctx)
+    }
+
+    override fun visitOwnedFeatureChain(ctx: SysmlParserParser.OwnedFeatureChainContext?): Element? {
+        return super.visitOwnedFeatureChain(ctx)
+    }
+
+    override fun visitFeatureChain(ctx: SysmlParserParser.FeatureChainContext?): Element? {
+        return super.visitFeatureChain(ctx)
+    }
+
+    override fun visitOwnedFeatureChaining(ctx: SysmlParserParser.OwnedFeatureChainingContext?): Element? {
+        return super.visitOwnedFeatureChaining(ctx)
+    }
+
+    override fun visitArgumentList(ctx: SysmlParserParser.ArgumentListContext?): Element? {
+        return super.visitArgumentList(ctx)
+    }
+
+    override fun visitPositionalArgumentList(ctx: SysmlParserParser.PositionalArgumentListContext?): Element? {
+        return super.visitPositionalArgumentList(ctx)
+    }
+
+    override fun visitArgumentMember(ctx: SysmlParserParser.ArgumentMemberContext?): Element? {
+        return super.visitArgumentMember(ctx)
+    }
+
+    override fun visitArgument(ctx: SysmlParserParser.ArgumentContext?): Element? {
+        return super.visitArgument(ctx)
+    }
+
+    override fun visitNamedArgumentList(ctx: SysmlParserParser.NamedArgumentListContext?): Element? {
+        return super.visitNamedArgumentList(ctx)
+    }
+
+    override fun visitNamedArgumentMember(ctx: SysmlParserParser.NamedArgumentMemberContext?): Element? {
+        return super.visitNamedArgumentMember(ctx)
+    }
+
+    override fun visitNamedArgument(ctx: SysmlParserParser.NamedArgumentContext?): Element? {
+        return super.visitNamedArgument(ctx)
+    }
+
+    override fun visitParameterRedefinition(ctx: SysmlParserParser.ParameterRedefinitionContext?): Element? {
+        return super.visitParameterRedefinition(ctx)
+    }
+
+    override fun visitArgumentValue(ctx: SysmlParserParser.ArgumentValueContext?): Element? {
+        return super.visitArgumentValue(ctx)
+    }
+
+    override fun visitNullExpression(ctx: SysmlParserParser.NullExpressionContext?): Element? {
+        return super.visitNullExpression(ctx)
+    }
+
+    override fun visitLiteralExpression(ctx: SysmlParserParser.LiteralExpressionContext?): Element? {
+        return super.visitLiteralExpression(ctx)
+    }
+
+    override fun visitLiteralBoolean(ctx: SysmlParserParser.LiteralBooleanContext?): Element? {
+        return super.visitLiteralBoolean(ctx)
+    }
+
+    override fun visitBooleanValue(ctx: SysmlParserParser.BooleanValueContext?): Element? {
+        return super.visitBooleanValue(ctx)
+    }
+
+    override fun visitLiteralString(ctx: SysmlParserParser.LiteralStringContext?): Element? {
+        return super.visitLiteralString(ctx)
+    }
+
+    override fun visitLiteralInteger(ctx: SysmlParserParser.LiteralIntegerContext?): Element? {
+        return super.visitLiteralInteger(ctx)
+    }
+
+    override fun visitLiteralReal(ctx: SysmlParserParser.LiteralRealContext?): Element? {
+        return super.visitLiteralReal(ctx)
+    }
+
+    override fun visitRealValue(ctx: SysmlParserParser.RealValueContext?): Element? {
+        return super.visitRealValue(ctx)
+    }
+
+    override fun visitLiteralInfinity(ctx: SysmlParserParser.LiteralInfinityContext?): Element? {
+        return super.visitLiteralInfinity(ctx)
+    }
+}

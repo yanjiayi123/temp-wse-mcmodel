@@ -3,7 +3,8 @@
     <div class="editor-toolbar">
       <button class="format-btn" @click="formatCode">格式修正</button>
     </div>
-    <div ref="editorContainer" class="editor-container" :class="{ 'with-output': activeTab }"></div>
+    <div ref="editorContainer" class="editor-container"></div>
+    <div class="resize-handle-horizontal" @mousedown="startResizeHorizontal"></div>
     <div class="output-container" v-show="activeTab">
       <div class="output-tabs">
         <div 
@@ -195,13 +196,51 @@ export default defineComponent({
       }
     })
 
+    // 添加新的状态
+    const outputHeight = ref(150) // 默认输出框高度
+    const isResizingHorizontal = ref(false)
+    const startY = ref(0)
+    const startHeight = ref(0)
+
+    // 开始调整大小
+    const startResizeHorizontal = (e: MouseEvent) => {
+      isResizingHorizontal.value = true
+      startY.value = e.clientY
+      startHeight.value = outputHeight.value
+      
+      document.addEventListener('mousemove', handleMouseMoveHorizontal)
+      document.addEventListener('mouseup', stopResizeHorizontal)
+    }
+
+    // 处理鼠标移动
+    const handleMouseMoveHorizontal = (e: MouseEvent) => {
+      if (!isResizingHorizontal.value) return
+      
+      const dy = e.clientY - startY.value
+      const newHeight = startHeight.value - dy
+      
+      // 添加最小和最大高度限制
+      if (newHeight >= 100 && newHeight <= window.innerHeight * 0.6) {
+        outputHeight.value = newHeight
+      }
+    }
+
+    // 停止调整大小
+    const stopResizeHorizontal = () => {
+      isResizingHorizontal.value = false
+      document.removeEventListener('mousemove', handleMouseMoveHorizontal)
+      document.removeEventListener('mouseup', stopResizeHorizontal)
+    }
+
     return {
       editorContainer,
       formatCode,
       setContent,
       editorStore,
       activeTab,
-      toggleTab
+      toggleTab,
+      outputHeight,
+      startResizeHorizontal
     };
   },
 });
@@ -228,7 +267,7 @@ export default defineComponent({
 }
 
 .editor-container.with-output {
-  height: calc(100% - 150px); /* 减去输出框高度 */
+  height: auto;
 }
 
 .format-btn {
@@ -248,8 +287,9 @@ export default defineComponent({
 /* 提示框样式 */
 .output-container {
   position: relative;
-  height: 150px;
-  min-height: 150px;
+  height: v-bind(outputHeight + 'px');
+  min-height: 100px;
+  max-height: 60vh;
   border-top: 1px solid #ddd;
   background-color: #f8f8f8;
   display: flex;
@@ -299,6 +339,8 @@ export default defineComponent({
   padding: 10px;
   border-radius: 0 0 4px 4px;
   height: 100px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
 }
 
 .error-message {
@@ -307,5 +349,16 @@ export default defineComponent({
 
 .output-message {
   background-color: #E3F2FD;
+}
+
+.resize-handle-horizontal {
+  height: 5px;
+  background-color: var(--border-color);
+  cursor: row-resize;
+  transition: background-color 0.2s;
+}
+
+.resize-handle-horizontal:hover {
+  background-color: var(--primary-color);
 }
 </style>

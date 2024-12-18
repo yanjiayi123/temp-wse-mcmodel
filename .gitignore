@@ -1,4 +1,3 @@
-# back
 /.idea/
 .idea/
 *.iml
@@ -23,29 +22,8 @@ hs_err_pid*
 /modelcopilot-backend/metamodel/target/
 /modelcopilot-backend/model2diagram-generator/target/
 /modelcopilot-backend/controllerapi/target/
+/modelcopilot-backend/text2model-parser/gen/
 
-# front
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
+# Ignore front build result and library
 node_modules
 dist
-dist-ssr
-*.local
-src/generated-api 
-
-# Editor directories and files
-modelcopilot-frontend/.vscode/*
-!modelcopilot-frontend/.vscode/extensions.json
-.idea
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?

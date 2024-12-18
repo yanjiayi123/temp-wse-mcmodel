@@ -3,6 +3,7 @@ package org.wse.modelcopilot.controller.text2modelparser
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.wse.modelcopilot.controller.text2modelparser.dto.*
+import org.wse.modelcopilot.controller.text2modelparser.CatchError.*
 
 @RestController
 @RequestMapping(path = ["/api/text2model"])
@@ -31,22 +32,26 @@ class Text2SysMLV2ParserController {
 
             // 判断是文件夹还是单文件
             val isDirectory = files.size > 1 || files[0].path.contains("/")
-            
             val root = SysMLV2ModelDto().apply {
                 if (isDirectory) {
                     // 如果是文件夹，使用"前端测试文件"作为根目录
                     name = "前端测试文件"
                     type = "directory"
                     children = generateRandomStructure(files[0].path) + generateRandomStructure(files[1].path)
+                    message = CatchError().parseFiles(textModelsDto).flatten().joinToString("\n")
+                    println("报错信息")
+                    println(message)
                 } else {
                     // 如果是单文件，直接显示结构
                     name = "packages"
                     type = "structure"
                     filePath = files[0].path
                     children = generateRandomStructure(files[0].path)
+                    message = CatchError().parseFiles(textModelsDto).flatten().joinToString("\n")
+                    println("报错信息")
+                    println(message)
                 }
             }
-
             ResponseEntity.ok(root)
         } catch (e: Exception) {
             ResponseEntity.ok(SysMLV2ModelDto().apply {

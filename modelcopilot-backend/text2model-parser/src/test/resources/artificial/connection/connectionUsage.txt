@@ -1,0 +1,5 @@
+{
+    ref connection testConnection connect endA to endB {}
+    connect endA to endB;
+    connect (endA, endB, endC, endD);
+}

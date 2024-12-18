@@ -10,6 +10,8 @@ interface Statements {
         const val COMMENTS_JOIN_SEPARATOR = ";"
     }
 
+    fun publicAccessibleModifier() : String
+
     fun packageKeyword() : String
 
     fun importKeyword() : String
@@ -17,6 +19,10 @@ interface Statements {
     fun interfaceKeyword() : String
 
     fun classKeyword() : String
+
+    fun overrideKeyword() : String
+
+    fun enumKeyword() : String
 
     fun dataClassKeyword() : String
 
@@ -38,9 +44,13 @@ interface Statements {
 
     fun definePackage(path: String) : String = keywordPlusName(packageKeyword(), path)
 
+    fun definePublicAccessibleModifier() : String = definePublicAccessibleModifier()
+
     fun declareInterface(name:  String) : String = keywordPlusName(interfaceKeyword(), name)
 
-    fun declareClass(name: String) : String = keywordPlusName(classKeyword(), name)
+    fun declareClass(isPublicAccessibleModifier: Boolean, name: String) : String = "${if (isPublicAccessibleModifier) "${publicAccessibleModifier()} " else ""}${keywordPlusName(classKeyword(), name)}"
+
+    fun declareEnum(name: String) : String = keywordPlusName(enumKeyword(), name)
 
     fun declareDataClass(name: String) : String = keywordPlusName(dataClassKeyword(), name)
 
@@ -50,7 +60,7 @@ interface Statements {
 
     fun declareMethod(name: String, variables: List<String>, returnType: String?) : String
 
-    fun declareVariable(isFinal: Boolean, name: String, datatype: String, isNullable: Boolean = false) : String
+    fun declareVariable(isFinal: Boolean, isOverride: Boolean, name: String, datatype: String, isNullable: Boolean = false) : String
 
     fun declareNullableType(typeAsString: String) : String
 
@@ -75,6 +85,8 @@ interface Statements {
 
     // List
     fun datatypeMutableList(generic: String?): String
+
+    fun defaultMutableList(generic: String?): String
 
     // comment
     fun singleCommentLineToken() : String

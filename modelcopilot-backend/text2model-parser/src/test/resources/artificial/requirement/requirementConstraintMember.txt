@@ -1,0 +1,6 @@
+{
+    requirement def test {
+        private assume a.b ::> c;
+        require constraint requireList;
+    }
+}

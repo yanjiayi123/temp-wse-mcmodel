@@ -1,0 +1,1 @@
+attribute cargoMass default 0 [kg];

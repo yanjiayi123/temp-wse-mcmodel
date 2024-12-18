@@ -2,13 +2,101 @@
 import TreeView from './components/TreeView.vue'
 import CodeEditor from './components/CodeEditor.vue'
 import GraphDisplay from './components/GraphDisplay.vue'
-import { ref, watch, onMounted } from 'vue'
+import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useEditorStore } from './stores/editor'
 import { useFileSystemStore } from './stores/fileSystem'
 
 const codeEditor = ref<InstanceType<typeof CodeEditor> | null>(null)
 const editorStore = useEditorStore()
 const fileSystemStore = useFileSystemStore()
+
+// 添加宽度状态
+const treeWidth = ref(window.innerWidth * 0.2)
+const editorWidth = ref(window.innerWidth * 0.55)
+const graphWidth = ref(window.innerWidth * 0.25)
+
+// 调整大小相关状态
+const isResizing = ref(false)
+const currentResizeTarget = ref<'tree' | 'editor' | null>(null)
+const startX = ref(0)
+const startWidths = ref({
+  tree: 0,
+  editor: 0,
+  graph: 0
+})
+
+// 开始调整大小
+const startResize = (target: 'tree' | 'editor') => {
+  isResizing.value = true
+  currentResizeTarget.value = target
+  startX.value = window.event?.clientX || 0
+  startWidths.value = {
+    tree: treeWidth.value,
+    editor: editorWidth.value,
+    graph: graphWidth.value
+  }
+  
+  document.addEventListener('mousemove', handleMouseMove)
+  document.addEventListener('mouseup', stopResize)
+}
+
+// 处理鼠标移动
+const handleMouseMove = (e: MouseEvent) => {
+  if (!isResizing.value) return
+  
+  const dx = e.clientX - startX.value
+  const totalWidth = window.innerWidth
+  
+  if (currentResizeTarget.value === 'tree') {
+    let newTreeWidth = startWidths.value.tree + dx
+    let newEditorWidth = startWidths.value.editor - dx
+    
+    // 添加最小宽度限制
+    if (newTreeWidth >= 150 && newEditorWidth >= 300) {
+      treeWidth.value = newTreeWidth
+      editorWidth.value = newEditorWidth
+    }
+  } else if (currentResizeTarget.value === 'editor') {
+    let newEditorWidth = startWidths.value.editor + dx
+    let newGraphWidth = startWidths.value.graph - dx
+    
+    // 添加最小宽度限制
+    if (newEditorWidth >= 300 && newGraphWidth >= 200) {
+      editorWidth.value = newEditorWidth
+      graphWidth.value = newGraphWidth
+    }
+  }
+}
+
+// 停止调整大小
+const stopResize = () => {
+  isResizing.value = false
+  currentResizeTarget.value = null
+  document.removeEventListener('mousemove', handleMouseMove)
+  document.removeEventListener('mouseup', stopResize)
+}
+
+// 监听窗口大小变化
+const handleResize = () => {
+  const totalWidth = window.innerWidth
+  const ratio = {
+    tree: treeWidth.value / totalWidth,
+    editor: editorWidth.value / totalWidth,
+    graph: graphWidth.value / totalWidth
+  }
+  
+  treeWidth.value = totalWidth * ratio.tree
+  editorWidth.value = totalWidth * ratio.editor
+  graphWidth.value = totalWidth * ratio.graph
+}
+
+onMounted(() => {
+  window.addEventListener('resize', handleResize)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('resize', handleResize)
+})
 
 // 监听 store 中的 content 变化
 watch(() => editorStore.currentContent, (newContent) => {
@@ -30,13 +118,15 @@ onMounted(() => {
 
 <template>
   <div class="main-container">
-    <div class="tree-view">
+    <div class="tree-view" :style="{ width: treeWidth + 'px' }">
       <TreeView />
     </div>
-    <div class="code-editor">
+    <div class="resize-handle" @mousedown="startResize('tree')"></div>
+    <div class="code-editor" :style="{ width: editorWidth + 'px' }">
       <CodeEditor ref="codeEditor" />
     </div>
-    <div class="graph-display">
+    <div class="resize-handle" @mousedown="startResize('editor')"></div>
+    <div class="graph-display" :style="{ width: graphWidth + 'px' }">
       <GraphDisplay />
     </div>
   </div>
@@ -52,6 +142,7 @@ onMounted(() => {
   --tree-width: 20%;      /* 左侧树图宽度 */
   --editor-width: 55%;    /* 中间编辑器宽度 */
   --graph-width: 25%;     /* 右侧图形宽度 */
+  --resize-handle-width: 5px; /* 调整手柄宽度 */
 }
 
 body {
@@ -64,30 +155,43 @@ body {
 }
 
 .main-container {
-  display: grid;
-  grid-template-columns: var(--tree-width) var(--editor-width) var(--graph-width);
-  grid-template-areas: "tree editor graph";
+  display: flex;
   width: 100vw;
   height: 100vh;
   overflow: hidden;
 }
 
 .tree-view {
-  grid-area: tree;
+  width: var(--tree-width);
+  min-width: 150px;
   overflow-y: auto;
-  border-right: 1px solid var(--border-color);
+  position: relative;
 }
 
 .code-editor {
-  grid-area: editor;
+  width: var(--editor-width);
+  min-width: 300px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  position: relative;
 }
 
 .graph-display {
-  grid-area: graph;
+  width: var(--graph-width);
+  min-width: 200px;
   overflow-y: auto;
-  border-left: 1px solid var(--border-color);
+  position: relative;
+}
+
+.resize-handle {
+  width: var(--resize-handle-width);
+  background-color: var(--border-color);
+  cursor: col-resize;
+  transition: background-color 0.2s;
+}
+
+.resize-handle:hover {
+  background-color: var(--primary-color);
 }
 </style>

@@ -365,5 +365,7 @@ const errorMessage = ref('')
   margin: 10px 0;
   background-color: #ffebee;
   border-radius: 4px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
 }
 </style>

@@ -79,7 +79,7 @@ class Main {
             var n2 = Node(partDet, graphic.getStringBounder())
             var n1 = Node(part, graphic.getStringBounder())
 
-            var linkk = Link(n1, n2, Point(200.0, 200.0), Point(300.0, 300.0), null, ExtremityType.DEFINITION)
+            var linkk = Link(n1, n2, ExtremityType.DEFINITION)
             var packageDiagram = PackageDiagram("aaa")
             packageDiagram.addNode(n2)
             packageDiagram.addNode(n1)

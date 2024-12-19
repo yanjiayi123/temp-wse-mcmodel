@@ -5,6 +5,8 @@ import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.text2modelparser.SysmlParserBaseVisitor
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser
+import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
+import java.text.ParseException
 
 class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     override fun visitRoot(ctx: SysmlParserParser.RootContext?): Element? {
@@ -168,7 +170,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
             ctx.elementFilterMember() != null -> visitElementFilterMember(ctx.elementFilterMember())
             ctx.aliasMember() != null -> visitAliasMember(ctx.aliasMember())
             ctx.importRule() != null -> visitImportRule(ctx.importRule())
-            else -> throw IllegalArgumentException()//TODO 自定义异常
+            else -> throw ParsingException("PackageBodyElement")
         }
     }
 
@@ -272,7 +274,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
             ctx.viewpointDefinition() != null -> visitViewpointDefinition(ctx.viewpointDefinition())
             ctx.renderingDefinition() != null -> visitRenderingDefinition(ctx.renderingDefinition())
             ctx.extendedDefinition() != null -> visitExtendedDefinition(ctx.extendedDefinition())
-            else -> throw IllegalArgumentException()
+            else -> throw ParsingException("DefinitionElement")
         }
     }
 

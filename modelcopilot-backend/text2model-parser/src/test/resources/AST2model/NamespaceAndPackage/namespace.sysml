@@ -1,1 +1,3 @@
-package a;
+part def a{
+    part def b;
+}

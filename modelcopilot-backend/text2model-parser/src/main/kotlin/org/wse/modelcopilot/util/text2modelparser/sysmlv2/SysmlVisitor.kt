@@ -383,16 +383,24 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return super.visitMultiplicityExpressionMember(ctx)
     }
 
-    override fun visitBasicDefinitionPrefix(ctx: SysmlParserParser.BasicDefinitionPrefixContext?): Element? {
-        return super.visitBasicDefinitionPrefix(ctx)
+    fun visitBasicDefinitionPrefix(ctx: SysmlParserParser.BasicDefinitionPrefixContext?, definition: Definition){
+        if (ctx == null) return
+        if (ctx.isAbstract != null)
+            definition.isAbstract = true
+        else if (ctx.isVariation != null)
+            definition.isVariation = true
     }
 
-    override fun visitDefinitionExtensionKeyword(ctx: SysmlParserParser.DefinitionExtensionKeywordContext?): Element? {
-        return super.visitDefinitionExtensionKeyword(ctx)
+    fun visitDefinitionExtensionKeyword(ctx: SysmlParserParser.DefinitionExtensionKeywordContext?, definition: Definition) {
+        //TODO
     }
 
-    override fun visitDefinitionPrefix(ctx: SysmlParserParser.DefinitionPrefixContext?): Element? {
-        return super.visitDefinitionPrefix(ctx)
+    fun visitDefinitionPrefix(ctx: SysmlParserParser.DefinitionPrefixContext?, definition: Definition) {
+        if (ctx == null) return
+        visitBasicDefinitionPrefix(ctx.basicDefinitionPrefix(), definition)
+        ctx.definitionExtensionKeyword().forEach { definitionExtensionKeywordCtx ->
+            visitDefinitionExtensionKeyword(definitionExtensionKeywordCtx, definition)
+        }
     }
 
     fun visitDefinition(ctx: SysmlParserParser.DefinitionContext?, definition: Definition) {
@@ -556,32 +564,18 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return super.visitExtendedUsage(ctx)
     }
 
-    override fun visitAttributeKeyword(ctx: SysmlParserParser.AttributeKeywordContext?): Element? {
-        return super.visitAttributeKeyword(ctx)
-    }
-
-    override fun visitAttributeDefKeyword(ctx: SysmlParserParser.AttributeDefKeywordContext?): Element? {
-        return super.visitAttributeDefKeyword(ctx)
-    }
-
-    override fun visitAttributeUsageKeyword(ctx: SysmlParserParser.AttributeUsageKeywordContext?): Element? {
-        return super.visitAttributeUsageKeyword(ctx)
-    }
-
     override fun visitAttributeDefinition(ctx: SysmlParserParser.AttributeDefinitionContext?): Element? {
-        return super.visitAttributeDefinition(ctx)
+        if (ctx == null) return null
+
+        val attributeDefinition : AttributeDefinition = AttributeDefinitionImpl()
+        //TODO visit DefinitionPrefix
+        visitDefinitionPrefix(ctx.definitionPrefix(), attributeDefinition)
+        visitDefinition(ctx.definition(), attributeDefinition)
+        return attributeDefinition
     }
 
     override fun visitAttributeUsage(ctx: SysmlParserParser.AttributeUsageContext?): Element? {
         return super.visitAttributeUsage(ctx)
-    }
-
-    override fun visitEnumerationDefKeyword(ctx: SysmlParserParser.EnumerationDefKeywordContext?): Element? {
-        return super.visitEnumerationDefKeyword(ctx)
-    }
-
-    override fun visitEnumerationUsageKeyword(ctx: SysmlParserParser.EnumerationUsageKeywordContext?): Element? {
-        return super.visitEnumerationUsageKeyword(ctx)
     }
 
     override fun visitEnumerationDefinition(ctx: SysmlParserParser.EnumerationDefinitionContext?): Element? {

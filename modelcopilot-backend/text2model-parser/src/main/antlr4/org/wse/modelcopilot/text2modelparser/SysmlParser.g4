@@ -467,7 +467,7 @@ multiplicityExpressionMember
 //-----------Definitions-----------
 
 basicDefinitionPrefix
-    : ABSTRACT | VARIATION
+    : isAbstract = ABSTRACT | isVariation = VARIATION
     ;
 
 definitionExtensionKeyword

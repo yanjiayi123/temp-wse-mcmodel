@@ -777,7 +777,7 @@ occurrenceDefinition
     ;
 
 individualDefinition
-    : basicDefinitionPrefix? INDIVIDUAL
+    : basicDefinitionPrefix? isIndividual = INDIVIDUAL
       definitionExtensionKeyword* DEF definition
     ;
 

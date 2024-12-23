@@ -768,7 +768,7 @@ occurrenceDefKeyword
 
 occurrenceDefinitionPrefix
     : basicDefinitionPrefix?
-      (INDIVIDUAL)?
+      (isIndividual = INDIVIDUAL ownedRelationship = lifeClassMembership)?
       definitionExtensionKeyword*
     ;
 

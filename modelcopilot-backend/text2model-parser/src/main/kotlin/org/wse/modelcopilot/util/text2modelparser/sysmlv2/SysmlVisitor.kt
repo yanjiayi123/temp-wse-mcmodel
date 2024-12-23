@@ -606,8 +606,14 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return super.visitOccurrenceDefKeyword(ctx)
     }
 
-    override fun visitOccurrenceDefinitionPrefix(ctx: SysmlParserParser.OccurrenceDefinitionPrefixContext?): Element? {
-        return super.visitOccurrenceDefinitionPrefix(ctx)
+    fun visitOccurrenceDefinitionPrefix(ctx: SysmlParserParser.OccurrenceDefinitionPrefixContext?, occurrenceDefinition: OccurrenceDefinition) {
+        if (ctx == null) return
+        visitBasicDefinitionPrefix(ctx.basicDefinitionPrefix(), occurrenceDefinition)
+        if (ctx.isIndividual != null) occurrenceDefinition.isIndividual=true
+        //TODO visit lifeClassMembership
+        ctx.definitionExtensionKeyword().forEach { definitionExtensionKeywordCtx ->
+            visitDefinitionExtensionKeyword(definitionExtensionKeywordCtx, occurrenceDefinition)
+        }
     }
 
     override fun visitOccurrenceDefinition(ctx: SysmlParserParser.OccurrenceDefinitionContext?): Element? {
@@ -702,7 +708,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         if (ctx == null) return null
 
         val partDefinition : PartDefinition = PartDefinitionImpl()
-        //TODO visit OccurrenceDefinitionPrefix
+        visitOccurrenceDefinitionPrefix(ctx.occurrenceDefinitionPrefix(), partDefinition)
         visitDefinition(ctx.definition(), partDefinition)
         return partDefinition
     }

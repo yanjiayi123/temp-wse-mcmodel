@@ -1,0 +1,17 @@
+package org.wse.modelcopilot.util.model2diagramgenerator.config
+
+import java.util.Properties
+import java.io.FileInputStream
+
+object Config {
+    private const val outputPath: String = "modelcopilot-backend/model2diagram-generator/src/main/kotlin/org/wse/modelcopilot/util/model2diagramgenerator/pic/test.svg"
+    private const val graphicEnv: String = "D:\\Graphviz\\bin\\dot.exe"
+
+    fun getOutputPath(): String {
+        return outputPath
+    }
+
+    fun getGraphicEnv(): String {
+        return graphicEnv
+    }
+}

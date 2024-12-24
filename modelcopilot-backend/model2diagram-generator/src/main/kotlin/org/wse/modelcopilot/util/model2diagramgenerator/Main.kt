@@ -2,6 +2,7 @@ package org.wse.modelcopilot.util.model2diagramgenerator
 
 import org.wse.modelcopilot.util.model2diagramgenerator.change.OColor
 import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
+import org.wse.modelcopilot.util.model2diagramgenerator.config.Config
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.PackageDiagram
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.enum.DiagramType
@@ -24,8 +25,9 @@ class Main {
 
         @JvmStatic
         fun main(args: Array<String>) {
-            val file = File("/Users/qingchen/WSE-ModelCopilot/modelcopilot-backend/model2diagram-generator/src/main/kotlin/org/wse/modelcopilot/util/model2diagramgenerator/pic/testForPart.svg")
+//            val file = File("/Users/qingchen/WSE-ModelCopilot/modelcopilot-backend/model2diagram-generator/src/main/kotlin/org/wse/modelcopilot/util/model2diagramgenerator/pic/testForPart.svg")
 //            val file = File("C:\\Users\\86135\\Desktop\\WSE-ModelCopilot\\modelcopilot-backend\\model2diagram-generator\\src\\main\\kotlin\\org\\wse\\modelcopilot\\util\\model2diagramgenerator\\pic\\test.svg")
+            val file = File(Config.getOutputPath())
             val os: OutputStream = BufferedOutputStream(FileOutputStream(file))
             //
             var graphic = Graphic(FileFormatType.SVG, DiagramType.PART, os)

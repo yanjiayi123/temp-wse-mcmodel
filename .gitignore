@@ -17,9 +17,9 @@ hs_err_pid*
 
 
 # Ignore build output directories
-/modelcopilot-bankend/text2model-parser/target/
-/modelcopilot-bankend/modellanguage-handling/target/
-/modelcopilot-bankend/metamodel/target/
-/modelcopilot-bankend/model2diagram-generator/target/
-/modelcopilot-bankend/controllerapi/target/
 /modelcopilot-backend/controllerapi/target/
+/modelcopilot-backend/metamodel/target/
+/modelcopilot-backend/modellanguage-handling/target/
+/modelcopilot-backend/text2model-parser/target/
+/modelcopilot-backend/model2diagram-generator/target/
+/modelcopilot-backend/model2diagram-generator/src/main/kotlin/org/wse/modelcopilot/util/model2diagramgenerator/pic/test.svg

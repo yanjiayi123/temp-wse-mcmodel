@@ -1,5 +1,6 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.utils
 
+import org.wse.modelcopilot.util.model2diagramgenerator.config.Config
 import java.io.File
 import java.util.*
 
@@ -27,7 +28,8 @@ class DotUtils {
         }
 
         protected fun searchDotExe(): File {
-            var getenv = "C:\\Users\\86135\\AppData\\Local\\Temp\\_graphviz\\dot.exe"//getenvGraphvizDot()
+            //var getenv = "C:\\Users\\86135\\AppData\\Local\\Temp\\_graphviz\\dot.exe"//getenvGraphvizDot()
+            var getenv = Config.getGraphicEnv()
             return File(getenv)
         }
 

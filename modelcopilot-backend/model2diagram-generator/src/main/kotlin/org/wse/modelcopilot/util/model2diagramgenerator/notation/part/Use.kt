@@ -31,14 +31,16 @@ class Use (name : String,bodies : ArrayList<Body>) : EntityImage {
         val dimTotal = calculateDimension(stringBounder).add(6.0,0.0)
         val dimHeader = header.calculateDimension(stringBounder)
         val oColor = OColor(Color(0,0,0))
+        val backColor = OColor(Color(209,223,242))
         val border = Rectangle(dimTotal.width,dimTotal.height,25.0)
-        graphic.apply(oColor).draw(border)
+        graphic.apply(backColor.back()).apply(oColor).draw(border)
 
         header.draw(graphic, dimTotal.width, dimHeader.height)
 
         var ypos = -stringBounder.calculateDimension(FontConfiguration.default(14).font, "a").height -
                 stringBounder.getDescent(FontConfiguration.default(14).font,"a")
         ypos /= 2
+
 
         for (body in bodies) {
             body.draw(graphic, dimTotal.width,dimHeader.height + ypos)

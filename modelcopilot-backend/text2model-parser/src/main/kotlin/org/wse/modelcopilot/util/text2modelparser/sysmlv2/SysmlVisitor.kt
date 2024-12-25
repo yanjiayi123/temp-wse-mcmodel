@@ -6,6 +6,7 @@ import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.text2modelparser.SysmlParserBaseVisitor
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
+import java.lang.Class
 import java.text.ParseException
 
 class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
@@ -294,23 +295,37 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     override fun visitUsageElement(ctx: SysmlParserParser.UsageElementContext?): Element? {
         if (ctx == null) return null
-        return UsageImpl()//TODO
+        return when {
+            ctx.nonOccurrenceUsageElement() != null -> visitNonOccurrenceUsageElement(ctx.nonOccurrenceUsageElement())
+            ctx.occurrenceUsageElement() != null -> visitOccurrenceUsageElement(ctx.occurrenceUsageElement())
+            else -> throw ParsingException("UsageElement")
+        }
     }
 
-    override fun visitSubclassificationPart(ctx: SysmlParserParser.SubclassificationPartContext?): Element? {
-        return super.visitSubclassificationPart(ctx)
-    }
-
-    override fun visitSpecializesKeyword(ctx: SysmlParserParser.SpecializesKeywordContext?): Element? {
-        return super.visitSpecializesKeyword(ctx)
+    fun visitSubclassificationPart(ctx: SysmlParserParser.SubclassificationPartContext?, classifier: Classifier) {
+        if (ctx == null) return
+        ctx.ownedRelationship.forEach { ownedSubclassificationCtx ->
+            classifier.ownedRelationship.add(visitOwnedSubclassification(ownedSubclassificationCtx) as Relationship)
+        }
     }
 
     override fun visitOwnedSubclassification(ctx: SysmlParserParser.OwnedSubclassificationContext?): Element? {
-        return super.visitOwnedSubclassification(ctx)
+        if (ctx == null) return null
+        val subclassification : Subclassification = SubclassificationImpl(
+            superclassifier = ClassifierImpl(
+                declaredName = ctx.qualifiedName().text //TODO 只设定了父对象名 应该保存父对象本身
+            ),
+            subclassifier = ClassifierImpl(),
+            general = TypeImpl(),
+            specific = TypeImpl()
+        )
+        return subclassification
     }
 
-    override fun visitFeatureDeclaration(ctx: SysmlParserParser.FeatureDeclarationContext?): Element? {
-        return super.visitFeatureDeclaration(ctx)
+    fun visitFeatureDeclaration(ctx: SysmlParserParser.FeatureDeclarationContext?, feature: Feature) {
+        if (ctx == null) return
+        if (ctx.identification() != null) visitIdentification(ctx.identification(), feature)
+        //TODO visitFeatureSpecializationPart
     }
 
     override fun visitFeatureSpecializationPart(ctx: SysmlParserParser.FeatureSpecializationPartContext?): Element? {
@@ -427,7 +442,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         if (ctx == null) return
 
         visitIdentification(ctx.identification(), definition)
-        //TODO visitSubclassificationPart
+        visitSubclassificationPart(ctx.subclassificationPart(), definition)
     }
 
     fun visitDefinitionBody(ctx: SysmlParserParser.DefinitionBodyContext?, type: Type) {
@@ -507,20 +522,23 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return super.visitUsagePrefix(ctx)
     }
 
-    override fun visitUsage(ctx: SysmlParserParser.UsageContext?): Element? {
-        return super.visitUsage(ctx)
+    fun visitUsage(ctx: SysmlParserParser.UsageContext? usage: Usage) {
+        if (ctx == null) return
+        if (ctx.usageDeclaration() != null) visitUsageDeclaration(ctx.usageDeclaration(), usage)
+        visitUsageCompletion(ctx.usageCompletion(), usage)
     }
 
-    override fun visitUsageDeclaration(ctx: SysmlParserParser.UsageDeclarationContext?): Element? {
-        return super.visitUsageDeclaration(ctx)
+    fun visitUsageDeclaration(ctx: SysmlParserParser.UsageDeclarationContext?, usage: Usage) {
+        visitFeatureDeclaration(ctx?.featureDeclaration(), usage)
     }
 
-    override fun visitUsageCompletion(ctx: SysmlParserParser.UsageCompletionContext?): Element? {
-        return super.visitUsageCompletion(ctx)
+    fun visitUsageCompletion(ctx: SysmlParserParser.UsageCompletionContext?, usage: Usage) {
+        //TODO visitValuePart
+        visitUsageBody(ctx?.usageBody(), usage)
     }
 
-    override fun visitUsageBody(ctx: SysmlParserParser.UsageBodyContext?): Element? {
-        return super.visitUsageBody(ctx)
+    fun visitUsageBody(ctx: SysmlParserParser.UsageBodyContext?, usage: Usage) {
+        visitDefinitionBody(ctx?.definitionBody(), usage)
     }
 
     override fun visitValuePart(ctx: SysmlParserParser.ValuePartContext?): Element? {
@@ -556,11 +574,34 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitOccurrenceUsageElement(ctx: SysmlParserParser.OccurrenceUsageElementContext?): Element? {
-        return super.visitOccurrenceUsageElement(ctx)
+        if (ctx == null) return null
+        return when {
+            ctx.structureUsageElement() != null -> visitStructureUsageElement(ctx.structureUsageElement())
+            ctx.behaviorUsageElement() != null -> visitBehaviorUsageElement(ctx.behaviorUsageElement())
+            else -> throw ParsingException("OccurrenceUsageElement")
+        }
     }
 
     override fun visitStructureUsageElement(ctx: SysmlParserParser.StructureUsageElementContext?): Element? {
-        return super.visitStructureUsageElement(ctx)
+        if (ctx == null) return null
+        when {
+            ctx.occurrenceUsage() != null -> return visitOccurrenceUsage(ctx.occurrenceUsage())
+            ctx.individualUsage() != null -> return visitIndividualUsage(ctx.individualUsage())
+            ctx.portionUsage() != null -> return visitPortionUsage(ctx.portionUsage())
+            ctx.eventOccurrenceUsage() != null -> return visitEventOccurrenceUsage(ctx.eventOccurrenceUsage())
+            ctx.itemUsage() != null -> return visitItemUsage(ctx.itemUsage())
+            ctx.partUsage() != null -> return visitPartUsage(ctx.partUsage())
+            ctx.viewUsage() != null -> return visitViewUsage(ctx.viewUsage())
+            ctx.renderingUsage() != null -> return visitRenderingUsage(ctx.renderingUsage())
+            ctx.portUsage() != null -> return visitPortUsage(ctx.portUsage())
+            ctx.connectionUsage() != null -> return visitConnectionUsage(ctx.connectionUsage())
+            ctx.interfaceUsage() != null -> return visitInterfaceUsage(ctx.interfaceUsage())
+            ctx.allocationUsage() != null -> return visitAllocationUsage(ctx.allocationUsage())
+            ctx.message() != null -> return visitMessage(ctx.message())
+            ctx.flowConnectionUsage() != null -> return visitFlowConnectionUsage(ctx.flowConnectionUsage())
+            ctx.successionFlowConnectionUsage() != null -> return visitSuccessionFlowConnectionUsage(ctx.successionFlowConnectionUsage())
+            else -> throw ParsingException("StructureUsageElement")
+        }
     }
 
     override fun visitBehaviorUsageElement(ctx: SysmlParserParser.BehaviorUsageElementContext?): Element? {
@@ -664,8 +705,12 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return super.visitOccurrenceUsageKeyword(ctx)
     }
 
-    override fun visitOccurrenceUsagePrefix(ctx: SysmlParserParser.OccurrenceUsagePrefixContext?): Element? {
-        return super.visitOccurrenceUsagePrefix(ctx)
+    fun visitOccurrenceUsagePrefix(ctx: SysmlParserParser.OccurrenceUsagePrefixContext?, occurrenceUsage: OccurrenceUsage) {
+        if (ctx == null) return
+        //TODO visitBasicUsagePrefix
+        if (ctx.isIndividual != null) occurrenceUsage.isIndividual=true
+        if (ctx.kind != null) occurrenceUsage.portionKind = SysmlParseUtil.portionKindFromStr(ctx.kind.text)
+        //TODO visitUsageExtensionKeyword
     }
 
     override fun visitOccurrenceUsage(ctx: SysmlParserParser.OccurrenceUsageContext?): Element? {
@@ -747,7 +792,11 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitPartUsage(ctx: SysmlParserParser.PartUsageContext?): Element? {
-        return super.visitPartUsage(ctx)
+        if (ctx == null) return null
+        val partUsage : PartUsage = PartUsageImpl()
+        visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), partUsage)
+        visitUsage(ctx.usage(), partUsage)
+        return partUsage
     }
 
     override fun visitPartUsageKeyword(ctx: SysmlParserParser.PartUsageKeywordContext?): Element? {

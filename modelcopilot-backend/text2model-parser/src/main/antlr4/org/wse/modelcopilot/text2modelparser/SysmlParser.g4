@@ -328,8 +328,8 @@ usageElement
 
 //----------Subclassification-------------
 subclassificationPart
-    : specializesKeyword ownedSubclassification
-    ( ',' ownedSubclassification )*
+    : specializesKeyword ownedRelationship += ownedSubclassification
+    ( ',' ownedRelationship += ownedSubclassification )*
     ;
 
 specializesKeyword
@@ -797,7 +797,7 @@ occurrenceUsageKeyword
     ;
 
 occurrenceUsagePrefix
-    : basicUsagePrefix INDIVIDUAL? (SNAPSHOT | TIMESLICE)? usageExtensionKeyword*
+    : basicUsagePrefix (isIndividual = INDIVIDUAL)? (kind = portionKind)? usageExtensionKeyword*
     ;
 
 occurrenceUsage

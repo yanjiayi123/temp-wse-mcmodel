@@ -100,13 +100,18 @@ class PackageDiagram(packageName : String) : EntityImage {
                         if(node.getUID().equals(title)) {
                             var polygons = paragraph.select("polygon")
                             var points = polygons[0].attr("points")
-                            var pointStr = points.split(" ")[0].split(",")
-                            node.moveDelta(0.0, pointStr[1].toDouble())
+                            var pointStr1 = points.split(" ")[0].split(",")
+                            var pointStr2 = points.split(" ")[1].split(",")
+                            node.moveDelta(pointStr2[0].toDouble(), pointStr1[1].toDouble())
+                            break
                         }
                     }
                 } else if(classStr.equals("edge")){
                     // todo 不管link的两个断点，只在乎path
                     var paths = paragraph.select("path")
+                    var str = paths[0].attr("stroke")
+                    str = str.replace("#", "")
+                    var color = str.toInt(16)
                     var d = paths[0].attr("d")
                     //todo 麻了，正则表达式咋就是不能用，先用笨方法了
                     d = d.replace("M", "")
@@ -114,10 +119,17 @@ class PackageDiagram(packageName : String) : EntityImage {
                     d = d.replace("C", ",")
                     var pointStr = d.split(",")
                     //todo 先写着看看能不能跑通
-                    links[0].setCurve(Point(pointStr[0].toDouble(), pointStr[1].toDouble()),
-                        Point(pointStr[2].toDouble(), pointStr[3].toDouble()),
-                        Point(pointStr[4].toDouble(), pointStr[5].toDouble()),
-                        Point(pointStr[6].toDouble(), pointStr[7].toDouble()))
+
+                    for(link in links) {
+                        if(link.getColor().equals(color)) {
+                            link.setCurve(Point(pointStr[0].toDouble(), pointStr[1].toDouble()),
+                                Point(pointStr[2].toDouble(), pointStr[3].toDouble()),
+                                Point(pointStr[4].toDouble(), pointStr[5].toDouble()),
+                                Point(pointStr[6].toDouble(), pointStr[7].toDouble()))
+                            break
+                        }
+                    }
+
                 }
             }
         }

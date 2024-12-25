@@ -102,6 +102,10 @@ class Link (node1 : Node, node2 : Node, extremityType: ExtremityType): Drawable 
         this.dy = dy
     }
 
+    fun getColor() : Int {
+        return color
+    }
+
     override fun draw(graphic: Graphic) {
         var graphic = graphic
         var x = dx

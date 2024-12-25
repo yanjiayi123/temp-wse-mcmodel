@@ -21,15 +21,15 @@ class DefExtremity (fill : Boolean, p0 : Point, angle : Double): Extremity {
         this.angle = manageround(angle)
         this.fill = fill
         contact = Point(p0.getX(), p0.getY())
-        polygon.addPoint(0.0, yAperture.toDouble())
-        polygon.addPoint(0.0, -yAperture.toDouble())
-        polygon.addPoint(xWing.toDouble(), 0.0)
-        polygon.addPoint(0.0, yAperture.toDouble())
+        polygon.addPoint(0.0, 0.0)
+        polygon.addPoint(-xWing.toDouble(), yAperture.toDouble())
+        polygon.addPoint(-xWing.toDouble(), -yAperture.toDouble())
+        polygon.addPoint(0.0, 0.0)
         polygon.rotate(Math.PI - this.angle)
         polygon = polygon.translate(p0.getX(), p0.getY())
 
-        ellipsesPoint.add(Point(-(dia + 2.0), 0.5 - yAperture))
-        ellipsesPoint.add(Point(-(dia + 2.0), 3.5))
+        ellipsesPoint.add(Point(-(dia + 2.0 + xWing.toDouble()), 0.5 - yAperture))
+        ellipsesPoint.add(Point(-(dia + 2.0 + xWing.toDouble()), 3.5))
     }
 
     override fun draw(graphic: Graphic) {

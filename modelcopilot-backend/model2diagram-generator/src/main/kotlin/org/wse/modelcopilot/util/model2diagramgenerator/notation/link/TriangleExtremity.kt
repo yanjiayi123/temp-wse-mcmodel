@@ -18,10 +18,10 @@ class TriangleExtremity (fill : Boolean, p0 : Point, angle : Double): Extremity 
         val xWing = 12
         val yAperture = 5
         angle = manageround(angle)
-        polygon.addPoint(0.0, yAperture.toDouble())
-        polygon.addPoint(0.0, -yAperture.toDouble())
-        polygon.addPoint(xWing.toDouble(), 0.0)
-        polygon.addPoint(0.0, yAperture.toDouble())
+        polygon.addPoint(0.0, 0.0)
+        polygon.addPoint(-xWing.toDouble(), yAperture.toDouble())
+        polygon.addPoint(-xWing.toDouble(), -yAperture.toDouble())
+        polygon.addPoint(0.0, 0.0)
         polygon.rotate(Math.PI - angle)
         polygon = polygon.translate(p0.getX(), p0.getY())
     }

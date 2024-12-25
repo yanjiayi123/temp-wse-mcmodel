@@ -50,6 +50,7 @@ class PackageDiagram(packageName : String) : EntityImage {
         sb.append("digraph unix {\n")
         sb.append("remincross=true;\n")
         sb.append("searchsize=500;\n")
+        sb.append("graph [splines=line];\n")
 
         for (node in nodes) {
             node.appendShape(sb)

@@ -18,9 +18,9 @@ class DiamondExtremity (fill : Boolean, p0 : Point, angle : Double): Extremity {
         polygon.addPoint(0.0, 0.0)
         val xWing = 6
         val yAperture = 4
-        polygon.addPoint(-xWing.toDouble(), -yAperture.toDouble())
-        polygon.addPoint((-xWing * 2).toDouble(), 0.0)
-        polygon.addPoint(-xWing.toDouble(), yAperture.toDouble())
+        polygon.addPoint(xWing.toDouble(), -yAperture.toDouble())
+        polygon.addPoint((xWing * 2).toDouble(), 0.0)
+        polygon.addPoint(xWing.toDouble(), yAperture.toDouble())
         polygon.addPoint(0.0, 0.0)
 
         polygon.rotate(Math.PI * 2 - angle)

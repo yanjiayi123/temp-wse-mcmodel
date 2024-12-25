@@ -32,6 +32,7 @@ class Link (node1 : Node, node2 : Node, extremityType: ExtremityType): Drawable 
 
     private var extremity : Extremity? = null
     private var extremityType : ExtremityType
+    private var extremityStartPoint : Point = Point(0.0, 0.0)
 
     var node1Port : Point? = null
     var node2Port : Point? = null
@@ -52,18 +53,18 @@ class Link (node1 : Node, node2 : Node, extremityType: ExtremityType): Drawable 
 
     fun setCurve(p0 : Point, p1 : Point, p2 : Point, p3 : Point) {
         curve = Curve(arrayListOf(CubicCurve(p0,p1,p2,p3)))
-        setPort(p3, p0)
+        setPort(p3, p0, p1)
     }
 
-    fun setPort(p0 : Point, p1 : Point) {
-        var angle = calculateAngleInPi(p0.getX(), p0.getY(), p1.getX(), p1.getY())
+    fun setPort(p0 : Point, p1 : Point, p2 : Point) {
+        var angle = calculateAngleInPi(p0.getX(), p0.getY(), p2.getX(), p2.getY())
 
         val length = 12.0
 
         val x = length * Math.cos(angle)
         val y = length * Math.sin(angle)
 
-        p0.delta(Point(x, y))
+        extremityStartPoint = Point(p0.getX(), p0.getY())
         node1Port = p0
         node2Port = p1
 
@@ -129,7 +130,7 @@ class Link (node1 : Node, node2 : Node, extremityType: ExtremityType): Drawable 
         graphic.apply(Position(x, y))
 
         graphic.draw(todraw!!)
-        extremity!!.draw(graphic.apply(Position(node1Port!!.getX(), node1Port!!.getY())))
+        extremity!!.draw(graphic.apply(Position(extremityStartPoint.getX(), extremityStartPoint.getY())))
     }
 
     private fun getDefaultStyleDefinition(stereotype: Stereotype?, diagramType: UmlDiagramType): StyleSignature {

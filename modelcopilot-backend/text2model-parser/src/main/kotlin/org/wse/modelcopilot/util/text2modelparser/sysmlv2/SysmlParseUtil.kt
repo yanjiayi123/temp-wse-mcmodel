@@ -1,7 +1,7 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.PortionKind
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.VisibilityKind
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
+import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException
 
 class SysmlParseUtil private constructor() {
     companion object {
@@ -19,6 +19,31 @@ class SysmlParseUtil private constructor() {
                 "snapshot" -> PortionKind.SNAPSHOT
                 "timeslice" -> PortionKind.TIMESLICE
                 else -> throw IllegalArgumentException()
+            }
+        }
+
+        /**
+         * Handling the superclass and subclass relationship in Subclassification
+         * @param elements All elements in the sysml code to be parsed
+         */
+        fun parseSubclassification(elements: List<Element>) {
+            //TODO 应该在每个元素可访问的区间中搜索而不是所有元素中
+            elements.forEach { subclassification ->
+                if (subclassification is Subclassification) {
+                    // check superclassifier
+                    subclassification.superclassifier.declaredName?.let { superclassName ->
+                        val superclass = elements.find { it.declaredName == superclassName }
+                        if (superclass is Classifier) {
+                            // find successful
+                            subclassification.superclassifier = superclass
+                        } else {
+                            // not find
+                            throw SemanticException("Use undefined superclass: '$superclassName'")
+                        }
+                    }
+
+                    //TODO subclassifier
+                }
             }
         }
     }

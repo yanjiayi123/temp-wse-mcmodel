@@ -16,7 +16,7 @@ class Header(stereo : String, name : String, feature : String ?= null) : WithDim
     private var height : Double = 0.0
 
     init {
-        this.name = Text(name, FontConfiguration.default(14))
+        this.name = Text(name, FontConfiguration.bold(14))
         this.stereo = Text(stereo, FontConfiguration.stereo(12))
         if (feature != null) {
             this.feature = Text(feature, FontConfiguration.bold(14))
@@ -28,7 +28,7 @@ class Header(stereo : String, name : String, feature : String ?= null) : WithDim
         val stereoDim = stereo.calculateDimension(stringBounder)
 
         var width = Math.max(stereoDim.width, nameDim.width)
-        var height = stereoDim.height + nameDim.height + 10
+        var height = stereoDim.height + nameDim.height + 20
         if (feature != null) {
             val featureDim = feature!!.calculateDimension(stringBounder)
             width = width.coerceAtLeast(featureDim.width)

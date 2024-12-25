@@ -19,9 +19,7 @@ class Body(compartmentName: String, attributes: ArrayList<String>) : WithDimensi
     private var ypos : Double = 0.0
 
     init{
-        if (compartmentName != ""){
-            this.compartmentName = Text(compartmentName, FontConfiguration.stereo(12))
-        }
+        this.compartmentName = Text(compartmentName, FontConfiguration.stereo(12))
         this.attributes = arrayListOf()
         for (str in attributes) {
             this.attributes.add(Text(str, FontConfiguration.default(14)))

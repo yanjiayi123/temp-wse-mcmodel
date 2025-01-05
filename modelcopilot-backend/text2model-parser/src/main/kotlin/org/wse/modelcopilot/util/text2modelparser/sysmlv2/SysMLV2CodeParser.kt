@@ -13,6 +13,10 @@ class SysMLV2CodeParser {
         val parser = SysmlParserParser(tokens)
         val visitor = SysmlVisitor()
         val root = parser.root()
-        return visitor.visitRootNamespace(root.rootNamespace())
+        val rootNamespace = visitor.visitRootNamespace(root.rootNamespace())
+
+        visitor.parseSubclassification()
+
+        return rootNamespace
     }
 }

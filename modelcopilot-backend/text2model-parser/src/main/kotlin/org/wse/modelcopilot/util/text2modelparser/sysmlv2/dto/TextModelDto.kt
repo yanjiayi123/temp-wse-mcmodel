@@ -1,4 +1,4 @@
-package org.wse.modelcopilot.controller.text2modelparser.dto
+package org.wse.modelcopilot.util.text2modelparser.sysmlv2.dto
 
 /**
  * 单个文件的数据结构

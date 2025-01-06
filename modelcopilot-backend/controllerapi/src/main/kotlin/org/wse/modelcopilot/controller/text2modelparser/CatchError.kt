@@ -1,10 +1,10 @@
 package org.wse.modelcopilot.controller.text2modelparser
 
 import org.antlr.v4.runtime.*
-import org.wse.modelcopilot.controller.text2modelparser.dto.*
 import org.wse.modelcopilot.text2modelparser.SysmlParserLexer
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser
-import java.nio.file.Files
+import org.wse.modelcopilot.util.text2modelparser.sysmlv2.dto.TextModelDto
+import org.wse.modelcopilot.util.text2modelparser.sysmlv2.dto.TextModelsDto
 
 class CatchError {
     class MyErrorListener : BaseErrorListener() {

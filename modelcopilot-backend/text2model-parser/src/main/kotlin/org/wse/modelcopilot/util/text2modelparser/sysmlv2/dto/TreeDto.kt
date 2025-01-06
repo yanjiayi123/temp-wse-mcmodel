@@ -1,4 +1,4 @@
-package org.wse.modelcopilot.controller.text2modelparser.dto
+package org.wse.modelcopilot.util.text2modelparser.sysmlv2.dto
 
 /**
  * 树图数据的返回体
@@ -9,5 +9,9 @@ package org.wse.modelcopilot.controller.text2modelparser.dto
 class TreeDto {
     var message: String? = null
     var images: List<ImageDto> = listOf()
-    var root: SysMLV2ModelDto = SysMLV2ModelDto()
+    var root: SysMLV2ModelDto = SysMLV2ModelDto(
+        name = "",
+        type = "",
+        filePath = "111"
+    )
 }

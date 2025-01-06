@@ -64,9 +64,9 @@ export const fetchModels = async (formData?: FormData) => {
         }
       }
     }
-    console.log('fetchModels files', files);
+    console.log('fetchModels files', {root, files});
     const response = await axiosInstance.post('/api/text2model/models', { root, files });
-    console.log('fetchModels response', response);
+    console.log('fetchModels response', response.data);
     return response.data;
   } catch (error) {
     console.error('Error fetching models:', error);

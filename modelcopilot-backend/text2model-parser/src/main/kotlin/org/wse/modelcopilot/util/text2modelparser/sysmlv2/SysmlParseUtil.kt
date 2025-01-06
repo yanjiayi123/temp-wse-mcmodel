@@ -1,5 +1,6 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
+import org.wse.modelcopilot.util.text2modelparser.sysmlv2.dto.SysMLV2ModelDto
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException
 
@@ -53,12 +54,12 @@ class SysmlParseUtil private constructor() {
          * @param element model instance element
          * @param father father node in json tree
          */
-        fun constructJsonTree(path: String, element: Element, father: SysmlDto) {
+        fun constructJsonTree(path: String, element: Element, father: SysMLV2ModelDto) {
             val type = element::class.simpleName!!.substring(0 , element::class.simpleName!!.length - 4)
 
             if (JSON_TYPES.contains(type)) {
                 if (element.declaredName != null) {
-                    val curNode = SysmlDto(path, element.declaredName!!, type, father)
+                    val curNode = SysMLV2ModelDto(path, element.declaredName!!, type, father)
                     father.children.add(curNode)
                     element.ownedRelationship.forEach {
                         constructJsonTree(path, it, curNode)

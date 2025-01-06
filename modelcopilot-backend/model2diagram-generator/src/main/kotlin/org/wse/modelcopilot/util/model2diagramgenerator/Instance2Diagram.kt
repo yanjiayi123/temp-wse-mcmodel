@@ -32,6 +32,7 @@ class Instance2Diagram {
             var packageDiagram = PackageDiagram("Model Copilot")
 
 
+            //todo 接收模型实例
             val sysMLV2CodeParser = SysMLV2CodeParser()
             val a = sysMLV2CodeParser.parse(text)
 

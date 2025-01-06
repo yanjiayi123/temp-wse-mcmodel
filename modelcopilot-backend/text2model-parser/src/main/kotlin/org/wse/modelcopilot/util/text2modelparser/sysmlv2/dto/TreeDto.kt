@@ -8,7 +8,7 @@ package org.wse.modelcopilot.util.text2modelparser.sysmlv2.dto
  */
 class TreeDto {
     var message: String? = null
-    var images: List<ImageDto> = listOf()
+    var images: MutableList<ImageDto> = mutableListOf()
     var root: SysMLV2ModelDto = SysMLV2ModelDto(
         name = "",
         type = "",

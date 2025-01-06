@@ -2,6 +2,7 @@ package org.wse.modelcopilot.controller.text2modelparser
 
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import org.wse.modelcopilot.util.model2diagramgenerator.Instance2Diagram
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.dto.*
 
@@ -24,7 +25,7 @@ class Text2SysMLV2ParserController {
             }
             val result = TreeDto().apply {
                 message = CatchError().parseFiles(textModelsDto).flatten().joinToString("\n")
-                images = listOf()
+                images = mutableListOf()
                 // TODO 放入的生成图片
                 root = SysMLV2ModelDto(
                     filePath = "",
@@ -34,7 +35,10 @@ class Text2SysMLV2ParserController {
                     // TODO 后端格式对齐
                     textModelsDto.files.forEach {
                         val parser = SysMLV2CodeParser()
-                        children.add(parser.process(it.path, it.content))
+                        // children.add(parser.process(it.path, it.content))
+
+                        Instance2Diagram.trans(it.content)
+                        images.add(ImageDto(Instance2Diagram.svg2Base64()).apply { imageFilePath = it.path })
                     }
                 }
             }
@@ -61,7 +65,7 @@ class Text2SysMLV2ParserController {
             // 获取当前选中的结构元素路径
             val targetPath = drawDto.targetPath
             if (targetPath.isEmpty()) {
-                return ResponseEntity.badRequest().body(ImageDto().apply {
+                return ResponseEntity.badRequest().body(ImageDto("").apply {
                     message = "未指定目标元素路径"
                 })
             }
@@ -75,12 +79,12 @@ class Text2SysMLV2ParserController {
                 "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
             }
 
-            ResponseEntity.ok(ImageDto().apply {
+            ResponseEntity.ok(ImageDto("").apply {
                 this.imageData = imageData
                 this.message = ""
             })
         } catch (e: Exception) {
-            ResponseEntity.status(400).body(ImageDto().apply {
+            ResponseEntity.status(400).body(ImageDto("").apply {
                 message = "图像生成失败：${e.message}"
             })
         }

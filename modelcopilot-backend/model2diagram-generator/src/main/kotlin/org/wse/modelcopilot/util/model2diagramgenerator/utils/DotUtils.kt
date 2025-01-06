@@ -28,7 +28,6 @@ class DotUtils {
         }
 
         protected fun searchDotExe(): File {
-//            var getenv = "C:\\Users\\86135\\AppData\\Local\\Temp\\_graphviz\\dot.exe"//getenvGraphvizDot()
             var getenv = Config.getGraphicEnv()
             return File(getenv)
         }

@@ -34,7 +34,7 @@
         >
           {{ isExpanded ? '▼' : '▶' }}
         </span>
-        <span>{{ currentNode.name }}</span>
+        <span>{{ getDisplayName(currentNode) }}</span>
       </div>
       <!-- 子节点区域，递归渲染子TreeView组件 -->
       <div v-if="isExpanded && currentNode.children?.length" class="node-children">
@@ -55,7 +55,7 @@ import { fetchModels } from '../api'
 import { useEditorStore } from '../stores/editor'
 import { useFileSystemStore } from '../stores/fileSystem'
 import { getAllFilesFromDirectory, buildFileTree, handleFiles } from '../utils/FileSolve'
-import { TreeNode, processTreeData, clearTreeState, handleNodeClick, isHighlighted } from '../utils/TreeSolve'
+import { TreeNode, processTreeData, clearTreeState, handleNodeClick, isHighlighted, getDisplayName } from '../utils/TreeSolve'
 
 // 添加 store 实例
 const fileSystemStore = useFileSystemStore()

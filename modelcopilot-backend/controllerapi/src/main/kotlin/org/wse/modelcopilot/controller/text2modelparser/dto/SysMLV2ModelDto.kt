@@ -13,5 +13,5 @@ class SysMLV2ModelDto {
     var type: String = "type"
     var children: List<SysMLV2ModelDto> = listOf()
     var message: String? = null
-    var filePath: String? = null
+    var filePath: String = "path"
 }

@@ -11,39 +11,39 @@ class Text2SysMLV2ParserController {
     /**
      * 获取模型数据的接口
      * @param textModelsDto 包含文本描述的请求体
-     * @return 返回包含模型数据的响应实体
-     * data
+     * @return 返回包含模型数据、图片数据、报错信息的响应实体
      */
     @PostMapping(path = ["/models"])
-    fun fetchModels(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<SysMLV2ModelDto> {
+    fun fetchModels(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<TreeDto> {
         return try {
             val files = textModelsDto.files
             if (files.isEmpty()) {
-                return ResponseEntity.ok(SysMLV2ModelDto().apply {
+                return ResponseEntity.ok(TreeDto().apply {
                     message = "未上传任何文件"
                 })
             }
-
-            val root = SysMLV2ModelDto().apply {
-                name = "ModelCopilot"
-                type = "directory"
-                filePath = "ModelCopilot.sysml"
-                children = mutableListOf(
-                    SysMLV2ModelDto().apply {
-                        name = "ModelCopilot"
-                        type = "package"
-                        filePath = "ModelCopilot.sysml"
-                        children = createModelStructure()
-                    }
-                )
+            val result = TreeDto().apply {
                 message = CatchError().parseFiles(textModelsDto).flatten().joinToString("\n")
-                println("报错信息")
-                println(message)
+                images = listOf()
+                // TODO 放入的生成图片
+                root = SysMLV2ModelDto().apply {
+                    // TODO 后端格式对齐
+                    name = "ModelCopilot"
+                    type = "directory"
+                    filePath = "ModelCopilot.sysml"
+                    children = mutableListOf(
+                        SysMLV2ModelDto().apply {
+                            name = "ModelCopilot"
+                            type = "package"
+                            filePath = "ModelCopilot.sysml"
+                            children = createModelStructure()
+                        }
+                    )
+                }
             }
-            
-            ResponseEntity.ok(root)
+            ResponseEntity.ok(result)
         } catch (e: Exception) {
-            ResponseEntity.ok(SysMLV2ModelDto().apply {
+            ResponseEntity.ok(TreeDto().apply {
                 message = "树图生成失败：${e.message}"
             })
         }

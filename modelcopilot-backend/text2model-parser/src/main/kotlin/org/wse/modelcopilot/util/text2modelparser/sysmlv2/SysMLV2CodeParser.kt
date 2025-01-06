@@ -15,8 +15,28 @@ class SysMLV2CodeParser {
         val root = parser.root()
         val rootNamespace = visitor.visitRootNamespace(root.rootNamespace())
 
+        // 处理泛化
         visitor.parseSubclassification()
 
         return rootNamespace
+    }
+
+    fun process(path: String, content: String): SysmlDto {
+        val lexer = SysmlParserLexer(CharStreams.fromString(content))
+        val tokens = CommonTokenStream(lexer)
+        val parser = SysmlParserParser(tokens)
+        val visitor = SysmlVisitor()
+        val root = parser.root()
+        val rootNamespace = visitor.visitRootNamespace(root.rootNamespace())
+
+        // 处理泛化
+        visitor.parseSubclassification()
+
+        // 构造json tree
+        val jsonRoot = SysmlDto(path, "rootNamespace", "Namespace")
+        rootNamespace?.let { SysmlParseUtil.constructJsonTree(path, it, jsonRoot) }
+
+
+        return jsonRoot
     }
 }

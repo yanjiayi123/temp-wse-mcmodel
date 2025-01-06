@@ -4,7 +4,7 @@
       <label for="format-select">选择图片格式：</label>
       <select id="format-select" v-model="selectedFormat">
         <option value="svg">SVG</option>
-        <option value="png">PNG</option>
+        <!-- <option value="png">PNG</option> -->
       </select>
       <button class="fetch-btn" @click="fetchImage">获取图像</button>
     </div>
@@ -85,15 +85,14 @@ const fetchImage = async () => {
     // 使用结构元素路径
     const request = {
       files,
-      targetPath: structurePath,
+      targetPath: structurePath.split('/').slice(1).join('/'),
       format: selectedFormat.value
     };
 
     console.log("structurePath", structurePath);
 
-    // 调用接口获取图像
+    // 调用接口获取图像(暂时停用)
     const response = await fetchImg(request);
-    
     if (response && response.message) {
       error.value = response.message;
       editorStore.setErrorMessage(response.message);
@@ -106,6 +105,11 @@ const fetchImage = async () => {
       error.value = '';
       editorStore.setErrorMessage('');
     }
+
+    // TODO
+    // 从存储空间中按照token=1,path=editorStore.currentFilePath,取出图片对应的base64字符串,以svg形式存入imageUrl.value
+    console.log("目标图片所属文件", editorStore.currentFilePath)
+
   } catch (err) {
     console.error('获取图像失败:', err);
     const message = err instanceof Error ? err.message : '获取图像失败';

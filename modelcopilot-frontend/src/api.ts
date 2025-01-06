@@ -46,11 +46,14 @@ export const fetchImg = async (request: ImageRequest) => {
 // 获取树图数据
 export const fetchModels = async (formData?: FormData) => {
   try {
-    console.log('fetchModels', formData);
     // 准备请求数据
     let files = [];
+    let root = "";
     if (formData) {
       for (const [, file] of formData.entries()) {
+        if (!root) {
+          root = file.toString()
+        }
         if (file instanceof File) {
           // 读取文件内容
           const content = await file.text();
@@ -62,7 +65,7 @@ export const fetchModels = async (formData?: FormData) => {
       }
     }
     console.log('fetchModels files', files);
-    const response = await axiosInstance.post('/api/text2model/models', { files });
+    const response = await axiosInstance.post('/api/text2model/models', { root, files });
     console.log('fetchModels response', response);
     return response.data;
   } catch (error) {

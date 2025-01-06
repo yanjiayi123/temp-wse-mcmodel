@@ -73,7 +73,7 @@ const props = withDefaults(defineProps<Props>(), {
     name: 'root',
     type: 'directory',
     children: [
-      { 
+      {
         name: 'child1',
         type: 'directory',
         children: [
@@ -81,7 +81,7 @@ const props = withDefaults(defineProps<Props>(), {
           { name: 'grandchild2', type: 'structure' }
         ]
       },
-      { 
+      {
         name: 'child2',
         type: 'structure'
       }
@@ -116,7 +116,7 @@ const toggleExpand = () => {
   isExpanded.value = !isExpanded.value
 }
 
-// 使用 handleNodeClick
+// 点击元素
 const handleNodeClickWrapper = (node: TreeNode) => {
   handleNodeClick(node, highlightedNodeName, selectedNode, currentPath)
 }
@@ -130,39 +130,6 @@ const currentPath = computed(() => {
     node = node.parent
   }
   return path.join('>')
-})
-
-// 组件挂载时，如果是根节点则获取初始数据
-onMounted(async () => {
-  if (props.isRoot && (!props.initialNode || props.initialNode.name === 'root')) {
-    try {
-      const modelData = await fetchModels()
-      if (modelData) {
-        if (modelData.message) {
-          errorMessage.value = modelData.message
-          editorStore.setErrorMessage(modelData.message)
-          // 如果有错误消息，生成目录结构树
-          if (fileSystemStore.fileContents.size > 0) {
-            currentNode.value = buildFileTree(Array.from(fileSystemStore.fileContents.entries())
-              .map(([path, file]) => ({
-                path,
-                name: path.split('/').pop() || '',
-                content: file.content
-              })))
-          }
-        } else {
-          errorMessage.value = ''
-          editorStore.setErrorMessage('')
-          currentNode.value = processTreeData(modelData)
-        }
-      }
-    } catch (error) {
-      console.error('获取数据失败:', error)
-      const message = error instanceof Error ? error.message : '获取数据失败'
-      errorMessage.value = message
-      editorStore.setErrorMessage(message)
-    }
-  }
 })
 
 // 修改触发文件上传的函数
@@ -280,7 +247,10 @@ const handleFilesWithHandle = async (
       } else {
         errorMessage.value = ''
         editorStore.setErrorMessage('')
-        currentNode.value = processTreeData(modelData)
+        currentNode.value = processTreeData(modelData.root)
+        // TODO
+        // 从modelData.images中逐个item进行存储，一级关键字为token(目前所有token都设为1)，二级关键字path内容为item.imageFilePath，存储内容为item.imageData
+        // 同时存储当前modelData.root，关键字为token(目前所有token都设为1)
       }
     }
   } catch (error) {

@@ -123,8 +123,11 @@ export const handleFiles = async (
     }
   }
 
+  const rootFolderName = handle.name
+  console.log('rootFolderName', rootFolderName)
   // 读取并保存文件
   const formData = new FormData()
+  formData.append('root', rootFolderName)
   for (const file of files) {
     const content = await file.text()
     const filePath = file.webkitRelativePath || file.name

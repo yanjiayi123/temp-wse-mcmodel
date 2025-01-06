@@ -328,8 +328,8 @@ usageElement
 
 //----------Subclassification-------------
 subclassificationPart
-    : specializesKeyword ownedSubclassification
-    ( ',' ownedSubclassification )*
+    : specializesKeyword ownedRelationship += ownedSubclassification
+    ( ',' ownedRelationship += ownedSubclassification )*
     ;
 
 specializesKeyword
@@ -467,7 +467,7 @@ multiplicityExpressionMember
 //-----------Definitions-----------
 
 basicDefinitionPrefix
-    : ABSTRACT | VARIATION
+    : isAbstract = ABSTRACT | isVariation = VARIATION
     ;
 
 definitionExtensionKeyword
@@ -768,7 +768,7 @@ occurrenceDefKeyword
 
 occurrenceDefinitionPrefix
     : basicDefinitionPrefix?
-      (INDIVIDUAL)?
+      (isIndividual = INDIVIDUAL ownedRelationship = lifeClassMembership)?
       definitionExtensionKeyword*
     ;
 
@@ -777,7 +777,7 @@ occurrenceDefinition
     ;
 
 individualDefinition
-    : basicDefinitionPrefix? INDIVIDUAL
+    : basicDefinitionPrefix? isIndividual = INDIVIDUAL
       definitionExtensionKeyword* DEF definition
     ;
 
@@ -797,7 +797,7 @@ occurrenceUsageKeyword
     ;
 
 occurrenceUsagePrefix
-    : basicUsagePrefix INDIVIDUAL? (SNAPSHOT | TIMESLICE)? usageExtensionKeyword*
+    : basicUsagePrefix (isIndividual = INDIVIDUAL)? (kind = portionKind)? usageExtensionKeyword*
     ;
 
 occurrenceUsage

@@ -1,5 +1,6 @@
 package org.wse.modelcopilot.util.text2modelparser
 
+
 class Main {
     companion object {
 
@@ -10,7 +11,6 @@ class Main {
          */
         @JvmStatic
         fun main(args: Array<String>) {
-
         }
     }
 }

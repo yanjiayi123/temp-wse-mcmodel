@@ -1,0 +1,8 @@
+part def Vehicle {
+    attribute def ControlSignal;
+
+    part controller;
+    part engine;
+
+    message of ControlSignal from controller to engine;
+}

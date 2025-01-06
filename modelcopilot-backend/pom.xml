@@ -552,6 +552,7 @@
                     <configuration>
                         <listener>false</listener>
                         <visitor>true</visitor>
+                        <libDirectory>${project.basedir}/src/main/antlr4/org/wse/modelcopilot/text2modelparser</libDirectory>
                     </configuration>
                     <executions>
                         <execution>

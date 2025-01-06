@@ -1,0 +1,8 @@
+{
+    abstract requirement def test0;
+    requirement def test1 {
+        subject subjectTest;    require requireList;
+        frame frameTest;        actor actorUsage;
+        stakeholder test;
+    }
+}

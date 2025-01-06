@@ -1,0 +1,5 @@
+{
+    abstract assert not satisfy a.b ::> c
+        by e;
+    assert not satisfy requirement test;
+}

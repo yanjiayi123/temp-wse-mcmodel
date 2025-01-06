@@ -24,6 +24,11 @@
             <groupId>org.jetbrains.kotlin</groupId>
             <artifactId>kotlin-compiler-embeddable</artifactId>
         </dependency>
+        <dependency>
+            <groupId>net.sourceforge.plantuml</groupId>
+            <artifactId>plantuml</artifactId>
+            <version>1.2024.7</version>
+        </dependency>
 
         <!-- Used for model2diagramgenerator for showing diagram based on the constructed models -->
         <dependency>

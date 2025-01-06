@@ -266,7 +266,6 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     override fun visitDefinitionElement(ctx: SysmlParserParser.DefinitionElementContext?): Element? {
         if (ctx == null) return null
-
         return when {
             ctx.package_() != null -> visitPackage(ctx.package_())
             ctx.libraryPackage() != null -> visitLibraryPackage(ctx.libraryPackage())

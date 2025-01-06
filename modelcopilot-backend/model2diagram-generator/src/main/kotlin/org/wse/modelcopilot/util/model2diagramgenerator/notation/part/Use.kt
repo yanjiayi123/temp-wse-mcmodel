@@ -28,7 +28,7 @@ class Use (name : String,bodies : ArrayList<Body>) : EntityImage {
 
     override fun draw(graphic: Graphic) {
         val stringBounder: StringBounder = graphic.getStringBounder()
-        val dimTotal = calculateDimension(stringBounder).add(6.0,0.0)
+        val dimTotal = calculateDimension(stringBounder)
         val dimHeader = header.calculateDimension(stringBounder)
         val oColor = OColor(Color(0,0,0))
         val backColor = OColor(Color(209,223,242))
@@ -55,7 +55,7 @@ class Use (name : String,bodies : ArrayList<Body>) : EntityImage {
             width = width.coerceAtLeast(body.calculateDimension(stringBounder).width)
             height += body.calculateDimension(stringBounder).height
         }
-        return Dimension(width, height)
+        return Dimension(width+6.0, height)
     }
     override fun getShapeType(): ShapeType {
         return ShapeType.RECTANGLE

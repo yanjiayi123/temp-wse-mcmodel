@@ -9,6 +9,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.font.StringBounder
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Text
 import org.wse.modelcopilot.util.model2diagramgenerator.WithDimension
+import org.wse.modelcopilot.util.model2diagramgenerator.font.FontConfiguration
 import java.awt.Color
 import kotlin.math.max
 
@@ -24,7 +25,7 @@ class PackageNotation(name: String, isImported : Boolean, nameInHeader : Boolean
     private val nameInHeader : Boolean
 
     init {
-        this.name = Text(name)
+        this.name = Text(name, FontConfiguration.bold(14))
         this.isImported = isImported
         this.nameInHeader = nameInHeader
     }
@@ -70,7 +71,7 @@ class PackageNotation(name: String, isImported : Boolean, nameInHeader : Boolean
         graphic = graphic.apply(color)
 
         val nameDimension = name.calculateDimension(graphic.getStringBounder())
-        val headerHeight = nameDimension.height + headerMarginHeight * 2
+        val headerHeight = nameDimension.height + headerMarginHeight
 
         graphic = graphic.apply(Position(0.0, -headerHeight))
 

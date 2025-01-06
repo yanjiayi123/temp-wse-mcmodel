@@ -30,6 +30,21 @@
             <version>1.2024.7</version>
         </dependency>
 
+        <!-- Used for model2diagramgenerator for showing diagram based on the constructed models -->
+        <dependency>
+            <groupId>net.sourceforge.plantuml</groupId>
+            <artifactId>plantuml</artifactId>
+            <version>${plantuml.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+            <version>1.10.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.wse.modelcopilot</groupId>
+            <artifactId>modelcopilot-text2modelparser</artifactId>
+        </dependency>
 
 
     </dependencies>

@@ -11,7 +11,7 @@ import java.nio.file.Paths
 class ActionTest {
     @Test
     fun actionDefTest(){
-        val resource = javaClass.classLoader.getResource("AST2model/action/actionDef.sysml")
+        val resource = javaClass.classLoader.getResource("AST2model/Action/actionDef.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 

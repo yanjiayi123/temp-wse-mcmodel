@@ -22,6 +22,15 @@ class SysmlParseUtil private constructor() {
             }
         }
 
+        fun stateSubactionKindFromStr(str: String): StateSubactionKind {
+            return when(str){
+                "entry" -> StateSubactionKind.ENTRY
+                "do" -> StateSubactionKind.DO
+                "exit" -> StateSubactionKind.EXIT
+                else -> throw IllegalArgumentException()
+            }
+        }
+
         /**
          * Handling the superclass and subclass relationship in Subclassification
          * @param elements All elements in the sysml code to be parsed

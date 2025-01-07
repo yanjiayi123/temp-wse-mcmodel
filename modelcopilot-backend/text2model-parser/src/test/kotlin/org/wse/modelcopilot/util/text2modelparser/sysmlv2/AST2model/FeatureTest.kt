@@ -1,0 +1,54 @@
+package org.wse.modelcopilot.util.text2modelparser.sysmlv2.AST2model
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Test
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.FeatureTyping
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Redefinition
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Subsetting
+import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
+import java.nio.file.Files
+import java.nio.file.Paths
+
+class FeatureTest {
+    @Test
+    fun defineByTest() {
+        val resource = javaClass.classLoader.getResource("AST2model/Feature/typedBy.sysml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = SysMLV2CodeParser()
+        val namespace = parser.parse(text)
+        val partDef = namespace!!.ownedRelationship[0].relatedElement[0]
+        val partUsage = namespace.ownedRelationship[1].relatedElement[0]
+        val feature = partUsage.ownedRelationship[0] as FeatureTyping
+        assertEquals(partDef, feature.type)
+    }
+
+    @Test
+    fun subsetTest() {
+        val resource = javaClass.classLoader.getResource("AST2model/Feature/subset.sysml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = SysMLV2CodeParser()
+        val namespace = parser.parse(text)
+        val partA = namespace!!.ownedRelationship[0].relatedElement[0]
+        val partB = namespace.ownedRelationship[1].relatedElement[0]
+        val subset = partB.ownedRelationship[0] as Subsetting
+        assertEquals(subset.subsettedFeature, partA)
+    }
+
+    @Test
+    fun redefinitionTest() {
+        val resource = javaClass.classLoader.getResource("AST2model/Feature/redefinition.sysml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = SysMLV2CodeParser()
+        val namespace = parser.parse(text)
+        val partA = namespace!!.ownedRelationship[0].relatedElement[0]
+        val partB = namespace.ownedRelationship[1].relatedElement[0]
+        val redefinition = partB.ownedRelationship[0] as Redefinition
+        assertEquals(redefinition.redefinedFeature, partA)
+    }
+}

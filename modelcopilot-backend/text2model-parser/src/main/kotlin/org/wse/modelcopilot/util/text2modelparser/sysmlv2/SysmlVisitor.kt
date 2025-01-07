@@ -511,8 +511,12 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return super.visitUsageExtensionKeyword(ctx)
     }
 
-    override fun visitUsagePrefix(ctx: SysmlParserParser.UsagePrefixContext?): Element? {
-        return super.visitUsagePrefix(ctx)
+    fun visitUsagePrefix(ctx: SysmlParserParser.UsagePrefixContext?,usage:Usage) {
+        if(ctx==null) return
+        visitBasicUsagePrefix(ctx.basicUsagePrefix(),usage)
+        ctx.usageExtensionKeyword().forEach { usageExtensionKeywordCtx ->
+            visitUsageExtensionKeyword(usageExtensionKeywordCtx,usage)
+        }
     }
 
     fun visitUsage(ctx: SysmlParserParser.UsageContext?, usage: Usage) {
@@ -625,6 +629,11 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitAttributeUsage(ctx: SysmlParserParser.AttributeUsageContext?): Element? {
+        if (ctx == null) return null
+
+        val attributeUsage : AttributeUsage = registry.registerAttributeUsage()
+        visitUsagePrefix(ctx.usagePrefix(),attributeUsage)
+        visitUsage(ctx.usage(),attributeUsage)
         return super.visitAttributeUsage(ctx)
     }
 

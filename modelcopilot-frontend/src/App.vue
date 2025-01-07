@@ -46,14 +46,13 @@ const handleMouseMove = (e: MouseEvent) => {
   if (!isResizing.value) return
   
   const dx = e.clientX - startX.value
-  const totalWidth = window.innerWidth
   
   if (currentResizeTarget.value === 'tree') {
     let newTreeWidth = startWidths.value.tree + dx
     let newEditorWidth = startWidths.value.editor - dx
     
-    // 添加最小宽度限制
-    if (newTreeWidth >= 150 && newEditorWidth >= 300) {
+    // 只保留最小宽度限制
+    if (newTreeWidth >= 0 && newEditorWidth >= 300) {
       treeWidth.value = newTreeWidth
       editorWidth.value = newEditorWidth
     }
@@ -61,8 +60,8 @@ const handleMouseMove = (e: MouseEvent) => {
     let newEditorWidth = startWidths.value.editor + dx
     let newGraphWidth = startWidths.value.graph - dx
     
-    // 添加最小宽度限制
-    if (newEditorWidth >= 300 && newGraphWidth >= 200) {
+    // 只保留最小宽度限制
+    if (newEditorWidth >= 300 && newGraphWidth >= 0) {
       editorWidth.value = newEditorWidth
       graphWidth.value = newGraphWidth
     }
@@ -150,6 +149,31 @@ const handleParseProject = async () => {
     await treeViewRef.value.parseProject()
   }
 }
+
+const isTreeCollapsed = ref(false)
+const isGraphCollapsed = ref(false)
+
+// 处理折叠/展开
+const toggleTree = () => {
+  isTreeCollapsed.value = !isTreeCollapsed.value
+  if (isTreeCollapsed.value) {
+    // 保存当前宽度用于展开时恢复
+    startWidths.value.tree = treeWidth.value
+    treeWidth.value = 0
+  } else {
+    treeWidth.value = startWidths.value.tree
+  }
+}
+
+const toggleGraph = () => {
+  isGraphCollapsed.value = !isGraphCollapsed.value
+  if (isGraphCollapsed.value) {
+    startWidths.value.graph = graphWidth.value
+    graphWidth.value = 0
+  } else {
+    graphWidth.value = startWidths.value.graph
+  }
+}
 </script>
 
 <template>
@@ -158,7 +182,12 @@ const handleParseProject = async () => {
              @parse-file="handleParseFile" @parse-file-image="handleParseFileImage" />
     <div class="main-container">
       <div class="tree-view" :style="{ width: treeWidth + 'px' }">
-        <TreeView ref="treeViewRef" />
+        <div class="collapse-button" @click="toggleTree">
+          <span :class="['arrow', isTreeCollapsed ? 'right' : 'left']">
+            {{ isTreeCollapsed ? '›' : '‹' }}
+          </span>
+        </div>
+        <TreeView ref="treeViewRef" v-show="!isTreeCollapsed" />
       </div>
       <div class="resize-handle" @mousedown="startResize('tree')"></div>
       <div class="code-editor" :style="{ width: editorWidth + 'px' }">
@@ -166,7 +195,12 @@ const handleParseProject = async () => {
       </div>
       <div class="resize-handle" @mousedown="startResize('editor')"></div>
       <div class="graph-display" :style="{ width: graphWidth + 'px' }">
-        <GraphDisplay />
+        <div class="collapse-button right" @click="toggleGraph">
+          <span :class="['arrow', isGraphCollapsed ? 'left' : 'right']">
+            {{ isGraphCollapsed ? '‹' : '›' }}
+          </span>
+        </div>
+        <GraphDisplay v-show="!isGraphCollapsed" />
       </div>
     </div>
   </div>
@@ -210,13 +244,14 @@ body {
 
 .tree-view {
   width: var(--tree-width);
-  min-width: 150px;
+  min-width: 20px;
   overflow-y: auto;
   position: relative;
 }
 
 .code-editor {
   width: var(--editor-width);
+  flex: 1;
   min-width: 300px;
   overflow: hidden;
   display: flex;
@@ -226,7 +261,7 @@ body {
 
 .graph-display {
   width: var(--graph-width);
-  min-width: 200px;
+  min-width: 20px;
   overflow-y: auto;
   position: relative;
 }
@@ -240,5 +275,39 @@ body {
 
 .resize-handle:hover {
   background-color: var(--primary-color);
+}
+
+.collapse-button {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 20px;
+  height: 60px;
+  background-color: var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 100;
+  border-radius: 4px 0 0 4px;
+}
+
+.collapse-button.right {
+  left: 0;
+  border-radius: 0 4px 4px 0;
+}
+
+.collapse-button:hover {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+.arrow {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.tree-view, .graph-display {
+  position: relative;
 }
 </style>

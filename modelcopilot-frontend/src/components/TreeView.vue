@@ -421,7 +421,6 @@ onMounted(() => {
 
 <style scoped>
 .tree-node {
-  padding-left: 1.5em;
   line-height: 1.2;
 }
 

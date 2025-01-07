@@ -2,6 +2,7 @@
 import TreeView from './components/TreeView.vue'
 import CodeEditor from './components/CodeEditor.vue'
 import GraphDisplay from './components/GraphDisplay.vue'
+import MenuBar from './components/MenuBar.vue'
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { useEditorStore } from './stores/editor'
 import { useFileSystemStore } from './stores/fileSystem'
@@ -117,17 +118,20 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="main-container">
-    <div class="tree-view" :style="{ width: treeWidth + 'px' }">
-      <TreeView />
-    </div>
-    <div class="resize-handle" @mousedown="startResize('tree')"></div>
-    <div class="code-editor" :style="{ width: editorWidth + 'px' }">
-      <CodeEditor ref="codeEditor" />
-    </div>
-    <div class="resize-handle" @mousedown="startResize('editor')"></div>
-    <div class="graph-display" :style="{ width: graphWidth + 'px' }">
-      <GraphDisplay />
+  <div class="app-container">
+    <MenuBar />
+    <div class="main-container">
+      <div class="tree-view" :style="{ width: treeWidth + 'px' }">
+        <TreeView />
+      </div>
+      <div class="resize-handle" @mousedown="startResize('tree')"></div>
+      <div class="code-editor" :style="{ width: editorWidth + 'px' }">
+        <CodeEditor ref="codeEditor" />
+      </div>
+      <div class="resize-handle" @mousedown="startResize('editor')"></div>
+      <div class="graph-display" :style="{ width: graphWidth + 'px' }">
+        <GraphDisplay />
+      </div>
     </div>
   </div>
 </template>
@@ -151,6 +155,13 @@ body {
   font-family: 'Roboto', sans-serif;
   background-color: var(--background-color);
   color: var(--text-color);
+  overflow: hidden;
+}
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
   overflow: hidden;
 }
 

@@ -32,10 +32,20 @@ class SysmlParseUtil private constructor() {
         }
 
         fun stateSubactionKindFromStr(str: String): StateSubactionKind {
-            return when(str){
+            return when(str) {
                 "entry" -> StateSubactionKind.ENTRY
                 "do" -> StateSubactionKind.DO
                 "exit" -> StateSubactionKind.EXIT
+                else -> throw IllegalArgumentException()
+            }
+        }
+
+        //TODO
+        fun transitionFeatureKindFromStr(str: String): TransitionFeatureKind {
+            return when(str) {
+                "accept" -> TransitionFeatureKind.TRIGGER
+                "guard" -> TransitionFeatureKind.GUARD
+                "effect" -> TransitionFeatureKind.EFFECT
                 else -> throw IllegalArgumentException()
             }
         }

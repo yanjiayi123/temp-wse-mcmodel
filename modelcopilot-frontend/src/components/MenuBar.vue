@@ -1,32 +1,10 @@
 <script setup lang="ts">
 import { useFileSystemStore } from '../stores/fileSystem'
-import { useEditorStore } from '../stores/editor'
 
 const fileSystemStore = useFileSystemStore()
-const editorStore = useEditorStore()
 
-const handleSingleFileOpen = async () => {
-  await fileSystemStore.openFile()
-}
-
-const handleMultiFilesOpen = async () => {
-  await fileSystemStore.openFolder()
-}
-
-const handleParseProject = async () => {
-  // 触发获取树图接口
-  await fileSystemStore.getProjectStructure()
-}
-
-const handleParseFile = async () => {
-  // 触发获取树图接口
-  await fileSystemStore.getProjectStructure()
-}
-
-const handleParseFileImage = async () => {
-  // 触发获取树图接口
-  await fileSystemStore.getProjectStructure()
-}
+// 定义要发出的事件
+defineEmits(['openFolder', 'openFile', 'parseFile', 'parseFileImage', 'parseProject'])
 </script>
 
 <template>
@@ -37,8 +15,8 @@ const handleParseFileImage = async () => {
         <div class="submenu">
           <span>Open</span>
           <div class="submenu-content">
-            <div @click="handleSingleFileOpen">Single File</div>
-            <div @click="handleMultiFilesOpen">Multi Files</div>
+            <div @click="$emit('openFile')">Single File</div>
+            <div @click="$emit('openFolder')">Multi Files</div>
           </div>
         </div>
       </div>
@@ -46,9 +24,9 @@ const handleParseFileImage = async () => {
     <div class="menu-item">
       <span>Parse</span>
       <div class="dropdown-content">
-        <div @click="handleParseProject">Parse Project</div>
-        <div @click="handleParseFile">Parse File</div>
-        <div @click="handleParseFileImage">Parse File+Image</div>
+        <div @click="$emit('parseProject')">Parse Project</div>
+        <div @click="$emit('parseFile')">Parse File</div>
+        <div @click="$emit('parseFileImage')">Parse File+Image</div>
       </div>
     </div>
   </div>

@@ -48,14 +48,13 @@ const handleMouseMove = (e: MouseEvent) => {
   if (!isResizing.value) return
 
   const dx = e.clientX - startX.value
-  const totalWidth = window.innerWidth
 
   if (currentResizeTarget.value === 'tree') {
     let newTreeWidth = startWidths.value.tree + dx
     let newEditorWidth = startWidths.value.editor - dx
 
-    // 添加最小宽度限制
-    if (newTreeWidth >= 150 && newEditorWidth >= 300) {
+    // 只保留最小宽度限制
+    if (newTreeWidth >= 0 && newEditorWidth >= 300) {
       treeWidth.value = newTreeWidth
       editorWidth.value = newEditorWidth
     }
@@ -63,8 +62,8 @@ const handleMouseMove = (e: MouseEvent) => {
     let newEditorWidth = startWidths.value.editor + dx
     let newGraphWidth = startWidths.value.graph - dx
 
-    // 添加最小宽度限制
-    if (newEditorWidth >= 300 && newGraphWidth >= 200) {
+    // 只保留最小宽度限制
+    if (newEditorWidth >= 300 && newGraphWidth >= 0) {
       editorWidth.value = newEditorWidth
       graphWidth.value = newGraphWidth
     }
@@ -94,15 +93,15 @@ const handleResize = () => {
 }
 
 // 切换收缩状态
-const toggleCollapse = () => {
-  isCollapsed.value = !isCollapsed.value
-  if (isCollapsed.value) {
-    editorWidth.value = window.innerWidth - treeWidth.value
-  } else {
-    editorWidth.value = window.innerWidth - treeWidth.value - graphWidth.value
-  }
-  console.log(editorWidth.value)
-}
+// const toggleCollapse = () => {
+//   isCollapsed.value = !isCollapsed.value
+//   if (isCollapsed.value) {
+//     editorWidth.value = window.innerWidth - treeWidth.value
+//   } else {
+//     editorWidth.value = window.innerWidth - treeWidth.value - graphWidth.value
+//   }
+//   console.log(editorWidth.value)
+// }
 
 onMounted(() => {
   window.addEventListener('resize', handleResize)
@@ -128,14 +127,81 @@ onMounted(() => {
   editorStore.setFilePath('')
   editorStore.setStructurePath('')
 })
+
+// 创建 TreeView 的引用
+const treeViewRef = ref<InstanceType<typeof TreeView> | null>(null)
+const graphViewRef = ref<InstanceType<typeof GraphDisplay> | null>(null)
+// 处理打开文件夹的方法
+const handleOpenFolder = async () => {
+  if (treeViewRef.value) {
+    await treeViewRef.value.openFolder()
+  }
+}
+
+// 处理打开文件的方法
+const handleOpenFile = async () => {
+  if (treeViewRef.value) {
+    await treeViewRef.value.openFile()
+  }
+}
+
+const handleParseFile = async () => {
+  if (treeViewRef.value) {
+    await treeViewRef.value.parseFile()
+  }
+}
+
+const handleParseFileImage = async () => {
+  if (treeViewRef.value) {
+    await treeViewRef.value.parseFileImage()
+  }
+}
+
+const handleParseProject = async () => {
+  if (treeViewRef.value) {
+    await treeViewRef.value.parseProject()
+  }
+}
+
+const isTreeCollapsed = ref(false)
+const isGraphCollapsed = ref(false)
+
+// 处理折叠/展开
+const toggleTree = () => {
+  isTreeCollapsed.value = !isTreeCollapsed.value
+  if (isTreeCollapsed.value) {
+    // 保存当前宽度用于展开时恢复
+    startWidths.value.tree = treeWidth.value
+    treeWidth.value = 0
+  } else {
+    treeWidth.value = startWidths.value.tree
+  }
+}
+
+const toggleGraph = () => {
+  isGraphCollapsed.value = !isGraphCollapsed.value
+  if (isGraphCollapsed.value) {
+    console.log()
+    startWidths.value.graph = graphWidth.value
+    graphWidth.value = 0
+  } else {
+    graphWidth.value = startWidths.value.graph
+  }
+}
 </script>
 
 <template>
   <div class="app-container">
-    <MenuBar />
+    <MenuBar @open-folder="handleOpenFolder" @open-file="handleOpenFile" @open-project="handleParseProject"
+             @parse-file="handleParseFile" @parse-file-image="handleParseFileImage" />
     <div class="main-container">
       <div class="tree-view" :style="{ width: treeWidth + 'px' }">
-        <TreeView />
+        <div class="collapse-button" @click="toggleTree">
+          <span :class="['arrow', isTreeCollapsed ? 'right' : 'left']">
+            {{ isTreeCollapsed ? '›' : '‹' }}
+          </span>
+        </div>
+        <TreeView ref="treeViewRef" v-show="!isTreeCollapsed" />
       </div>
       <div class="resize-handle" @mousedown="startResize('tree')"></div>
       <div class="code-editor" :style="{ width: editorWidth + 'px' }">
@@ -144,15 +210,20 @@ onMounted(() => {
       <div class="resize-handle" @mousedown="startResize('editor')"></div>
 <!--      <div class="graph-display" :style="{ width: graphWidth + 'px' }">-->
 <!--        <GraphDisplay />-->
-      <div class="graph-display" :style="{ width: isCollapsed ? '0' : graphWidth + 'px' }">
-        <GraphDisplay :isCollapsed="isCollapsed" @toggleCollapse="toggleCollapse" />
+      <div class="graph-display" :style="{ width: graphWidth + 'px' }">
+        <div class="collapse-button right"  @click="toggleGraph">
+          <span :class="['arrow', isGraphCollapsed ? 'left' : 'right']">
+            {{ isGraphCollapsed ? '‹' : '›' }}
+          </span>
+        </div>
+        <GraphDisplay v-show="!isGraphCollapsed" />
       </div>
       <!-- 缩放按钮 -->
-      <div class="collapse-handle" :style="{ left: isCollapsed ? 'calc(100% - 20px)' : 'calc(100% - ' + (graphWidth + 20) + 'px)' }" @mouseover="showCollapseIcon = true" @mouseleave="showCollapseIcon = false">
-        <div class="collapse-icon" v-if="showCollapseIcon" @click="toggleCollapse">
-          {{ !isCollapsed ? '➡️' : '⬅️' }}
-        </div>
-      </div>
+<!--      <div class="right-collapse-handle" :style="{ left: isCollapsed ? 'calc(100% - 20px)' : 'calc(100% - ' + (graphWidth + 20) + 'px)' }" @mouseover="showCollapseIcon = true" @mouseleave="showCollapseIcon = false">-->
+<!--        <div class="right-collapse-icon" v-if="showCollapseIcon" @click="toggleCollapse">-->
+<!--          {{ !isCollapsed ? '➡️' : '⬅️' }}-->
+<!--        </div>-->
+<!--      </div>-->
     </div>
   </div>
 </template>
@@ -195,13 +266,15 @@ body {
 
 .tree-view {
   width: var(--tree-width);
-  min-width: 150px;
+  min-width: 20px;
   overflow-y: auto;
   position: relative;
+  transition: width 0.3s ease;
 }
 
 .code-editor {
   width: var(--editor-width);
+  flex: 1;
   min-width: 300px;
   overflow: hidden;
   display: flex;
@@ -211,9 +284,8 @@ body {
 
 .graph-display {
   width: var(--graph-width);
-  min-width: 200px;
-  overflow: hidden; /* 隐藏溢出内容 */
-  /*overflow-y: auto;*/
+  min-width: 20px;
+  overflow-y: auto;
   position: relative;
   transition: width 0.3s ease;
 }
@@ -229,7 +301,7 @@ body {
   background-color: var(--primary-color);
 }
 
-.collapse-handle {
+.right-collapse-handle {
   position: absolute;
   top: 0;
   height: 100%;
@@ -242,12 +314,46 @@ body {
   transition: left 0.3s ease;
 }
 
-.collapse-icon {
+.right-collapse-icon {
   background-color: #ddd;
   padding: 10px;
   border-radius: 50%;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
   font-size: 16px;
   color: #333;
+}
+
+.collapse-button {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 20px;
+  height: 60px;
+  background-color: var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 100;
+  border-radius: 4px 0 0 4px;
+}
+
+.collapse-button.right {
+  left: 0;
+  border-radius: 0 4px 4px 0;
+}
+
+.collapse-button:hover {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+.arrow {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.tree-view, .graph-display {
+  position: relative;
 }
 </style>

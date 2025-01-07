@@ -3,17 +3,16 @@
     <div class="tree-header">
       <div v-if="isRoot" class="upload-container">
         <!-- <button class="history-btn" @click="showHistory">历史记录</button> -->
-        <button class="upload-btn" @click="triggerFileUpload">上传文件/文件夹</button>
+        <!-- <button class="upload-btn" @click="triggerFileUpload">上传文件/文件夹</button> -->
+        <button class="view-mode-btn" @click="fileSystemStore.toggleViewMode()">
+          {{ fileSystemStore.viewMode === 'file' ? '切换到结构视图' : '切换到文件视图' }}
+        </button>
       </div>
     </div>
     <div v-if="isRoot" class="current-path">
       当前路径: {{ currentPath }}
     </div>
-    <!-- 添加错误消息显示 -->
-    <div v-if="errorMessage" class="error-message">
-      {{ errorMessage }}
-    </div>
-    <div class="tree-node">
+    <div class="tree-node" v-if="currentNode">
       <!-- 节点内容区域，支持高亮显示和点击事件 -->
       <div 
         class="node-content" 
@@ -45,11 +44,14 @@
         />
       </div>
     </div>
+    <div v-else class="empty-message">
+      {{ fileSystemStore.viewMode === 'file' ? '请上传文件' : '请解析项目' }}
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref, computed, provide, inject } from 'vue'
+import { ref, computed, provide, inject, defineExpose, onMounted } from 'vue'
 import { fetchModels } from '../api'
 import { useEditorStore } from '../stores/editor'
 import { useFileSystemStore } from '../stores/fileSystem'
@@ -109,29 +111,30 @@ if (props.isRoot) {
 // 控制节点展开/折叠状态
 const isExpanded = ref(true)
 // 当前节点数据
-const currentNode = ref<TreeNode>(props.initialNode)
+const treeData = ref({
+  fileTree: null as TreeNode | null,
+  structureTree: null as TreeNode | null
+})
+
+// 计算属性获取当前应该显示的树
+const currentNode = computed(() => {
+  return fileSystemStore.viewMode === 'file' 
+    ? treeData.value.fileTree 
+    : treeData.value.structureTree
+})
 
 // 切换展开/折叠状态
 const toggleExpand = () => {
-  isExpanded.value = !isExpanded.value
+  console.log('切换展开状态:', {
+    当前节点: currentNode.value?.name,
+    展开状态: isExpanded.value,
+    子节点数量: currentNode.value?.children?.length
+  });
+  isExpanded.value = !isExpanded.value;
 }
 
 // 点击元素
 const handleNodeClickWrapper = (node: TreeNode) => {
-  console.log('点击节点:', {
-    name: node.name,
-    type: node.type,
-    path: node.path
-  });
-  
-  if (node.type != 'structure') {
-    const fileContent = fileSystemStore.getFile(node.path);
-    console.log('获取文件内容:', {
-      path: node.path,
-      hasContent: !!fileContent
-    });
-  }
-  
   handleNodeClick(node, highlightedNodeName, selectedNode, currentPath);
 }
 
@@ -157,92 +160,50 @@ const currentPath = computed(() => {
   return path.join('>')
 })
 
-// 修改触发文件上传的函数
-const triggerFileUpload = async () => {
+const openFolder = async () => {
   try {
-    const wrapper = document.createElement('div')
-    wrapper.style.position = 'fixed'
-    wrapper.style.top = '50%'
-    wrapper.style.left = '50%'
-    wrapper.style.transform = 'translate(-50%, -50%)'
-    wrapper.style.backgroundColor = 'white'
-    wrapper.style.padding = '20px'
-    wrapper.style.borderRadius = '8px'
-    wrapper.style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)'
-    wrapper.style.zIndex = '1000'
-
-    const folderBtn = document.createElement('button')
-    folderBtn.textContent = '选择文件夹'
-    folderBtn.onclick = async () => {
-      try {
-        // 直接请求文件夹句柄
-        const dirHandle = await window.showDirectoryPicker()
-        const files = await getAllFilesFromDirectory(dirHandle)
-        if (files.length > 0) {
-          await handleFilesWithHandle(files, dirHandle)
-        }
-      } catch (error) {
-        if (error instanceof Error && error.name !== 'AbortError') {
-          console.error('文件夹处理失败:', error)
-          errorMessage.value = error.message
-        }
-      }
-      document.body.removeChild(wrapper)
+    // 直接请求文件夹句柄
+    const dirHandle = await window.showDirectoryPicker()
+    const files = await getAllFilesFromDirectory(dirHandle)
+    if (files.length > 0) {
+      await generateDirectoryTree(files, dirHandle)
     }
-    folderBtn.style.marginRight = '10px'
-    folderBtn.className = 'upload-btn'
-
-    const fileBtn = document.createElement('button')
-    fileBtn.textContent = '选择文件'
-    fileBtn.onclick = async () => {
-      try {
-        // 直接请求文件句柄
-        const [fileHandle] = await window.showOpenFilePicker({
-          types: [{
-            description: 'Text Files',
-            accept: {
-              'text/*': ['.txt', '.sysml']
-            }
-          }]
-        })
-        const file = await fileHandle.getFile()
-        await handleFilesWithHandle([file], fileHandle)
-      } catch (error) {
-        if (error instanceof Error && error.name !== 'AbortError') {
-          console.error('文件处理失败:', error)
-          errorMessage.value = error.message
-        }
-      }
-      document.body.removeChild(wrapper)
-    }
-    fileBtn.className = 'upload-btn'
-
-    wrapper.appendChild(folderBtn)
-    wrapper.appendChild(fileBtn)
-    document.body.appendChild(wrapper)
-
-    // 点击外部关闭
-    const handleClickOutside = (e: MouseEvent) => {
-      if (!wrapper.contains(e.target as Node) && document.body.contains(wrapper)) {
-        document.body.removeChild(wrapper)
-        document.removeEventListener('click', handleClickOutside)
-      }
-    }
-    requestAnimationFrame(() => {
-      document.addEventListener('click', handleClickOutside)
-    })
   } catch (error) {
-    console.error('文件上传初始化失败:', error)
-    errorMessage.value = error instanceof Error ? error.message : '文件上传初始化失败'
+    if (error instanceof Error && error.name !== 'AbortError') {
+      console.error('文件夹处理失败:', error)
+      errorMessage.value = error.message
+    }
   }
 }
 
-// 修改处理文件和句柄的函数
-const handleFilesWithHandle = async (
+const openFile = async () => {
+  try {
+    // 直接请求文件句柄
+    const [fileHandle] = await window.showOpenFilePicker({
+      types: [{
+        description: 'Text Files',
+        accept: {
+          'text/*': ['.txt', '.sysml']
+        }
+      }]
+    })
+    const file = await fileHandle.getFile()
+    await generateDirectoryTree([file], fileHandle)
+  } catch (error) {
+    if (error instanceof Error && error.name !== 'AbortError') {
+      console.error('文件处理失败:', error)
+      errorMessage.value = error.message
+    }
+  }
+}
+
+// 生成目录结构树的函数
+const generateDirectoryTree = async (
   files: File[],
   handle: FileSystemDirectoryHandle | FileSystemFileHandle
 ) => {
   try {
+    // 处理文件并保存到 store，同时保存返回的 formData
     const formData = await handleFiles(files, handle, fileSystemStore, editorStore, () => {
       clearTreeState(
         { isRoot: props.isRoot, initialNode: props.initialNode },
@@ -253,31 +214,77 @@ const handleFilesWithHandle = async (
         errorMessage
       )
     })
-    
-    // 获取模型数据
+    // 生成文件树
+    if (fileSystemStore.fileContents.size > 0) {
+      treeData.value.fileTree = buildFileTree(Array.from(fileSystemStore.fileContents.entries())
+        .map(([path, file]) => ({
+          path,
+          name: path.split('/').pop() || '',
+          content: file.content
+        })))
+      treeData.value.fileTree.name = handle.name
+    }
+    console.log("树结构 ", treeData)
+    // 保存 formData 到 store 中
+    fileSystemStore.setFormData(formData)
+    fileSystemStore.setCurrentHandle(handle)
+  } catch (error) {
+    if (error instanceof Error) {
+      errorMessage.value = error.message
+      editorStore.setErrorMessage(error.message)
+    }
+  }
+}
+
+// 解析项目的函数
+const parseProject = async () => {
+  // TODO: 解析项目
+  const formData = fileSystemStore.getFormData()
+  const handle = fileSystemStore.getCurrentHandle()
+  
+  if (!formData || !handle) {
+    errorMessage.value = '没有可用的项目数据'
+    return
+  }
+  
+  await parseAndSaveProject(formData, handle)
+}
+
+const parseFile = async () => {
+  // TODO: 解析单个文件
+}
+
+const parseFileImage = async () => {
+  // TODO: 解析单个文件并保存图片
+}
+
+// 导出方法
+defineExpose({
+  openFolder,
+  openFile,
+  parseProject,
+  parseFile,
+  parseFileImage
+})
+
+// 获取模型树并保存记录的函数
+const parseAndSaveProject = async (
+  formData: FormData,
+  handle: FileSystemDirectoryHandle | FileSystemFileHandle
+) => {
+  try {
+    // 直接使用传入的 formData 获取模型数据
     const modelData = await fetchModels(formData)
     if (modelData) {
       if (modelData.message) {
         errorMessage.value = modelData.message
         editorStore.setErrorMessage(modelData.message)
-        // 如果有错误消息，生成目录结构树
-        if (fileSystemStore.fileContents.size > 0) {
-          currentNode.value = buildFileTree(Array.from(fileSystemStore.fileContents.entries())
-            .map(([path, file]) => ({
-              path,
-              name: path.split('/').pop() || '',
-              content: file.content
-            })))
-        }
       } else {
         errorMessage.value = ''
         editorStore.setErrorMessage('')
-        currentNode.value = processTreeData(modelData.root)
-        // TODO
-        // 从modelData.images中逐个item进行存储，一级关键字为FileSolve.ts中的handle.name(即项目名)，二级关键字为item.imageFilePath，存储内容为item.imageData
-        // 同时在以及关键字下存储当前modelData.root（即当前项目的目录树），要求同时存储当前项目的文件系统（用于调用历史记录后依然能够更改本地文件）
-        // 要求最多存储三个以及关键字（即最多存储三个项目）
-        // 在TreeView.vue中上传文件按钮的左侧添加一个历史记录按钮，可以根据以及关键字选择历史记录，将目录树替换为历史记录的目录树，同时将文件系统替换为历史记录的文件系统
+        // 保存结构树
+        treeData.value.structureTree = processTreeData(modelData.root)
+        
         // 保存项目数据到历史记录
         if (modelData.images) {
           const projectName = handle instanceof FileSystemDirectoryHandle 
@@ -286,7 +293,6 @@ const handleFilesWithHandle = async (
               ? handle.name.split('.')[0]
               : 'unnamed_project';
               
-          // 设置当前项目名称
           fileSystemStore.setCurrentProjectName(projectName);
 
           const projectData = {
@@ -316,8 +322,8 @@ const isNodeHighlighted = (node: TreeNode) => {
 // 报错信息
 const errorMessage = ref('')
 
-// 添加显示历史记录的方法
-const showHistory = async () => {
+// 添加显示历史记录的方法(保留，以后要用)
+/*const showHistory = async () => {
   try {
     const projects = await storageManager.getAllProjects();
     if (projects.length === 0) {
@@ -400,12 +406,21 @@ const showHistory = async () => {
   } catch (error) {
     errorMessage.value = '加载历史记录失败';
   }
-};
+};*/
+
+onMounted(() => {
+  if (props.initialNode) {
+    if (fileSystemStore.viewMode === 'file') {
+      treeData.value.fileTree = props.initialNode;
+    } else {
+      treeData.value.structureTree = props.initialNode;
+    }
+  }
+});
 </script>
 
 <style scoped>
 .tree-node {
-  padding-left: 1.5em;
   line-height: 1.2;
 }
 
@@ -489,6 +504,21 @@ const showHistory = async () => {
 }
 
 .history-btn:hover {
+  background-color: #1976D2;
+}
+
+.view-mode-btn {
+  background-color: #2196F3;
+  color: white;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-right: 10px;
+  font-size: 14px;
+}
+
+.view-mode-btn:hover {
   background-color: #1976D2;
 }
 </style>

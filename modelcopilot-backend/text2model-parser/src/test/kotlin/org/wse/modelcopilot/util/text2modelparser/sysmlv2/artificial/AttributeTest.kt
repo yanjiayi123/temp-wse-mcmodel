@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 
-class AttributeTestTest {
+class AttributeTest {
     @Test
     fun attributeDefTest() {
         val parser = TestUtil.getParser("artificial/attribute/attributeDef.sysml")

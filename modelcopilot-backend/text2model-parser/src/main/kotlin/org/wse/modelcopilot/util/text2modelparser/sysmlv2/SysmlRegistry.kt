@@ -491,13 +491,13 @@ class SysmlRegistry {
 
     fun registerFeatureMembership() : FeatureMembership {
         val featureMembership: FeatureMembership = FeatureMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            owningType = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            owningType = TypeImpl(),
+            type = TypeImpl()
         )
         register(featureMembership)
         return featureMembership

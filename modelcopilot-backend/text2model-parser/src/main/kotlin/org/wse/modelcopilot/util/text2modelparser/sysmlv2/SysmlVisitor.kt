@@ -5,6 +5,10 @@ import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.text2modelparser.SysmlParserBaseVisitor
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.AliasMemberContext
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.ElementFilterMemberContext
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.ImportRuleContext
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.PackageMemberContext
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 
 class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
@@ -161,19 +165,35 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitPackage(ctx: SysmlParserParser.PackageContext?): Element? {
-        return super.visitPackage(ctx)
+        val packageElement = registry.registerPackage()
+
+        //TODO PrefixMetadataMember
+        visitPackageDeclaration(ctx!!.packageDeclaration(), packageElement)
+        visitPackageBody(ctx.packageBody(), packageElement)
+
+        return packageElement
     }
 
     override fun visitLibraryPackage(ctx: SysmlParserParser.LibraryPackageContext?): Element? {
         return super.visitLibraryPackage(ctx)
     }
 
-    override fun visitPackageDeclaration(ctx: SysmlParserParser.PackageDeclarationContext?): Element? {
-        return super.visitPackageDeclaration(ctx)
+    fun visitPackageDeclaration(ctx: SysmlParserParser.PackageDeclarationContext?, packageElement: Package) {
+        if (ctx?.identification() != null) {
+            visitIdentification(ctx.identification(), packageElement)
+        }
     }
 
-    override fun visitPackageBody(ctx: SysmlParserParser.PackageBodyContext?): Element? {
-        return super.visitPackageBody(ctx)
+    fun visitPackageBody(ctx: SysmlParserParser.PackageBodyContext?, packageElement: Package) {
+        if (ctx == null) return
+        ctx.children.forEach {
+            when (it) {
+                is PackageMemberContext -> packageElement.ownedRelationship.add(visitPackageMember(it) as Relationship)
+                is ElementFilterMemberContext -> packageElement.ownedRelationship.add(visitElementFilterMember(it) as Relationship)
+                is AliasMemberContext -> packageElement.ownedRelationship.add(visitAliasMember(it) as Relationship)
+                is ImportRuleContext -> packageElement.ownedRelationship.add(visitImportRule(it) as Relationship)
+            }
+        }
     }
 
     override fun visitPackageBodyElement(ctx: SysmlParserParser.PackageBodyElementContext?): Element? {
@@ -485,7 +505,12 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitOccurrenceUsageMember(ctx: SysmlParserParser.OccurrenceUsageMemberContext?): Element? {
-        return super.visitOccurrenceUsageMember(ctx)
+        if (ctx == null) return null
+        val featureMembership = registry.registerFeatureMembership()
+
+        visitOccurrenceUsageElement(ctx.occurrenceUsageElement())?.let { featureMembership.ownedRelatedElement.add(it) }
+
+        return featureMembership
     }
 
     override fun visitStructureUsageMember(ctx: SysmlParserParser.StructureUsageMemberContext?): Element? {

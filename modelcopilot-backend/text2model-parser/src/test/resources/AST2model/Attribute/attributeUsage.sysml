@@ -1,1 +1,1 @@
-attribute a;
+attribute b;

@@ -503,7 +503,11 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitNonOccurrenceUsageMember(ctx: SysmlParserParser.NonOccurrenceUsageMemberContext?): Element? {
-        return super.visitNonOccurrenceUsageMember(ctx)
+        if(ctx==null) return null
+        val featureMembership : FeatureMembership = registry.registerFeatureMembership()
+        visitMemberPrefix(ctx.memberPrefix(),featureMembership)
+        visitNonOccurrenceUsageElement(ctx.nonOccurrenceUsageElement())?.let { featureMembership.ownedRelatedElement.add(it) }
+        return featureMembership
     }
 
     override fun visitOccurrenceUsageMember(ctx: SysmlParserParser.OccurrenceUsageMemberContext?): Element? {
@@ -613,6 +617,12 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitNonOccurrenceUsageElement(ctx: SysmlParserParser.NonOccurrenceUsageElementContext?): Element? {
+        if(ctx==null) return null
+        return when{
+            //todo
+            ctx.attributeUsage()!=null->visitAttributeUsage(ctx.attributeUsage())
+            else -> throw ParsingException("NonOccurrenceUsageElement")
+        }
         return super.visitNonOccurrenceUsageElement(ctx)
     }
 

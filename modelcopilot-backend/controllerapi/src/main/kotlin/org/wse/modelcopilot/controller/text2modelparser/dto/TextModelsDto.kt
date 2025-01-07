@@ -1,8 +1,10 @@
 package org.wse.modelcopilot.controller.text2modelparser.dto
 
+/**
+ * 树图接口的请求体
+ * @property files 文件列表，包含所有需要解析的文件
+ */
 class TextModelsDto {
-
-    var projectName = "Untitled"
-
-    val models = mutableListOf<TextModelDto>()
+    var files: List<TextModelDto> = listOf()
+    var root: String = "root"
 }

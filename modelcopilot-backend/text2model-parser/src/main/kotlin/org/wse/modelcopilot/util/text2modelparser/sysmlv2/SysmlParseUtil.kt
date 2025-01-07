@@ -22,12 +22,22 @@ class SysmlParseUtil private constructor() {
             }
         }
 
+        fun stateSubactionKindFromStr(str: String): StateSubactionKind {
+            return when(str){
+                "entry" -> StateSubactionKind.ENTRY
+                "do" -> StateSubactionKind.DO
+                "exit" -> StateSubactionKind.EXIT
+                else -> throw IllegalArgumentException()
+            }
+        }
+
         /**
          * Handling the superclass and subclass relationship in Subclassification
          * @param elements All elements in the sysml code to be parsed
          */
         fun parseSubclassification(elements: List<Element>) {
             //TODO 应该在每个元素可访问的区间中搜索而不是所有元素中
+            //TODO 用map
             elements.forEach { subclassification ->
                 if (subclassification is Subclassification) {
                     // check superclassifier

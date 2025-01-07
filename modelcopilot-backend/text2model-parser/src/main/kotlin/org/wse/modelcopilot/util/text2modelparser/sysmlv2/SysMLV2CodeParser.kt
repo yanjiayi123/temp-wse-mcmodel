@@ -15,6 +15,7 @@ class SysMLV2CodeParser {
         val root = parser.root()
         val rootNamespace = visitor.visitRootNamespace(root.rootNamespace())
 
+        // 处理泛化
         visitor.parseSubclassification()
 
         return rootNamespace

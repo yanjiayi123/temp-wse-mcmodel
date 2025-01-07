@@ -1753,7 +1753,7 @@ stateDefinition
 
 stateDefBody
 // ';' | ( isParallel ?= 'parallel' )? '{' StateBodyPart '}'
-    : SEMI | PARALLEL? LBRACE stateBodyPart RBRACE
+    : SEMI | (isParallel = PARALLEL)? LBRACE stateBodyPart RBRACE
     ;
 
 stateBodyPart//TODO

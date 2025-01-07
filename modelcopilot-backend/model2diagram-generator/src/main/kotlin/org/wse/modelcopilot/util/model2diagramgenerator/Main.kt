@@ -4,6 +4,7 @@ import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Subclassificati
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.OwningMembershipImpl
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.PartDefinitionImpl
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.SubclassificationImpl
+import org.wse.modelcopilot.util.model2diagramgenerator.Instance2Diagram.Companion.trans
 import org.wse.modelcopilot.util.model2diagramgenerator.change.OColor
 import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.config.Config
@@ -32,12 +33,12 @@ class Main {
         @JvmStatic
         fun main(args: Array<String>) {
 //            val file = File("/Users/qingchen/WSE-ModelCopilot/modelcopilot-backend/model2diagram-generator/src/main/kotlin/org/wse/modelcopilot/util/model2diagramgenerator/pic/testForPart.svg")
-            val file = File("C:\\Users\\86135\\Desktop\\WSE-ModelCopilot\\modelcopilot-backend\\model2diagram-generator\\src\\main\\kotlin\\org\\wse\\modelcopilot\\util\\model2diagramgenerator\\pic\\test.svg")
-//            val file = File(Config.getOutputPath())
-            val os: OutputStream = BufferedOutputStream(FileOutputStream(file))
-            //
-            var graphic = Graphic(FileFormatType.SVG, DiagramType.PART, os)
-            graphic = graphic.apply(Position(2.0,2.0))
+//            val file = File("C:\\Users\\86135\\Desktop\\WSE-ModelCopilot\\modelcopilot-backend\\model2diagram-generator\\src\\main\\kotlin\\org\\wse\\modelcopilot\\util\\model2diagramgenerator\\pic\\test.svg")
+////            val file = File(Config.getOutputPath())
+//            val os: OutputStream = BufferedOutputStream(FileOutputStream(file))
+//            //
+//            var graphic = Graphic(FileFormatType.SVG, DiagramType.PART, os)
+//            graphic = graphic.apply(Position(2.0,2.0))
 //
 //            val packageNotation = PackageNotation("package", true, true)
 //            packageNotation.setBodyHeight(300.0)
@@ -82,9 +83,9 @@ class Main {
 //            graphic.apply(Position(5.0, 200.0)).draw(link)
 
 
-            graphic = graphic.apply(Position(50.0,20.0))
-
-            var packageDiagram = PackageDiagram("Model Copilot")
+//            graphic = graphic.apply(Position(50.0,20.0))
+//
+//            var packageDiagram = PackageDiagram("Model Copilot")
 
 
 //            val uncertaintyDef = Def("Uncertainty", arrayListOf(Body("", arrayListOf(""))))
@@ -171,53 +172,61 @@ class Main {
 
 
 
-            val text = "part def Capability;\n" +
-                    "    part def ApplicationCapability :> Capability;\n" +
-                    "    part def AssessmentCapability :> Capability;\n" +
-                    "    part def ModelHandlingCapability :> Capability;\n"
-//            val text = "part def a {\n" +
-//                    "                attribute def b;\n" +
-//                    "                attribute def c;\n" +
-//                    "            }"
+//            val text = "part def Capability{\n" +
+//                    " attribute def a;\n" +
+//                    "};\n" +
+//                    "    part def ApplicationCapability :> Capability;\n" +
+//                    "    part def AssessmentCapability :> Capability;\n" +
+//                    "    part def ModelHandlingCapability :> Capability;\n"
+
+
+
+            val text = "part def A{\n" +
+                    "                attribute b;\n" +
+                    "            }"
 
             val sysMLV2CodeParser = SysMLV2CodeParser()
             val a = sysMLV2CodeParser.parse(text)
 
-            if (a != null) {
-                val nodeMap : MutableMap<String?, Node> = mutableMapOf()
-                for (namespace in a.ownedRelationship) {
-                    for(element in namespace.relatedElement){
-                        when (element) {
-                            is PartDefinitionImpl->{
-                                val partDef = Def(element.declaredName, arrayListOf(Body("", arrayListOf(""))))
-                                val partDefNode = Node(partDef, graphic.getStringBounder())
-                                nodeMap[element.declaredName] = partDefNode
-                                packageDiagram.addNode(partDefNode)
-                                for (relationship in element.ownedRelationship) {
-                                    when (relationship) {
-                                        is OwningMembershipImpl ->{
-
-                                        }
-                                        is SubclassificationImpl ->{
-                                            if ((relationship as Subclassification).superclassifier.declaredName != null) {
-                                                val link = nodeMap[(relationship as Subclassification).superclassifier.declaredName]?.let {
-                                                    Link(
-                                                        it,partDefNode,ExtremityType.SUBCLASSIFICATION)
-                                                }
-                                                link?.let { packageDiagram.addLink(it) }
-                                            }
-                                        }
-                                    }
-
-                                }
-                            }
-                            //todo: 目前仅有partDef与partUse
-                        }
-                    }
-                }
+            if (a!=null) {
+                trans(a)
             }
-            packageDiagram.draw(graphic)
-            graphic.flush()
+
+//            if (a != null) {
+//                val nodeMap : MutableMap<String?, Node> = mutableMapOf()
+//                for (namespace in a.ownedRelationship) {
+//                    for(element in namespace.relatedElement){
+//                        when (element) {
+//                            is PartDefinitionImpl->{
+//                                val partDef = Def(element.declaredName, arrayListOf(Body("", arrayListOf(""))))
+//                                val partDefNode = Node(partDef, graphic.getStringBounder())
+//                                nodeMap[element.declaredName] = partDefNode
+//                                packageDiagram.addNode(partDefNode)
+//                                for (relationship in element.ownedRelationship) {
+//                                    when (relationship) {
+//                                        is OwningMembershipImpl ->{
+//
+//                                        }
+//                                        is SubclassificationImpl ->{
+//                                            if ((relationship as Subclassification).superclassifier.declaredName != null) {
+//                                                val link = nodeMap[(relationship as Subclassification).superclassifier.declaredName]?.let {
+//                                                    Link(
+//                                                        it,partDefNode,ExtremityType.SUBCLASSIFICATION)
+//                                                }
+//                                                link?.let { packageDiagram.addLink(it) }
+//                                            }
+//                                        }
+//                                    }
+//
+//                                }
+//                            }
+//                            //todo: 目前仅有partDef与partUse
+//                        }
+//                    }
+//                }
+//            }
+//            packageDiagram.draw(graphic)
+//            graphic.flush()
         }
 
         private fun buildClassDiagram(): EntityImage {

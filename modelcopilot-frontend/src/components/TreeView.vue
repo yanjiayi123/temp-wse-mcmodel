@@ -2,7 +2,7 @@
   <div>
     <div class="tree-header">
       <div v-if="isRoot" class="upload-container">
-        <button class="history-btn" @click="showHistory">历史记录</button>
+        <!-- <button class="history-btn" @click="showHistory">历史记录</button> -->
         <button class="upload-btn" @click="triggerFileUpload">上传文件/文件夹</button>
       </div>
     </div>

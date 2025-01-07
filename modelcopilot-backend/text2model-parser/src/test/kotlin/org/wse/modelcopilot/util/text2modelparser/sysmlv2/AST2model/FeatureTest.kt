@@ -1,10 +1,9 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2.AST2model
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.FeatureTyping
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Redefinition
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Subsetting
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import java.nio.file.Files
 import java.nio.file.Paths
@@ -50,5 +49,20 @@ class FeatureTest {
         val partB = namespace.ownedRelationship[1].relatedElement[0]
         val redefinition = partB.ownedRelationship[0] as Redefinition
         assertEquals(redefinition.redefinedFeature, partA)
+    }
+
+    @Test
+    fun multiplicityRangeTest() {
+        val resource = javaClass.classLoader.getResource("AST2model/Feature/multiplicityRange.sysml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = SysMLV2CodeParser()
+        val namespace = parser.parse(text)
+        val partA = namespace!!.ownedRelationship[0].relatedElement[0]
+        val partB = namespace.ownedRelationship[1].relatedElement[0]
+        val multiplicityRange = partB.ownedRelationship[1].ownedRelatedElement[0] as MultiplicityRange
+        assertEquals(0, (multiplicityRange.upperBound as LiteralInteger).value)
+        assertTrue(multiplicityRange.lowerBound is LiteralInfinity)
     }
 }

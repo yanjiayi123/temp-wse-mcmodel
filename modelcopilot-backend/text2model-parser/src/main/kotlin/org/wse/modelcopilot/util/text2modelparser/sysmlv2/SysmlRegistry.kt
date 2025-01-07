@@ -747,7 +747,7 @@ class SysmlRegistry {
 
     fun registerLiteralBoolean() : LiteralBoolean {
         val literalBoolean: LiteralBoolean = LiteralBooleanImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(literalBoolean)
         return literalBoolean
@@ -755,7 +755,7 @@ class SysmlRegistry {
 
     fun registerLiteralExpression() : LiteralExpression {
         val literalExpression: LiteralExpression = LiteralExpressionImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(literalExpression)
         return literalExpression
@@ -763,7 +763,7 @@ class SysmlRegistry {
 
     fun registerLiteralInfinity() : LiteralInfinity {
         val literalInfinity: LiteralInfinity = LiteralInfinityImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(literalInfinity)
         return literalInfinity
@@ -771,7 +771,7 @@ class SysmlRegistry {
 
     fun registerLiteralInteger() : LiteralInteger {
         val literalInteger: LiteralInteger = LiteralIntegerImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(literalInteger)
         return literalInteger
@@ -779,7 +779,7 @@ class SysmlRegistry {
 
     fun registerLiteralRational() : LiteralRational {
         val literalRational: LiteralRational = LiteralRationalImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(literalRational)
         return literalRational
@@ -787,7 +787,7 @@ class SysmlRegistry {
 
     fun registerLiteralString() : LiteralString {
         val literalString: LiteralString = LiteralStringImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(literalString)
         return literalString
@@ -877,7 +877,9 @@ class SysmlRegistry {
 
     fun registerMultiplicityRange() : MultiplicityRange {
         val multiplicityRange: MultiplicityRange = MultiplicityRangeImpl(
-            upperBound = TODO()
+            upperBound = ExpressionImpl(
+                result = FeatureImpl()
+            )
         )
         register(multiplicityRange)
         return multiplicityRange

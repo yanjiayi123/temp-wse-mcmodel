@@ -10,6 +10,7 @@ import org.wse.modelcopilot.text2modelparser.SysmlParserParser.ElementFilterMemb
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.ImportRuleContext
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.PackageMemberContext
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
+import javax.management.relation.Relation
 
 class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
@@ -359,7 +360,11 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     fun visitMultiplicityPart(ctx: SysmlParserParser.MultiplicityPartContext?, feature: Feature) {
-        //TODO
+        if (ctx!!.ownedMultiplicity() != null) {
+            feature.ownedRelationship.add(visitOwnedMultiplicity(ctx.ownedMultiplicity()) as Relationship)
+        }
+        if (ctx.isOrdered != null) feature.isOrdered = true
+        if (ctx.isNonunique != null) feature.isUnique = false
     }
 
     fun visitFeatureSpecialization(ctx: SysmlParserParser.FeatureSpecializationContext?, feature: Feature) {
@@ -459,16 +464,32 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         if (ctx == null) return null
 
         val owningMembership = registry.registerOwningMembership()
+        owningMembership.ownedRelatedElement.add(visitMultiplicityRange(ctx.multiplicityRange())!!)
 
         return owningMembership
     }
 
     override fun visitMultiplicityRange(ctx: SysmlParserParser.MultiplicityRangeContext?): Element? {
-        return super.visitMultiplicityRange(ctx)
+        val multiplicityRange = registry.registerMultiplicityRange()
+        ctx!!.ownedRelationship.forEach{
+            multiplicityRange.ownedRelationship.add(visitMultiplicityExpressionMember(it) as Relationship)
+        }
+        // 设置multiplicityRange上下界
+        multiplicityRange.upperBound = multiplicityRange.ownedRelationship[0].ownedRelatedElement[0] as Expression
+        if (multiplicityRange.ownedRelationship.size > 1) {
+            multiplicityRange.lowerBound = multiplicityRange.ownedRelationship[1].ownedRelatedElement[0] as Expression
+        }
+        return multiplicityRange
     }
 
     override fun visitMultiplicityExpressionMember(ctx: SysmlParserParser.MultiplicityExpressionMemberContext?): Element? {
-        return super.visitMultiplicityExpressionMember(ctx)
+        val owningMembership = registry.registerOwningMembership()
+        if (ctx!!.literalExpression() != null) {
+            owningMembership.ownedRelatedElement.add(visitLiteralExpression(ctx.literalExpression())!!)
+        } else {
+            owningMembership.ownedRelatedElement.add(visitFeatureReferenceExpression(ctx.featureReferenceExpression())!!)
+        }
+        return owningMembership
     }
 
     fun visitBasicDefinitionPrefix(ctx: SysmlParserParser.BasicDefinitionPrefixContext?, definition: Definition) {
@@ -2765,35 +2786,47 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitLiteralExpression(ctx: SysmlParserParser.LiteralExpressionContext?): Element? {
-        return super.visitLiteralExpression(ctx)
+        if (ctx == null) return null
+        return when{
+            ctx.literalBoolean() != null -> visitLiteralBoolean(ctx.literalBoolean())
+            ctx.literalString() != null -> visitLiteralString(ctx.literalString())
+            ctx.literalInteger() != null -> visitLiteralInteger(ctx.literalInteger())
+            ctx.literalReal() != null -> visitLiteralReal(ctx.literalReal())
+            ctx.literalInfinity() != null -> visitLiteralInfinity(ctx.literalInfinity())
+            else -> throw ParsingException("visitLiteralExpression")
+        }
     }
 
     override fun visitLiteralBoolean(ctx: SysmlParserParser.LiteralBooleanContext?): Element? {
-        return super.visitLiteralBoolean(ctx)
-    }
-
-    override fun visitBooleanValue(ctx: SysmlParserParser.BooleanValueContext?): Element? {
-        return super.visitBooleanValue(ctx)
+        val literalBoolean = registry.registerLiteralBoolean()
+        if (ctx!!.booleanValue().TRUE() != null)
+            literalBoolean.value = true
+        else
+            literalBoolean.value = false
+        return literalBoolean
     }
 
     override fun visitLiteralString(ctx: SysmlParserParser.LiteralStringContext?): Element? {
-        return super.visitLiteralString(ctx)
+        val literalString = registry.registerLiteralString()
+        literalString.value = ctx!!.STRING_VALUE().text
+        return literalString
     }
 
     override fun visitLiteralInteger(ctx: SysmlParserParser.LiteralIntegerContext?): Element? {
-        return super.visitLiteralInteger(ctx)
+        val literalInteger = registry.registerLiteralInteger()
+        literalInteger.value = ctx!!.DECIMAL_VALUE().text.toInt()
+        return literalInteger
     }
 
     override fun visitLiteralReal(ctx: SysmlParserParser.LiteralRealContext?): Element? {
-        return super.visitLiteralReal(ctx)
-    }
-
-    override fun visitRealValue(ctx: SysmlParserParser.RealValueContext?): Element? {
-        return super.visitRealValue(ctx)
+        val literalRational = registry.registerLiteralRational()
+        literalRational.value = ctx!!.realValue().text.toDouble()
+        return literalRational
     }
 
     override fun visitLiteralInfinity(ctx: SysmlParserParser.LiteralInfinityContext?): Element? {
-        return super.visitLiteralInfinity(ctx)
+        val literalInfinity = registry.registerLiteralInfinity()
+        return literalInfinity
     }
 
     /**

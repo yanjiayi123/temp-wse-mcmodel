@@ -16,59 +16,76 @@ import org.wse.modelcopilot.util.model2diagramgenerator.notation.link.Link
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Body
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Def
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Element
 import java.io.*
 import java.util.*
 
 
 class Instance2Diagram {
     companion object {
-        fun trans(text : String) {
-            val file = File(Config.getOutputPath())
-            val os: OutputStream = BufferedOutputStream(FileOutputStream(file))
-            //
-            var graphic = Graphic(FileFormatType.SVG, DiagramType.PART, os)
-            graphic = graphic.apply(Position(50.0,20.0))
-
+        private fun internalTrans(instance : Element, graphic : Graphic) : EntityImage {
             var packageDiagram = PackageDiagram("Model Copilot")
 
+            val nodeMap : MutableMap<String?, Node> = mutableMapOf()
+            for (namespace in instance.ownedRelationship) {
+                for (element in namespace.relatedElement) {
+                    when (element) {
+                        is PartDefinitionImpl -> {
+                            val partDef = Def(element.declaredName, arrayListOf(Body("", arrayListOf(""))))
+                            val partDefNode = Node(partDef, graphic.getStringBounder())
+                            nodeMap[element.declaredName] = partDefNode
+                            packageDiagram.addNode(partDefNode)
+                            for (relationship in element.ownedRelationship) {
+                                when (relationship) {
+                                    is OwningMembershipImpl -> {
 
-            val sysMLV2CodeParser = SysMLV2CodeParser()
-            val a = sysMLV2CodeParser.parse(text)
-
-            if (a != null) {
-                val nodeMap : MutableMap<String?, Node> = mutableMapOf()
-                for (namespace in a.ownedRelationship) {
-                    for(element in namespace.relatedElement){
-                        when (element) {
-                            is PartDefinitionImpl ->{
-                                val partDef = Def(element.declaredName, arrayListOf(Body("", arrayListOf(""))))
-                                val partDefNode = Node(partDef, graphic.getStringBounder())
-                                nodeMap[element.declaredName] = partDefNode
-                                packageDiagram.addNode(partDefNode)
-                                for (relationship in element.ownedRelationship) {
-                                    when (relationship) {
-                                        is OwningMembershipImpl ->{
-
-                                        }
-                                        is SubclassificationImpl ->{
-                                            if ((relationship as Subclassification).superclassifier.declaredName != null) {
-                                                val link = nodeMap[(relationship as Subclassification).superclassifier.declaredName]?.let {
+                                    }
+                                    is SubclassificationImpl -> {
+                                        if ((relationship as Subclassification).superclassifier.declaredName != null) {
+                                            val link =
+                                                nodeMap[(relationship as Subclassification).superclassifier.declaredName]?.let {
                                                     Link(
-                                                        it,partDefNode, ExtremityType.SUBCLASSIFICATION)
+                                                        partDefNode, it, ExtremityType.SUBCLASSIFICATION
+                                                    )
                                                 }
-                                                link?.let { packageDiagram.addLink(it) }
-                                            }
+                                            link?.let { packageDiagram.addLink(it) }
                                         }
                                     }
-
                                 }
+
                             }
-                            //todo: 目前仅有partDef与partUse
                         }
+                        //todo: 目前仅有partDef与partUse
                     }
                 }
             }
+            return packageDiagram
+        }
+
+        fun trans(text : String) {
+            val file = File(Config.getOutputPath())
+            val os: OutputStream = BufferedOutputStream(FileOutputStream(file))
+            var graphic = Graphic(FileFormatType.SVG, DiagramType.PART, os)
+            graphic = graphic.apply(Position(20.0,20.0))
+
+            val sysMLV2CodeParser = SysMLV2CodeParser()
+            val instance = sysMLV2CodeParser.parse(text) ?: return
+
+            val packageDiagram = internalTrans(instance, graphic)
             packageDiagram.draw(graphic)
+
+            graphic.flush()
+        }
+
+        fun trans(instance: Element) {
+            val file = File(Config.getOutputPath())
+            val os: OutputStream = BufferedOutputStream(FileOutputStream(file))
+            var graphic = Graphic(FileFormatType.SVG, DiagramType.PART, os)
+            graphic = graphic.apply(Position(20.0,20.0))
+
+            val packageDiagram = internalTrans(instance, graphic)
+            packageDiagram.draw(graphic)
+
             graphic.flush()
         }
 
@@ -92,10 +109,15 @@ class Instance2Diagram {
 
         @JvmStatic
         fun main(args: Array<String>) {
-            val text = "part def Capability;\n" +
+            val text = "part def Universe;\n"+
+                    "    part def SystemUniverse :> Universe;\n" +
+                    "    part def ModelUniverse :> Universe;\n" +
+                    "    part def Capability;\n" +
                     "    part def ApplicationCapability :> Capability;\n" +
                     "    part def AssessmentCapability :> Capability;\n" +
-                    "    part def ModelHandlingCapability :> Capability;\n"
+                    "    part def ModelHandlingCapability :> Capability;\n" +
+                    "    part def DecisionMaking :> ApplicationCapability;\n" +
+                    "    part def Uncertainty :> AssessmentCapability;"
 
             trans(text)
             println(svg2Base64())

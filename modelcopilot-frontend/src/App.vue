@@ -15,6 +15,8 @@ const fileSystemStore = useFileSystemStore()
 const treeWidth = ref(window.innerWidth * 0.2)
 const editorWidth = ref(window.innerWidth * 0.55)
 const graphWidth = ref(window.innerWidth * 0.25)
+const isCollapsed = ref(false) // 是否收缩
+const showCollapseIcon = ref(false) // 是否显示缩放图标
 
 // 调整大小相关状态
 const isResizing = ref(false)
@@ -36,7 +38,7 @@ const startResize = (target: 'tree' | 'editor') => {
     editor: editorWidth.value,
     graph: graphWidth.value
   }
-  
+
   document.addEventListener('mousemove', handleMouseMove)
   document.addEventListener('mouseup', stopResize)
 }
@@ -44,14 +46,14 @@ const startResize = (target: 'tree' | 'editor') => {
 // 处理鼠标移动
 const handleMouseMove = (e: MouseEvent) => {
   if (!isResizing.value) return
-  
+
   const dx = e.clientX - startX.value
   const totalWidth = window.innerWidth
-  
+
   if (currentResizeTarget.value === 'tree') {
     let newTreeWidth = startWidths.value.tree + dx
     let newEditorWidth = startWidths.value.editor - dx
-    
+
     // 添加最小宽度限制
     if (newTreeWidth >= 150 && newEditorWidth >= 300) {
       treeWidth.value = newTreeWidth
@@ -60,7 +62,7 @@ const handleMouseMove = (e: MouseEvent) => {
   } else if (currentResizeTarget.value === 'editor') {
     let newEditorWidth = startWidths.value.editor + dx
     let newGraphWidth = startWidths.value.graph - dx
-    
+
     // 添加最小宽度限制
     if (newEditorWidth >= 300 && newGraphWidth >= 200) {
       editorWidth.value = newEditorWidth
@@ -85,10 +87,21 @@ const handleResize = () => {
     editor: editorWidth.value / totalWidth,
     graph: graphWidth.value / totalWidth
   }
-  
+
   treeWidth.value = totalWidth * ratio.tree
   editorWidth.value = totalWidth * ratio.editor
   graphWidth.value = totalWidth * ratio.graph
+}
+
+// 切换收缩状态
+const toggleCollapse = () => {
+  isCollapsed.value = !isCollapsed.value
+  if (isCollapsed.value) {
+    editorWidth.value = window.innerWidth - treeWidth.value
+  } else {
+    editorWidth.value = window.innerWidth - treeWidth.value - graphWidth.value
+  }
+  console.log(editorWidth.value)
 }
 
 onMounted(() => {
@@ -129,8 +142,16 @@ onMounted(() => {
         <CodeEditor ref="codeEditor" />
       </div>
       <div class="resize-handle" @mousedown="startResize('editor')"></div>
-      <div class="graph-display" :style="{ width: graphWidth + 'px' }">
-        <GraphDisplay />
+<!--      <div class="graph-display" :style="{ width: graphWidth + 'px' }">-->
+<!--        <GraphDisplay />-->
+      <div class="graph-display" :style="{ width: isCollapsed ? '0' : graphWidth + 'px' }">
+        <GraphDisplay :isCollapsed="isCollapsed" @toggleCollapse="toggleCollapse" />
+      </div>
+      <!-- 缩放按钮 -->
+      <div class="collapse-handle" :style="{ left: isCollapsed ? 'calc(100% - 20px)' : 'calc(100% - ' + (graphWidth + 20) + 'px)' }" @mouseover="showCollapseIcon = true" @mouseleave="showCollapseIcon = false">
+        <div class="collapse-icon" v-if="showCollapseIcon" @click="toggleCollapse">
+          {{ !isCollapsed ? '➡️' : '⬅️' }}
+        </div>
       </div>
     </div>
   </div>
@@ -191,8 +212,10 @@ body {
 .graph-display {
   width: var(--graph-width);
   min-width: 200px;
-  overflow-y: auto;
+  overflow: hidden; /* 隐藏溢出内容 */
+  /*overflow-y: auto;*/
   position: relative;
+  transition: width 0.3s ease;
 }
 
 .resize-handle {
@@ -204,5 +227,27 @@ body {
 
 .resize-handle:hover {
   background-color: var(--primary-color);
+}
+
+.collapse-handle {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  transition: left 0.3s ease;
+}
+
+.collapse-icon {
+  background-color: #ddd;
+  padding: 10px;
+  border-radius: 50%;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  font-size: 16px;
+  color: #333;
 }
 </style>

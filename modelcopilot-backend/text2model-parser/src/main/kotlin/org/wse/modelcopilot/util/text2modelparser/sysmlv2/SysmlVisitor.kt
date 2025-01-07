@@ -1885,18 +1885,14 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return super.visitTargetTransitionUsage(ctx)
     }
 
-    //TODO
     override fun visitTransitionSourceMember(ctx: SysmlParserParser.TransitionSourceMemberContext?): Element? {
         if (ctx == null) return null
 
         val membership = registry.registerMembership()
 
         when{
-            //Currently, create a new Feature from qualifiedName.
             ctx.qualifiedName() != null -> {
-                val feature : Feature = FeatureImpl()
-                feature.declaredName = ctx.qualifiedName().text
-                membership.memberElement = feature
+                membership.memberElement.declaredName = ctx.qualifiedName().text
             }
             ctx.ownedFeatureChain() != null -> {
                 val owningMembership = registry.registerOwningMembership()

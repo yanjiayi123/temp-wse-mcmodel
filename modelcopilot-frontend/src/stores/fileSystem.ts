@@ -1,5 +1,5 @@
 // 用于管理文件系统
-import { defineStore } from 'pinia'
+import { defineStore, acceptHMRUpdate } from 'pinia'
 import { ref } from 'vue'
 
 interface FileContent {
@@ -27,6 +27,11 @@ export interface FileSystemStore {
   setCurrentHandle: (handle: FileSystemDirectoryHandle | FileSystemFileHandle) => void;
   getCurrentHandle: () => FileSystemDirectoryHandle | FileSystemFileHandle | null;
   toggleViewMode: () => void;
+  createFile: (path: string, content: string) => Promise<void>;
+  createFolder: (path: string) => Promise<void>;
+  deleteNode: (path: string) => Promise<void>;
+  writeFile: (path: string, content: string) => Promise<void>;
+  deleteFromFS: (path: string) => Promise<void>;
 }
 
 export const useFileSystemStore = defineStore('fileSystem', () => {
@@ -67,8 +72,10 @@ export const useFileSystemStore = defineStore('fileSystem', () => {
         // 更新内存中的内容
         file.content = content
         file.lastModified = Date.now()
+        console.log("更新file", file)
         
         // 如果有文件句柄,则写入本地文件
+        console.log("file.handle", file.handle)
         if (file.handle && 'createWritable' in file.handle) {
           try {
             // 请求写入权限
@@ -135,6 +142,115 @@ export const useFileSystemStore = defineStore('fileSystem', () => {
     viewMode.value = viewMode.value === 'file' ? 'structure' : 'file'
   }
 
+  const createFile = async (path: string, content: string, handle: FileSystemFileHandle) => {
+    console.log("createFilePath", path)
+    fileContents.value.set(path, { content, path, lastModified: Date.now(), handle })
+    const file = fileContents.value.get(path)
+    if (file) {
+      file.handle = handle
+    }
+    if (currentHandle.value) {
+      // 实际写入文件系统
+      await writeFile(path, content)
+    }
+  }
+
+  const createFolder = async (path: string) => {
+    console.log('进入createFolder函数，路径:', path)
+    
+    try {
+      if (!(currentHandle.value instanceof FileSystemDirectoryHandle)) {
+        throw new Error('无效的目录句柄')
+      }
+
+      // 分割路径
+      const parts = path.split('/')
+      let current = currentHandle.value
+
+      // 递归创建文件夹
+      for (const part of parts) {
+        if (part) {
+          console.log('正在创建文件夹:', part)
+          current = await current.getDirectoryHandle(part, { create: true })
+        }
+      }
+
+      // 创建测试文件
+      const testFilePath = `${path}/test.sysml`
+      console.log('正在创建测试文件:', testFilePath)
+      const testFileHandle = await current.getFileHandle('test.sysml', { create: true })
+      
+      // 写入空内容
+      const writable = await testFileHandle.createWritable()
+      await writable.write('')
+      await writable.close()
+
+      // 保存文件信息和句柄
+      fileContents.value.set(testFilePath, {
+        content: '',
+        path: testFilePath,
+        lastModified: Date.now(),
+        handle: testFileHandle
+      })
+
+      console.log('文件夹创建成功')
+      return true
+    } catch (error) {
+      console.error('创建文件夹失败:', error)
+      throw error
+    }
+  }
+
+  const deleteNode = async (path: string) => {
+    // 如果是文件夹，删除所有子文件
+    const toDelete = Array.from(fileContents.value.keys())
+      .filter(p => p.startsWith(path))
+    
+    toDelete.forEach(p => fileContents.value.delete(p))
+    
+    if (currentHandle.value) {
+      // 实际从文件系统中删除
+      await deleteFromFS(path)
+    }
+  }
+
+  const writeFile = async (path: string, content: string) => {
+    if (currentHandle.value && currentHandle.value instanceof FileSystemDirectoryHandle) {
+      const parts = path.split('/')
+      let current = currentHandle.value
+      
+      // 创建必要的文件夹
+      for (let i = 0; i < parts.length - 1; i++) {
+        current = await current.getDirectoryHandle(parts[i], { create: true })
+      }
+      
+      // 创建文件
+      const fileHandle = await current.getFileHandle(parts[parts.length - 1], { create: true })
+      const writable = await fileHandle.createWritable()
+      await writable.write(content)
+      await writable.close()
+    }
+  }
+
+  const deleteFromFS = async (path: string) => {
+    if (currentHandle.value && currentHandle.value instanceof FileSystemDirectoryHandle) {
+      const parts = path.split('/')
+      let current = currentHandle.value
+      
+      try {
+        // 遍历到目标路径
+        for (let i = 0; i < parts.length - 1; i++) {
+          current = await current.getDirectoryHandle(parts[i])
+        }
+        
+        // 删除文件或文件夹
+        await current.removeEntry(parts[parts.length - 1], { recursive: true })
+      } catch (error) {
+        console.error('删除失败:', error)
+      }
+    }
+  }
+
   // 返回所有方法
   return {
     fileContents,
@@ -152,6 +268,16 @@ export const useFileSystemStore = defineStore('fileSystem', () => {
     getFormData,
     setCurrentHandle,
     getCurrentHandle,
-    toggleViewMode
+    toggleViewMode,
+    createFile,
+    createFolder,
+    deleteNode,
+    writeFile,
+    deleteFromFS
   }
-}) 
+})
+
+// 添加热重载支持
+if (import.meta.hot) {
+  import.meta.hot.accept(acceptHMRUpdate(useFileSystemStore, import.meta.hot))
+} 

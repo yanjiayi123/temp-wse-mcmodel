@@ -6,7 +6,7 @@ const isDev = typeof process !== 'undefined' && process.env.NODE_ENV === 'develo
 
 // 创建 axios 实例，开发环境下不设置 baseURL
 const axiosInstance = axios.create({
-  baseURL: isDev ? '' : API_BASE_URL,
+  baseURL: isDev ? API_BASE_URL : API_BASE_URL,
 });
 export { axiosInstance };
 

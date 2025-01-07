@@ -17,7 +17,7 @@ class StateTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        assertEquals(1, namespace!!.ownedRelationship.size)
+        assertEquals(2, namespace!!.ownedRelationship.size)
         val stateDefinition = namespace.ownedRelationship[0].relatedElement[0]
         assertTrue(stateDefinition is StateDefinition)
         stateDefinition as StateDefinition

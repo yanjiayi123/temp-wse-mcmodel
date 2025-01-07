@@ -14,6 +14,15 @@ class SysmlParseUtil private constructor() {
             }
         }
 
+        fun featureDirectionFromStr(str:String): FeatureDirectionKind{
+            return when(str){
+                "in" -> FeatureDirectionKind.IN
+                "out" ->FeatureDirectionKind.OUT
+                "inout" ->FeatureDirectionKind.INOUT
+                else -> throw IllegalArgumentException()
+            }
+        }
+
         fun portionKindFromStr(str: String): PortionKind {
             return when(str){
                 "snapshot" -> PortionKind.SNAPSHOT

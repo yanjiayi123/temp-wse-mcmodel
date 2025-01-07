@@ -1,14 +1,13 @@
 <template>
   <div>
     <div class="tree-header">
-      <!-- 根节点时显示当前路径 -->
-      <div v-if="isRoot" class="current-path">
-        当前路径: {{ currentPath }}
-      </div>
       <div v-if="isRoot" class="upload-container">
-        <!-- 文件夹上传输入框 -->
+        <button class="history-btn" @click="showHistory">历史记录</button>
         <button class="upload-btn" @click="triggerFileUpload">上传文件/文件夹</button>
       </div>
+    </div>
+    <div v-if="isRoot" class="current-path">
+      当前路径: {{ currentPath }}
     </div>
     <!-- 添加错误消息显示 -->
     <div v-if="errorMessage" class="error-message">
@@ -56,6 +55,7 @@ import { useEditorStore } from '../stores/editor'
 import { useFileSystemStore } from '../stores/fileSystem'
 import { getAllFilesFromDirectory, buildFileTree, handleFiles } from '../utils/FileSolve'
 import { TreeNode, processTreeData, clearTreeState, handleNodeClick, isHighlighted, getDisplayName } from '../utils/TreeSolve'
+import { storageManager } from '../utils/StorageManager'
 
 // 添加 store 实例
 const fileSystemStore = useFileSystemStore()
@@ -118,7 +118,45 @@ const toggleExpand = () => {
 
 // 点击元素
 const handleNodeClickWrapper = (node: TreeNode) => {
-  handleNodeClick(node, highlightedNodeName, selectedNode, currentPath)
+  console.log('点击节点:', node);
+  console.log('当前项目名称:', fileSystemStore.currentProjectName);
+  handleNodeClick(node, highlightedNodeName, selectedNode, currentPath);
+  
+  // 如果是文件类型节点，设置当前文件内容
+  if (node.type === 'structure') {
+    const filePath = getNodePath(node);
+    console.log('计算的文件路径:', filePath);
+    
+    const fileContent = fileSystemStore.getFile(filePath);
+    console.log('获取到的文件内容:', fileContent);
+    
+    if (fileContent) {
+      console.log('设置编辑器状态');
+      console.log('- 文件路径:', filePath);
+      console.log('- 结构路径:', currentPath.value);
+      console.log('- 文件内容长度:', fileContent.content.length);
+      
+      editorStore.setCurrentContent(fileContent.content);
+      editorStore.setCurrentFilePath(filePath);
+      editorStore.setCurrentStructurePath(currentPath.value);
+    } else {
+      console.error('未找到文件内容:', filePath);
+    }
+  }
+}
+
+// 添加获取节点完整路径的辅助函数
+const getNodePath = (node: TreeNode): string => {
+  // 如果是结构节点，我们只需要找到最外层的文件节点
+  let current: TreeNode | undefined = node;
+  while (current?.parent) {
+    // 如果父节点是根节点，就停止
+    if (!current.parent.parent) {
+      break;
+    }
+    current = current.parent;
+  }
+  return current?.name || '';
 }
 
 // 计算当前选中节点的完整路径
@@ -249,8 +287,30 @@ const handleFilesWithHandle = async (
         editorStore.setErrorMessage('')
         currentNode.value = processTreeData(modelData.root)
         // TODO
-        // 从modelData.images中逐个item进行存储，一级关键字为token(目前所有token都设为1)，二级关键字path内容为item.imageFilePath，存储内容为item.imageData
-        // 同时存储当前modelData.root，关键字为token(目前所有token都设为1)
+        // 从modelData.images中逐个item进行存储，一级关键字为FileSolve.ts中的handle.name(即项目名)，二级关键字为item.imageFilePath，存储内容为item.imageData
+        // 同时在以及关键字下存储当前modelData.root（即当前项目的目录树），要求同时存储当前项目的文件系统（用于调用历史记录后依然能够更改本地文件）
+        // 要求最多存储三个以及关键字（即最多存储三个项目）
+        // 在TreeView.vue中上传文件按钮的左侧添加一个历史记录按钮，可以根据以及关键字选择历史记录，将目录树替换为历史记录的目录树，同时将文件系统替换为历史记录的文件系统
+        // 保存项目数据到历史记录
+        if (modelData.images) {
+          const projectName = handle instanceof FileSystemDirectoryHandle 
+            ? handle.name 
+            : handle instanceof FileSystemFileHandle 
+              ? handle.name.split('.')[0]
+              : 'unnamed_project';
+              
+          // 设置当前项目名称
+          fileSystemStore.setCurrentProjectName(projectName);
+
+          const projectData = {
+            name: projectName,
+            root: modelData.root,
+            fileSystem: fileSystemStore.fileContents,
+            images: new Map(modelData.images.map(item => [item.imageFilePath, item.imageData])),
+            timestamp: Date.now()
+          };
+          await storageManager.saveProject(projectData);
+        }
       }
     }
   } catch (error) {
@@ -268,16 +328,102 @@ const isNodeHighlighted = (node: TreeNode) => {
 
 // 报错信息
 const errorMessage = ref('')
+
+// 添加显示历史记录的方法
+const showHistory = async () => {
+  try {
+    const projects = await storageManager.getAllProjects();
+    if (projects.length === 0) {
+      errorMessage.value = '没有历史记录';
+      return;
+    }
+
+    // 创建历史记录选择对话框
+    const dialog = document.createElement('div');
+    dialog.style.position = 'fixed';
+    dialog.style.top = '50%';
+    dialog.style.left = '50%';
+    dialog.style.transform = 'translate(-50%, -50%)';
+    dialog.style.backgroundColor = 'white';
+    dialog.style.padding = '20px';
+    dialog.style.borderRadius = '8px';
+    dialog.style.boxShadow = '0 2px 10px rgba(0,0,0,0.1)';
+    dialog.style.zIndex = '1000';
+    dialog.style.display = 'flex';
+    dialog.style.flexDirection = 'column';
+    dialog.style.gap = '10px';
+
+    projects.forEach(project => {
+      const btn = document.createElement('button');
+      btn.textContent = `${project.name} (${new Date(project.timestamp).toLocaleString()})`;
+      btn.onclick = async () => {
+        try {
+          console.log('开始恢复项目:', project.name);
+          
+          // 恢复项目状态
+          currentNode.value = processTreeData(project.root);
+          
+          // 更新文件系统
+          fileSystemStore.clearFiles();
+          for (const [path, content] of project.fileSystem.entries()) {
+            console.log('正在恢复文件:', path, content);
+            fileSystemStore.saveFile(path, content.content);
+          }
+          
+          // 设置当前项目名称
+          fileSystemStore.setCurrentProjectName(project.name);
+          console.log('已设置当前项目名称:', project.name);
+          
+          // 重置编辑器状态
+          editorStore.$reset(); // 使用 pinia 的 $reset 方法完全重置状态
+
+          // 清除报错
+          errorMessage.value = '';
+          
+          // 清除高亮状态
+          highlightedNodeName.value = '';
+          selectedNode.value = null;
+          
+          document.body.removeChild(dialog);
+          document.removeEventListener('click', handleClickOutside);
+          
+          console.log('项目恢复完成');
+        } catch (error) {
+          console.error('恢复历史记录失败:', error);
+          errorMessage.value = '恢复历史记录失败';
+        }
+      };
+      dialog.appendChild(btn);
+    });
+
+    document.body.appendChild(dialog);
+
+    // 点击外部关闭历史记录
+    const handleClickOutside = (e: MouseEvent) => {
+      if (!dialog.contains(e.target as Node) && document.body.contains(dialog)) {
+        document.body.removeChild(dialog);
+        document.removeEventListener('click', handleClickOutside);
+      }
+    };
+    
+    requestAnimationFrame(() => {
+      document.addEventListener('click', handleClickOutside);
+    });
+  } catch (error) {
+    errorMessage.value = '加载历史记录失败';
+  }
+};
 </script>
 
 <style scoped>
 .tree-node {
   padding-left: 1.5em;
+  line-height: 1.2;
 }
 
 .node-content {
   cursor: pointer;
-  padding: 4px 0;
+  padding: 2px 0;
   display: flex;
   align-items: center;
 }
@@ -290,6 +436,7 @@ const errorMessage = ref('')
 
 .node-children {
   margin-left: 1em;
+  margin-top: -2px;
 }
 
 .highlighted {
@@ -298,18 +445,21 @@ const errorMessage = ref('')
 
 .current-path {
   font-weight: bold;
-  margin-bottom: 10px;
+  margin: 10px 0;
+  padding: 5px 0;
+  border-bottom: 1px solid #eee;
 }
 
 .tree-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  margin-bottom: 5px;
 }
 
 .upload-container {
-  margin-left: auto;
+  display: flex;
+  align-items: center;
 }
 
 .upload-btn {
@@ -337,5 +487,20 @@ const errorMessage = ref('')
   border-radius: 4px;
   white-space: pre-wrap;
   word-wrap: break-word;
+}
+
+.history-btn {
+  background-color: #2196F3;
+  color: white;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-right: 10px;
+  font-size: 14px;
+}
+
+.history-btn:hover {
+  background-color: #1976D2;
 }
 </style>

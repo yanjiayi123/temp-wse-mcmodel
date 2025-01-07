@@ -12,16 +12,24 @@ interface FileContent {
 // 添加类型定义
 export interface FileSystemStore {
   fileContents: Map<string, FileContent>;
+  currentProjectName: string | null;
   clearFiles: () => void;
   saveFile: (path: string, content: string) => void;
   saveFileHandle: (path: string, handle: FileSystemFileHandle) => void;
   getFile: (path: string) => FileContent | undefined;
   updateFile: (path: string, content: string) => Promise<void>;
+  setCurrentProjectName: (name: string) => void;
 }
 
 export const useFileSystemStore = defineStore('fileSystem', () => {
   const fileContents = ref<Map<string, FileContent>>(new Map())
+  const currentProjectName = ref<string | null>(null)
   
+  // 添加设置当前项目名称的方法
+  const setCurrentProjectName = (name: string) => {
+    currentProjectName.value = name
+  }
+
   // 保存单个文件
   const saveFile = (path: string, content: string) => {
     fileContents.value.set(path, {
@@ -99,6 +107,8 @@ export const useFileSystemStore = defineStore('fileSystem', () => {
   // 返回所有方法
   return {
     fileContents,
+    currentProjectName,
+    setCurrentProjectName,
     saveFile,
     getFile,
     updateFile,

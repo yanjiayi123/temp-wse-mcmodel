@@ -35,6 +35,7 @@ import { ref } from 'vue';
 import { useFileSystemStore } from '../stores/fileSystem';
 import { useEditorStore } from '../stores/editor';
 import { fetchImg } from '../api';
+import { storageManager } from '../utils/StorageManager';
 
 // 图片格式的选择，默认是 SVG
 const selectedFormat = ref('svg');
@@ -64,52 +65,38 @@ const fetchImage = async () => {
   editorStore.setErrorMessage('');
   
   try {
-    // 构建当前选中的结构元素路径
-    let structurePath = editorStore.currentStructurePath?.replace(/>/g, '/');
-    if (!structurePath) {
-      throw new Error('请选择一个结构元素');
+    // 添加调试日志
+    console.log("当前项目名称:", fileSystemStore.currentProjectName);
+    console.log("当前文件路径:", editorStore.currentFilePath);
+    console.log("当前结构路径:", editorStore.currentStructurePath);
+    
+    if (!fileSystemStore.currentProjectName) {
+      throw new Error('未选择项目');
     }
-
-    // 修改这里：确保安全地访问 fileContents
-    const fileContents = fileSystemStore.fileContents;
-    if (!fileContents) {
-      throw new Error('文件系统未初始化');
+    
+    if (!editorStore.currentFilePath) {
+      throw new Error('未选择文件');
     }
-
-    // 准备请求数据
-    const files = Array.from(fileContents.entries()).map(([path, file]) => ({
-      path,
-      content: file.content
-    }));
-
-    // 使用结构元素路径
-    const request = {
-      files,
-      targetPath: structurePath.split('/').slice(1).join('/'),
-      format: selectedFormat.value
-    };
-
-    console.log("structurePath", structurePath);
-
-    // 调用接口获取图像(暂时停用)
-    const response = await fetchImg(request);
-    if (response && response.message) {
-      error.value = response.message;
-      editorStore.setErrorMessage(response.message);
-      imageUrl.value = getDefaultImage();
-    } else if (response && response.imageData) {
-      // 假设后端返回base64格式的图像数据
-      const cleanImageData = response.imageData.trim();
-      const mimeType = selectedFormat.value === 'svg' ? 'image/svg+xml' : 'image/png';
-      imageUrl.value = `data:${mimeType};base64,${cleanImageData}`;
-      error.value = '';
-      editorStore.setErrorMessage('');
+    
+    if (!editorStore.currentStructurePath) {
+      throw new Error('未选择结构元素');
     }
-
-    // TODO
-    // 从存储空间中按照token=1,path=editorStore.currentFilePath,取出图片对应的base64字符串,以svg形式存入imageUrl.value
-    console.log("目标图片所属文件", editorStore.currentFilePath)
-
+    
+    const currentProject = await storageManager.getProject(fileSystemStore.currentProjectName);
+    if (!currentProject) {
+      throw new Error('无法获取项目数据');
+    }
+    
+    // 获取图片数据
+    const imagePath = editorStore.currentFilePath;
+    const imageData = currentProject.images.get(imagePath);
+    console.log("获取到的图片数据:", imageData ? '存在' : '不存在');
+    
+    if (imageData) {
+      imageUrl.value = `data:image/svg+xml;base64,${imageData}`;
+    } else {
+      throw new Error('未找到对应的图片数据');
+    }
   } catch (err) {
     console.error('获取图像失败:', err);
     const message = err instanceof Error ? err.message : '获取图像失败';

@@ -36,7 +36,7 @@ class Text2SysMLV2ParserController {
                     textModelsDto.files.forEach {
                         val parser = SysMLV2CodeParser()
                         // children.add(parser.process(it.path, it.content))
-
+                        children.add(SysMLV2ModelDto(filePath = "ModelCopilot.sysml", name = "ModelCopilot", type = "structure"))
                         Instance2Diagram.trans(it.content)
                         images.add(ImageDto(Instance2Diagram.svg2Base64()).apply { imageFilePath = it.path })
                     }

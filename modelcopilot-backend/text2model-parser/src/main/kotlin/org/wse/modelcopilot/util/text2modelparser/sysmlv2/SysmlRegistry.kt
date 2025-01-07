@@ -40,7 +40,7 @@ class SysmlRegistry {
     //---------------------------------
     fun registerAcceptActionUsage() : AcceptActionUsage {
         val acceptActionUsage: AcceptActionUsage = AcceptActionUsageImpl(
-            payloadParameter = TODO()
+            payloadParameter = ReferenceUsageImpl()
         )
         register(acceptActionUsage)
         return acceptActionUsage
@@ -418,13 +418,13 @@ class SysmlRegistry {
 
     fun registerEndFeatureMembership() : EndFeatureMembership {
         val endFeatureMembership: EndFeatureMembership = EndFeatureMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            owningType = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            owningType = TypeImpl(),
+            type = TypeImpl()
         )
         register(endFeatureMembership)
         return endFeatureMembership
@@ -803,8 +803,8 @@ class SysmlRegistry {
 
     fun registerMembership() : Membership {
         val membership: Membership = MembershipImpl(
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO()
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl()
         )
         register(membership)
         return membership
@@ -970,14 +970,14 @@ class SysmlRegistry {
 
     fun registerParameterMembership() : ParameterMembership {
         val parameterMembership: ParameterMembership = ParameterMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            ownedMemberParameter = TODO(),
-            owningType = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            ownedMemberParameter = FeatureImpl(),
+            owningType = TypeImpl(),
+            type = TypeImpl()
         )
         register(parameterMembership)
         return parameterMembership
@@ -1337,14 +1337,14 @@ class SysmlRegistry {
 
     fun registerTransitionFeatureMembership() : TransitionFeatureMembership {
         val transitionFeatureMembership: TransitionFeatureMembership = TransitionFeatureMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            owningType = TODO(),
-            transitionFeature = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            owningType = TypeImpl(),
+            transitionFeature = StepImpl(),
+            type = TypeImpl()
         )
         register(transitionFeatureMembership)
         return transitionFeatureMembership
@@ -1352,9 +1352,9 @@ class SysmlRegistry {
 
     fun registerTransitionUsage() : TransitionUsage {
         val transitionUsage: TransitionUsage = TransitionUsageImpl(
-            source = TODO(),
-            succession = TODO(),
-            target = TODO()
+            source = ActionUsageImpl(),
+            succession = SuccessionImpl(),
+            target = ActionUsageImpl()
         )
         register(transitionUsage)
         return transitionUsage

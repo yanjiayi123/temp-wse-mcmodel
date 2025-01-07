@@ -22,26 +22,28 @@ class StorageManager {
   private db: IDBDatabase | null = null;
 
   private serializeTreeNode(node: TreeNode): any {
+    console.log("序列化节点路径：", node.filePath)
     return {
       name: node.name,
       type: node.type,
+      filePath: node.filePath,
       children: node.children ? node.children.map(child => this.serializeTreeNode(child)) : undefined,
-      parent: undefined // 不序列化父节点引用
+      parent: undefined
     };
   }
 
-  private deserializeTreeNode(node: any): TreeNode {
+  private deserializeTreeNode(node: any, parent?: TreeNode): TreeNode {
     const treeNode: TreeNode = {
       name: node.name,
       type: node.type,
-      children: node.children ? node.children.map((child: any) => this.deserializeTreeNode(child)) : undefined
+      filePath: node.filePath,
+      parent: parent
     };
     
-    // 重建父节点引用
-    if (treeNode.children) {
-      treeNode.children.forEach(child => {
-        child.parent = treeNode;
-      });
+    if (node.children) {
+      treeNode.children = node.children.map((child: any) => 
+        this.deserializeTreeNode(child, treeNode)
+      );
     }
     
     return treeNode;
@@ -56,7 +58,7 @@ class StorageManager {
         key,
         {
           content: value.content,
-          path: value.path || key,
+          filePath: value.filePath || key,
           lastModified: value.lastModified || Date.now()
         }
       ];

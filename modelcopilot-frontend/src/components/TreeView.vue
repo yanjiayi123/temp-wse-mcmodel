@@ -118,45 +118,32 @@ const toggleExpand = () => {
 
 // 点击元素
 const handleNodeClickWrapper = (node: TreeNode) => {
-  console.log('点击节点:', node);
-  console.log('当前项目名称:', fileSystemStore.currentProjectName);
-  handleNodeClick(node, highlightedNodeName, selectedNode, currentPath);
+  console.log('点击节点:', {
+    name: node.name,
+    type: node.type,
+    path: node.path
+  });
   
-  // 如果是文件类型节点，设置当前文件内容
-  if (node.type === 'structure') {
-    const filePath = getNodePath(node);
-    console.log('计算的文件路径:', filePath);
-    
-    const fileContent = fileSystemStore.getFile(filePath);
-    console.log('获取到的文件内容:', fileContent);
-    
-    if (fileContent) {
-      console.log('设置编辑器状态');
-      console.log('- 文件路径:', filePath);
-      console.log('- 结构路径:', currentPath.value);
-      console.log('- 文件内容长度:', fileContent.content.length);
-      
-      editorStore.setCurrentContent(fileContent.content);
-      editorStore.setCurrentFilePath(filePath);
-      editorStore.setCurrentStructurePath(currentPath.value);
-    } else {
-      console.error('未找到文件内容:', filePath);
-    }
+  if (node.type != 'structure') {
+    const fileContent = fileSystemStore.getFile(node.path);
+    console.log('获取文件内容:', {
+      path: node.path,
+      hasContent: !!fileContent
+    });
   }
+  
+  handleNodeClick(node, highlightedNodeName, selectedNode, currentPath);
 }
 
 // 添加获取节点完整路径的辅助函数
 const getNodePath = (node: TreeNode): string => {
-  // 如果是结构节点，我们只需要找到最外层的文件节点
+  const path: string[] = [];
   let current: TreeNode | undefined = node;
-  while (current?.parent) {
-    // 如果父节点是根节点，就停止
-    if (!current.parent.parent) {
-      break;
-    }
+  while (current) {
+    path.unshift(current.name);
     current = current.parent;
   }
-  return current?.name || '';
+  return path.join('/');
 }
 
 // 计算当前选中节点的完整路径
@@ -362,6 +349,7 @@ const showHistory = async () => {
           
           // 恢复项目状态
           currentNode.value = processTreeData(project.root);
+          console.log('已恢复项目状态:', currentNode.value);
           
           // 更新文件系统
           fileSystemStore.clearFiles();

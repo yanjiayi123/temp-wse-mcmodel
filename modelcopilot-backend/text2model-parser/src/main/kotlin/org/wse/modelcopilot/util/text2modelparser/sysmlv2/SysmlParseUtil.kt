@@ -90,7 +90,7 @@ class SysmlParseUtil private constructor() {
             list.forEach { subsetting ->
                 subsetting.subsettedFeature.declaredName?.let { name ->
                     if (name in elementMap && elementMap[name] is Feature) {
-                        subsetting.subsettingFeature = elementMap[name] as Feature
+                        subsetting.subsettedFeature = elementMap[name] as Feature
                     } else {
                         throw SemanticException("Use undefined subsets: '$name'")
                     }

@@ -61,36 +61,43 @@ export const getFileHandle = async (
 }
 
 // 构建文件树
-export function buildFileTree(files: Array<{path: string, content: string}>): TreeNode {
+export function buildFileTree(files: any[]): TreeNode {
   const root: TreeNode = {
-    name: '上传文件',
-    type: 'directory' as const,
-    children: [] as Array<{
-      name: string;
-      type: 'directory' | 'structure';
-      children: any[];
-      filePath?: string;
-    }>
+    name: 'root',
+    type: 'directory',
+    children: [],
+    filePath: ''
   };
 
   files.forEach(file => {
-    const paths = file.path.split('/');
     let current = root;
-
-    paths.forEach((name, index) => {
-      if (!name) return;
-      
-      let child = current.children.find(c => c.name === name);
-      if (!child) {
-        child = {
-          name,
-          type: index === paths.length - 1 ? 'structure' : 'directory',
-          children: [],
-          filePath: index === paths.length - 1 ? file.path : undefined
+    const parts = file.path.split('/');
+    
+    parts.forEach((part, index) => {
+      if (index === parts.length - 1) {
+        const newNode = {
+          name: part,
+          type: 'file',
+          filePath: file.path,
+          content: file.content,
+          parent: current
         };
-        current.children.push(child);
+        current.children = current.children || [];
+        current.children.push(newNode);
+      } else {
+        let child = current.children?.find(c => c.name === part);
+        if (!child) {
+          child = {
+            name: part,
+            type: 'directory',
+            children: [],
+            parent: current
+          };
+          current.children = current.children || [];
+          current.children.push(child);
+        }
+        current = child;
       }
-      current = child;
     });
   });
 

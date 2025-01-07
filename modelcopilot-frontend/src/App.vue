@@ -115,14 +115,50 @@ onMounted(() => {
   editorStore.setFilePath('')
   editorStore.setStructurePath('')
 })
+
+// 创建 TreeView 的引用
+const treeViewRef = ref<InstanceType<typeof TreeView> | null>(null)
+
+// 处理打开文件夹的方法
+const handleOpenFolder = async () => {
+  if (treeViewRef.value) {
+    await treeViewRef.value.openFolder()
+  }
+}
+
+// 处理打开文件的方法
+const handleOpenFile = async () => {
+  if (treeViewRef.value) {
+    await treeViewRef.value.openFile()
+  }
+}
+
+const handleParseFile = async () => {
+  if (treeViewRef.value) {
+    await treeViewRef.value.parseFile()
+  }
+}
+
+const handleParseFileImage = async () => {
+  if (treeViewRef.value) {
+    await treeViewRef.value.parseFileImage()
+  }
+}
+
+const handleParseProject = async () => {
+  if (treeViewRef.value) {
+    await treeViewRef.value.parseProject()
+  }
+}
 </script>
 
 <template>
   <div class="app-container">
-    <MenuBar />
+    <MenuBar @open-folder="handleOpenFolder" @open-file="handleOpenFile" @open-project="handleParseProject"
+             @parse-file="handleParseFile" @parse-file-image="handleParseFileImage" />
     <div class="main-container">
       <div class="tree-view" :style="{ width: treeWidth + 'px' }">
-        <TreeView />
+        <TreeView ref="treeViewRef" />
       </div>
       <div class="resize-handle" @mousedown="startResize('tree')"></div>
       <div class="code-editor" :style="{ width: editorWidth + 'px' }">

@@ -19,11 +19,22 @@ export interface FileSystemStore {
   getFile: (path: string) => FileContent | undefined;
   updateFile: (path: string, content: string) => Promise<void>;
   setCurrentProjectName: (name: string) => void;
+  formData: FormData | null;
+  currentHandle: FileSystemDirectoryHandle | FileSystemFileHandle | null;
+  viewMode: 'file' | 'structure';
+  setFormData: (formData: FormData) => void;
+  getFormData: () => FormData | null;
+  setCurrentHandle: (handle: FileSystemDirectoryHandle | FileSystemFileHandle) => void;
+  getCurrentHandle: () => FileSystemDirectoryHandle | FileSystemFileHandle | null;
+  toggleViewMode: () => void;
 }
 
 export const useFileSystemStore = defineStore('fileSystem', () => {
   const fileContents = ref<Map<string, FileContent>>(new Map())
   const currentProjectName = ref<string | null>(null)
+  const formData = ref<FormData | null>(null)
+  const currentHandle = ref<FileSystemDirectoryHandle | FileSystemFileHandle | null>(null)
+  const viewMode = ref<'file' | 'structure'>('file')
   
   // 添加设置当前项目名称的方法
   const setCurrentProjectName = (name: string) => {
@@ -53,21 +64,21 @@ export const useFileSystemStore = defineStore('fileSystem', () => {
         throw new Error(`文件不存在: ${path}`)
       }
 
-      // 更新内存中的内容
-      file.content = content
-      file.lastModified = Date.now()
-      
-      // 如果有文件句柄,则写入本地文件
-      if (file.handle && 'createWritable' in file.handle) {
-        try {
-          // 请求写入权限
-          const permissionState = await file.handle.queryPermission({ mode: 'readwrite' })
-          if (permissionState === 'denied') {
-            const newPermissionState = await file.handle.requestPermission({ mode: 'readwrite' })
-            if (newPermissionState === 'denied') {
-              throw new Error('没有文件写入权限')
+        // 更新内存中的内容
+        file.content = content
+        file.lastModified = Date.now()
+        
+        // 如果有文件句柄,则写入本地文件
+        if (file.handle && 'createWritable' in file.handle) {
+          try {
+            // 请求写入权限
+            const permissionState = await file.handle.queryPermission({ mode: 'readwrite' })
+            if (permissionState === 'denied') {
+              const newPermissionState = await file.handle.requestPermission({ mode: 'readwrite' })
+              if (newPermissionState === 'denied') {
+                throw new Error('没有文件写入权限')
+              }
             }
-          }
 
           // 获取完整的文件路径
           const fullPath = file.path || path
@@ -104,6 +115,26 @@ export const useFileSystemStore = defineStore('fileSystem', () => {
     }
   }
 
+  const setFormData = (newFormData: FormData) => {
+    formData.value = newFormData
+  }
+
+  const getFormData = (): FormData | null => {
+    return formData.value
+  }
+
+  const setCurrentHandle = (handle: FileSystemDirectoryHandle | FileSystemFileHandle) => {
+    currentHandle.value = handle
+  }
+
+  const getCurrentHandle = () => {
+    return currentHandle.value
+  }
+
+  const toggleViewMode = () => {
+    viewMode.value = viewMode.value === 'file' ? 'structure' : 'file'
+  }
+
   // 返回所有方法
   return {
     fileContents,
@@ -113,6 +144,14 @@ export const useFileSystemStore = defineStore('fileSystem', () => {
     getFile,
     updateFile,
     clearFiles,
-    saveFileHandle
+    saveFileHandle,
+    formData,
+    currentHandle,
+    viewMode,
+    setFormData,
+    getFormData,
+    setCurrentHandle,
+    getCurrentHandle,
+    toggleViewMode
   }
 }) 

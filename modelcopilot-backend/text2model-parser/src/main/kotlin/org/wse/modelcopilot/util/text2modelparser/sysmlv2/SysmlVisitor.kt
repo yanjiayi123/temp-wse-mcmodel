@@ -328,7 +328,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     override fun visitOwnedSubclassification(ctx: SysmlParserParser.OwnedSubclassificationContext?): Element? {
         if (ctx == null) return null
-        val subclassification: Subclassification = registry.registerSubclassification()
+        val subclassification: Subclassification = registry.registerSubclassification(true)
         subclassification.superclassifier.declaredName = ctx.qualifiedName().text //TODO 只设定了父对象名 应该保存父对象本身
 
         return subclassification
@@ -337,62 +337,77 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     fun visitFeatureDeclaration(ctx: SysmlParserParser.FeatureDeclarationContext?, feature: Feature) {
         if (ctx == null) return
         if (ctx.identification() != null) visitIdentification(ctx.identification(), feature)
-        //TODO visitFeatureSpecializationPart
+        visitFeatureSpecializationPart(ctx.featureSpecializationPart(), feature)
     }
 
-    override fun visitFeatureSpecializationPart(ctx: SysmlParserParser.FeatureSpecializationPartContext?): Element? {
-        return super.visitFeatureSpecializationPart(ctx)
-    }
-
-    override fun visitMultiplicityPart(ctx: SysmlParserParser.MultiplicityPartContext?): Element? {
-        return super.visitMultiplicityPart(ctx)
-    }
-
-    fun visitFeatureSpecialization(ctx: SysmlParserParser.FeatureSpecializationContext?, usage: Usage) {
+    fun visitFeatureSpecializationPart(ctx: SysmlParserParser.FeatureSpecializationPartContext?, feature: Feature) {
         if (ctx == null) return
-        when {
-            //TODO Typings | Subsettings | References | Redefinitions
+        if (ctx.leftFeature.isNotEmpty()) {
+            ctx.leftFeature.forEach {
+                visitFeatureSpecialization(it, feature)
+            }
+            if (ctx.multiplicityPart() != null) visitMultiplicityPart(ctx.multiplicityPart(), feature)
+            ctx.rightFeature.forEach {
+                visitFeatureSpecialization(it, feature)
+            }
+        } else {
+            visitMultiplicityPart(ctx.multiplicityPart(), feature)
+            ctx.featureSpecialization().forEach{
+                visitFeatureSpecialization(it, feature)
+            }
         }
     }
 
-    override fun visitTypings(ctx: SysmlParserParser.TypingsContext?): Element? {
-        return super.visitTypings(ctx)
+    fun visitMultiplicityPart(ctx: SysmlParserParser.MultiplicityPartContext?, feature: Feature) {
+        //TODO
     }
 
-    override fun visitTypedBy(ctx: SysmlParserParser.TypedByContext?): Element? {
-        return super.visitTypedBy(ctx)
+    fun visitFeatureSpecialization(ctx: SysmlParserParser.FeatureSpecializationContext?, feature: Feature) {
+        if (ctx == null) return
+        when {
+            ctx.typings() != null -> visitTypings(ctx.typings(), feature)
+            ctx.subsettings() != null -> visitSubsettings(ctx.subsettings(), feature)
+            ctx.references() != null -> visitReferences(ctx.references(), feature)
+            ctx.redefinitions() != null -> visitRedefinitions(ctx.redefinitions(), feature)
+        }
     }
 
-    override fun visitDefinedByKeyword(ctx: SysmlParserParser.DefinedByKeywordContext?): Element? {
-        return super.visitDefinedByKeyword(ctx)
+    fun visitTypings(ctx: SysmlParserParser.TypingsContext?, feature: Feature) {
+        visitTypedBy(ctx!!.typedBy(), feature)
+        ctx.featureTyping()?.forEach {
+            feature.ownedRelationship.add(visitFeatureTyping(it) as Relationship)
+        }
     }
 
-    override fun visitSubsettings(ctx: SysmlParserParser.SubsettingsContext?): Element? {
-        return super.visitSubsettings(ctx)
+    fun visitTypedBy(ctx: SysmlParserParser.TypedByContext, feature: Feature) {
+        feature.ownedRelationship.add(visitFeatureTyping(ctx.featureTyping()) as Relationship)
     }
 
-    override fun visitSubsets(ctx: SysmlParserParser.SubsetsContext?): Element? {
-        return super.visitSubsets(ctx)
+    fun visitSubsettings(ctx: SysmlParserParser.SubsettingsContext?, feature: Feature) {
+        visitSubsets(ctx!!.subsets(), feature)
+        ctx.ownedSubsetting()?.forEach {
+            feature.ownedRelationship.add(visitOwnedSubsetting(it) as Relationship)
+        }
     }
 
-    override fun visitSubsetsKeyword(ctx: SysmlParserParser.SubsetsKeywordContext?): Element? {
-        return super.visitSubsetsKeyword(ctx)
+    fun visitSubsets(ctx: SysmlParserParser.SubsetsContext, feature: Feature) {
+        feature.ownedRelationship.add(visitOwnedSubsetting(ctx.ownedSubsetting()) as Relationship)
     }
 
-    override fun visitReferences(ctx: SysmlParserParser.ReferencesContext?): Element? {
-        return super.visitReferences(ctx)
+    fun visitReferences(ctx: SysmlParserParser.ReferencesContext?, feature: Feature) {
+        if (ctx == null) return
+        feature.ownedRelationship.add(visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship)
     }
 
-    override fun visitReferencesKeyword(ctx: SysmlParserParser.ReferencesKeywordContext?): Element? {
-        return super.visitReferencesKeyword(ctx)
+    fun visitRedefinitions(ctx: SysmlParserParser.RedefinitionsContext, feature: Feature) {
+        visitRedefines(ctx.redefines(), feature)
+        ctx.ownedRedefinition()?.forEach {
+            feature.ownedRelationship.add(visitOwnedRedefinition(it) as Relationship)
+        }
     }
 
-    override fun visitRedefinitions(ctx: SysmlParserParser.RedefinitionsContext?): Element? {
-        return super.visitRedefinitions(ctx)
-    }
-
-    override fun visitRedefines(ctx: SysmlParserParser.RedefinesContext?): Element? {
-        return super.visitRedefines(ctx)
+    fun visitRedefines(ctx: SysmlParserParser.RedefinesContext, feature: Feature) {
+        feature.ownedRelationship.add(visitOwnedRedefinition(ctx.ownedRedefinition()) as Relationship)
     }
 
     override fun visitRedefinesKeyword(ctx: SysmlParserParser.RedefinesKeywordContext?): Element? {
@@ -400,19 +415,42 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitFeatureTyping(ctx: SysmlParserParser.FeatureTypingContext?): Element? {
-        return super.visitFeatureTyping(ctx)
+        ctx?.ownedFeatureTyping()?.let { return visitOwnedFeatureTyping(it) }
+        ctx?.conjugatedPortTyping()?.let { return visitConjugatedPortTyping(it) }
+        return null;
     }
 
     override fun visitOwnedSubsetting(ctx: SysmlParserParser.OwnedSubsettingContext?): Element? {
-        return super.visitOwnedSubsetting(ctx)
+        val subsetting = registry.registerSubsetting(true)
+
+        if (ctx!!.qualifiedName() != null) {
+            subsetting.subsettedFeature.declaredName = ctx.qualifiedName().text
+        } else {
+            subsetting.ownedRelatedElement.add(visitOwnedFeatureChain(ctx.ownedFeatureChain())!!)
+        }
+
+        return subsetting
     }
 
     override fun visitOwnedReferenceSubsetting(ctx: SysmlParserParser.OwnedReferenceSubsettingContext?): Element? {
-        return super.visitOwnedReferenceSubsetting(ctx)
+        if (ctx == null) return null
+        val referenceSubsetting = registry.registerReferenceSubsetting(true)
+        if (ctx.qualifiedName() != null) {
+            referenceSubsetting.referencedFeature.declaredName = ctx.qualifiedName().text
+        } else {
+            referenceSubsetting.ownedRelatedElement.add(visitOwnedFeatureChain(ctx.ownedFeatureChain())!!)
+        }
+        return referenceSubsetting
     }
 
     override fun visitOwnedRedefinition(ctx: SysmlParserParser.OwnedRedefinitionContext?): Element? {
-        return super.visitOwnedRedefinition(ctx)
+        val redefinition = registry.registerRedefinition(true)
+        if (ctx!!.qualifiedName() != null) {
+            redefinition.redefinedFeature.declaredName = ctx.qualifiedName().text
+        } else {
+            redefinition.ownedRelatedElement.add(visitOwnedFeatureChain(ctx.ownedFeatureChain())!!)
+        }
+        return redefinition
     }
 
     override fun visitOwnedMultiplicity(ctx: SysmlParserParser.OwnedMultiplicityContext?): Element? {
@@ -2443,7 +2481,15 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitOwnedFeatureTyping(ctx: SysmlParserParser.OwnedFeatureTypingContext?): Element? {
-        return super.visitOwnedFeatureTyping(ctx)
+        val featureTyping = registry.registerFeatureTyping(true)
+
+        if (ctx!!.qualifiedName() != null) {
+            featureTyping.type.declaredName = ctx.qualifiedName().text//TODO 后处理
+        } else {
+            featureTyping.relatedElement.add(visitOwnedFeatureChain(ctx.ownedFeatureChain())!!)
+        }
+
+        return featureTyping
     }
 
     override fun visitOwnedFeatureChain(ctx: SysmlParserParser.OwnedFeatureChainContext?): Element? {
@@ -2530,7 +2576,20 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return super.visitLiteralInfinity(ctx)
     }
 
-    fun parseSubclassification() {
-        SysmlParseUtil.parseSubclassification(registry.getElementList())
+    /**
+     * visit完成后处理
+     */
+    fun process() {
+        val elementMap = registry.getElementMap()
+
+        // 处理泛化
+        SysmlParseUtil.parseSubclassification(elementMap, registry.getSubclassificationList())
+
+        // 处理feature
+        SysmlParseUtil.parseFeatureTyping(elementMap, registry.getFeatureTypingList())
+        SysmlParseUtil.parseSubsetting(elementMap, registry.getSubsettingList())
+        SysmlParseUtil.parseReferenceSubsetting(elementMap, registry.getReferenceSubsettingList())
+        SysmlParseUtil.parseRedefinition(elementMap, registry.getRedefinitionList())
     }
+
 }

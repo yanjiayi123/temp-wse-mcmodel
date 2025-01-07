@@ -351,7 +351,7 @@ featureDeclaration
     ;
 
 featureSpecializationPart
-    : featureSpecialization+ multiplicityPart? featureSpecialization*
+    : leftFeature += featureSpecialization+ multiplicityPart? rightFeature += featureSpecialization*
     | multiplicityPart featureSpecialization*
     ;
 

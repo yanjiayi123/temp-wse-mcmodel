@@ -1196,14 +1196,14 @@ class SysmlRegistry {
 
     fun registerStateSubactionMembership() : StateSubactionMembership {
         val stateSubactionMembership: StateSubactionMembership = StateSubactionMembershipImpl(
-            action = TODO(),
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            owningType = TODO(),
-            type = TODO()
+            action = ActionUsageImpl(),
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            owningType = TypeImpl(),
+            type = TypeImpl()
         )
         register(stateSubactionMembership)
         return stateSubactionMembership

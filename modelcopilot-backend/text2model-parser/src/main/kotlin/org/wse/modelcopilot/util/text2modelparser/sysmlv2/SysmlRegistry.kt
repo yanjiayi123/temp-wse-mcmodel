@@ -2,6 +2,7 @@ package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Annotation
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Function
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 
 class SysmlRegistry {
@@ -244,8 +245,13 @@ class SysmlRegistry {
 
     fun registerConjugatedPortDefinition() : ConjugatedPortDefinition {
         val conjugatedPortDefinition: ConjugatedPortDefinition = ConjugatedPortDefinitionImpl(
-            originalPortDefinition = TODO(),
-            ownedPortConjugator = TODO()
+            originalPortDefinition = PortDefinitionImpl(),
+            ownedPortConjugator = PortConjugationImpl(
+                conjugatedPortDefinition = TODO(),
+                conjugatedType = TODO(),
+                originalPortDefinition = TODO(),
+                originalType = TODO()
+            )
         )
         register(conjugatedPortDefinition)
         return conjugatedPortDefinition
@@ -485,13 +491,13 @@ class SysmlRegistry {
 
     fun registerFeatureMembership() : FeatureMembership {
         val featureMembership: FeatureMembership = FeatureMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            owningType = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            owningType = TypeImpl(),
+            type = TypeImpl()
         )
         register(featureMembership)
         return featureMembership
@@ -519,11 +525,13 @@ class SysmlRegistry {
 
     fun registerFeatureValue() : FeatureValue {
         val featureValue: FeatureValue = FeatureValueImpl(
-            featureWithValue = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO(),
-            value = TODO()
+            featureWithValue = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedMemberElement = ElementImpl(),
+            value = ExpressionImpl(
+                result = FeatureImpl()
+            )
         )
         register(featureValue)
         return featureValue
@@ -584,8 +592,8 @@ class SysmlRegistry {
         return framedConcernMembership
     }
 
-    fun registerFunction() : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Function {
-        val function: org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Function = FunctionImpl(
+    fun registerFunction() : Function {
+        val function: Function = FunctionImpl(
             result = TODO()
         )
         register(function)
@@ -1196,14 +1204,14 @@ class SysmlRegistry {
 
     fun registerStateSubactionMembership() : StateSubactionMembership {
         val stateSubactionMembership: StateSubactionMembership = StateSubactionMembershipImpl(
-            action = TODO(),
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            owningType = TODO(),
-            type = TODO()
+            action = ActionUsageImpl(),
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            owningType = TypeImpl(),
+            type = TypeImpl()
         )
         register(stateSubactionMembership)
         return stateSubactionMembership

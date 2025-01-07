@@ -529,7 +529,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     fun visitRefPrefix(ctx: SysmlParserParser.RefPrefixContext?, usage: Usage) {
         if (ctx == null) return
-        //( direction = FeatureDirection )?
+        ctx.featureDirection()?.let { usage.direction = SysmlParseUtil.featureDirectionFromStr(it.text) }
         ctx.isAbstract?.let { usage.isAbstract = true }
         ctx.isVariation?.let { usage.isVariation = true }
         ctx.isReadOnly?.let { usage.isReadOnly = true }
@@ -540,7 +540,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     fun visitBasicUsagePrefix(ctx: SysmlParserParser.BasicUsagePrefixContext?, usage: Usage) {
         if (ctx == null) return
         visitRefPrefix(ctx.refPrefix(), usage)
-        if (ctx.REF() != null) {
+        if (ctx.isReference != null) {
             usage.isReference = true
         }
     }
@@ -680,7 +680,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         val attributeUsage: AttributeUsage = registry.registerAttributeUsage()
         visitUsagePrefix(ctx.usagePrefix(), attributeUsage)
         visitUsage(ctx.usage(), attributeUsage)
-        return super.visitAttributeUsage(ctx)
+        return attributeUsage
     }
 
     override fun visitEnumerationDefinition(ctx: SysmlParserParser.EnumerationDefinitionContext?): Element? {

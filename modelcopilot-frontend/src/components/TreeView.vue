@@ -202,10 +202,10 @@ const openFile = async () => {
     const newFile = new File([file], file.name, { type: file.type })
     await generateDirectoryTree([newFile], fileHandle)
     
-    // 自动触发解析
+    /*// 自动触发解析
     if (fileSystemStore.viewMode === 'structure') {
       await parseFile()
-    }
+    }*/
   } catch (error) {
     if (error instanceof Error && error.name !== 'AbortError') {
       console.error('File Solve Failure:', error)
@@ -279,7 +279,14 @@ const generateDirectoryTree = async (
         errorMessage
       )
     })
-    // 生成文件树
+    
+    // 清空文件树和结构树
+    treeData.value = {
+      fileTree: null,
+      structureTree: null
+    }
+    
+    // 生成新的文件树
     if (fileSystemStore.fileContents.size > 0) {
       treeData.value.fileTree = buildFileTree(Array.from(fileSystemStore.fileContents.entries())
         .map(([path, file]) => ({
@@ -289,6 +296,7 @@ const generateDirectoryTree = async (
         })))
       treeData.value.fileTree.name = handle.name
     }
+    
     console.log("树结构 ", treeData)
     // 保存 formData 到 store 中
     fileSystemStore.setFormData(formData)

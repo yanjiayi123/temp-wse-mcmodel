@@ -36,7 +36,7 @@ class Instance2Diagram {
                             tmpPackageDiagram = internalTrans(element, graphic, tmpPackageDiagram) as PackageDiagram
                         }
                         is PartDefinitionImpl -> {
-                            val partDef = Def("pat def",element.declaredName, arrayListOf(Body("", arrayListOf(""))))
+                            val partDef = Def("part def",element.declaredName, arrayListOf(Body("", arrayListOf(""))))
                             val partDefNode = Node(partDef, graphic.getStringBounder())
                             nodeMap["def_" + element.declaredName] = partDefNode
                             packageDiagram.addNode(partDefNode)
@@ -144,8 +144,7 @@ class Instance2Diagram {
         fun parseEnumerationDefinition(element : EnumerationDefinition, graphic: Graphic
                                        , packageDiagram: PackageDiagram, nodeMap : MutableMap<String?, Node>)
         : Node {
-            val enumDef = Def("variation",element.declaredName, arrayListOf(Body("", arrayListOf(""))))
-            enumDef.setSecondStereo("enum def")
+            val enumDef = Def("enum def",element.declaredName, arrayListOf(Body("", arrayListOf(""))))
             val enumDefNode = Node(enumDef, graphic.getStringBounder())
             nodeMap["enum_" + element.declaredName] = enumDefNode
             packageDiagram.addNode(enumDefNode)

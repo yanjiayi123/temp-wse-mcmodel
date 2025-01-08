@@ -163,6 +163,12 @@ const handleParseProject = async () => {
   }
 }
 
+const handleCreatProject = async () => {
+  if (treeViewRef.value) {
+    await treeViewRef.value.creatProject()
+  }
+}
+
 const isTreeCollapsed = ref(false)
 const isGraphCollapsed = ref(false)
 
@@ -193,7 +199,7 @@ const toggleGraph = () => {
 <template>
   <div class="app-container">
     <MenuBar @open-folder="handleOpenFolder" @open-file="handleOpenFile" @parse-project="handleParseProject"
-             @parse-file="handleParseFile" @parse-file-image="handleParseFileImage" />
+             @parse-file="handleParseFile" @parse-file-image="handleParseFileImage" @creat-project="handleCreatProject" />
     <div class="main-container">
       <div class="tree-view" :style="{ width: treeWidth + 'px' }">
         <div class="collapse-button" @click="toggleTree">

@@ -4,7 +4,7 @@ import { useFileSystemStore } from '../stores/fileSystem'
 const fileSystemStore = useFileSystemStore()
 
 // 定义要发出的事件
-defineEmits(['openFolder', 'openFile', 'parseFile', 'parseFileImage', 'parseProject'])
+defineEmits(['openFolder', 'openFile', 'parseFile', 'parseFileImage', 'parseProject', 'creatProject'])
 </script>
 
 <template>
@@ -19,6 +19,7 @@ defineEmits(['openFolder', 'openFile', 'parseFile', 'parseFileImage', 'parseProj
             <div @click="$emit('openFolder')">Multi Files</div>
           </div>
         </div>
+        <div @click="$emit('creatProject')">Creat Project</div>
       </div>
     </div>
     <div class="menu-item">

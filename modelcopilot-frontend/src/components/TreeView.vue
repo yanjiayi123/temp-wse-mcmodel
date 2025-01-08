@@ -206,6 +206,54 @@ const openFile = async () => {
   }
 }
 
+const creatProject = async () => {
+  try {
+    // 让用户选择项目所在文件夹
+    const parentDirHandle = await window.showDirectoryPicker()
+    
+    // 让用户输入项目名称
+    const projectName = prompt('请输入项目名称：')
+    if (!projectName) return
+    
+    // 在选择的文件夹下创建项目文件夹
+    const projectDirHandle = await parentDirHandle.getDirectoryHandle(projectName, { create: true })
+    
+    // 在项目文件夹中创建 test.sysml 文件
+    const fileHandle = await projectDirHandle.getFileHandle('test.sysml', { create: true })
+    const writable = await fileHandle.createWritable()
+    await writable.write('')
+    await writable.close()
+    
+    // 构建文件路径
+    const filePath = `${projectName}/test.sysml`
+    
+    // 保存到 fileSystemStore
+    await fileSystemStore.createFile(filePath, '', fileHandle)
+    
+    // 创建并设置 formData
+    const formData = new FormData()
+    formData.append('root', projectName)
+    const file = new File([''], 'test.sysml', { type: 'text/plain' })
+    formData.append('files[]', file, filePath)
+    
+    // 设置当前项目信息
+    fileSystemStore.setFormData(formData)
+    fileSystemStore.setCurrentHandle(projectDirHandle)
+    
+    // 重新生成目录树
+    await generateDirectoryTree([file], projectDirHandle)
+    
+    // 刷新树视图
+    refreshTree()
+    console.log('treeData', treeData)
+  } catch (error) {
+    if (error instanceof Error && error.name !== 'AbortError') {
+      console.error('创建项目失败:', error)
+      errorMessage.value = error.message
+    }
+  }
+}
+
 // 生成目录结构树的函数
 const generateDirectoryTree = async (
   files: File[],
@@ -282,6 +330,7 @@ const parseFileImage = async () => {
 defineExpose({
   openFolder,
   openFile,
+  creatProject,
   parseProject,
   parseFile,
   parseFileImage

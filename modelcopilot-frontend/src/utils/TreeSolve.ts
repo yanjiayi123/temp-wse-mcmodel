@@ -1,6 +1,7 @@
 import { Ref } from 'vue'
 import { useEditorStore } from '../stores/editor'
 import { useFileSystemStore } from '../stores/fileSystem'
+import { typeIconMap } from '../config'
 
 // 定义树节点接口
 export interface TreeNode {
@@ -116,7 +117,9 @@ export const clearTreeState = (
 export const getDisplayName = (node: TreeNode): string => {
   if (node.type) {
     //return `[${node.type}] ${node.name}`
-    return `${node.name}`
+    //return `${node.name}`
+    const icon = typeIconMap[node.type] || '❓' // 如果没有匹配的图标，使用问号图标
+    return `${icon} ${node.name}`
   } else {
     return `${node.name}`
   }

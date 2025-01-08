@@ -31,7 +31,6 @@ class OwnedExtremity(fill : Boolean, angle : Double): Extremity {
     }
 
     override fun draw(graphic: Graphic) {
-        var graphic = graphic
         graphic.apply(Position(ellipsesPoint.getX() - dia / 2, ellipsesPoint.getY() - dia / 2)).draw(Ellipse(dia, dia, false))
 
         graphic.draw(p1)

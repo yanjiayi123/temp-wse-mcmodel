@@ -1155,6 +1155,7 @@ const refreshTree = () => {
 }
 
 .tab {
+  text-align: center;
   padding: 4px 12px;
   border-radius: 4px 4px 0 0;
   font-size: 12px;

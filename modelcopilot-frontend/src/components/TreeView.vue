@@ -444,6 +444,7 @@ const parseAndSaveFile = async (
     }
   }
 }
+const parseFileAndImages = async (files: File[]) => {}
 // 获取模型树并保存记录的函数
 const parseAndSaveProject = async (
   formData: FormData,

@@ -523,7 +523,9 @@ const menuTargetNode = ref<TreeNode | null>(null)
 // 计算是否可以创建文件
 const canCreateFiles = computed(() => {
   if (!menuTargetNode.value) return false
-  return menuTargetNode.value.type === 'directory'
+  // 检查是否为目录且当前句柄是目录类型
+  return menuTargetNode.value.type === 'directory' && 
+         fileSystemStore.getCurrentHandle() instanceof FileSystemDirectoryHandle
 })
 
 // 计算是否可以删除
@@ -537,6 +539,9 @@ const canDelete = computed(() => {
 // 显示右键菜单
 const showContextMenu = (event: MouseEvent, node: TreeNode) => {
   if (fileSystemStore.viewMode !== 'file') return
+  
+  // 如果当前句柄是文件类型，不显示右键菜单
+  if (fileSystemStore.getCurrentHandle() instanceof FileSystemFileHandle) return
   
   event.preventDefault()
   // 先关闭已存在的菜单

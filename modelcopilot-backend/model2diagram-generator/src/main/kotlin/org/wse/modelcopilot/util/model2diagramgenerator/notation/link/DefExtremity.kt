@@ -28,15 +28,15 @@ class DefExtremity (fill : Boolean, p0 : Point, angle : Double): Extremity {
         polygon.rotate(Math.PI - this.angle)
         polygon = polygon.translate(p0.getX(), p0.getY())
 
-        ellipsesPoint.add(Point(-(dia + 2.0 + xWing.toDouble()), -(3.0)).rotate(Math.PI - this.angle))
-        ellipsesPoint.add(Point(-(dia + 2.0 + xWing.toDouble()), (3.0)).rotate(Math.PI - this.angle))
+        ellipsesPoint.add(Point(-(dia + 2.0 + xWing.toDouble()), -(4.0)).rotate(Math.PI - this.angle))
+        ellipsesPoint.add(Point(-(dia + 2.0 + xWing.toDouble()), (4.0)).rotate(Math.PI - this.angle))
     }
 
     override fun draw(graphic: Graphic) {
         var graphic = graphic
         graphic = if (fill) graphic.apply(graphic.getColor().back()) else graphic.apply(BackColor.WHITE())
         graphic.draw(polygon)
-        ellipsesPoint.forEach{o -> graphic.apply(Position(o.getX() - 1.5, o.getY() - 1.5)).draw(Ellipse(dia, dia))
+        ellipsesPoint.forEach{o -> graphic.apply(Position(o.getX() - 1.25, o.getY() - 1.25)).draw(Ellipse(dia, dia))
         }
     }
 }

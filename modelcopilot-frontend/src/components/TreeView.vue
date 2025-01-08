@@ -261,6 +261,7 @@ const parseProject = async () => {
 
 const parseFile = async () => {
   // TODO: 解析单个文件
+  console.log(editorStore.currentFilePath)
 }
 
 const parseFileImage = async () => {

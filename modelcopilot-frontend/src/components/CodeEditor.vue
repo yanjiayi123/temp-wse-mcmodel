@@ -63,9 +63,25 @@ export default defineComponent({
         const path = editorStore.currentFilePath
         if (path) {
           try {
-            // console.log(path)
-            // console.log(content)
             fileSystemStore.updateFile(path, content)
+            
+            // 更新 formData 中的文件内容
+            const formData = fileSystemStore.getFormData()
+            if (formData) {
+              // 删除旧的文件
+              const entries = Array.from(formData.entries())
+              for (let i = entries.length - 1; i >= 0; i--) {
+                const [key, value] = entries[i]
+                if (value instanceof File && (value.webkitRelativePath === path || value.name === path)) {
+                  formData.delete(key)
+                }
+              }
+              
+              // 添加新的文件
+              const file = new File([content], path.split('/').pop() || '', { type: 'text/plain' })
+              formData.append('files[]', file, path)
+              fileSystemStore.setFormData(formData)
+            }
           } catch (error) {
             console.error('保存文件失败:', error)
           }

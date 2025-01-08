@@ -15,23 +15,27 @@ import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Def
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Element
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
+import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Use
 import java.io.*
 import java.util.*
 
 
 class Instance2Diagram {
     companion object {
-        private fun internalTrans(instance : Element, graphic : Graphic) : EntityImage {
-            val packageDiagram = PackageDiagram("Model Copilot")
-
-            val nodeMap : MutableMap<String?, Node> = mutableMapOf()
+        private fun internalTrans(instance : Element, graphic : Graphic, packageDiagram: PackageDiagram) : EntityImage {
+            var tmpPackageDiagram = packageDiagram
+            val nodeMap: MutableMap<String?, Node> = mutableMapOf()
             for (namespace in instance.ownedRelationship) {
                 for (element in namespace.relatedElement) {
                     when (element) {
+                        is PackageImpl -> {
+                            tmpPackageDiagram = PackageDiagram(element.declaredName!!)
+                            tmpPackageDiagram = internalTrans(element, graphic, tmpPackageDiagram) as PackageDiagram
+                        }
                         is PartDefinitionImpl -> {
                             val partDef = Def("pat def",element.declaredName, arrayListOf(Body("", arrayListOf(""))))
                             val partDefNode = Node(partDef, graphic.getStringBounder())
-                            nodeMap[element.declaredName] = partDefNode
+                            nodeMap["def_" + element.declaredName] = partDefNode
                             packageDiagram.addNode(partDefNode)
                             for (relationship in element.ownedRelationship) {
                                 //
@@ -53,7 +57,7 @@ class Instance2Diagram {
                                     is SubclassificationImpl -> {
                                         if ((relationship as Subclassification).superclassifier.declaredName != null) {
                                             val link =
-                                                nodeMap[(relationship as Subclassification).superclassifier.declaredName]?.let {
+                                                nodeMap["def_" + (relationship as Subclassification).superclassifier.declaredName]?.let {
                                                     Link(
                                                         partDefNode, it, ExtremityType.SUBCLASSIFICATION, graphic.getStringBounder()
                                                     )
@@ -61,13 +65,31 @@ class Instance2Diagram {
                                             link?.let { packageDiagram.addLink(it) }
                                         }
                                     }
-//                                    is EndFeatureMembershipImpl ->{
-//                                        for (relatedElement in relationship.ownedRelatedElement){
-//                                            if(relatedElement is AttributeUsageImpl) {
-//                                                partDef.body(relatedElement.declaredName)
-//                                            }
-//                                        }
-//                                    }
+                                    is FeatureMembershipImpl ->{
+                                        for (relatedElement in relationship.ownedRelatedElement){
+                                            if(relatedElement is AttributeUsageImpl) {
+                                                partDef.addBody(Body("attributes", arrayListOf(relatedElement.declaredName!!)))
+                                            }
+                                            if(relatedElement is PartUsageImpl) {
+                                                val use = Use(relatedElement.declaredName!!, arrayListOf(Body("", arrayListOf(""))))
+                                                val useNode = Node(use, graphic.getStringBounder())
+                                                nodeMap["use_" + relatedElement.declaredName] = useNode
+                                                packageDiagram.addNode(useNode)
+                                                for (useShip in relatedElement.ownedRelationship) {
+                                                    when(useShip) {
+                                                        is FeatureTypingImpl -> {
+                                                            var endNode = nodeMap["def_" + useShip.type.declaredName]
+                                                            packageDiagram.addLink(Link(useNode, endNode!!, ExtremityType.DEFINITION,graphic.getStringBounder()))
+                                                        }
+                                                        is OwningMembershipImpl -> {
+                                                            var multiplicityRangeImpl = useShip.ownedRelatedElement[0]
+//                                                            var start = multiplicityRangeImpl.
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
 
                             }
@@ -79,7 +101,7 @@ class Instance2Diagram {
                     }
                 }
             }
-            return packageDiagram
+            return tmpPackageDiagram
         }
 
         fun trans(text : String) {
@@ -91,7 +113,8 @@ class Instance2Diagram {
             val sysMLV2CodeParser = SysMLV2CodeParser()
             val instance = sysMLV2CodeParser.parse(text) ?: return
 
-            val packageDiagram = internalTrans(instance, graphic)
+            var packageDiagram = PackageDiagram("Model Copilot")
+            packageDiagram = internalTrans(instance, graphic, packageDiagram) as PackageDiagram
             packageDiagram.draw(graphic)
 
             graphic.flush()
@@ -103,7 +126,8 @@ class Instance2Diagram {
             var graphic = Graphic(FileFormatType.SVG, DiagramType.PART, os)
             graphic = graphic.apply(Position(20.0,20.0))
 
-            val packageDiagram = internalTrans(instance, graphic)
+            val packageDiagram = PackageDiagram("Model Copilot")
+            internalTrans(instance, graphic, packageDiagram)
             packageDiagram.draw(graphic)
 
             graphic.flush()
@@ -130,26 +154,10 @@ class Instance2Diagram {
         @JvmStatic
         fun main(args: Array<String>) {
             val text = "package ModelCopilot{  \n" +
-                    "    part def Universe{\n" +
-                    "        attribute name : String;\n" +
-                    "    }\n" +
-                    "    \n" +
-                    "    part def SystemUniverse :> Universe;\n" +
-                    "    part def ModelUniverse :> Universe;\n" +
-                    "    \n" +
                     "    part def Model;\n" +
                     "    part def ModelEnsemble{\n" +
-                    "        part model : Model;\n" +
+                    "        part model : Model [0..*];\n" +
                     "    }\n" +
-                    "    \n" +
-                    "    part def Capability;\n" +
-                    "    part def ApplicationCapability :> Capability;\n" +
-                    "    part def AssessmentCapability :> Capability;\n" +
-                    "    part def ModelHandlingCapability :> Capability;\n" +
-                    "    \n" +
-                    "    part def DecisionMaking :> ApplicationCapability;\n" +
-                    "    part def Uncertainty :> AssessmentCapability;\n" +
-                    "    \n" +
                     "}"
 
             trans(text)

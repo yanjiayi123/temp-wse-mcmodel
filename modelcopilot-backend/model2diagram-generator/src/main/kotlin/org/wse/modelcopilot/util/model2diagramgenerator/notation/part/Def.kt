@@ -70,7 +70,7 @@ class Def(stereo: String,name : String?,bodies : ArrayList<Body>?) : EntityImage
         return ShapeType.RECTANGLE
     }
 
-    fun addBody(){
-
+    fun addBody(body : Body){
+        bodies.add(body)
     }
 }

@@ -29,8 +29,6 @@
           {{ error }}
         </div>
         <div v-else>
-          <p v-if="selectedFormat === 'svg'">正在展示 SVG 图片</p>
-          <p v-else>正在展示 PNG 图片</p>
 
           <!--        <div class="image-container" @mouseover="isHovered = true " @mouseleave="isHovered = false">-->
           <img

@@ -14,6 +14,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Body
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Def
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Element
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.EnumerationDefinition
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Text
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Use
@@ -52,6 +53,10 @@ class Instance2Diagram {
                                                     packageDiagram.addNode(attributeDefNode)
                                                     val link = Link(attributeDefNode,partDefNode,ExtremityType.OWNED, graphic.getStringBounder())
                                                     packageDiagram.addLink(link)
+                                                }
+                                                is EnumerationDefinition -> {
+                                                    val enumNode = parseEnumerationDefinition(relatedElement, graphic, packageDiagram, nodeMap)
+                                                    packageDiagram.addLink(Link(enumNode, partDefNode, ExtremityType.OWNED,graphic.getStringBounder()))
                                                 }
                                             }
                                         }
@@ -129,32 +134,37 @@ class Instance2Diagram {
                         is PartUsageImpl->{
 
                         }
-                        is EnumerationDefinitionImpl -> {
-                            val enumDef = Def("variation",element.declaredName, arrayListOf(Body("", arrayListOf(""))))
-                            enumDef.setSecondStereo("enum def")
-                            val enumDefNode = Node(enumDef, graphic.getStringBounder())
-                            nodeMap["enum_" + element.declaredName] = enumDefNode
-                            packageDiagram.addNode(enumDefNode)
-
-                            var enumUsageList = mutableListOf<EnumerationUsageImpl>()
-                            for (relationship in element.ownedRelationship) {
-                                when (relationship) {
-                                    is VariantMembershipImpl -> {
-                                        enumUsageList.addAll(relationship.ownedRelatedElement as MutableList<EnumerationUsageImpl>)
-                                    }
-                                }
-                            }
-
-                            if (!enumUsageList.isEmpty()) {
-                                var tmpList : ArrayList<String> = arrayListOf()
-                                enumUsageList.forEach { o->tmpList.add(o.declaredName!!)}
-                                enumDef.addBody("enums", tmpList)
-                            }
-                        }
+                        is EnumerationDefinitionImpl -> parseEnumerationDefinition(element, graphic, packageDiagram, nodeMap)
                     }
                 }
             }
             return tmpPackageDiagram
+        }
+
+        fun parseEnumerationDefinition(element : EnumerationDefinition, graphic: Graphic
+                                       , packageDiagram: PackageDiagram, nodeMap : MutableMap<String?, Node>)
+        : Node {
+            val enumDef = Def("variation",element.declaredName, arrayListOf(Body("", arrayListOf(""))))
+            enumDef.setSecondStereo("enum def")
+            val enumDefNode = Node(enumDef, graphic.getStringBounder())
+            nodeMap["enum_" + element.declaredName] = enumDefNode
+            packageDiagram.addNode(enumDefNode)
+
+            var enumUsageList = mutableListOf<EnumerationUsageImpl>()
+            for (relationship in element.ownedRelationship) {
+                when (relationship) {
+                    is VariantMembershipImpl -> {
+                        enumUsageList.addAll(relationship.ownedRelatedElement as MutableList<EnumerationUsageImpl>)
+                    }
+                }
+            }
+
+            if (!enumUsageList.isEmpty()) {
+                var tmpList : ArrayList<String> = arrayListOf()
+                enumUsageList.forEach { o->tmpList.add(o.declaredName!!)}
+                enumDef.addBody("enums", tmpList)
+            }
+            return enumDefNode
         }
 
         fun trans(text : String) {
@@ -207,17 +217,22 @@ class Instance2Diagram {
         @JvmStatic
         fun main(args: Array<String>) {
             val text = "package ModelCopilot{  \n" +
-                    "\n" +
-                    "    part def Universe{\n" +
-                    "        attribute name;\n" +
-                    "    }\n" +
+                    "    \n" +
+                    "    part def Universe;\n" +
                     "    \n" +
                     "    part def SystemUniverse :> Universe;\n" +
                     "    part def ModelUniverse :> Universe;\n" +
+                    "\n" +
+                    "    part def Model{\n" +
+                    "        enum def A {\n" +
+                    "            Modelica;\n" +
+                    "            SysML;\n" +
+                    "            UML;\n" +
+                    "        }        \n" +
+                    "    }\n" +
                     "    \n" +
-                    "    part def Model;\n" +
                     "    part def ModelEnsemble{\n" +
-                    "        part model : Model [0..*];\n" +
+                    "        part model : Model [1..*];\n" +
                     "    }\n" +
                     "    \n" +
                     "    part def Capability;\n" +
@@ -228,16 +243,6 @@ class Instance2Diagram {
                     "    part def DecisionMaking :> ApplicationCapability;\n" +
                     "    part def Uncertainty :> AssessmentCapability;\n" +
                     "    \n" +
-                    "    \n" +
-                    "    enum def TrafficLightColor {\n" +
-                    "\t\tenum green;\n" +
-                    "\t\tenum yellow;\n" +
-                    "\t\tenum red;\n" +
-                    "\t}\n" +
-                    "\t\n" +
-                    "\tpart def TrafficLight {\n" +
-                    "\t\tattribute currentColor : TrafficLightColor;\n" +
-                    "\t}\n" +
                     "}"
 
             trans(text)

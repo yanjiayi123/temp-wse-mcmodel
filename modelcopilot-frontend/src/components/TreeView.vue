@@ -23,6 +23,7 @@
           'structure': currentNode.type === 'structure'
         }"
         @click.stop="handleNodeClickWrapper(currentNode)"
+        @contextmenu.prevent="showContextMenu($event, currentNode)"
       >
         <!-- 如果有子节点，显示展开/折叠图标 -->
         <span
@@ -46,6 +47,11 @@
     </div>
     <div v-else class="empty-message">
       {{ fileSystemStore.viewMode === 'file' ? '请上传文件' : '请解析项目' }}
+    </div>
+    <div v-if="showMenu" class="context-menu" :style="menuPosition">
+      <div v-if="canCreateFiles" class="menu-item" @click="handleNewFile">新建文件</div>
+      <div v-if="canCreateFiles" class="menu-item" @click="handleNewFolder">新建文件夹</div>
+      <div v-if="canDelete" class="menu-item" @click="handleDelete">删除</div>
     </div>
   </div>
 </template>
@@ -142,11 +148,14 @@ const handleNodeClickWrapper = (node: TreeNode) => {
 const getNodePath = (node: TreeNode): string => {
   const path: string[] = [];
   let current: TreeNode | undefined = node;
+
   while (current) {
     path.unshift(current.name);
     current = current.parent;
   }
-  return path.join('/');
+
+  // 移除第一个元素（根节点）后返回路径
+  return path.slice(1).join('/');
 }
 
 // 计算当前选中节点的完整路径
@@ -241,8 +250,7 @@ const parseProject = async () => {
   // TODO: 解析项目
   const formData = fileSystemStore.getFormData()
   const handle = fileSystemStore.getCurrentHandle()
-  console.log(formData)
-  console.log(handle)
+
   if (!formData || !handle) {
     errorMessage.value = '没有可用的项目数据'
     return
@@ -253,14 +261,6 @@ const parseProject = async () => {
 
 const parseFile = async () => {
   // TODO: 解析单个文件
-  const formData = fileSystemStore.getFormData()
-  const handle = fileSystemStore.getCurrentHandle()
-
-  if (!formData || !handle) {
-    errorMessage.value = '没有可用的项目数据'
-    return
-  }
-
 }
 
 const parseFileImage = async () => {
@@ -283,7 +283,9 @@ const parseAndSaveProject = async (
 ) => {
   try {
     // 直接使用传入的 formData 获取模型数据
-    console.log(formData)
+    console.log("当前项目名称:", fileSystemStore.currentProjectName);
+    console.log("当前文件路径:", editorStore.currentFilePath);
+    console.log("当前结构路径:", editorStore.currentStructurePath);
     const modelData = await fetchModels(formData)
     if (modelData) {
       if (modelData.message) {
@@ -427,6 +429,218 @@ onMounted(() => {
     }
   }
 });
+
+// 右键菜单状态
+const showMenu = ref(false)
+const menuPosition = ref({ top: '0px', left: '0px' })
+const menuTargetNode = ref<TreeNode | null>(null)
+
+// 计算是否可以创建文件
+const canCreateFiles = computed(() => {
+  if (!menuTargetNode.value) return false
+  return menuTargetNode.value.type === 'directory'
+})
+
+// 计算是否可以删除
+const canDelete = computed(() => {
+  if (!menuTargetNode.value) return false
+  // 检查是否为根节点
+  const isRoot = !menuTargetNode.value.parent
+  return !isRoot // 只要不是根节点就可以删除
+})
+
+// 显示右键菜单
+const showContextMenu = (event: MouseEvent, node: TreeNode) => {
+  if (fileSystemStore.viewMode !== 'file') return
+
+  event.preventDefault()
+  // 先关闭已存在的菜单
+  showMenu.value = false
+
+  // 延迟设置新菜单，确保之前的菜单已关闭
+  setTimeout(() => {
+    menuTargetNode.value = node
+    showMenu.value = true
+    menuPosition.value = {
+      top: `${event.clientY}px`,
+      left: `${event.clientX}px`
+    }
+
+    // 点击或右键其他地方关闭菜单
+    const closeMenu = (e: MouseEvent) => {
+      if (e.type === 'contextmenu') {
+        e.preventDefault()
+      }
+      showMenu.value = false
+      document.removeEventListener('click', closeMenu)
+      document.removeEventListener('contextmenu', closeMenu)
+    }
+
+    document.addEventListener('click', closeMenu)
+    document.addEventListener('contextmenu', closeMenu)
+  }, 0)
+}
+
+// 获取目标目录
+const getTargetDirectory = (node: TreeNode): TreeNode => {
+  if (node.type === 'directory') return node
+  return node.parent || node
+}
+
+// 处理新建文件
+const handleNewFile = async () => {
+  if (!menuTargetNode.value) return
+  const targetDir = getTargetDirectory(menuTargetNode.value)
+  const fileName = prompt('请输入文件名：')
+  if (!fileName) return
+
+  try {
+    // 获取根目录句柄
+    const rootHandle = fileSystemStore.getCurrentHandle()
+    if (!(rootHandle instanceof FileSystemDirectoryHandle)) {
+      throw new Error('无法访问目录')
+    }
+
+    // 获取目标路径的各个部分
+    const pathParts = getNodePath(targetDir).split('/')
+
+    // 递归获取或创建目标文件夹
+    let currentHandle = rootHandle
+    for (const part of pathParts) {
+      if (part) {
+        currentHandle = await currentHandle.getDirectoryHandle(part, { create: true })
+      }
+    }
+
+    // 确保文件名有.sysml后缀
+    const fullFileName = fileName.endsWith('.sysml') ? fileName : `${fileName}.sysml`
+
+    // 在目标文件夹中创建文件
+    const fileHandle = await currentHandle.getFileHandle(fullFileName, { create: true })
+    const writable = await fileHandle.createWritable()
+    await writable.write('')
+    await writable.close()
+
+    // 构建完整路径
+    const fullPath = pathParts.length > 0
+      ? `${pathParts.join('/')}/${fullFileName}`
+      : fullFileName
+
+    // 在内存中保存文件信息和句柄
+    await fileSystemStore.createFile(fullPath, '', fileHandle)
+    refreshTree()
+  } catch (error) {
+    console.error('创建文件失败:', error)
+    errorMessage.value = '创建文件失败'
+  }
+}
+
+// 处理新建文件夹
+const handleNewFolder = async () => {
+  if (!menuTargetNode.value) return
+  const targetDir = getTargetDirectory(menuTargetNode.value)
+  const folderName = prompt('请输入文件夹名：')
+  if (!folderName) return
+
+  try {
+    // 添加调试日志
+    console.log('当前handle:', fileSystemStore.getCurrentHandle())
+    console.log('目标路径:', getNodePath(targetDir))
+    console.log('新文件夹名:', folderName)
+
+    // 确保有根目录句柄
+    const rootHandle = fileSystemStore.getCurrentHandle()
+    if (!(rootHandle instanceof FileSystemDirectoryHandle)) {
+      throw new Error('无效的根目录句柄')
+    }
+
+    // 构建完整路径
+    const fullPath = getNodePath(targetDir)
+      ? `${getNodePath(targetDir)}/${folderName}`
+      : folderName
+
+    console.log('完整路径:', fullPath)
+
+    // 直接调用store的方法
+    await fileSystemStore.createFolder(fullPath)
+    refreshTree()
+  } catch (error) {
+    console.error('创建文件夹失败:', error)
+    errorMessage.value = '创建文件夹失败'
+  }
+}
+
+// 处理删除
+const handleDelete = async () => {
+  if (!menuTargetNode.value) return
+  if (!confirm('确定要删除吗？')) return
+
+  const path = getNodePath(menuTargetNode.value)
+  await fileSystemStore.deleteNode(path)
+  let rootNode = treeData.value.fileTree
+  console.log("rootNode", rootNode)
+  // 构建路径（从叶子节点到根节点）
+  while (rootNode?.parent) {
+    rootNode = rootNode.parent
+  }
+  console.log("rootNode", rootNode)
+  treeData.value.fileTree = null
+  clearTreeState(
+        { isRoot: props.isRoot, initialNode: props.initialNode },
+        highlightedNodeName,
+        selectedNode,
+        currentNode,
+        isExpanded,
+        errorMessage
+  )
+  console.log("treeData", treeData)
+  console.log("rootNode", rootNode)
+
+  treeData.value.fileTree = rootNode
+
+}
+
+// 刷新树
+const refreshTree = () => {
+  if (fileSystemStore.fileContents.size > 0) {
+    const newTree = buildFileTree(Array.from(fileSystemStore.fileContents.entries())
+      .map(([path, file]) => ({
+        path,
+        name: path.split('/').pop() || '',
+        content: file.content
+      })))
+
+    // 保持原来的根节点名称
+    newTree.name = fileSystemStore.getCurrentHandle()?.name || 'root'
+
+    // 如果menuTargetNode存在，获取从根节点到当前节点的路径
+    if (menuTargetNode.value) {
+      const nodePath: string[] = []
+      let currentNode = menuTargetNode.value
+
+      // 构建路径（从叶子节点到根节点）
+      while (currentNode) {
+        nodePath.unshift(currentNode.name)
+        currentNode = currentNode.parent
+      }
+
+      // 在新树中找到对应路径的节点
+      let targetNodeInNewTree = newTree
+      for (let i = 1; i < nodePath.length; i++) {  // 从1开始跳过根节点
+        const childName = nodePath[i]
+        const foundNode = targetNodeInNewTree.children?.find(child => child.name === childName)
+        if (!foundNode) break
+        targetNodeInNewTree = foundNode
+      }
+
+      // 更新对应节点的内容
+      if (targetNodeInNewTree) {
+        treeData.value.fileTree = targetNodeInNewTree
+      }
+    }
+    console.log("treeData", treeData)
+  }
+}
 </script>
 
 <style scoped>
@@ -530,5 +744,24 @@ onMounted(() => {
 
 .view-mode-btn:hover {
   background-color: #1976D2;
+}
+
+.context-menu {
+  position: fixed;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 5px 0;
+  box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+  z-index: 1000;
+}
+
+.menu-item {
+  padding: 8px 20px;
+  cursor: pointer;
+}
+
+.menu-item:hover {
+  background-color: #f5f5f5;
 }
 </style>

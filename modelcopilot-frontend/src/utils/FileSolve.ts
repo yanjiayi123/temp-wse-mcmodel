@@ -5,9 +5,10 @@ type EditorStore = ReturnType<typeof useEditorStore>
 
 interface TreeNode {
   name: string;
-  type: 'directory' | 'structure';
+  type: 'directory' | 'structure' | 'file' | string;
   children: TreeNode[];
   filePath?: string;
+  parent?: TreeNode;
 }
 
 // 从目录获取所有文件

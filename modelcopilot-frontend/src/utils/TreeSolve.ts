@@ -115,7 +115,8 @@ export const clearTreeState = (
 
 export const getDisplayName = (node: TreeNode): string => {
   if (node.type) {
-    return `[${node.type}] ${node.name}`
+    //return `[${node.type}] ${node.name}`
+    return `${node.name}`
   } else {
     return `${node.name}`
   }

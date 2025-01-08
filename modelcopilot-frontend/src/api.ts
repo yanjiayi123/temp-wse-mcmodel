@@ -6,7 +6,7 @@ const isDev = typeof process !== 'undefined' && process.env.NODE_ENV === 'develo
 
 // 创建 axios 实例，开发环境下不设置 baseURL
 const axiosInstance = axios.create({
-  baseURL: isDev ? '' : API_BASE_URL,
+  baseURL: isDev ? API_BASE_URL : API_BASE_URL,
 });
 export { axiosInstance };
 
@@ -57,6 +57,7 @@ export const fetchModels = async (formData?: FormData) => {
         if (file instanceof File) {
           // 读取文件内容
           const content = await file.text();
+          console.log(content);
           files.push({
             path: file.webkitRelativePath || file.name,
             content: content

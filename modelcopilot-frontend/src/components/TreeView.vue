@@ -6,12 +6,12 @@
           <!-- <button class="history-btn" @click="showHistory">历史记录</button> -->
           <!-- <button class="upload-btn" @click="triggerFileUpload">上传文件/文件夹</button> -->
           <button class="view-mode-btn" @click="fileSystemStore.toggleViewMode()">
-            {{ fileSystemStore.viewMode === 'file' ? '切换到结构视图' : '切换到文件视图' }}
+            {{ fileSystemStore.viewMode === 'file' ? 'To Struct View' : 'To File View' }}
           </button>
         </div>
       </div>
       <div v-if="isRoot" class="current-path">
-        当前路径: {{ currentPath }}
+        Current Path: {{ currentPath }}
       </div>
       <div class="tree-node" v-if="currentNode">
         <!-- 节点内容区域，支持高亮显示和点击事件 -->
@@ -47,11 +47,11 @@
         </div>
       </div>
       <div v-else class="empty-message">
-        {{ fileSystemStore.viewMode === 'file' ? '请上传文件' : '请解析项目' }}
+        {{ fileSystemStore.viewMode === 'file' ? 'Please Upload File' : 'Please Parse Project' }}
       </div>
       <div v-if="showMenu" class="context-menu" :style="menuPosition">
-        <div v-if="canCreateFiles" class="menu-item" @click="handleNewFile">新建文件</div>
-        <div v-if="canCreateFiles" class="menu-item" @click="handleNewFolder">新建文件夹</div>
+        <div v-if="canCreateFiles" class="menu-item" @click="handleNewFile">New File</div>
+        <div v-if="canCreateFiles" class="menu-item" @click="handleNewFolder">New Folder</div>
         <!-- <div v-if="canDelete" class="menu-item" @click="handleDelete">删除</div> -->
       </div>
     </div>
@@ -181,7 +181,7 @@ const openFolder = async () => {
     }
   } catch (error) {
     if (error instanceof Error && error.name !== 'AbortError') {
-      console.error('文件夹处理失败:', error)
+      console.error('Directory Solve Failure:', error)
       errorMessage.value = error.message
     }
   }
@@ -208,7 +208,7 @@ const openFile = async () => {
     }
   } catch (error) {
     if (error instanceof Error && error.name !== 'AbortError') {
-      console.error('文件处理失败:', error)
+      console.error('File Solve Failure:', error)
       errorMessage.value = error.message
     }
   }
@@ -220,7 +220,7 @@ const creatProject = async () => {
     const parentDirHandle = await window.showDirectoryPicker()
 
     // 让用户输入项目名称
-    const projectName = prompt('请输入项目名称：')
+    const projectName = prompt('Please Input Project Name:')
     if (!projectName) return
 
     // 在选择的文件夹下创建项目文件夹
@@ -256,7 +256,7 @@ const creatProject = async () => {
     console.log('treeData', treeData)
   } catch (error) {
     if (error instanceof Error && error.name !== 'AbortError') {
-      console.error('创建项目失败:', error)
+      console.error('Create Project Failure:', error)
       errorMessage.value = error.message
     }
   }
@@ -306,8 +306,8 @@ const parseProject = async () => {
   const handle = fileSystemStore.getCurrentHandle()
 
   if (!handle) {
-    errorMessage.value = '无法获取文件句柄'
-    editorStore.setErrorMessage('无法获取文件句柄')
+    errorMessage.value = 'Cannot Get File Handle'
+    editorStore.setErrorMessage('Cannot Get File Handle')
     return
   }
 
@@ -319,8 +319,8 @@ const parseProject = async () => {
       // 如果是目录句柄，获取所有文件
       const files = await getAllFilesFromDirectory(handle)
       if (files.length === 0) {
-        errorMessage.value = '项目文件夹为空'
-        editorStore.setErrorMessage('项目文件夹为空')
+        errorMessage.value = 'Project Folder Is Empty'
+        editorStore.setErrorMessage('Project Folder Is Empty')
         return
       }
       // 添加所有文件到 FormData
@@ -334,7 +334,7 @@ const parseProject = async () => {
       const fileContent = fileSystemStore.getFile(filePath)
       
       if (!fileContent) {
-        throw new Error('无法获取文件内容')
+        throw new Error('Cannot Get File Content')
       }
       
       const newFile = new File([fileContent.content], filePath, { type: 'text/plain' })
@@ -357,15 +357,15 @@ const parseProject = async () => {
 const parseFile = async () => {
   const selectedPath = selectedNode.value?.filePath || fileSystemStore.fileContents.keys().next().value
   if (!selectedPath) {
-    errorMessage.value = '请选择要解析的文件'
-    editorStore.setErrorMessage('请选择要解析的文件')
+    errorMessage.value = 'Please Select File To Parse'
+    editorStore.setErrorMessage('Please Select File To Parse')
     return
   }
 
   const handle = fileSystemStore.getCurrentHandle()
   if (!handle) {
-    errorMessage.value = '无法获取文件句柄'
-    editorStore.setErrorMessage('无法获取文件句柄')
+    errorMessage.value = 'Cannot Get File Handle'
+    editorStore.setErrorMessage('Cannot Get File Handle')
     return
   }
 
@@ -376,7 +376,7 @@ const parseFile = async () => {
     // 获取文件内容
     const fileContent = fileSystemStore.getFile(selectedPath)
     if (!fileContent) {
-      throw new Error('无法获取文件内容')
+      throw new Error('Cannot Get File Content')
     }
     
     // 创建文件对象
@@ -399,8 +399,8 @@ const parseFile = async () => {
 
 const parseFileImage = async () => {
   if (!selectedNode.value) {
-    errorMessage.value = '请选择要解析的文件'
-    editorStore.setErrorMessage('请选择要解析的文件')
+    errorMessage.value = 'Please Select File To Parse'
+    editorStore.setErrorMessage('Please Select File To Parse')
     return
   }
 
@@ -409,8 +409,8 @@ const parseFileImage = async () => {
   const handle = fileSystemStore.getCurrentHandle()
 
   if (!handle) {
-    errorMessage.value = '无法获取文件句柄'
-    editorStore.setErrorMessage('无法获取文件句柄')
+    errorMessage.value = 'Cannot Get File Handle'
+    editorStore.setErrorMessage('Cannot Get File Handle')
     return
   }
 
@@ -422,8 +422,8 @@ const parseFileImage = async () => {
       // 如果是目录句柄，获取所有文件
       const files = await getAllFilesFromDirectory(handle)
       if (files.length === 0) {
-        errorMessage.value = '项目文件夹为空'
-        editorStore.setErrorMessage('项目文件夹为空')
+        errorMessage.value = 'Project Folder Is Empty'
+        editorStore.setErrorMessage('Project Folder Is Empty')
         return
       }
       // 添加所有文件到 FormData
@@ -434,7 +434,7 @@ const parseFileImage = async () => {
       // 如果是文件句柄，只处理单个文件
       const fileContent = fileSystemStore.getFile(selectedPath)
       if (!fileContent) {
-        throw new Error('无法获取文件内容')
+        throw new Error('Cannot Get File Content')
       }
       const file = new File([fileContent.content], selectedPath.split('/').pop() || '', 
         { type: 'text/plain' })
@@ -782,14 +782,14 @@ const getTargetDirectory = (node: TreeNode): TreeNode => {
 const handleNewFile = async () => {
   if (!menuTargetNode.value) return
   const targetDir = getTargetDirectory(menuTargetNode.value)
-  const fileName = prompt('请输入文件名：')
+  const fileName = prompt('Please Input File Name:')
   if (!fileName) return
 
   try {
     // 获取根目录句柄
     const rootHandle = fileSystemStore.getCurrentHandle()
     if (!(rootHandle instanceof FileSystemDirectoryHandle)) {
-      throw new Error('无法访问目录')
+      throw new Error('Cannot Access Directory')
     }
 
     // 获取目标路径的各个部分
@@ -863,8 +863,8 @@ const handleNewFile = async () => {
 
     refreshTree()
   } catch (error) {
-    console.error('创建文件失败:', error)
-    errorMessage.value = '创建文件失败'
+    console.error('Create File Failure:', error)
+    errorMessage.value = 'Create File Failure'
   }
 }
 
@@ -872,13 +872,13 @@ const handleNewFile = async () => {
 const handleNewFolder = async () => {
   if (!menuTargetNode.value) return
   const targetDir = getTargetDirectory(menuTargetNode.value)
-  const folderName = prompt('请输入文件夹名：')
+  const folderName = prompt('Please Input Folder Name:')
   if (!folderName) return
 
   try {
     const rootHandle = fileSystemStore.getCurrentHandle()
     if (!(rootHandle instanceof FileSystemDirectoryHandle)) {
-      throw new Error('无效的根目录句柄')
+      throw new Error('Invalid Root Directory Handle')
     }
 
     const pathParts = getNodePath(targetDir).split('/')
@@ -895,15 +895,15 @@ const handleNewFolder = async () => {
 
     refreshTree()
   } catch (error) {
-    console.error('创建文件夹失败:', error)
-    errorMessage.value = '创建文件夹失败'
+    console.error('Create Folder Failure:', error)
+    errorMessage.value = 'Create Folder Failure'
   }
 }
 
 // 处理删除
 const handleDelete = async () => {
   if (!menuTargetNode.value) return
-  if (!confirm('确定要删除吗？')) return
+  if (!confirm('Are You Sure To Delete?')) return
 
   const path = getNodePath(menuTargetNode.value)
   await fileSystemStore.deleteNode(path)

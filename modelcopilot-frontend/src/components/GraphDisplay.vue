@@ -24,7 +24,7 @@
         </button>
       </div>
 <!--      <div class="image-container" @mouseover="isHovered = true" @mouseleave="isHovered = false">-->
-        <p v-if="loading">正在加载图像...</p>
+        <p v-if="loading">Loading Image...</p>
         <div v-else-if="error" class="error-message">
           {{ error }}
         </div>
@@ -81,7 +81,7 @@ const getDefaultImage = () => {
 
 // 处理图片加载错误
 const handleImageError = () => {
-  error.value = '图像加载失败';
+  error.value = 'Image Load Failure';
   imageUrl.value = getDefaultImage();
 };
 
@@ -98,20 +98,20 @@ const fetchImage = async () => {
     console.log("当前结构路径:", editorStore.currentStructurePath);
 
     if (!fileSystemStore.currentProjectName) {
-      throw new Error('未选择项目');
+      throw new Error('No Project Selected');
     }
 
     if (!editorStore.currentFilePath) {
-      throw new Error('未选择文件');
+      throw new Error('No File Selected');
     }
 
     if (!editorStore.currentStructurePath) {
-      throw new Error('未选择结构元素');
+      throw new Error('No Structure Element Selected');
     }
 
     const currentProject = await storageManager.getProject(fileSystemStore.currentProjectName);
     if (!currentProject) {
-      throw new Error('无法获取项目数据');
+      throw new Error('Cannot Get Project Data');
     }
 
     // 获取图片数据
@@ -122,11 +122,11 @@ const fetchImage = async () => {
     if (imageData) {
       imageUrl.value = `data:image/svg+xml;base64,${imageData}`;
     } else {
-      throw new Error('未找到对应的图片数据');
+      throw new Error('No Corresponding Image Data Found');
     }
   } catch (err) {
-    console.error('获取图像失败:', err);
-    const message = err instanceof Error ? err.message : '获取图像失败';
+    console.error('Get Image Failure:', err);
+    const message = err instanceof Error ? err.message : 'Get Image Failure';
     error.value = message;
     editorStore.setErrorMessage(message);
     imageUrl.value = getDefaultImage();

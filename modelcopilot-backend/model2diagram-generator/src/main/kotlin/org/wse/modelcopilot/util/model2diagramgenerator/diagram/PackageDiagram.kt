@@ -53,6 +53,7 @@ class PackageDiagram(packageName : String) : EntityImage {
         sb.append("graph [splines=line];\n")
 
         for (node in nodes) {
+            node.calculateDimension()
             node.appendShape(sb)
         }
 

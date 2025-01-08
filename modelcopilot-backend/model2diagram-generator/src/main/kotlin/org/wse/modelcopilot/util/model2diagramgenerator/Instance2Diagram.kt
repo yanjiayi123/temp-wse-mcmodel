@@ -19,6 +19,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Text
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Use
 import java.io.*
 import java.util.*
+import kotlin.streams.toList
 
 
 class Instance2Diagram {
@@ -69,7 +70,13 @@ class Instance2Diagram {
                                     is FeatureMembershipImpl ->{
                                         for (relatedElement in relationship.ownedRelatedElement){
                                             if(relatedElement is AttributeUsageImpl) {
-                                                partDef.addBody(Body("attributes", arrayListOf(relatedElement.declaredName!!)))
+                                                //todo 不只有 featureTyping
+                                                if(relatedElement.ownedRelationship.isNotEmpty()) {
+                                                    var attributeType = (relatedElement.ownedRelationship[0] as FeatureTypingImpl).type.declaredName
+                                                    partDef.addBody("attributes", arrayListOf(relatedElement.declaredName!! + ": " + attributeType))
+                                                } else{
+                                                    partDef.addBody("attributes", arrayListOf(relatedElement.declaredName!!))
+                                                }
                                             }
                                             if(relatedElement is PartUsageImpl) {
                                                 val use = Use(relatedElement.declaredName!!, arrayListOf(Body("", arrayListOf(""))))
@@ -122,7 +129,28 @@ class Instance2Diagram {
                         is PartUsageImpl->{
 
                         }
-                        //todo: 目前仅有partDef与partUse
+                        is EnumerationDefinitionImpl -> {
+                            val enumDef = Def("variation",element.declaredName, arrayListOf(Body("", arrayListOf(""))))
+                            enumDef.setSecondStereo("enum def")
+                            val enumDefNode = Node(enumDef, graphic.getStringBounder())
+                            nodeMap["enum_" + element.declaredName] = enumDefNode
+                            packageDiagram.addNode(enumDefNode)
+
+                            var enumUsageList = mutableListOf<EnumerationUsageImpl>()
+                            for (relationship in element.ownedRelationship) {
+                                when (relationship) {
+                                    is VariantMembershipImpl -> {
+                                        enumUsageList.addAll(relationship.ownedRelatedElement as MutableList<EnumerationUsageImpl>)
+                                    }
+                                }
+                            }
+
+                            if (!enumUsageList.isEmpty()) {
+                                var tmpList : ArrayList<String> = arrayListOf()
+                                enumUsageList.forEach { o->tmpList.add(o.declaredName!!)}
+                                enumDef.addBody("enums", tmpList)
+                            }
+                        }
                     }
                 }
             }
@@ -200,6 +228,16 @@ class Instance2Diagram {
                     "    part def DecisionMaking :> ApplicationCapability;\n" +
                     "    part def Uncertainty :> AssessmentCapability;\n" +
                     "    \n" +
+                    "    \n" +
+                    "    enum def TrafficLightColor {\n" +
+                    "\t\tenum green;\n" +
+                    "\t\tenum yellow;\n" +
+                    "\t\tenum red;\n" +
+                    "\t}\n" +
+                    "\t\n" +
+                    "\tpart def TrafficLight {\n" +
+                    "\t\tattribute currentColor : TrafficLightColor;\n" +
+                    "\t}\n" +
                     "}"
 
             trans(text)

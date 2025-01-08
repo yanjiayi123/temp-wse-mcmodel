@@ -72,7 +72,11 @@ class Def(stereo: String,name : String?,bodies : ArrayList<Body>?) : EntityImage
         return ShapeType.RECTANGLE
     }
 
-    fun addBody(body : Body){
-        bodies.add(body)
+    fun addBody(compartmentType : String, list : ArrayList<String>){
+        if(bodies[0].comparmentString.equals("")) {
+            bodies[0] = Body(compartmentType, list)
+        } else {
+            list.forEach { o -> bodies[0].addAttributes(o)}
+        }
     }
 }

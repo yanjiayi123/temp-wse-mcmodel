@@ -14,7 +14,7 @@ class Node(image : EntityImage, stringBounder: StringBounder) {
     private var UID : String
     private var color : Int
     private var image : EntityImage
-    private var dimension : Dimension
+    private var dimension : Dimension? = null
 
     private var stringBounder : StringBounder
     private val shapeType : ShapeType
@@ -28,6 +28,9 @@ class Node(image : EntityImage, stringBounder: StringBounder) {
         this.stringBounder = stringBounder
         this.color = ColorCounter.get()
         this.UID = String.format("node%04d", color)
+    }
+
+    fun calculateDimension() {
         this.dimension = image.calculateDimension(stringBounder)
     }
 
@@ -55,9 +58,9 @@ class Node(image : EntityImage, stringBounder: StringBounder) {
         sb.append(",")
         sb.append("label=\"\"")
         sb.append(",")
-        sb.append("width=" + DotUtils.pixelToInches(dimension.width))
+        sb.append("width=" + DotUtils.pixelToInches(dimension!!.width))
         sb.append(",")
-        sb.append("height=" + DotUtils.pixelToInches(dimension.height))
+        sb.append("height=" + DotUtils.pixelToInches(dimension!!.height))
         sb.append(",")
         sb.append("color=\"" + DotUtils.formatColor(color) + "\"")
         sb.append("];")

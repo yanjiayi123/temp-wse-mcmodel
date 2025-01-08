@@ -13,12 +13,14 @@ import java.util.ArrayList
 
 class Body(compartmentName: String, attributes: ArrayList<String>) : WithDimension{
     private var compartmentName : Text ?= null
+    var comparmentString : String
     private var attributes : ArrayList<Text>
 
     private var width : Double = 0.0
     private var ypos : Double = 0.0
 
     init{
+        this.comparmentString = compartmentName
         this.compartmentName = Text(compartmentName, FontConfiguration.stereo(12))
         this.attributes = arrayListOf()
         for (str in attributes) {
@@ -77,5 +79,9 @@ class Body(compartmentName: String, attributes: ArrayList<String>) : WithDimensi
         setWidth(width)
         setYPos(ypos)
         draw(graphic)
+    }
+
+    fun addAttributes(string : String) {
+        attributes.add(Text(string))
     }
 }

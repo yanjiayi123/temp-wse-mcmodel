@@ -259,10 +259,6 @@ export default defineComponent({
     };
   },
 });
-defineExpose({
-  defineComponent,
-  formatCode,
-})
 </script>
 
 <style scoped>

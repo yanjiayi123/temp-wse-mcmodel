@@ -44,7 +44,7 @@ class Instance2Diagram {
                                                     val attributeDefNode = Node(attributeDef, graphic.getStringBounder())
                                                     nodeMap[relationship.declaredName] = attributeDefNode
                                                     packageDiagram.addNode(attributeDefNode)
-                                                    val link = Link(attributeDefNode,partDefNode,ExtremityType.OWNED)
+                                                    val link = Link(attributeDefNode,partDefNode,ExtremityType.OWNED, graphic.getStringBounder())
                                                     packageDiagram.addLink(link)
                                                 }
                                             }
@@ -55,7 +55,7 @@ class Instance2Diagram {
                                             val link =
                                                 nodeMap[(relationship as Subclassification).superclassifier.declaredName]?.let {
                                                     Link(
-                                                        partDefNode, it, ExtremityType.SUBCLASSIFICATION
+                                                        partDefNode, it, ExtremityType.SUBCLASSIFICATION, graphic.getStringBounder()
                                                     )
                                                 }
                                             link?.let { packageDiagram.addLink(it) }
@@ -129,15 +129,28 @@ class Instance2Diagram {
 
         @JvmStatic
         fun main(args: Array<String>) {
-            val text = "part def Universe;\n"+
+            val text = "package ModelCopilot{  \n" +
+                    "    part def Universe{\n" +
+                    "        attribute name : String;\n" +
+                    "    }\n" +
+                    "    \n" +
                     "    part def SystemUniverse :> Universe;\n" +
                     "    part def ModelUniverse :> Universe;\n" +
+                    "    \n" +
+                    "    part def Model;\n" +
+                    "    part def ModelEnsemble{\n" +
+                    "        part model : Model;\n" +
+                    "    }\n" +
+                    "    \n" +
                     "    part def Capability;\n" +
                     "    part def ApplicationCapability :> Capability;\n" +
                     "    part def AssessmentCapability :> Capability;\n" +
                     "    part def ModelHandlingCapability :> Capability;\n" +
+                    "    \n" +
                     "    part def DecisionMaking :> ApplicationCapability;\n" +
-                    "    part def Uncertainty :> AssessmentCapability;"
+                    "    part def Uncertainty :> AssessmentCapability;\n" +
+                    "    \n" +
+                    "}"
 
             trans(text)
             println(svg2Base64())

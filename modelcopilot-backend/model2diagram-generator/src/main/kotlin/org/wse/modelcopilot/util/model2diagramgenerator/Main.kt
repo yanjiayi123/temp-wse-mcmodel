@@ -13,6 +13,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.enum.DiagramType
 import org.wse.modelcopilot.util.model2diagramgenerator.enum.ExtremityType
 import org.wse.modelcopilot.util.model2diagramgenerator.enum.FileFormatType
+import org.wse.modelcopilot.util.model2diagramgenerator.font.FontConfiguration
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Point
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.Node
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.PackageNotation
@@ -33,12 +34,12 @@ class Main {
         @JvmStatic
         fun main(args: Array<String>) {
 //            val file = File("/Users/qingchen/WSE-ModelCopilot/modelcopilot-backend/model2diagram-generator/src/main/kotlin/org/wse/modelcopilot/util/model2diagramgenerator/pic/testForPart.svg")
-//            val file = File("C:\\Users\\86135\\Desktop\\WSE-ModelCopilot\\modelcopilot-backend\\model2diagram-generator\\src\\main\\kotlin\\org\\wse\\modelcopilot\\util\\model2diagramgenerator\\pic\\test.svg")
-////            val file = File(Config.getOutputPath())
-//            val os: OutputStream = BufferedOutputStream(FileOutputStream(file))
-//            //
-//            var graphic = Graphic(FileFormatType.SVG, DiagramType.PART, os)
-//            graphic = graphic.apply(Position(2.0,2.0))
+            val file = File("C:\\Users\\86135\\Desktop\\WSE-ModelCopilot\\modelcopilot-backend\\model2diagram-generator\\src\\main\\kotlin\\org\\wse\\modelcopilot\\util\\model2diagramgenerator\\pic\\test.svg")
+//            val file = File(Config.getOutputPath())
+            val os: OutputStream = BufferedOutputStream(FileOutputStream(file))
+            //
+            var graphic = Graphic(FileFormatType.SVG, DiagramType.PART, os)
+            graphic = graphic.apply(Position(2.0,2.0))
 //
 //            val packageNotation = PackageNotation("package", true, true)
 //            packageNotation.setBodyHeight(300.0)
@@ -58,7 +59,7 @@ class Main {
 //            var node1 = Node(tmp, graphic.getStringBounder())
 //            var node1Port = Point(40.0, 0.0)
 //            var node2Port = Point(0.0, 0.0)
-//            var link = Link(node1, node1, node1Port, node2Port, null, ExtremityType.NONCOMPOSITE)
+//            var link = Link(node1, node1, node1Port, node2Port, null, ExtremityType.NONCOMPOSITE, graphic.getStringBounder())
 //            graphic.apply(Position(5.0, 60.0)).draw(link)
 //
 //            link = Link(node1, node1, node1Port, node2Port, null, ExtremityType.COMPOSITE)
@@ -85,16 +86,16 @@ class Main {
 
 //            graphic = graphic.apply(Position(50.0,20.0))
 //
-//            var packageDiagram = PackageDiagram("Model Copilot")
+            var packageDiagram = PackageDiagram("Model Copilot")
 
 
-//            val uncertaintyDef = Def("Uncertainty", arrayListOf(Body("", arrayListOf(""))))
-//            val uncertaintyDefNode = Node(uncertaintyDef, graphic.getStringBounder())
-//            packageDiagram.addNode(uncertaintyDefNode)
+            val uncertaintyDef = Def("partDef", "Uncertainty", arrayListOf(Body("", arrayListOf(""))))
+            val uncertaintyDefNode = Node(uncertaintyDef, graphic.getStringBounder())
+            packageDiagram.addNode(uncertaintyDefNode)
 //
-//            val decisionMakingDef = Def("DecisionMaking", arrayListOf(Body("", arrayListOf(""))))
-//            val decisionMakingDefNode = Node(decisionMakingDef, graphic.getStringBounder())
-//            packageDiagram.addNode(decisionMakingDefNode)
+            val decisionMakingDef = Def("partDef", "DecisionMaking", arrayListOf(Body("", arrayListOf(""))))
+            val decisionMakingDefNode = Node(decisionMakingDef, graphic.getStringBounder())
+            packageDiagram.addNode(decisionMakingDefNode)
 //
 //
 //            val assessmentCapabilityDef = Def("AssessmentCapability", arrayListOf(Body("", arrayListOf(""))))
@@ -147,7 +148,10 @@ class Main {
 //            packageDiagram.addNode(universeDefNode)
 //
 //
-//            val l1 = Link(uncertaintyDefNode, assessmentCapabilityDefNode, ExtremityType.SUBCLASSIFICATION)
+            val l1 = Link(uncertaintyDefNode, decisionMakingDefNode, ExtremityType.SUBCLASSIFICATION, graphic.getStringBounder(),
+                null,
+                Text("* ", FontConfiguration.default(10)),
+                null)
 //            val l2 = Link(decisionMakingDefNode, applicationCapabilityDefNode, ExtremityType.SUBCLASSIFICATION)
 //            val l3 = Link(assessmentCapabilityDefNode, capabilityDefNode, ExtremityType.SUBCLASSIFICATION)
 //            val l4 = Link(applicationCapabilityDefNode, capabilityDefNode, ExtremityType.SUBCLASSIFICATION)
@@ -158,7 +162,7 @@ class Main {
 //            val l9 = Link(systemUniverseDefNode, universeDefNode, ExtremityType.SUBCLASSIFICATION)
 //
 //
-//            packageDiagram.addLink(l1)
+            packageDiagram.addLink(l1)
 //            packageDiagram.addLink(l2)
 //            packageDiagram.addLink(l3)
 //            packageDiagram.addLink(l4)
@@ -168,7 +172,7 @@ class Main {
 //            packageDiagram.addLink(l8)
 //            packageDiagram.addLink(l9)
 //
-//            packageDiagram.draw(graphic)
+            packageDiagram.draw(graphic)
 
 
 
@@ -181,16 +185,16 @@ class Main {
 
 
 
-            val text = "part def A{\n" +
-                    "                attribute b;\n" +
-                    "            }"
-
-            val sysMLV2CodeParser = SysMLV2CodeParser()
-            val a = sysMLV2CodeParser.parse(text)
-
-            if (a!=null) {
-                trans(a)
-            }
+//            val text = "part def A{\n" +
+//                    "                attribute b;\n" +
+//                    "            }"
+//
+//            val sysMLV2CodeParser = SysMLV2CodeParser()
+//            val a = sysMLV2CodeParser.parse(text)
+//
+//            if (a!=null) {
+//                trans(a)
+//            }
 
 //            if (a != null) {
 //                val nodeMap : MutableMap<String?, Node> = mutableMapOf()
@@ -226,7 +230,7 @@ class Main {
 //                }
 //            }
 //            packageDiagram.draw(graphic)
-//            graphic.flush()
+            graphic.flush()
         }
 
         private fun buildClassDiagram(): EntityImage {

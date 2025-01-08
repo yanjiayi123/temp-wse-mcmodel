@@ -1,8 +1,8 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.diagram
 
+import net.sourceforge.plantuml.StringUtils
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
-import org.jsoup.nodes.Element
 import org.jsoup.select.Elements
 import org.wse.modelcopilot.util.model2diagramgenerator.EntityImage
 import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
@@ -127,14 +127,48 @@ class PackageDiagram(packageName : String) : EntityImage {
                                 Point(pointStr[2].toDouble(), pointStr[3].toDouble()),
                                 Point(pointStr[4].toDouble(), pointStr[5].toDouble()),
                                 Point(pointStr[6].toDouble(), pointStr[7].toDouble()))
+
+                            // 添加label
+                            if(link.labelTextColor != 0) {
+                                link.setLabelTextDimension(getLabelPoint(svg, link.labelTextColor))
+                            }
+                            if(link.startTextColor != 0) {
+                                link.setStartTextDimension(getLabelPoint(svg, link.startTextColor))
+                            }
+                            if(link.endTextColor != 0) {
+                                link.setEndTextDimension(getLabelPoint(svg, link.endTextColor))
+                            }
                             break
                         }
                     }
-
                 }
             }
         }
 
+    }
+
+    private fun getLabelPoint(svg : String, color: Int) : Point {
+        val index = getIndexFromColor(svg, color)
+        if(index == -1) return Point(0.0,0.0)
+        var tmp = svg.substring(index)
+        var start = tmp.indexOf("points=\"")
+        var end = tmp.indexOf("\"/>")
+        tmp = tmp.substring(start+8, end).replace(" ", ",")
+        val pointlist = tmp.split(",")
+        //具体point选取哪个 end合适，start有问题，label可能有问题
+        return Point(pointlist[2].toDouble(), (pointlist[1].toDouble() + pointlist[3].toDouble()) / 2)
+    }
+
+    private fun getIndexFromColor(svg : String, color: Int): Int {
+        var s = "stroke=\"" + StringUtils.goLowerCase(StringUtils.sharp000000(color)) + "\""
+        var idx: Int = svg.indexOf(s)
+        if (idx != -1) return idx
+        s = ";stroke:" + StringUtils.goLowerCase(StringUtils.sharp000000(color)) + ";"
+        idx = svg.indexOf(s)
+        if (idx != -1) return idx
+        s = "fill=\"" + StringUtils.goLowerCase(StringUtils.sharp000000(color)) + "\""
+        idx = svg.indexOf(s)
+        return if (idx != -1) idx else -1
     }
 
     fun run (input : ByteArray?, redirection: OutputStream, cmd : Array<String?>) {

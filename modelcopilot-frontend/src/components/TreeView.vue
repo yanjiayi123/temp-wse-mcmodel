@@ -12,8 +12,6 @@
           </button>
         </div>
       </div> -->
-
-
       <div v-if= "isRoot" class="view-tabs">
         <div
             class="tab file-tab"
@@ -30,10 +28,6 @@
           Model
         </div>
       </div>
-
-
-
-
       <div v-if="isRoot" class="current-path">
         Current Path: {{ currentPath }}
       </div>
@@ -109,16 +103,16 @@ const props = withDefaults(defineProps<Props>(), {
     type: 'directory',
     children: [
       {
-        name: 'child1',
-        type: 'directory',
-        children: [
-          { name: 'grandchild1', type: 'structure' },
-          { name: 'grandchild2', type: 'structure' }
-        ]
+        name: 'node',
+        type: 'structure'
       },
       {
-        name: 'child2',
-        type: 'structure'
+        name: 'directory',
+        type: 'directory',
+        children: [
+          { name: 'first_node', type: 'structure' },
+          { name: 'second_node', type: 'structure' }
+        ]
       }
     ]
   }),
@@ -202,7 +196,7 @@ const currentPath = computed(() => {
 
 const openFolder = async () => {
   try {
-    // 直接请求文件夹句柄
+    editorStore.setCurrentImage('');
     const dirHandle = await window.showDirectoryPicker()
     const files = await getAllFilesFromDirectory(dirHandle)
     if (files.length > 0) {
@@ -218,6 +212,7 @@ const openFolder = async () => {
 
 const openFile = async () => {
   try {
+    editorStore.setCurrentImage('');
     const [fileHandle] = await window.showOpenFilePicker({
       types: [{
         description: 'Text Files',
@@ -245,15 +240,15 @@ const openFile = async () => {
 
 const creatProject = async () => {
   try {
-    // 让用户选择项目所在文件夹
-    const parentDirHandle = await window.showDirectoryPicker()
+    editorStore.setCurrentImage('');
+    const dirHandle = await window.showDirectoryPicker()
 
     // 让用户输入项目名称
     const projectName = prompt('Please Input Project Name:')
     if (!projectName) return
 
     // 在选择的文件夹下创建项目文件夹
-    const projectDirHandle = await parentDirHandle.getDirectoryHandle(projectName, { create: true })
+    const projectDirHandle = await dirHandle.getDirectoryHandle(projectName, { create: true })
 
     // 在项目文件夹中创建 model.sysml 文件
     const fileHandle = await projectDirHandle.getFileHandle('model.sysml', { create: true })
@@ -498,7 +493,7 @@ defineExpose({
   creatProject,
   parseProject,
   parseFile,
-  parseFileImage
+  parseFileImage,
 })
 const parseAndSaveFile = async (
     formData: FormData,
@@ -1024,6 +1019,7 @@ const refreshTree = () => {
   line-height: 1.2;
   white-space: nowrap;
   min-width: fit-content;
+  padding: 0 8px;
 }
 
 .node-content {
@@ -1042,7 +1038,7 @@ const refreshTree = () => {
 }
 
 .node-children {
-  margin-left: 1em;
+  margin-left: 0.5em;
   margin-top: -2px;
   min-width: fit-content;
 }
@@ -1054,7 +1050,7 @@ const refreshTree = () => {
 .current-path {
   font-weight: bold;
   margin: 10px 0;
-  padding: 5px 0;
+  padding: 5px 8px;
   border-bottom: 1px solid #eee;
 }
 
@@ -1155,7 +1151,6 @@ const refreshTree = () => {
 }
 
 .tab {
-  text-align: center;
   padding: 4px 12px;
   border-radius: 4px 4px 0 0;
   font-size: 12px;

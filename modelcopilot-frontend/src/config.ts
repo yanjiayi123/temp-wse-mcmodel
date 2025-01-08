@@ -24,7 +24,7 @@ export const sysMLV2keywords = ['about', 'abstract', 'accept', 'action', 'actor'
 export const typeIconMap: Record<string, string> = {
     'directory': '📁',
     'file': '📄',
-    'structure': '🔧',
+    'structure': 'ㄴ',//🔧
     'Part': '📦',
     'PartDefinition': '📋',
     'Attribute': '🏷️',

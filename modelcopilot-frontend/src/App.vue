@@ -130,6 +130,7 @@ onMounted(() => {
 
 // 创建 TreeView 的引用
 const treeViewRef = ref<InstanceType<typeof TreeView> | null>(null)
+const CodeEditorRef = ref<InstanceType<typeof CodeEditor> | null>(null)
 // 处理打开文件夹的方法
 const handleOpenFolder = async () => {
   if (treeViewRef.value) {
@@ -166,6 +167,16 @@ const handleCreatProject = async () => {
   if (treeViewRef.value) {
     await treeViewRef.value.creatProject()
   }
+}
+
+const handleFormat = async () => {
+  /*console.log("handleFormat")
+  console.log(CodeEditor.setup)
+  console.log("////")
+  if (CodeEditor) {
+    console.log("handleFormat")
+    await CodeEditor.setup.formatCode
+  }*/
 }
 
 const isTreeCollapsed = ref(false)
@@ -210,7 +221,8 @@ const handleImageStatusChange = (hasImage: boolean) => {
 <template>
   <div class="app-container">
     <MenuBar @open-folder="handleOpenFolder" @open-file="handleOpenFile" @parse-project="handleParseProject"
-             @parse-file="handleParseFile" @parse-file-image="handleParseFileImage" @creat-project="handleCreatProject" />
+             @parse-file="handleParseFile" @parse-file-image="handleParseFileImage" @creat-project="handleCreatProject"
+             @format-code="handleFormat" />
     <div class="main-container">
       <div class="tree-view" :style="{ width: treeWidth + 'px' }">
         <div class="collapse-button" @click="toggleTree">

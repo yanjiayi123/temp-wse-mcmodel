@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { useFileSystemStore } from '../stores/fileSystem'
-
+import mark from '../assets/mark.png'
 const fileSystemStore = useFileSystemStore()
 
 // 定义要发出的事件
-defineEmits(['openFolder', 'openFile', 'parseFile', 'parseFileImage', 'parseProject', 'creatProject'])
+defineEmits(['openFolder', 'openFile', 'parseFile', 'parseFileImage', 'parseProject', 'creatProject', 'formatCode'])
 </script>
 
 <template>
   <div class="menu-bar">
-    <div class="menu-item">
-      <span>ModelCopilot</span>
+    <div class="mark-item">
+      <img :src="mark" alt="ModelCopilot" class="logo-image">
+
     </div>
     <div class="menu-item">
       <span>File</span>
@@ -18,8 +19,8 @@ defineEmits(['openFolder', 'openFile', 'parseFile', 'parseFileImage', 'parseProj
         <div class="submenu">
           <span>Open</span>
           <div class="submenu-content">
-            <div @click="$emit('openFile')">Single File</div>
-            <div @click="$emit('openFolder')">Multi Files</div>
+            <div @click="$emit('openFile')">File</div>
+            <div @click="$emit('openFolder')">Folder</div>
           </div>
         </div>
         <div @click="$emit('creatProject')">Creat Project</div>
@@ -33,6 +34,7 @@ defineEmits(['openFolder', 'openFile', 'parseFile', 'parseFileImage', 'parseProj
         <div @click="$emit('parseFileImage')">Visualize Model</div>
       </div>
     </div>
+    <!-- <div class="menu-item" @click="$emit('formatCode')">Format</div> -->
   </div>
 </template>
 
@@ -41,8 +43,25 @@ defineEmits(['openFolder', 'openFile', 'parseFile', 'parseFileImage', 'parseProj
   display: flex;
   background-color: #f5f5f5;
   border-bottom: 1px solid #ddd;
-  padding: 0 10px;
+  padding: 0 4px;
   white-space: nowrap;
+}
+
+.mark-item {
+  position: relative;
+  cursor: pointer;
+  min-width: 100px;
+  width: auto;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logo-image {
+  height: 30px; /* 调整图片大小 */
+  width: auto;
+  object-fit: contain;
 }
 
 .menu-item {
@@ -51,7 +70,7 @@ defineEmits(['openFolder', 'openFile', 'parseFile', 'parseFileImage', 'parseProj
   cursor: pointer;
   min-width: 100px;
   width: auto;
-  text-align: center;
+  //text-align: center;
 }
 
 .menu-item:hover .dropdown-content {
@@ -63,12 +82,14 @@ defineEmits(['openFolder', 'openFile', 'parseFile', 'parseFileImage', 'parseProj
   position: absolute;
   top: 100%;
   left: 0;
-  background-color: white;
-  border: 1px solid #ddd;
+  background-color: black;
+  border: 0px solid #ddd;
   min-width: 100%;
   width: auto;
   white-space: nowrap;
   z-index: 1000;
+  color: white;
+  font-size: 13px;
 }
 
 .submenu {
@@ -84,28 +105,32 @@ defineEmits(['openFolder', 'openFile', 'parseFile', 'parseFileImage', 'parseProj
   position: absolute;
   left: 100%;
   top: 0;
-  background-color: white;
+  background-color: black;
   border: 1px solid #ddd;
   min-width: 100%;
   width: auto;
   white-space: nowrap;
+  color: white;
 }
 
 .dropdown-content div,
 .submenu-content div,
 .submenu {
+  padding: 8px 16px;
   text-align: left;
 }
 
 .dropdown-content > div:hover {
-  background-color: #f0f0f0;
+  background-color: #333;
+  color: white;
 }
 
 .submenu-content > div:hover {
-  background-color: #f0f0f0;
+  background-color: #333;
 }
 
 .submenu:hover {
-  background-color: white;
+  background-color: #333;
+  color: white;
 }
 </style>

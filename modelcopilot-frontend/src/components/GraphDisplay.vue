@@ -199,6 +199,16 @@ watch(imageUrl, (newValue) => {
 
 // 定义 emit
 const emit = defineEmits(['image-status-change']);
+
+// 监听 fileSystemStore 的变化
+watch(() => fileSystemStore.fileContents, () => {
+  editorStore.setCurrentImage('');
+}, { deep: true });
+
+// 监听 currentProjectName 的变化
+watch(() => fileSystemStore.currentProjectName, () => {
+  editorStore.setCurrentImage('');
+});
 </script>
 
 <style scoped>

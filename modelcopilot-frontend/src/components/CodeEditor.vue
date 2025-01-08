@@ -33,13 +33,12 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, onMounted, ref, watch, onUnmounted, onBeforeUnmount } from 'vue';
+import { defineExpose, defineComponent, onMounted, ref, watch, onUnmounted, onBeforeUnmount } from 'vue';
 import * as monaco from 'monaco-editor';
 import { useFileSystemStore } from '../stores/fileSystem';
 import { useEditorStore } from '../stores/editor';
 import { createCompletionProvider } from '../utils/ImportPrompt';
 import { registerSysMLLanguage, registerCustomTheme, registerLanguageConfiguration, registerFormattingProvider } from '../utils/CodeFormat';
-
 export default defineComponent({
   name: 'CodeEditor',
   setup() {
@@ -260,6 +259,10 @@ export default defineComponent({
     };
   },
 });
+defineExpose({
+  defineComponent,
+  formatCode,
+})
 </script>
 
 <style scoped>
@@ -287,17 +290,18 @@ export default defineComponent({
 }
 
 .format-btn {
-  background-color: #4CAF50;
+  background-color: gray;
   color: white;
   padding: 6px 12px;
   border: none;
   border-radius: 4px;
   cursor: pointer;
   font-size: 14px;
+  outline: none; 
 }
 
 .format-btn:hover {
-  background-color: #45a049;
+  background-color: #2196F3;
 }
 
 /* 提示框样式 */

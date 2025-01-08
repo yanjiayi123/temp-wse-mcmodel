@@ -132,23 +132,23 @@ export const handleFiles = async (
   }
 
   const rootFolderName = handle.name
-  console.log('rootFolderName', rootFolderName)
-  // 读取并保存文件
   const formData = new FormData()
   formData.append('root', rootFolderName)
+
   for (const file of files) {
     const content = await file.text()
     const filePath = file.webkitRelativePath || file.name
     fileSystemStore.saveFile(filePath, content)
     
-    if (handle.kind === 'directory') {
-      const fileHandle = await getFileHandle(handle as FileSystemDirectoryHandle, filePath)
+    // 根据handle类型分别处理
+    if (handle instanceof FileSystemDirectoryHandle) {
+      const fileHandle = await getFileHandle(handle, filePath)
       fileSystemStore.saveFileHandle(filePath, fileHandle)
-    } else {
-      fileSystemStore.saveFileHandle(filePath, handle as FileSystemFileHandle)
+    } else if (handle instanceof FileSystemFileHandle) {
+      fileSystemStore.saveFileHandle(filePath, handle)
     }
-    console.log('files', file)
-    formData.append('files', file)
+    
+    formData.append('files[]', file, filePath)
   }
 
   return formData

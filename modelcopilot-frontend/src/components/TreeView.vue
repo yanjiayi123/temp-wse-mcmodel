@@ -189,7 +189,6 @@ const openFolder = async () => {
 
 const openFile = async () => {
   try {
-    // 直接请求文件句柄
     const [fileHandle] = await window.showOpenFilePicker({
       types: [{
         description: 'Text Files',
@@ -199,7 +198,14 @@ const openFile = async () => {
       }]
     })
     const file = await fileHandle.getFile()
-    await generateDirectoryTree([file], fileHandle)
+    // 创建一个新的File对象，确保有正确的路径
+    const newFile = new File([file], file.name, { type: file.type })
+    await generateDirectoryTree([newFile], fileHandle)
+    
+    // 自动触发解析
+    if (fileSystemStore.viewMode === 'structure') {
+      await parseFile()
+    }
   } catch (error) {
     if (error instanceof Error && error.name !== 'AbortError') {
       console.error('文件处理失败:', error)
@@ -299,29 +305,40 @@ const generateDirectoryTree = async (
 const parseProject = async () => {
   const handle = fileSystemStore.getCurrentHandle()
 
-  if (!handle || !(handle instanceof FileSystemDirectoryHandle)) {
-    errorMessage.value = '请先选择项目文件夹'
-    editorStore.setErrorMessage('请先选择项目文件夹')
+  if (!handle) {
+    errorMessage.value = '无法获取文件句柄'
+    editorStore.setErrorMessage('无法获取文件句柄')
     return
   }
 
   try {
-    // 获取目录下的所有文件
-    const files = await getAllFilesFromDirectory(handle)
-
-    if (files.length === 0) {
-      errorMessage.value = '项目文件夹为空'
-      editorStore.setErrorMessage('项目文件夹为空')
-      return
-    }
-
-    // 创建新的 FormData
     const formData = new FormData()
     formData.append('root', handle.name)
 
-    // 添加所有文件到 FormData
-    for (const file of files) {
-      formData.append('files[]', file, file.webkitRelativePath)
+    if (handle instanceof FileSystemDirectoryHandle) {
+      // 如果是目录句柄，获取所有文件
+      const files = await getAllFilesFromDirectory(handle)
+      if (files.length === 0) {
+        errorMessage.value = '项目文件夹为空'
+        editorStore.setErrorMessage('项目文件夹为空')
+        return
+      }
+      // 添加所有文件到 FormData
+      for (const file of files) {
+        formData.append('files[]', file, file.webkitRelativePath)
+      }
+    } else if (handle instanceof FileSystemFileHandle) {
+      // 如果是文件句柄，只处理单个文件
+      const file = await handle.getFile()
+      const filePath = file.name
+      const fileContent = fileSystemStore.getFile(filePath)
+      
+      if (!fileContent) {
+        throw new Error('无法获取文件内容')
+      }
+      
+      const newFile = new File([fileContent.content], filePath, { type: 'text/plain' })
+      formData.append('files[]', newFile, filePath)
     }
 
     // 保存 FormData 到 store
@@ -338,98 +355,101 @@ const parseProject = async () => {
 }
 
 const parseFile = async () => {
-  // TODO: 解析单个文件
-  if (!selectedNode.value) {
-    errorMessage.value = 'please select a file to be parsed'
-    editorStore.setErrorMessage('please select a file to be parsed')
-  } else {
-    const selectedPath = selectedNode.value.filePath
-    console.log(selectedPath)
-    const handle = fileSystemStore.getCurrentHandle()
+  const selectedPath = selectedNode.value?.filePath || fileSystemStore.fileContents.keys().next().value
+  if (!selectedPath) {
+    errorMessage.value = '请选择要解析的文件'
+    editorStore.setErrorMessage('请选择要解析的文件')
+    return
+  }
 
-    if (!handle || !(handle instanceof FileSystemDirectoryHandle)) {
-      errorMessage.value = '请先选择项目文件夹'
-      editorStore.setErrorMessage('请先选择项目文件夹')
-      return
+  const handle = fileSystemStore.getCurrentHandle()
+  if (!handle) {
+    errorMessage.value = '无法获取文件句柄'
+    editorStore.setErrorMessage('无法获取文件句柄')
+    return
+  }
+
+  try {
+    const formData = new FormData()
+    formData.append('root', handle.name)
+    
+    // 获取文件内容
+    const fileContent = fileSystemStore.getFile(selectedPath)
+    if (!fileContent) {
+      throw new Error('无法获取文件内容')
     }
-
-    try {
-      // 获取目录下的所有文件
-      const files = await getAllFilesFromDirectory(handle)
-
-      if (files.length === 0) {
-        errorMessage.value = '项目文件夹为空'
-        editorStore.setErrorMessage('项目文件夹为空')
-        return
-      }
-
-      // 创建新的 FormData
-      const formData = new FormData()
-      formData.append('root', handle.name)
-
-      // 添加所有文件到 FormData
-      for (const file of files) {
-        formData.append('files[]', file, file.webkitRelativePath)
-      }
-
-      // 保存 FormData 到 store
-      fileSystemStore.setFormData(formData)
-
-      // 解析项目
-      await parseAndSaveFile(formData, handle, selectedPath)
-    } catch (error) {
-      if (error instanceof Error) {
-        errorMessage.value = error.message
-        editorStore.setErrorMessage(error.message)
-      }
+    
+    // 创建文件对象
+    const file = new File([fileContent.content], selectedPath.split('/').pop() || '', 
+      { type: 'text/plain' })
+    formData.append('files[]', file, selectedPath)
+    
+    // 保存FormData到store
+    fileSystemStore.setFormData(formData)
+    
+    // 解析文件
+    await parseAndSaveFile(formData, handle, selectedPath)
+  } catch (error) {
+    if (error instanceof Error) {
+      errorMessage.value = error.message
+      editorStore.setErrorMessage(error.message)
     }
   }
 }
 
 const parseFileImage = async () => {
   if (!selectedNode.value) {
-    errorMessage.value = 'please select a file to be parsed'
-    editorStore.setErrorMessage('please select a file to be parsed')
-  } else {
-    const selectedPath = selectedNode.value.filePath
-    console.log(selectedPath)
-    const handle = fileSystemStore.getCurrentHandle()
+    errorMessage.value = '请选择要解析的文件'
+    editorStore.setErrorMessage('请选择要解析的文件')
+    return
+  }
 
-    if (!handle || !(handle instanceof FileSystemDirectoryHandle)) {
-      errorMessage.value = '请先选择项目文件夹'
-      editorStore.setErrorMessage('请先选择项目文件夹')
-      return
-    }
+  const selectedPath = selectedNode.value.filePath
+  console.log(selectedPath)
+  const handle = fileSystemStore.getCurrentHandle()
 
-    try {
-      // 获取目录下的所有文件
+  if (!handle) {
+    errorMessage.value = '无法获取文件句柄'
+    editorStore.setErrorMessage('无法获取文件句柄')
+    return
+  }
+
+  try {
+    const formData = new FormData()
+    formData.append('root', handle.name)
+
+    if (handle instanceof FileSystemDirectoryHandle) {
+      // 如果是目录句柄，获取所有文件
       const files = await getAllFilesFromDirectory(handle)
-
       if (files.length === 0) {
         errorMessage.value = '项目文件夹为空'
         editorStore.setErrorMessage('项目文件夹为空')
         return
       }
-
-      // 创建新的 FormData
-      const formData = new FormData()
-      formData.append('root', handle.name)
-
       // 添加所有文件到 FormData
       for (const file of files) {
         formData.append('files[]', file, file.webkitRelativePath)
       }
-
-      // 保存 FormData 到 store
-      fileSystemStore.setFormData(formData)
-
-      // 解析项目
-      await parseAndSaveImage(formData, handle, selectedPath)
-    } catch (error) {
-      if (error instanceof Error) {
-        errorMessage.value = error.message
-        editorStore.setErrorMessage(error.message)
+    } else if (handle instanceof FileSystemFileHandle) {
+      // 如果是文件句柄，只处理单个文件
+      const fileContent = fileSystemStore.getFile(selectedPath)
+      if (!fileContent) {
+        throw new Error('无法获取文件内容')
       }
+      const file = new File([fileContent.content], selectedPath.split('/').pop() || '', 
+        { type: 'text/plain' })
+      formData.append('files[]', file, selectedPath)
+    }
+
+    // 保存 FormData 到 store
+    fileSystemStore.setFormData(formData)
+
+    // 解析项目
+    await parseAndSaveImage(formData, handle, selectedPath)
+  } catch (error) {
+    if (error instanceof Error) {
+      errorMessage.value = error.message
+      editorStore.setErrorMessage(error.message)
     }
   }
 }

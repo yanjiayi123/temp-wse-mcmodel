@@ -41,10 +41,12 @@ class ControllerUtil private constructor() {
                     constructJsonTree(path, it, father)
                 }
             }
+
         }
 
         // The type of nodes displayed in the json tree
-        private val JSON_TYPES = hashSetOf("Namespace", "PartDefinition", "PartUsage")
+        private val JSON_TYPES =
+            hashSetOf("Namespace", "PartDefinition", "PartUsage", "AttributeDefinition", "AttributeUsage", "Package")
 
     }
 }

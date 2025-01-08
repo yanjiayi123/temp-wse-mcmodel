@@ -138,8 +138,14 @@ export const useFileSystemStore = defineStore('fileSystem', () => {
     return currentHandle.value
   }
 
-  const toggleViewMode = () => {
-    viewMode.value = viewMode.value === 'file' ? 'structure' : 'file'
+  const toggleViewMode = (view?: 'file' | 'structure') => {
+    if (view) {
+      viewMode.value = view
+    }
+  }
+
+  const setViewMode = (view: 'file' | 'model') => {
+    viewMode.value = view === 'file' ? 'file' : 'structure'
   }
 
   const createFile = async (path: string, content: string, handle: FileSystemFileHandle) => {
@@ -267,6 +273,7 @@ export const useFileSystemStore = defineStore('fileSystem', () => {
     updateFile,
     clearFiles,
     saveFileHandle,
+    setViewMode,
     formData,
     currentHandle,
     viewMode,

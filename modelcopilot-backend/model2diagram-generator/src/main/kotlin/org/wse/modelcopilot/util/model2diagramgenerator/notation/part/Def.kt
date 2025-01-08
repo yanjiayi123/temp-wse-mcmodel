@@ -14,21 +14,26 @@ import org.wse.modelcopilot.util.model2diagramgenerator.WithDimension
 import org.wse.modelcopilot.util.model2diagramgenerator.enum.ShapeType
 import java.awt.Color
 
-class Def(name : String?,bodies : ArrayList<Body>) : EntityImage {
+class Def(stereo: String,name : String?,bodies : ArrayList<Body>?) : EntityImage {
     private val stereo : String
     private val name : String
     private val header : Header
     private val bodies : ArrayList<Body>
 
     init {
-        this.stereo = Char(171) + "part def" + Char(187)
+        this.stereo = Char(171) + stereo + Char(187)
         if (name != null) {
             this.name = name
         }else{
             this.name = ""
         }
         this.header = Header(this.stereo,this.name)
-        this.bodies = bodies
+        if (bodies != null) {
+            this.bodies = bodies
+        }
+        else{
+            this.bodies = arrayListOf(Body("", arrayListOf("")))
+        }
     }
 
     override fun draw(graphic: Graphic) {
@@ -63,5 +68,9 @@ class Def(name : String?,bodies : ArrayList<Body>) : EntityImage {
     }
     override fun getShapeType(): ShapeType {
         return ShapeType.RECTANGLE
+    }
+
+    fun addBody(body : Body){
+        bodies.add(body)
     }
 }

@@ -1,15 +1,39 @@
 <template>
   <div class="tree-container">
     <div>
-      <div class="tree-header">
+      <!-- <div class="tree-header">
         <div v-if="isRoot" class="upload-container">
-          <!-- <button class="history-btn" @click="showHistory">历史记录</button> -->
+          <button class="history-btn" @click="showHistory">历史记录</button> -->
           <!-- <button class="upload-btn" @click="triggerFileUpload">上传文件/文件夹</button> -->
-          <button class="view-mode-btn" @click="fileSystemStore.toggleViewMode()">
-            {{ fileSystemStore.viewMode === 'file' ? 'To Struct View' : 'To File View' }}
+          <!-- <button class="view-mode-btn" @click="fileSystemStore.toggleViewMode()">
+            {{ fileSystemStore.viewMode === 'file' ? 'To Model View' : 'To File View' }}
+          <button class="view-mode-btn">
+            Explorer
           </button>
         </div>
+      </div> -->
+
+
+      <div v-if= "isRoot" class="view-tabs">
+        <div
+            class="tab file-tab"
+            :class="{ active: fileSystemStore.viewMode === 'file' }"
+            @click="fileSystemStore.setViewMode('file')"
+        >
+          File
+        </div>
+        <div
+            class="tab model-tab"
+            :class="{ active: fileSystemStore.viewMode === 'structure' }"
+            @click="fileSystemStore.setViewMode('model')"
+        >
+          Model
+        </div>
       </div>
+
+
+
+
       <div v-if="isRoot" class="current-path">
         Current Path: {{ currentPath }}
       </div>
@@ -23,6 +47,7 @@
             'directory': currentNode.type === 'directory',
             'structure': currentNode.type === 'structure'
           }"
+          :title="currentNode.type"
           @click.stop="handleNodeClickWrapper(currentNode)"
           @contextmenu.prevent="showContextMenu($event, currentNode)"
         >
@@ -141,6 +166,10 @@ const toggleExpand = () => {
   isExpanded.value = !isExpanded.value;
 }
 
+const toggleViewMode = (view: 'file' | 'model') => {
+  fileSystemStore.setViewMode(view)
+}
+
 // 点击元素
 const handleNodeClickWrapper = (node: TreeNode) => {
   handleNodeClick(node, highlightedNodeName, selectedNode, currentPath);
@@ -226,14 +255,14 @@ const creatProject = async () => {
     // 在选择的文件夹下创建项目文件夹
     const projectDirHandle = await parentDirHandle.getDirectoryHandle(projectName, { create: true })
 
-    // 在项目文件夹中创建 test.sysml 文件
-    const fileHandle = await projectDirHandle.getFileHandle('test.sysml', { create: true })
+    // 在项目文件夹中创建 model.sysml 文件
+    const fileHandle = await projectDirHandle.getFileHandle('model.sysml', { create: true })
     const writable = await fileHandle.createWritable()
     await writable.write('')
     await writable.close()
 
     // 构建文件路径
-    const filePath = `${projectName}/test.sysml`
+    const filePath = `${projectName}/model.sysml`
 
     // 保存到 fileSystemStore
     await fileSystemStore.createFile(filePath, '', fileHandle)
@@ -241,7 +270,7 @@ const creatProject = async () => {
     // 创建并设置 formData
     const formData = new FormData()
     formData.append('root', projectName)
-    const file = new File([''], 'test.sysml', { type: 'text/plain' })
+    const file = new File([''], 'model.sysml', { type: 'text/plain' })
     formData.append('files[]', file, filePath)
 
     // 设置当前项目信息
@@ -1115,6 +1144,47 @@ const refreshTree = () => {
 
 .menu-item:hover {
   background-color: #f5f5f5;
+}
+
+.view-tabs {
+  flex-shrink: 0; /* 防止标签栏被压缩 */
+  display: flex;
+  gap: 2px;
+  padding: 4px 8px 0;
+  background-color: #e8e8e8;
+}
+
+.tab {
+  text-align: center;
+  padding: 4px 12px;
+  border-radius: 4px 4px 0 0;
+  font-size: 12px;
+  cursor: pointer;
+  background-color: #f0f0f0;
+  border: 1px solid #ddd;
+  border-bottom: none;
+  width: 70px;
+  transition: background-color 0.3s;
+}
+
+.file-tab {
+  color: #333;
+}
+
+.file-tab.active {
+  background-color: #2196F3;
+  color: white;
+  border-color: #1976D2;
+}
+
+.model-tab {
+  color: #333;
+}
+
+.model-tab.active {
+  background-color: #2196F3;
+  color: white;
+  border-color: #1976D2;
 }
 </style>
 

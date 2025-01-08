@@ -28,6 +28,7 @@ export const typeIconMap: Record<string, string> = {
     'Part': '📦',
     'PartDefinition': '📋',
     'Attribute': '🏷️',
+    'Namespace': '🏠',
 }
 
 // 库文件内容

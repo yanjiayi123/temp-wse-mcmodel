@@ -1,57 +1,59 @@
 <template>
-  <div>
-    <div class="tree-header">
-      <div v-if="isRoot" class="upload-container">
-        <!-- <button class="history-btn" @click="showHistory">历史记录</button> -->
-        <!-- <button class="upload-btn" @click="triggerFileUpload">上传文件/文件夹</button> -->
-        <button class="view-mode-btn" @click="fileSystemStore.toggleViewMode()">
-          {{ fileSystemStore.viewMode === 'file' ? '切换到结构视图' : '切换到文件视图' }}
-        </button>
+  <div class="tree-container">
+    <div>
+      <div class="tree-header">
+        <div v-if="isRoot" class="upload-container">
+          <!-- <button class="history-btn" @click="showHistory">历史记录</button> -->
+          <!-- <button class="upload-btn" @click="triggerFileUpload">上传文件/文件夹</button> -->
+          <button class="view-mode-btn" @click="fileSystemStore.toggleViewMode()">
+            {{ fileSystemStore.viewMode === 'file' ? '切换到结构视图' : '切换到文件视图' }}
+          </button>
+        </div>
       </div>
-    </div>
-    <div v-if="isRoot" class="current-path">
-      当前路径: {{ currentPath }}
-    </div>
-    <div class="tree-node" v-if="currentNode">
-      <!-- 节点内容区域，支持高亮显示和点击事件 -->
-      <div
-        class="node-content"
-        :class="{
-          'node': true,
-          'highlighted': isNodeHighlighted(currentNode),
-          'directory': currentNode.type === 'directory',
-          'structure': currentNode.type === 'structure'
-        }"
-        @click.stop="handleNodeClickWrapper(currentNode)"
-        @contextmenu.prevent="showContextMenu($event, currentNode)"
-      >
-        <!-- 如果有子节点，显示展开/折叠图标 -->
-        <span
-          v-if="currentNode.children?.length"
-          class="expand-icon"
-          @click.stop="toggleExpand"
+      <div v-if="isRoot" class="current-path">
+        当前路径: {{ currentPath }}
+      </div>
+      <div class="tree-node" v-if="currentNode">
+        <!-- 节点内容区域，支持高亮显示和点击事件 -->
+        <div
+          class="node-content"
+          :class="{
+            'node': true,
+            'highlighted': isNodeHighlighted(currentNode),
+            'directory': currentNode.type === 'directory',
+            'structure': currentNode.type === 'structure'
+          }"
+          @click.stop="handleNodeClickWrapper(currentNode)"
+          @contextmenu.prevent="showContextMenu($event, currentNode)"
         >
-          {{ isExpanded ? '▼' : '▶' }}
-        </span>
-        <span>{{ getDisplayName(currentNode) }}</span>
+          <!-- 如果有子节点，显示展开/折叠图标 -->
+          <span
+            v-if="currentNode.children?.length"
+            class="expand-icon"
+            @click.stop="toggleExpand"
+          >
+            {{ isExpanded ? '▼' : '▶' }}
+          </span>
+          <span>{{ getDisplayName(currentNode) }}</span>
+        </div>
+        <!-- 子节点区域，递归渲染子TreeView组件 -->
+        <div v-if="isExpanded && currentNode.children?.length" class="node-children">
+          <TreeView
+            v-for="child in currentNode.children"
+            :key="child.name"
+            :initial-node="child"
+            :is-root="false"
+          />
+        </div>
       </div>
-      <!-- 子节点区域，递归渲染子TreeView组件 -->
-      <div v-if="isExpanded && currentNode.children?.length" class="node-children">
-        <TreeView
-          v-for="child in currentNode.children"
-          :key="child.name"
-          :initial-node="child"
-          :is-root="false"
-        />
+      <div v-else class="empty-message">
+        {{ fileSystemStore.viewMode === 'file' ? '请上传文件' : '请解析项目' }}
       </div>
-    </div>
-    <div v-else class="empty-message">
-      {{ fileSystemStore.viewMode === 'file' ? '请上传文件' : '请解析项目' }}
-    </div>
-    <div v-if="showMenu" class="context-menu" :style="menuPosition">
-      <div v-if="canCreateFiles" class="menu-item" @click="handleNewFile">新建文件</div>
-      <div v-if="canCreateFiles" class="menu-item" @click="handleNewFolder">新建文件夹</div>
-      <!-- <div v-if="canDelete" class="menu-item" @click="handleDelete">删除</div> -->
+      <div v-if="showMenu" class="context-menu" :style="menuPosition">
+        <div v-if="canCreateFiles" class="menu-item" @click="handleNewFile">新建文件</div>
+        <div v-if="canCreateFiles" class="menu-item" @click="handleNewFolder">新建文件夹</div>
+        <!-- <div v-if="canDelete" class="menu-item" @click="handleDelete">删除</div> -->
+      </div>
     </div>
   </div>
 </template>
@@ -858,8 +860,17 @@ const refreshTree = () => {
 </script>
 
 <style scoped>
+.tree-container {
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  min-width: 0;
+}
+
 .tree-node {
   line-height: 1.2;
+  white-space: nowrap;
+  min-width: fit-content;
 }
 
 .node-content {
@@ -867,6 +878,8 @@ const refreshTree = () => {
   padding: 2px 0;
   display: flex;
   align-items: center;
+  white-space: nowrap;
+  min-width: fit-content;
 }
 
 .expand-icon {
@@ -878,6 +891,7 @@ const refreshTree = () => {
 .node-children {
   margin-left: 1em;
   margin-top: -2px;
+  min-width: fit-content;
 }
 
 .highlighted {

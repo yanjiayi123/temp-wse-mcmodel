@@ -13,8 +13,8 @@ object StringUtils {
 
     fun eventuallyRemoveStartingAndEndingDoubleQuote(s: String?, format: String): String? {
         if (s == null) return null
-        if (format.contains("\"") && s.length > 1 && StringUtils.isDoubleQuote(s[0])
-            && StringUtils.isDoubleQuote(s[s.length - 1])
+        if (format.contains("\"") && s.length > 1 && isDoubleQuote(s[0])
+            && isDoubleQuote(s[s.length - 1])
         ) return s.substring(1, s.length - 1)
         if (format.contains("(") && s.startsWith("(") && s.endsWith(")")) return s.substring(1, s.length - 1)
         if (format.contains("[") && s.startsWith("[") && s.endsWith("]")) return s.substring(1, s.length - 1)
@@ -57,5 +57,12 @@ object StringUtils {
 
     private fun isSpaceOrTabOrNull(c: Char): Boolean {
         return c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\u0000'
+    }
+
+    fun sharp000000(color: Int): String {
+        val v = 0xFFFFFF and color
+        var s = "000000" + Integer.toHexString(v).uppercase(Locale.getDefault())
+        s = s.substring(s.length - 6)
+        return "#$s"
     }
 }

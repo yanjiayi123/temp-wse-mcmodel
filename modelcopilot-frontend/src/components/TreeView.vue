@@ -51,7 +51,7 @@
     <div v-if="showMenu" class="context-menu" :style="menuPosition">
       <div v-if="canCreateFiles" class="menu-item" @click="handleNewFile">新建文件</div>
       <div v-if="canCreateFiles" class="menu-item" @click="handleNewFolder">新建文件夹</div>
-      <div v-if="canDelete" class="menu-item" @click="handleDelete">删除</div>
+      <!-- <div v-if="canDelete" class="menu-item" @click="handleDelete">删除</div> -->
     </div>
   </div>
 </template>
@@ -536,6 +536,13 @@ const handleNewFile = async () => {
     
     // 在内存中保存文件信息和句柄
     await fileSystemStore.createFile(fullPath, '', fileHandle)
+
+    // 更新 formData
+    const formData = fileSystemStore.getFormData() || new FormData()
+    const file = new File([''], fullFileName, { type: 'text/plain' })
+    formData.append('files[]', file, fullPath)
+    fileSystemStore.setFormData(formData)
+
     refreshTree()
   } catch (error) {
     console.error('创建文件失败:', error)
@@ -601,12 +608,12 @@ const handleDelete = async () => {
         isExpanded,
         errorMessage
   )
-  treeData.value.fileTree = props.initialNode()
+  treeData.value.fileTree = props.initialNode
 
   console.log("treeData", treeData)
   console.log("rootNode", rootNode)
-       
-  treeData.value.fileTree = rootNode
+
+  //treeData.value.fileTree = rootNode
 
 }
 

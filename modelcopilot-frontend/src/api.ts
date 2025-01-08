@@ -60,13 +60,16 @@ export const fetchModels = async (formData?: FormData) => {
         }
         if (file instanceof File) {
           // 读取文件内容
+          console.log(222)
           const content = await file.text();
+          console.log(333)
           files.push({
             path: file.webkitRelativePath || file.name,
             content: content
           });
         }
       }
+      console.log(222)
     }
     console.log('fetchModels files', {root, files});
     const response = await axiosInstance.post('/api/text2model/models', { root, files });

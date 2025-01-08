@@ -5,10 +5,10 @@ import App from './App.vue'
 import router from './router'
 
 // 在开发环境下引入 mock
-if (import.meta.env.DEV) {
-  await import('./mock');
-  console.log('Mock system initialized');
-}
+// if (import.meta.env.DEV) {
+//   await import('./mock');
+//   console.log('Mock system initialized');
+// }
 
 // 添加全局样式
 const style = document.createElement('style')

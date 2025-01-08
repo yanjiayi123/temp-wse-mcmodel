@@ -21,11 +21,11 @@ class Text2SysMLV2ParserController {
             val files = textModelsDto.files
             if (files.isEmpty()) {
                 return ResponseEntity.ok(TreeDto().apply {
-                    message = "未上传任何文件"
+                    message = "No Files!!"
                 })
             }
             val result = TreeDto().apply {
-                message = CatchError().parseFiles(textModelsDto).flatten().joinToString("\n")
+//                message = CatchError().parseFiles(textModelsDto).flatten().joinToString("\n")
                 images = mutableListOf()
                 // TODO 放入的生成图片
                 root = SysMLV2ModelDto(
@@ -52,16 +52,15 @@ class Text2SysMLV2ParserController {
             ResponseEntity.ok(result)
         } catch (e: Exception) {
             ResponseEntity.ok(TreeDto().apply {
-                message = "项目树生成失败：${e.message}"
+                message = "Compile Error：${e.message}"
             })
         }
     }
     @PostMapping(path = ["/models/file"])
     fun fetchFileModels(@RequestBody textModelDto: TextModelDto): ResponseEntity<TreeDto>{
         return try {
-            println(1222)
             val result = TreeDto().apply {
-                message = CatchError().parseFile(textModelDto).joinToString("\n")
+//                message = CatchError().parseFile(textModelDto).joinToString("\n")
                 images = mutableListOf()
                 // TODO 放入的生成图片
                 root = SysMLV2ModelDto(
@@ -85,7 +84,7 @@ class Text2SysMLV2ParserController {
             ResponseEntity.ok(result)
         } catch (e: Exception) {
             ResponseEntity.ok(TreeDto().apply {
-                message = "文件树生成失败：${e.message}"
+                message = "Compile Error：${e.message}"
             })
         }
     }
@@ -99,9 +98,8 @@ class Text2SysMLV2ParserController {
     @PostMapping(path = ["/img"])
     fun fetchImage(@RequestBody textModelDto: TextModelDto): ResponseEntity<TreeDto> {
         return try {
-            println(1222)
             val result = TreeDto().apply {
-                message = CatchError().parseFile(textModelDto).joinToString("\n")
+//                message = CatchError().parseFile(textModelDto).joinToString("\n")
                 images = mutableListOf()
                 // TODO 放入的生成图片
                 root = SysMLV2ModelDto(
@@ -125,7 +123,7 @@ class Text2SysMLV2ParserController {
             ResponseEntity.ok(result)
         } catch (e: Exception) {
             ResponseEntity.ok(TreeDto().apply {
-                message = "图像生成失败：${e.message}"
+                message = "Error：${e.message}"
             })
         }
     }

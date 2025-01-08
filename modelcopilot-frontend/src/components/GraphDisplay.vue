@@ -334,7 +334,7 @@ p {
 }
 
 .close-button {
-  background: none;
+  background: black;
   border: none;
   font-size: 20px;
   cursor: pointer;

@@ -1,7 +1,7 @@
 <template>
   <div class="editor-wrapper">
     <div class="editor-toolbar">
-      <button class="format-btn" @click="formatCode">格式修正</button>
+      <button class="format-btn" @click="formatCode">Format</button>
     </div>
     <div ref="editorContainer" class="editor-container"></div>
     <div class="resize-handle-horizontal" @mousedown="startResizeHorizontal"></div>
@@ -12,14 +12,14 @@
           :class="{ active: activeTab === 'error' }"
           @click="toggleTab('error')"
         >
-          错误
+          Error
         </div>
         <div 
           class="tab output-tab" 
           :class="{ active: activeTab === 'output' }"
           @click="toggleTab('output')"
         >
-          输出
+          Output
         </div>
       </div>
       <div v-if="activeTab === 'error'" class="error-message">
@@ -83,7 +83,7 @@ export default defineComponent({
               fileSystemStore.setFormData(formData)
             }
           } catch (error) {
-            console.error('保存文件失败:', error)
+            console.error('Save File Failure:', error)
           }
         }
       }

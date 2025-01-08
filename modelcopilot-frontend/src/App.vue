@@ -125,6 +125,7 @@ onMounted(() => {
   editorStore.setContent('')
   editorStore.setFilePath('')
   editorStore.setStructurePath('')
+  toggleGraph()
 })
 
 // 创建 TreeView 的引用
@@ -192,6 +193,18 @@ const toggleGraph = () => {
     graphWidth.value = startWidths.value.graph
   }
 }
+
+// 在 App.vue 的 script 部分添加
+const handleImageStatusChange = (hasImage: boolean) => {
+  console.log("handleImageStatusChange", hasImage);
+  isGraphCollapsed.value = !hasImage;
+  if (!hasImage) {
+    startWidths.value.graph = graphWidth.value;
+    graphWidth.value = 0;
+  } else {
+    graphWidth.value = startWidths.value.graph || window.innerWidth * 0.25;
+  }
+};
 </script>
 
 <template>
@@ -220,7 +233,7 @@ const toggleGraph = () => {
             {{ isGraphCollapsed ? '‹' : '›' }}
           </span>
         </div>
-        <GraphDisplay v-show="!isGraphCollapsed" />
+        <GraphDisplay v-show="!isGraphCollapsed" @image-status-change="handleImageStatusChange" />
       </div>
       <!-- 缩放按钮 -->
 <!--      <div class="right-collapse-handle" :style="{ left: isCollapsed ? 'calc(100% - 20px)' : 'calc(100% - ' + (graphWidth + 20) + 'px)' }" @mouseover="showCollapseIcon = true" @mouseleave="showCollapseIcon = false">-->

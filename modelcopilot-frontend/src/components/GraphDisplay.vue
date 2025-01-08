@@ -24,13 +24,11 @@
         </button>
       </div>
 <!--      <div class="image-container" @mouseover="isHovered = true" @mouseleave="isHovered = false">-->
-        <p v-if="loading">正在加载图像...</p>
+        <p v-if="loading">Loading Image...</p>
         <div v-else-if="error" class="error-message">
           {{ error }}
         </div>
-        <div v-else>
-          <p v-if="selectedFormat === 'svg'">正在展示 SVG 图片</p>
-          <p v-else>正在展示 PNG 图片</p>
+        <div v-else-if="imageUrl">
 
           <!--        <div class="image-container" @mouseover="isHovered = true " @mouseleave="isHovered = false">-->
           <img
@@ -51,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, ref} from 'vue';
+import {computed, ref, watch} from 'vue';
 import {useFileSystemStore} from '../stores/fileSystem';
 import {useEditorStore} from '../stores/editor';
 import {fetchImg} from '../api';
@@ -63,7 +61,7 @@ import {storageManager} from '../utils/StorageManager';
 const selectedFormat = ref('svg');
 const loading = ref(false);
 const error = ref('');
-const imageUrl = ref('');
+const imageUrl = computed(() => useEditorStore().currentImage);
 const fileSystemStore = useFileSystemStore();
 const editorStore = useEditorStore();
 const isCollapsed = ref(false); // 是否收缩
@@ -83,8 +81,8 @@ const getDefaultImage = () => {
 
 // 处理图片加载错误
 const handleImageError = () => {
-  error.value = '图像加载失败';
-  imageUrl.value = getDefaultImage();
+  error.value = 'Image Load Failure';
+  //imageUrl.value = getDefaultImage();
 };
 
 // 获取图像
@@ -100,20 +98,20 @@ const fetchImage = async () => {
     console.log("当前结构路径:", editorStore.currentStructurePath);
 
     if (!fileSystemStore.currentProjectName) {
-      throw new Error('未选择项目');
+      throw new Error('No Project Selected');
     }
 
     if (!editorStore.currentFilePath) {
-      throw new Error('未选择文件');
+      throw new Error('No File Selected');
     }
 
     if (!editorStore.currentStructurePath) {
-      throw new Error('未选择结构元素');
+      throw new Error('No Structure Element Selected');
     }
 
     const currentProject = await storageManager.getProject(fileSystemStore.currentProjectName);
     if (!currentProject) {
-      throw new Error('无法获取项目数据');
+      throw new Error('Cannot Get Project Data');
     }
 
     // 获取图片数据
@@ -124,14 +122,14 @@ const fetchImage = async () => {
     if (imageData) {
       imageUrl.value = `data:image/svg+xml;base64,${imageData}`;
     } else {
-      throw new Error('未找到对应的图片数据');
+      throw new Error('No Corresponding Image Data Found');
     }
   } catch (err) {
-    console.error('获取图像失败:', err);
-    const message = err instanceof Error ? err.message : '获取图像失败';
+    console.error('Get Image Failure:', err);
+    const message = err instanceof Error ? err.message : 'Get Image Failure';
     error.value = message;
     editorStore.setErrorMessage(message);
-    imageUrl.value = getDefaultImage();
+    //imageUrl.value = getDefaultImage();
   } finally {
     loading.value = false;
   }
@@ -193,6 +191,14 @@ const zoomWindowStyle = computed(() => {
 //   document.removeEventListener('mousemove', handleDrag);
 //   document.removeEventListener('mouseup', stopDrag);
 // };
+
+// 监听 imageUrl 变化并触发事件
+watch(imageUrl, (newValue) => {
+  emit('image-status-change', !!newValue);
+});
+
+// 定义 emit
+const emit = defineEmits(['image-status-change']);
 </script>
 
 <style scoped>
@@ -336,7 +342,7 @@ p {
 }
 
 .close-button {
-  background: none;
+  background: black;
   border: none;
   font-size: 20px;
   cursor: pointer;

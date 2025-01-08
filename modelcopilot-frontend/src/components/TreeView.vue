@@ -1,57 +1,84 @@
 <template>
-  <div>
-    <div class="tree-header">
-      <div v-if="isRoot" class="upload-container">
-        <!-- <button class="history-btn" @click="showHistory">历史记录</button> -->
-        <!-- <button class="upload-btn" @click="triggerFileUpload">上传文件/文件夹</button> -->
-        <button class="view-mode-btn" @click="fileSystemStore.toggleViewMode()">
-          {{ fileSystemStore.viewMode === 'file' ? '切换到结构视图' : '切换到文件视图' }}
-        </button>
-      </div>
-    </div>
-    <div v-if="isRoot" class="current-path">
-      当前路径: {{ currentPath }}
-    </div>
-    <div class="tree-node" v-if="currentNode">
-      <!-- 节点内容区域，支持高亮显示和点击事件 -->
-      <div
-        class="node-content"
-        :class="{
-          'node': true,
-          'highlighted': isNodeHighlighted(currentNode),
-          'directory': currentNode.type === 'directory',
-          'structure': currentNode.type === 'structure'
-        }"
-        @click.stop="handleNodeClickWrapper(currentNode)"
-        @contextmenu.prevent="showContextMenu($event, currentNode)"
-      >
-        <!-- 如果有子节点，显示展开/折叠图标 -->
-        <span
-          v-if="currentNode.children?.length"
-          class="expand-icon"
-          @click.stop="toggleExpand"
+  <div class="tree-container">
+    <div>
+      <!-- <div class="tree-header">
+        <div v-if="isRoot" class="upload-container">
+          <button class="history-btn" @click="showHistory">历史记录</button> -->
+          <!-- <button class="upload-btn" @click="triggerFileUpload">上传文件/文件夹</button> -->
+          <!-- <button class="view-mode-btn" @click="fileSystemStore.toggleViewMode()">
+            {{ fileSystemStore.viewMode === 'file' ? 'To Model View' : 'To File View' }}
+          <button class="view-mode-btn">
+            Explorer
+          </button>
+        </div>
+      </div> -->
+
+
+      <div v-if= "isRoot" class="view-tabs">
+        <div
+            class="tab file-tab"
+            :class="{ active: fileSystemStore.viewMode === 'file' }"
+            @click="fileSystemStore.setViewMode('file')"
         >
-          {{ isExpanded ? '▼' : '▶' }}
-        </span>
-        <span>{{ getDisplayName(currentNode) }}</span>
+          File
+        </div>
+        <div
+            class="tab model-tab"
+            :class="{ active: fileSystemStore.viewMode === 'structure' }"
+            @click="fileSystemStore.setViewMode('model')"
+        >
+          Model
+        </div>
       </div>
-      <!-- 子节点区域，递归渲染子TreeView组件 -->
-      <div v-if="isExpanded && currentNode.children?.length" class="node-children">
-        <TreeView
-          v-for="child in currentNode.children"
-          :key="child.name"
-          :initial-node="child"
-          :is-root="false"
-        />
+
+
+
+
+      <div v-if="isRoot" class="current-path">
+        Current Path: {{ currentPath }}
       </div>
-    </div>
-    <div v-else class="empty-message">
-      {{ fileSystemStore.viewMode === 'file' ? '请上传文件' : '请解析项目' }}
-    </div>
-    <div v-if="showMenu" class="context-menu" :style="menuPosition">
-      <div v-if="canCreateFiles" class="menu-item" @click="handleNewFile">新建文件</div>
-      <div v-if="canCreateFiles" class="menu-item" @click="handleNewFolder">新建文件夹</div>
-      <!-- <div v-if="canDelete" class="menu-item" @click="handleDelete">删除</div> -->
+      <div class="tree-node" v-if="currentNode">
+        <!-- 节点内容区域，支持高亮显示和点击事件 -->
+        <div
+          class="node-content"
+          :class="{
+            'node': true,
+            'highlighted': isNodeHighlighted(currentNode),
+            'directory': currentNode.type === 'directory',
+            'structure': currentNode.type === 'structure'
+          }"
+          :title="currentNode.type"
+          @click.stop="handleNodeClickWrapper(currentNode)"
+          @contextmenu.prevent="showContextMenu($event, currentNode)"
+        >
+          <!-- 如果有子节点，显示展开/折叠图标 -->
+          <span
+            v-if="currentNode.children?.length"
+            class="expand-icon"
+            @click.stop="toggleExpand"
+          >
+            {{ isExpanded ? '▼' : '▶' }}
+          </span>
+          <span>{{ getDisplayName(currentNode) }}</span>
+        </div>
+        <!-- 子节点区域，递归渲染子TreeView组件 -->
+        <div v-if="isExpanded && currentNode.children?.length" class="node-children">
+          <TreeView
+            v-for="child in currentNode.children"
+            :key="child.name"
+            :initial-node="child"
+            :is-root="false"
+          />
+        </div>
+      </div>
+      <div v-else class="empty-message">
+        {{ fileSystemStore.viewMode === 'file' ? 'Please Upload File' : 'Please Parse Project' }}
+      </div>
+      <div v-if="showMenu" class="context-menu" :style="menuPosition">
+        <div v-if="canCreateFiles" class="menu-item" @click="handleNewFile">New File</div>
+        <div v-if="canCreateFiles" class="menu-item" @click="handleNewFolder">New Folder</div>
+        <!-- <div v-if="canDelete" class="menu-item" @click="handleDelete">删除</div> -->
+      </div>
     </div>
   </div>
 </template>
@@ -139,6 +166,10 @@ const toggleExpand = () => {
   isExpanded.value = !isExpanded.value;
 }
 
+const toggleViewMode = (view: 'file' | 'model') => {
+  fileSystemStore.setViewMode(view)
+}
+
 // 点击元素
 const handleNodeClickWrapper = (node: TreeNode) => {
   handleNodeClick(node, highlightedNodeName, selectedNode, currentPath);
@@ -179,7 +210,7 @@ const openFolder = async () => {
     }
   } catch (error) {
     if (error instanceof Error && error.name !== 'AbortError') {
-      console.error('文件夹处理失败:', error)
+      console.error('Directory Solve Failure:', error)
       errorMessage.value = error.message
     }
   }
@@ -187,7 +218,6 @@ const openFolder = async () => {
 
 const openFile = async () => {
   try {
-    // 直接请求文件句柄
     const [fileHandle] = await window.showOpenFilePicker({
       types: [{
         description: 'Text Files',
@@ -197,10 +227,17 @@ const openFile = async () => {
       }]
     })
     const file = await fileHandle.getFile()
-    await generateDirectoryTree([file], fileHandle)
+    // 创建一个新的File对象，确保有正确的路径
+    const newFile = new File([file], file.name, { type: file.type })
+    await generateDirectoryTree([newFile], fileHandle)
+    
+    /*// 自动触发解析
+    if (fileSystemStore.viewMode === 'structure') {
+      await parseFile()
+    }*/
   } catch (error) {
     if (error instanceof Error && error.name !== 'AbortError') {
-      console.error('文件处理失败:', error)
+      console.error('File Solve Failure:', error)
       errorMessage.value = error.message
     }
   }
@@ -212,20 +249,20 @@ const creatProject = async () => {
     const parentDirHandle = await window.showDirectoryPicker()
 
     // 让用户输入项目名称
-    const projectName = prompt('请输入项目名称：')
+    const projectName = prompt('Please Input Project Name:')
     if (!projectName) return
 
     // 在选择的文件夹下创建项目文件夹
     const projectDirHandle = await parentDirHandle.getDirectoryHandle(projectName, { create: true })
 
-    // 在项目文件夹中创建 test.sysml 文件
-    const fileHandle = await projectDirHandle.getFileHandle('test.sysml', { create: true })
+    // 在项目文件夹中创建 model.sysml 文件
+    const fileHandle = await projectDirHandle.getFileHandle('model.sysml', { create: true })
     const writable = await fileHandle.createWritable()
     await writable.write('')
     await writable.close()
 
     // 构建文件路径
-    const filePath = `${projectName}/test.sysml`
+    const filePath = `${projectName}/model.sysml`
 
     // 保存到 fileSystemStore
     await fileSystemStore.createFile(filePath, '', fileHandle)
@@ -233,7 +270,7 @@ const creatProject = async () => {
     // 创建并设置 formData
     const formData = new FormData()
     formData.append('root', projectName)
-    const file = new File([''], 'test.sysml', { type: 'text/plain' })
+    const file = new File([''], 'model.sysml', { type: 'text/plain' })
     formData.append('files[]', file, filePath)
 
     // 设置当前项目信息
@@ -248,7 +285,7 @@ const creatProject = async () => {
     console.log('treeData', treeData)
   } catch (error) {
     if (error instanceof Error && error.name !== 'AbortError') {
-      console.error('创建项目失败:', error)
+      console.error('Create Project Failure:', error)
       errorMessage.value = error.message
     }
   }
@@ -271,7 +308,14 @@ const generateDirectoryTree = async (
         errorMessage
       )
     })
-    // 生成文件树
+    
+    // 清空文件树和结构树
+    treeData.value = {
+      fileTree: null,
+      structureTree: null
+    }
+    
+    // 生成新的文件树
     if (fileSystemStore.fileContents.size > 0) {
       treeData.value.fileTree = buildFileTree(Array.from(fileSystemStore.fileContents.entries())
         .map(([path, file]) => ({
@@ -281,6 +325,7 @@ const generateDirectoryTree = async (
         })))
       treeData.value.fileTree.name = handle.name
     }
+    
     console.log("树结构 ", treeData)
     // 保存 formData 到 store 中
     fileSystemStore.setFormData(formData)
@@ -297,29 +342,40 @@ const generateDirectoryTree = async (
 const parseProject = async () => {
   const handle = fileSystemStore.getCurrentHandle()
 
-  if (!handle || !(handle instanceof FileSystemDirectoryHandle)) {
-    errorMessage.value = '请先选择项目文件夹'
-    editorStore.setErrorMessage('请先选择项目文件夹')
+  if (!handle) {
+    errorMessage.value = 'Cannot Get File Handle'
+    editorStore.setErrorMessage('Cannot Get File Handle')
     return
   }
 
   try {
-    // 获取目录下的所有文件
-    const files = await getAllFilesFromDirectory(handle)
-
-    if (files.length === 0) {
-      errorMessage.value = '项目文件夹为空'
-      editorStore.setErrorMessage('项目文件夹为空')
-      return
-    }
-
-    // 创建新的 FormData
     const formData = new FormData()
     formData.append('root', handle.name)
 
-    // 添加所有文件到 FormData
-    for (const file of files) {
-      formData.append('files[]', file, file.webkitRelativePath)
+    if (handle instanceof FileSystemDirectoryHandle) {
+      // 如果是目录句柄，获取所有文件
+      const files = await getAllFilesFromDirectory(handle)
+      if (files.length === 0) {
+        errorMessage.value = 'Project Folder Is Empty'
+        editorStore.setErrorMessage('Project Folder Is Empty')
+        return
+      }
+      // 添加所有文件到 FormData
+      for (const file of files) {
+        formData.append('files[]', file, file.webkitRelativePath)
+      }
+    } else if (handle instanceof FileSystemFileHandle) {
+      // 如果是文件句柄，只处理单个文件
+      const file = await handle.getFile()
+      const filePath = file.name
+      const fileContent = fileSystemStore.getFile(filePath)
+      
+      if (!fileContent) {
+        throw new Error('Cannot Get File Content')
+      }
+      
+      const newFile = new File([fileContent.content], filePath, { type: 'text/plain' })
+      formData.append('files[]', newFile, filePath)
     }
 
     // 保存 FormData 到 store
@@ -336,98 +392,101 @@ const parseProject = async () => {
 }
 
 const parseFile = async () => {
-  // TODO: 解析单个文件
-  if (!selectedNode.value) {
-    errorMessage.value = 'please select a file to be parsed'
-    editorStore.setErrorMessage('please select a file to be parsed')
-  } else {
-    const selectedPath = selectedNode.value.filePath
-    console.log(selectedPath)
-    const handle = fileSystemStore.getCurrentHandle()
+  const selectedPath = selectedNode.value?.filePath || fileSystemStore.fileContents.keys().next().value
+  if (!selectedPath) {
+    errorMessage.value = 'Please Select File To Parse'
+    editorStore.setErrorMessage('Please Select File To Parse')
+    return
+  }
 
-    if (!handle || !(handle instanceof FileSystemDirectoryHandle)) {
-      errorMessage.value = '请先选择项目文件夹'
-      editorStore.setErrorMessage('请先选择项目文件夹')
-      return
+  const handle = fileSystemStore.getCurrentHandle()
+  if (!handle) {
+    errorMessage.value = 'Cannot Get File Handle'
+    editorStore.setErrorMessage('Cannot Get File Handle')
+    return
+  }
+
+  try {
+    const formData = new FormData()
+    formData.append('root', handle.name)
+    
+    // 获取文件内容
+    const fileContent = fileSystemStore.getFile(selectedPath)
+    if (!fileContent) {
+      throw new Error('Cannot Get File Content')
     }
-
-    try {
-      // 获取目录下的所有文件
-      const files = await getAllFilesFromDirectory(handle)
-
-      if (files.length === 0) {
-        errorMessage.value = '项目文件夹为空'
-        editorStore.setErrorMessage('项目文件夹为空')
-        return
-      }
-
-      // 创建新的 FormData
-      const formData = new FormData()
-      formData.append('root', handle.name)
-
-      // 添加所有文件到 FormData
-      for (const file of files) {
-        formData.append('files[]', file, file.webkitRelativePath)
-      }
-
-      // 保存 FormData 到 store
-      fileSystemStore.setFormData(formData)
-
-      // 解析项目
-      await parseAndSaveFile(formData, handle, selectedPath)
-    } catch (error) {
-      if (error instanceof Error) {
-        errorMessage.value = error.message
-        editorStore.setErrorMessage(error.message)
-      }
+    
+    // 创建文件对象
+    const file = new File([fileContent.content], selectedPath.split('/').pop() || '', 
+      { type: 'text/plain' })
+    formData.append('files[]', file, selectedPath)
+    
+    // 保存FormData到store
+    fileSystemStore.setFormData(formData)
+    
+    // 解析文件
+    await parseAndSaveFile(formData, handle, selectedPath)
+  } catch (error) {
+    if (error instanceof Error) {
+      errorMessage.value = error.message
+      editorStore.setErrorMessage(error.message)
     }
   }
 }
 
 const parseFileImage = async () => {
   if (!selectedNode.value) {
-    errorMessage.value = 'please select a file to be parsed'
-    editorStore.setErrorMessage('please select a file to be parsed')
-  } else {
-    const selectedPath = selectedNode.value.filePath
-    console.log(selectedPath)
-    const handle = fileSystemStore.getCurrentHandle()
+    errorMessage.value = 'Please Select File To Parse'
+    editorStore.setErrorMessage('Please Select File To Parse')
+    return
+  }
 
-    if (!handle || !(handle instanceof FileSystemDirectoryHandle)) {
-      errorMessage.value = '请先选择项目文件夹'
-      editorStore.setErrorMessage('请先选择项目文件夹')
-      return
-    }
+  const selectedPath = selectedNode.value.filePath
+  console.log(selectedPath)
+  const handle = fileSystemStore.getCurrentHandle()
 
-    try {
-      // 获取目录下的所有文件
+  if (!handle) {
+    errorMessage.value = 'Cannot Get File Handle'
+    editorStore.setErrorMessage('Cannot Get File Handle')
+    return
+  }
+
+  try {
+    const formData = new FormData()
+    formData.append('root', handle.name)
+
+    if (handle instanceof FileSystemDirectoryHandle) {
+      // 如果是目录句柄，获取所有文件
       const files = await getAllFilesFromDirectory(handle)
-
       if (files.length === 0) {
-        errorMessage.value = '项目文件夹为空'
-        editorStore.setErrorMessage('项目文件夹为空')
+        errorMessage.value = 'Project Folder Is Empty'
+        editorStore.setErrorMessage('Project Folder Is Empty')
         return
       }
-
-      // 创建新的 FormData
-      const formData = new FormData()
-      formData.append('root', handle.name)
-
       // 添加所有文件到 FormData
       for (const file of files) {
         formData.append('files[]', file, file.webkitRelativePath)
       }
-
-      // 保存 FormData 到 store
-      fileSystemStore.setFormData(formData)
-
-      // 解析项目
-      await parseAndSaveImage(formData, handle, selectedPath)
-    } catch (error) {
-      if (error instanceof Error) {
-        errorMessage.value = error.message
-        editorStore.setErrorMessage(error.message)
+    } else if (handle instanceof FileSystemFileHandle) {
+      // 如果是文件句柄，只处理单个文件
+      const fileContent = fileSystemStore.getFile(selectedPath)
+      if (!fileContent) {
+        throw new Error('Cannot Get File Content')
       }
+      const file = new File([fileContent.content], selectedPath.split('/').pop() || '', 
+        { type: 'text/plain' })
+      formData.append('files[]', file, selectedPath)
+    }
+
+    // 保存 FormData 到 store
+    fileSystemStore.setFormData(formData)
+
+    // 解析项目
+    await parseAndSaveImage(formData, handle, selectedPath)
+  } catch (error) {
+    if (error instanceof Error) {
+      errorMessage.value = error.message
+      editorStore.setErrorMessage(error.message)
     }
   }
 }
@@ -457,6 +516,7 @@ const parseAndSaveFile = async (
         console.log(modelData)
         errorMessage.value = ''
         editorStore.setErrorMessage('')
+
         // 保存结构树
         treeData.value.structureTree = processTreeData(modelData.root)
         console.log('treeData', treeData.value.structureTree)
@@ -494,7 +554,6 @@ const parseAndSaveImage = async (
     selectedPath: any
 ) => {
   try {
-    // 直接使用传入的 formData 获取模型数据
     const modelData = await fetchImage(formData,selectedPath)
     if (modelData) {
       if (modelData.message) {
@@ -504,10 +563,16 @@ const parseAndSaveImage = async (
         console.log(modelData)
         errorMessage.value = ''
         editorStore.setErrorMessage('')
-        // 保存结构树
+        
+        // 如果存在图像数据，更新到 editorStore
+        if (modelData.images && modelData.images.length > 0) {
+          const firstImage = modelData.images[0];
+          console.log('firstImage', firstImage)
+          editorStore.setCurrentImage(`data:image/svg+xml;base64,${firstImage.imageData}`);
+        }
+
         treeData.value.structureTree = processTreeData(modelData.root)
-        console.log('treeData', treeData.value.structureTree)
-        // 保存项目数据到历史记录
+        
         if (modelData.images) {
           const projectName = handle instanceof FileSystemDirectoryHandle
               ? handle.name
@@ -659,7 +724,6 @@ const errorMessage = ref('')
       };
       dialog.appendChild(btn);
     });
-
     document.body.appendChild(dialog);
 
     // 点击外部关闭历史记录
@@ -755,14 +819,14 @@ const getTargetDirectory = (node: TreeNode): TreeNode => {
 const handleNewFile = async () => {
   if (!menuTargetNode.value) return
   const targetDir = getTargetDirectory(menuTargetNode.value)
-  const fileName = prompt('请输入文件名：')
+  const fileName = prompt('Please Input File Name:')
   if (!fileName) return
 
   try {
     // 获取根目录句柄
     const rootHandle = fileSystemStore.getCurrentHandle()
     if (!(rootHandle instanceof FileSystemDirectoryHandle)) {
-      throw new Error('无法访问目录')
+      throw new Error('Cannot Access Directory')
     }
 
     // 获取目标路径的各个部分
@@ -836,8 +900,8 @@ const handleNewFile = async () => {
 
     refreshTree()
   } catch (error) {
-    console.error('创建文件失败:', error)
-    errorMessage.value = '创建文件失败'
+    console.error('Create File Failure:', error)
+    errorMessage.value = 'Create File Failure'
   }
 }
 
@@ -845,13 +909,13 @@ const handleNewFile = async () => {
 const handleNewFolder = async () => {
   if (!menuTargetNode.value) return
   const targetDir = getTargetDirectory(menuTargetNode.value)
-  const folderName = prompt('请输入文件夹名：')
+  const folderName = prompt('Please Input Folder Name:')
   if (!folderName) return
 
   try {
     const rootHandle = fileSystemStore.getCurrentHandle()
     if (!(rootHandle instanceof FileSystemDirectoryHandle)) {
-      throw new Error('无效的根目录句柄')
+      throw new Error('Invalid Root Directory Handle')
     }
 
     const pathParts = getNodePath(targetDir).split('/')
@@ -868,15 +932,15 @@ const handleNewFolder = async () => {
 
     refreshTree()
   } catch (error) {
-    console.error('创建文件夹失败:', error)
-    errorMessage.value = '创建文件夹失败'
+    console.error('Create Folder Failure:', error)
+    errorMessage.value = 'Create Folder Failure'
   }
 }
 
 // 处理删除
 const handleDelete = async () => {
   if (!menuTargetNode.value) return
-  if (!confirm('确定要删除吗？')) return
+  if (!confirm('Are You Sure To Delete?')) return
 
   const path = getNodePath(menuTargetNode.value)
   await fileSystemStore.deleteNode(path)
@@ -949,8 +1013,17 @@ const refreshTree = () => {
 </script>
 
 <style scoped>
+.tree-container {
+  width: 100%;
+  height: 100%;
+  overflow-x: auto;
+  min-width: 0;
+}
+
 .tree-node {
   line-height: 1.2;
+  white-space: nowrap;
+  min-width: fit-content;
 }
 
 .node-content {
@@ -958,6 +1031,8 @@ const refreshTree = () => {
   padding: 2px 0;
   display: flex;
   align-items: center;
+  white-space: nowrap;
+  min-width: fit-content;
 }
 
 .expand-icon {
@@ -969,6 +1044,7 @@ const refreshTree = () => {
 .node-children {
   margin-left: 1em;
   margin-top: -2px;
+  min-width: fit-content;
 }
 
 .highlighted {
@@ -1069,4 +1145,46 @@ const refreshTree = () => {
 .menu-item:hover {
   background-color: #f5f5f5;
 }
+
+.view-tabs {
+  flex-shrink: 0; /* 防止标签栏被压缩 */
+  display: flex;
+  gap: 2px;
+  padding: 4px 8px 0;
+  background-color: #e8e8e8;
+}
+
+.tab {
+  text-align: center;
+  padding: 4px 12px;
+  border-radius: 4px 4px 0 0;
+  font-size: 12px;
+  cursor: pointer;
+  background-color: #f0f0f0;
+  border: 1px solid #ddd;
+  border-bottom: none;
+  width: 70px;
+  transition: background-color 0.3s;
+}
+
+.file-tab {
+  color: #333;
+}
+
+.file-tab.active {
+  background-color: #2196F3;
+  color: white;
+  border-color: #1976D2;
+}
+
+.model-tab {
+  color: #333;
+}
+
+.model-tab.active {
+  background-color: #2196F3;
+  color: white;
+  border-color: #1976D2;
+}
 </style>
+

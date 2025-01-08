@@ -3,7 +3,7 @@ package org.wse.modelcopilot.controller.text2modelparser
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.wse.modelcopilot.controller.text2modelparser.dto.*
-//import org.wse.modelcopilot.util.model2diagramgenerator.Instance2Diagram
+import org.wse.modelcopilot.util.model2diagramgenerator.Instance2Diagram
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 
 @RestController
@@ -41,9 +41,9 @@ class Text2SysMLV2ParserController {
                             ControllerUtil.constructJsonTree(it.path, rootNamespace, jsonRoot)
                         }
                         children.add(jsonRoot)
-                        children.add(SysMLV2ModelDto(filePath = "ModelCopilot.sysml", name = "ModelCopilot", type = "structure"))
-                        //Instance2Diagram.trans(it.content)
-                        //images.add(ImageDto(Instance2Diagram.svg2Base64()).apply { imageFilePath = it.path })
+                        //children.add(SysMLV2ModelDto(filePath = "ModelCopilot.sysml", name = "ModelCopilot", type = "structure"))
+                        Instance2Diagram.trans(it.content)
+                        images.add(ImageDto(Instance2Diagram.svg2Base64()).apply { imageFilePath = it.path })
                     }
                 }
             }

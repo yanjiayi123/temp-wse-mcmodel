@@ -29,3 +29,7 @@ hs_err_pid*
 /modelcopilot-backend/model2diagram-generator/src/main/kotlin/org/wse/modelcopilot/util/model2diagramgenerator/pic/test.svg
 
 /modelcopilot-backend/text2model-parser/gen/
+
+# Ignore front build result and library
+node_modules
+dist

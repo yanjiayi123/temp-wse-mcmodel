@@ -19,8 +19,8 @@ defineEmits(['openFolder', 'openFile', 'parseFile', 'parseFileImage', 'parseProj
         <div class="submenu">
           <span>Open</span>
           <div class="submenu-content">
-            <div @click="$emit('openFile')">File</div>
-            <div @click="$emit('openFolder')">Folder</div>
+            <div @click="$emit('openFile')">Model</div>
+            <div @click="$emit('openFolder')">Project</div>
           </div>
         </div>
         <div @click="$emit('creatProject')">Creat Project</div>
@@ -120,13 +120,22 @@ defineEmits(['openFolder', 'openFile', 'parseFile', 'parseFileImage', 'parseProj
   text-align: left;
 }
 
+.submenu-content div {
+  padding: 8px 16px;
+  text-align: left;
+  margin: -8px -16px;
+}
+
 .dropdown-content > div:hover {
   background-color: #333;
   color: white;
 }
 
 .submenu-content > div:hover {
+  //width: 100%;
   background-color: #333;
+  //margin: -8px -16px;
+  //padding: 8px 16px;
 }
 
 .submenu:hover {

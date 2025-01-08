@@ -58,7 +58,7 @@
 
 <script setup lang="ts">
 import { ref, computed, provide, inject, defineExpose, onMounted } from 'vue'
-import {fetchFileModels, fetchProjectModels} from '../api'
+import {fetchFileModels, fetchImage, fetchProjectModels} from '../api'
 import { useEditorStore } from '../stores/editor'
 import { useFileSystemStore } from '../stores/fileSystem'
 import { getAllFilesFromDirectory, buildFileTree, handleFiles } from '../utils/FileSolve'
@@ -385,7 +385,51 @@ const parseFile = async () => {
 }
 
 const parseFileImage = async () => {
-  // TODO: 解析单个文件并保存图片
+  if (!selectedNode.value) {
+    errorMessage.value = 'please select a file to be parsed'
+    editorStore.setErrorMessage('please select a file to be parsed')
+  } else {
+    const selectedPath = selectedNode.value.filePath
+    console.log(selectedPath)
+    const handle = fileSystemStore.getCurrentHandle()
+
+    if (!handle || !(handle instanceof FileSystemDirectoryHandle)) {
+      errorMessage.value = '请先选择项目文件夹'
+      editorStore.setErrorMessage('请先选择项目文件夹')
+      return
+    }
+
+    try {
+      // 获取目录下的所有文件
+      const files = await getAllFilesFromDirectory(handle)
+
+      if (files.length === 0) {
+        errorMessage.value = '项目文件夹为空'
+        editorStore.setErrorMessage('项目文件夹为空')
+        return
+      }
+
+      // 创建新的 FormData
+      const formData = new FormData()
+      formData.append('root', handle.name)
+
+      // 添加所有文件到 FormData
+      for (const file of files) {
+        formData.append('files[]', file, file.webkitRelativePath)
+      }
+
+      // 保存 FormData 到 store
+      fileSystemStore.setFormData(formData)
+
+      // 解析项目
+      await parseAndSaveImage(formData, handle, selectedPath)
+    } catch (error) {
+      if (error instanceof Error) {
+        errorMessage.value = error.message
+        editorStore.setErrorMessage(error.message)
+      }
+    }
+  }
 }
 
 // 导出方法
@@ -444,7 +488,54 @@ const parseAndSaveFile = async (
     }
   }
 }
-const parseFileAndImages = async (files: File[]) => {}
+const parseAndSaveImage = async (
+    formData: FormData,
+    handle: FileSystemDirectoryHandle | FileSystemFileHandle,
+    selectedPath: any
+) => {
+  try {
+    // 直接使用传入的 formData 获取模型数据
+    const modelData = await fetchImage(formData,selectedPath)
+    if (modelData) {
+      if (modelData.message) {
+        errorMessage.value = modelData.message
+        editorStore.setErrorMessage(modelData.message)
+      } else {
+        console.log(modelData)
+        errorMessage.value = ''
+        editorStore.setErrorMessage('')
+        // 保存结构树
+        treeData.value.structureTree = processTreeData(modelData.root)
+        console.log('treeData', treeData.value.structureTree)
+        // 保存项目数据到历史记录
+        if (modelData.images) {
+          const projectName = handle instanceof FileSystemDirectoryHandle
+              ? handle.name
+              : handle instanceof FileSystemFileHandle
+                  ? handle.name.split('.')[0]
+                  : 'unnamed_project';
+
+          fileSystemStore.setCurrentProjectName(projectName);
+
+          const projectData = {
+            name: projectName,
+            root: modelData.root,
+            fileSystem: fileSystemStore.fileContents,
+            images: new Map(modelData.images.map(item => [item.imageFilePath, item.imageData])),
+            timestamp: Date.now()
+          };
+          await storageManager.saveProject(projectData);
+        }
+      }
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      errorMessage.value = error.message
+      editorStore.setErrorMessage(error.message)
+    }
+  }
+}
+// const parseFileAndImages = async (files: File[]) => {}
 // 获取模型树并保存记录的函数
 const parseAndSaveProject = async (
   formData: FormData,

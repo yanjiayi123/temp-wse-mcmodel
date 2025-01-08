@@ -295,16 +295,44 @@ const generateDirectoryTree = async (
 
 // 解析项目的函数
 const parseProject = async () => {
-  // TODO: 解析项目
-  const formData = fileSystemStore.getFormData()
   const handle = fileSystemStore.getCurrentHandle()
   
-  if (!formData || !handle) {
-    errorMessage.value = '没有可用的项目数据'
-    editorStore.setErrorMessage('没有可用的项目数据')
+  if (!handle || !(handle instanceof FileSystemDirectoryHandle)) {
+    errorMessage.value = '请先选择项目文件夹'
+    editorStore.setErrorMessage('请先选择项目文件夹')
     return
   }
-  await parseAndSaveProject(formData, handle)
+
+  try {
+    // 获取目录下的所有文件
+    const files = await getAllFilesFromDirectory(handle)
+    
+    if (files.length === 0) {
+      errorMessage.value = '项目文件夹为空'
+      editorStore.setErrorMessage('项目文件夹为空')
+      return
+    }
+
+    // 创建新的 FormData
+    const formData = new FormData()
+    formData.append('root', handle.name)
+    
+    // 添加所有文件到 FormData
+    for (const file of files) {
+      formData.append('files[]', file, file.webkitRelativePath)
+    }
+    
+    // 保存 FormData 到 store
+    fileSystemStore.setFormData(formData)
+    
+    // 解析项目
+    await parseAndSaveProject(formData, handle)
+  } catch (error) {
+    if (error instanceof Error) {
+      errorMessage.value = error.message
+      editorStore.setErrorMessage(error.message)
+    }
+  }
 }
 
 const parseFile = async () => {

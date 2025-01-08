@@ -35,7 +35,7 @@ export const fetchImage = async (formData?: FormData,selectedPath:any) => {
   try {
     // 如果没有传入 selectedPath，直接返回错误
     if (!selectedPath) {
-      throw new Error('未提供文件路径');
+      throw new Error('No File Path Provided');
     }
     // if (window.isSecureContext) {
     //   const dirHandle = await window.showDirectoryPicker();
@@ -61,7 +61,7 @@ export const fetchImage = async (formData?: FormData,selectedPath:any) => {
 
     // 如果没有找到匹配的文件，返回错误
     if (!fileContent) {
-      throw new Error(`未找到与路径 "${selectedPath}" 匹配的文件`);
+      throw new Error(`File Have no Content`);
     }
 
     console.log('fetchFileModels file', { selectedPath, fileContent });
@@ -84,7 +84,7 @@ export const fetchFileModels = async (formData?: FormData,selectedPath:any)=>{
   try {
     // 如果没有传入 selectedPath，直接返回错误
     if (!selectedPath) {
-      throw new Error('未提供文件路径');
+      throw new Error('No File Path Provided');
     }
     // if (window.isSecureContext) {
     //   const dirHandle = await window.showDirectoryPicker();
@@ -110,7 +110,8 @@ export const fetchFileModels = async (formData?: FormData,selectedPath:any)=>{
 
     // 如果没有找到匹配的文件，返回错误
     if (!fileContent) {
-      throw new Error(`未找到与路径 "${selectedPath}" 匹配的文件`);
+      //throw new Error(`未找到与路径 "${selectedPath}" 匹配的文件`);
+      throw new Error(`File Have no Content`);
     }
 
     console.log('fetchFileModels file', { selectedPath, fileContent });

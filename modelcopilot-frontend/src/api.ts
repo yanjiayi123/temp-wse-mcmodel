@@ -42,9 +42,56 @@ export const fetchImg = async (request: ImageRequest) => {
     throw error;
   }
 };
+export const fetchFileModels = async (formData?: FormData,selectedPath:any)=>{
+  try {
+    // 如果没有传入 selectedPath，直接返回错误
+    if (!selectedPath) {
+      throw new Error('未提供文件路径');
+    }
+    // if (window.isSecureContext) {
+    //   const dirHandle = await window.showDirectoryPicker();
+    // } else {
+    //   console.error('当前上下文不安全，无法使用 File System Access API');
+    // }
+    // 准备请求数据
+    let fileContent = '';
+    console.log(selectedPath);
+    if (formData) {
+      for (const [, file] of formData.entries()) {
+        if (file instanceof File) {
+          // 检查文件名是否与 selectedPath 匹配
+          if (file.name === selectedPath || file.webkitRelativePath === selectedPath) {
+            // 读取文件内容
+            fileContent = await file.text();
+            console.log(fileContent);
+            break; // 找到匹配的文件后退出循环
+          }
+        }
+      }
+    }
 
+    // 如果没有找到匹配的文件，返回错误
+    if (!fileContent) {
+      throw new Error(`未找到与路径 "${selectedPath}" 匹配的文件`);
+    }
+
+    console.log('fetchFileModels file', { selectedPath, fileContent });
+
+    // 发送请求到后端
+    const response = await axiosInstance.post('/api/text2model/models/file', {
+      path: selectedPath, // 使用传入的路径
+      content: fileContent,
+    });
+
+    console.log('fetchFileModels response', response.data);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching file models:', error);
+    throw error;
+  }
+}
 // 获取树图数据
-export const fetchModels = async (formData?: FormData) => {
+export const fetchProjectModels = async (formData?: FormData) => {
   try {
     // 准备请求数据
     let files = [];
@@ -66,7 +113,7 @@ export const fetchModels = async (formData?: FormData) => {
       }
     }
     console.log('fetchModels files', {root, files});
-    const response = await axiosInstance.post('/api/text2model/models', { root, files });
+    const response = await axiosInstance.post('/api/text2model/models/project', { root, files });
     console.log('fetchModels response', response.data);
     return response.data;
   } catch (error) {

@@ -58,7 +58,7 @@
 
 <script setup lang="ts">
 import { ref, computed, provide, inject, defineExpose, onMounted } from 'vue'
-import { fetchModels } from '../api'
+import {fetchFileModels, fetchProjectModels} from '../api'
 import { useEditorStore } from '../stores/editor'
 import { useFileSystemStore } from '../stores/fileSystem'
 import { getAllFilesFromDirectory, buildFileTree, handleFiles } from '../utils/FileSolve'
@@ -249,18 +249,34 @@ const generateDirectoryTree = async (
 const parseProject = async () => {
   // TODO: 解析项目
   const formData = fileSystemStore.getFormData()
+  console.log(formData)
   const handle = fileSystemStore.getCurrentHandle()
 
   if (!formData || !handle) {
     errorMessage.value = '没有可用的项目数据'
+    editorStore.setErrorMessage('没有可用的项目数据')
     return
   }
-
   await parseAndSaveProject(formData, handle)
 }
 
 const parseFile = async () => {
   // TODO: 解析单个文件
+  if (!selectedNode.value) {
+    errorMessage.value = 'please select a file to be parsed'
+    editorStore.setErrorMessage('please select a file to be parsed')
+  } else {
+    const selectedPath = selectedNode.value.filePath
+    console.log(selectedPath)
+    const formData = fileSystemStore.formData
+    const handle = fileSystemStore.getCurrentHandle()
+    if (!formData || !handle) {
+      errorMessage.value = '没有可用的项目数据'
+      editorStore.setErrorMessage('没有可用的项目数据')
+      return
+    }
+    await parseAndSaveFile(formData, handle, selectedPath)
+  }
 }
 
 const parseFileImage = async () => {
@@ -275,7 +291,52 @@ defineExpose({
   parseFile,
   parseFileImage
 })
+const parseAndSaveFile = async (
+    formData: FormData,
+    handle: FileSystemDirectoryHandle | FileSystemFileHandle,
+    selectedPath: any
+) => {
+  try {
+    // 直接使用传入的 formData 获取模型数据
+    const modelData = await fetchFileModels(formData,selectedPath)
+    if (modelData) {
+      if (modelData.message) {
+        errorMessage.value = modelData.message
+        editorStore.setErrorMessage(modelData.message)
+      } else {
+        errorMessage.value = ''
+        editorStore.setErrorMessage('')
+        // 保存结构树
+        treeData.value.structureTree = processTreeData(modelData.root)
 
+        // 保存项目数据到历史记录
+        if (modelData.images) {
+          const projectName = handle instanceof FileSystemDirectoryHandle
+              ? handle.name
+              : handle instanceof FileSystemFileHandle
+                  ? handle.name.split('.')[0]
+                  : 'unnamed_project';
+
+          fileSystemStore.setCurrentProjectName(projectName);
+
+          const projectData = {
+            name: projectName,
+            root: modelData.root,
+            fileSystem: fileSystemStore.fileContents,
+            images: new Map(modelData.images.map(item => [item.imageFilePath, item.imageData])),
+            timestamp: Date.now()
+          };
+          await storageManager.saveProject(projectData);
+        }
+      }
+    }
+  } catch (error) {
+    if (error instanceof Error) {
+      errorMessage.value = error.message
+      editorStore.setErrorMessage(error.message)
+    }
+  }
+}
 // 获取模型树并保存记录的函数
 const parseAndSaveProject = async (
   formData: FormData,
@@ -283,8 +344,7 @@ const parseAndSaveProject = async (
 ) => {
   try {
     // 直接使用传入的 formData 获取模型数据
-    console.log(123)
-    const modelData = await fetchModels(formData)
+    const modelData = await fetchProjectModels(formData)
     if (modelData) {
       if (modelData.message) {
         errorMessage.value = modelData.message
@@ -591,6 +651,8 @@ const handleDelete = async () => {
         isExpanded,
         errorMessage
   )
+  treeData.value.fileTree = props.initialNode()
+
   console.log("treeData", treeData)
   console.log("rootNode", rootNode)
 

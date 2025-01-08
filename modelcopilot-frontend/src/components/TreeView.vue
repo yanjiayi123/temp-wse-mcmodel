@@ -696,7 +696,9 @@ const menuTargetNode = ref<TreeNode | null>(null)
 // 计算是否可以创建文件
 const canCreateFiles = computed(() => {
   if (!menuTargetNode.value) return false
-  return menuTargetNode.value.type === 'directory'
+  // 检查是否为目录且当前句柄是目录类型
+  return menuTargetNode.value.type === 'directory' &&
+         fileSystemStore.getCurrentHandle() instanceof FileSystemDirectoryHandle
 })
 
 // 计算是否可以删除
@@ -710,6 +712,10 @@ const canDelete = computed(() => {
 // 显示右键菜单
 const showContextMenu = (event: MouseEvent, node: TreeNode) => {
   if (fileSystemStore.viewMode !== 'file') return
+
+
+  // 如果当前句柄是文件类型，不显示右键菜单
+  if (fileSystemStore.getCurrentHandle() instanceof FileSystemFileHandle) return
 
   event.preventDefault()
   // 先关闭已存在的菜单
@@ -787,11 +793,46 @@ const handleNewFile = async () => {
     // 在内存中保存文件信息和句柄
     await fileSystemStore.createFile(fullPath, '', fileHandle)
 
-    // 更新 formData
-    const formData = fileSystemStore.getFormData() || new FormData()
-    const file = new File([''], fullFileName, { type: 'text/plain' })
-    formData.append('files[]', file, fullPath)
-    fileSystemStore.setFormData(formData)
+    // 如果是根节点，直接在根目录创建文件
+    if (pathParts.length === 1 && pathParts[0] === '') {
+      const fullFileName = fileName.endsWith('.sysml') ? fileName : `${fileName}.sysml`
+      const fileHandle = await rootHandle.getFileHandle(fullFileName, { create: true })
+      const writable = await fileHandle.createWritable()
+      await writable.write('')
+      await writable.close()
+
+      await fileSystemStore.createFile(fullFileName, '', fileHandle)
+
+      const formData = fileSystemStore.getFormData() || new FormData()
+      const file = new File([''], fullFileName, { type: 'text/plain' })
+      formData.append('files[]', file, fullFileName)
+      fileSystemStore.setFormData(formData)
+    } else {
+      // 非根节点的原有逻辑
+      let currentHandle = rootHandle
+      for (const part of pathParts) {
+        if (part) {
+          currentHandle = await currentHandle.getDirectoryHandle(part, { create: true })
+        }
+      }
+
+      const fullFileName = fileName.endsWith('.sysml') ? fileName : `${fileName}.sysml`
+      const fileHandle = await currentHandle.getFileHandle(fullFileName, { create: true })
+      const writable = await fileHandle.createWritable()
+      await writable.write('')
+      await writable.close()
+
+      const fullPath = pathParts.length > 0
+        ? `${pathParts.join('/')}/${fullFileName}`
+        : fullFileName
+
+      await fileSystemStore.createFile(fullPath, '', fileHandle)
+
+      const formData = fileSystemStore.getFormData() || new FormData()
+      const file = new File([''], fullFileName, { type: 'text/plain' })
+      formData.append('files[]', file, fullPath)
+      fileSystemStore.setFormData(formData)
+    }
 
     refreshTree()
   } catch (error) {
@@ -808,26 +849,23 @@ const handleNewFolder = async () => {
   if (!folderName) return
 
   try {
-    // 添加调试日志
-    console.log('当前handle:', fileSystemStore.getCurrentHandle())
-    console.log('目标路径:', getNodePath(targetDir))
-    console.log('新文件夹名:', folderName)
-
-    // 确保有根目录句柄
     const rootHandle = fileSystemStore.getCurrentHandle()
     if (!(rootHandle instanceof FileSystemDirectoryHandle)) {
       throw new Error('无效的根目录句柄')
     }
 
-    // 构建完整路径
-    const fullPath = getNodePath(targetDir)
-      ? `${getNodePath(targetDir)}/${folderName}`
-      : folderName
+    const pathParts = getNodePath(targetDir).split('/')
 
-    console.log('完整路径:', fullPath)
+    // 如果是根节点，直接在根目录创建文件夹
+    if (pathParts.length === 1 && pathParts[0] === '') {
+      await fileSystemStore.createFolder(folderName)
+    } else {
+      const fullPath = getNodePath(targetDir)
+        ? `${getNodePath(targetDir)}/${folderName}`
+        : folderName
+      await fileSystemStore.createFolder(fullPath)
+    }
 
-    // 直接调用store的方法
-    await fileSystemStore.createFolder(fullPath)
     refreshTree()
   } catch (error) {
     console.error('创建文件夹失败:', error)

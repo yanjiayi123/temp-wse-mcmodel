@@ -1163,7 +1163,7 @@ const refreshTree = () => {
   background-color: #f0f0f0;
   border: 1px solid #ddd;
   border-bottom: none;
-  width: 30%;
+  width: 70px;
   transition: background-color 0.3s;
 }
 

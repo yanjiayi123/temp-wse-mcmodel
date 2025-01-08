@@ -10,6 +10,9 @@ defineEmits(['openFolder', 'openFile', 'parseFile', 'parseFileImage', 'parseProj
 <template>
   <div class="menu-bar">
     <div class="menu-item">
+      <span>ModelCopilot</span>
+    </div>
+    <div class="menu-item">
       <span>File</span>
       <div class="dropdown-content">
         <div class="submenu">
@@ -26,8 +29,8 @@ defineEmits(['openFolder', 'openFile', 'parseFile', 'parseFileImage', 'parseProj
       <span>Run</span>
       <div class="dropdown-content">
         <div @click="$emit('parseProject')">Compile Project</div>
-        <div @click="$emit('parseFile')">Compile File</div>
-        <div @click="$emit('parseFileImage')">Visualize</div>
+        <div @click="$emit('parseFile')">Compile Model</div>
+        <div @click="$emit('parseFileImage')">Visualize Model</div>
       </div>
     </div>
   </div>

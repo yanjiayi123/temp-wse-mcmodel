@@ -93,7 +93,17 @@ export const handleNodeClick = (
 // 高亮判断
 export const isHighlighted = (node: TreeNode, selectedNode: Ref<TreeNode | null>) => {
   if (!selectedNode.value) return false
-  return getNodePath(node) === getNodePath(selectedNode.value)
+  
+  // 比对节点路径
+  const pathMatch = getNodePath(node) === getNodePath(selectedNode.value)
+  
+  // 比对文件路径（如果存在）
+  const filePathMatch = node.filePath && selectedNode.value.filePath 
+    ? node.filePath === selectedNode.value.filePath
+    : false
+    
+  // 返回任一匹配结果
+  return pathMatch && filePathMatch
 }
 
 // 清理树状态

@@ -86,17 +86,17 @@ class Instance2Diagram {
                                                             var multiplicityRangeImpl = useShip.ownedRelatedElement[0] as MultiplicityRangeImpl
                                                             var lowerBound = multiplicityRangeImpl.lowerBound
                                                             var upperBound = multiplicityRangeImpl.upperBound
-                                                            var string : String = ""
-                                                            when(upperBound) {
-                                                                is LiteralIntegerImpl -> {
-                                                                    string += upperBound.value
-                                                                }
-                                                                is LiteralInfinityImpl -> {
-                                                                    string += "*"
-                                                                }
-                                                            }
+                                                            var string = ""
+//                                                            when(upperBound) {
+//                                                                is LiteralIntegerImpl -> {
+//                                                                    string += upperBound.value
+//                                                                }
+//                                                                is LiteralInfinityImpl -> {
+//                                                                    string += "*"
+//                                                                }
+//                                                            }
                                                             if(lowerBound != null) {
-                                                                string += ".."
+//                                                                string += ".."
                                                                 when(lowerBound) {
                                                                     is LiteralIntegerImpl -> {
                                                                         string += lowerBound.value

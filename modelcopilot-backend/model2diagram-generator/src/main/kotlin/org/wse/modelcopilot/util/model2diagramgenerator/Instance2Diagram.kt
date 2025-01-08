@@ -15,6 +15,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Def
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Element
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
+import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Text
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Use
 import java.io.*
 import java.util.*
@@ -82,8 +83,32 @@ class Instance2Diagram {
                                                             packageDiagram.addLink(Link(useNode, endNode!!, ExtremityType.DEFINITION,graphic.getStringBounder()))
                                                         }
                                                         is OwningMembershipImpl -> {
-                                                            var multiplicityRangeImpl = useShip.ownedRelatedElement[0]
-//                                                            var start = multiplicityRangeImpl.
+                                                            var multiplicityRangeImpl = useShip.ownedRelatedElement[0] as MultiplicityRangeImpl
+                                                            var lowerBound = multiplicityRangeImpl.lowerBound
+                                                            var upperBound = multiplicityRangeImpl.upperBound
+                                                            var string = ""
+//                                                            when(upperBound) {
+//                                                                is LiteralIntegerImpl -> {
+//                                                                    string += upperBound.value
+//                                                                }
+//                                                                is LiteralInfinityImpl -> {
+//                                                                    string += "*"
+//                                                                }
+//                                                            }
+                                                            if(lowerBound != null) {
+//                                                                string += ".."
+                                                                when(lowerBound) {
+                                                                    is LiteralIntegerImpl -> {
+                                                                        string += lowerBound.value
+                                                                    }
+                                                                    is LiteralInfinityImpl -> {
+                                                                        string += "*"
+                                                                    }
+                                                                }
+                                                            }
+                                                            packageDiagram.addLink(Link(useNode, partDefNode, ExtremityType.COMPOSITE, graphic.getStringBounder(),
+                                                                null, Text(string), null
+                                                            ))
                                                         }
                                                     }
                                                 }

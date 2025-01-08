@@ -1,9 +1,6 @@
 package org.wse.modelcopilot.util.model2diagramgenerator
 
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Subclassification
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.OwningMembershipImpl
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.PartDefinitionImpl
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.SubclassificationImpl
 import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.config.Config
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.PackageDiagram
@@ -17,6 +14,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Body
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Def
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Element
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import java.io.*
 import java.util.*
 
@@ -24,21 +22,33 @@ import java.util.*
 class Instance2Diagram {
     companion object {
         private fun internalTrans(instance : Element, graphic : Graphic) : EntityImage {
-            var packageDiagram = PackageDiagram("Model Copilot")
+            val packageDiagram = PackageDiagram("Model Copilot")
 
             val nodeMap : MutableMap<String?, Node> = mutableMapOf()
             for (namespace in instance.ownedRelationship) {
                 for (element in namespace.relatedElement) {
                     when (element) {
                         is PartDefinitionImpl -> {
-                            val partDef = Def(element.declaredName, arrayListOf(Body("", arrayListOf(""))))
+                            val partDef = Def("pat def",element.declaredName, arrayListOf(Body("", arrayListOf(""))))
                             val partDefNode = Node(partDef, graphic.getStringBounder())
                             nodeMap[element.declaredName] = partDefNode
                             packageDiagram.addNode(partDefNode)
                             for (relationship in element.ownedRelationship) {
+                                //
                                 when (relationship) {
                                     is OwningMembershipImpl -> {
-
+                                        for (relatedElement in relationship.ownedRelatedElement){
+                                            when (relatedElement) {
+                                                is AttributeDefinitionImpl ->{
+                                                    val attributeDef = Def("attribute def",relatedElement.declaredName,arrayListOf(Body("", arrayListOf(""))))
+                                                    val attributeDefNode = Node(attributeDef, graphic.getStringBounder())
+                                                    nodeMap[relationship.declaredName] = attributeDefNode
+                                                    packageDiagram.addNode(attributeDefNode)
+                                                    val link = Link(attributeDefNode,partDefNode,ExtremityType.OWNED)
+                                                    packageDiagram.addLink(link)
+                                                }
+                                            }
+                                        }
                                     }
                                     is SubclassificationImpl -> {
                                         if ((relationship as Subclassification).superclassifier.declaredName != null) {
@@ -51,9 +61,19 @@ class Instance2Diagram {
                                             link?.let { packageDiagram.addLink(it) }
                                         }
                                     }
+//                                    is EndFeatureMembershipImpl ->{
+//                                        for (relatedElement in relationship.ownedRelatedElement){
+//                                            if(relatedElement is AttributeUsageImpl) {
+//                                                partDef.body(relatedElement.declaredName)
+//                                            }
+//                                        }
+//                                    }
                                 }
 
                             }
+                        }
+                        is PartUsageImpl->{
+
                         }
                         //todo: 目前仅有partDef与partUse
                     }

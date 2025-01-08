@@ -14,6 +14,15 @@ class SysmlParseUtil private constructor() {
             }
         }
 
+        fun featureDirectionFromStr(str:String): FeatureDirectionKind{
+            return when(str){
+                "in" -> FeatureDirectionKind.IN
+                "out" ->FeatureDirectionKind.OUT
+                "inout" ->FeatureDirectionKind.INOUT
+                else -> throw IllegalArgumentException()
+            }
+        }
+
         fun portionKindFromStr(str: String): PortionKind {
             return when(str){
                 "snapshot" -> PortionKind.SNAPSHOT
@@ -23,7 +32,7 @@ class SysmlParseUtil private constructor() {
         }
 
         fun stateSubactionKindFromStr(str: String): StateSubactionKind {
-            return when(str){
+            return when(str) {
                 "entry" -> StateSubactionKind.ENTRY
                 "do" -> StateSubactionKind.DO
                 "exit" -> StateSubactionKind.EXIT
@@ -31,28 +40,90 @@ class SysmlParseUtil private constructor() {
             }
         }
 
+        //TODO
+        fun transitionFeatureKindFromStr(str: String): TransitionFeatureKind {
+            return when(str) {
+                "accept" -> TransitionFeatureKind.TRIGGER
+                "guard" -> TransitionFeatureKind.GUARD
+                "effect" -> TransitionFeatureKind.EFFECT
+                else -> throw IllegalArgumentException()
+            }
+        }
+
         /**
          * Handling the superclass and subclass relationship in Subclassification
-         * @param elements All elements in the sysml code to be parsed
+         * @param elementMap All elements indexed by name
+         * @param list List of elements that need to be modified
          */
-        fun parseSubclassification(elements: List<Element>) {
-            //TODO 应该在每个元素可访问的区间中搜索而不是所有元素中
-            //TODO 用map
-            elements.forEach { subclassification ->
-                if (subclassification is Subclassification) {
-                    // check superclassifier
-                    subclassification.superclassifier.declaredName?.let { superclassName ->
-                        val superclass = elements.find { it.declaredName == superclassName }
-                        if (superclass is Classifier) {
-                            // find successful
-                            subclassification.superclassifier = superclass
-                        } else {
-                            // not find
-                            throw SemanticException("Use undefined superclass: '$superclassName'")
-                        }
+        fun parseSubclassification(elementMap: Map<String, Element>, list: List<Subclassification>) {
+            list.forEach{ subclassification ->
+                subclassification.superclassifier.declaredName?.let { name ->
+                    if (name in elementMap && elementMap[name] is Classifier) {
+                        subclassification.superclassifier = elementMap[name] as Classifier
+                    } else {
+                        throw SemanticException("Use undefined superclass: '$name'")
                     }
+                }
+            }
+        }
 
-                    //TODO subclassifier
+        /**
+         * Handling the type property in FeatureTyping
+         */
+        fun parseFeatureTyping(elementMap: Map<String, Element>, list: List<FeatureTyping>) {
+            list.forEach { featureType ->
+                featureType.type.declaredName?.let { name ->
+                    if (name in elementMap && elementMap[name] is Type) {
+                        featureType.type = elementMap[name] as Type
+                    } else {
+                        // typedBy 的对象不存在
+                        throw SemanticException("Use undefined typed by: '$name'")
+                    }
+                }
+            }
+        }
+
+        /**
+         * Handling the subsettedFeature property in Subsetting
+         */
+        fun parseSubsetting(elementMap: Map<String, Element>, list: List<Subsetting>) {
+            list.forEach { subsetting ->
+                subsetting.subsettedFeature.declaredName?.let { name ->
+                    if (name in elementMap && elementMap[name] is Feature) {
+                        subsetting.subsettedFeature = elementMap[name] as Feature
+                    } else {
+                        throw SemanticException("Use undefined subsets: '$name'")
+                    }
+                }
+            }
+        }
+
+        /**
+         * Handling the referencedFeature property in ReferenceSubsetting
+         */
+        fun parseReferenceSubsetting(elementMap: Map<String, Element>, list: List<ReferenceSubsetting>) {
+            list.forEach { referenceSubsetting ->
+                referenceSubsetting.referencedFeature.declaredName?.let { name ->
+                    if (name in elementMap && elementMap[name] is Feature) {
+                        referenceSubsetting.referencedFeature = elementMap[name] as Feature
+                    } else {
+                        throw SemanticException("Use undefined reference subsetting: '$name'")
+                    }
+                }
+            }
+        }
+
+        /**
+         * Handling the redefinedFeature property in Redefinition
+         */
+        fun parseRedefinition(elementMap: Map<String, Element>, list: List<Redefinition>) {
+            list.forEach { redefinition ->
+                redefinition.redefinedFeature.declaredName?.let { name ->
+                    if (name in elementMap && elementMap[name] is Feature) {
+                        redefinition.redefinedFeature = elementMap[name] as Feature
+                    } else {
+                        throw SemanticException("Use undefined redefinition: '$name'")
+                    }
                 }
             }
         }

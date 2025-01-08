@@ -8,16 +8,39 @@ import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 class SysmlRegistry {
     private val elementList = mutableListOf<Element>()
 
+    private val featureTypingList = mutableListOf<FeatureTyping>() // 需要将type属性处理为正确的同名元素
+
+    private val subsettingList = mutableListOf<Subsetting>() // 需要将subsettedFeature属性处理为正确的同名元素
+
+    private val referenceSubsettingList = mutableListOf<ReferenceSubsetting>() // 需要将referencedFeature属性处理为正确的同名元素
+
+    private val redefinitionList = mutableListOf<Redefinition>() // 需要将redefinedFeature属性处理为正确的同名元素
+
+    private val subclassificationList = mutableListOf<Subclassification>() // 需要将superclassifier属性处理为正确的同名元素
+
     private fun register(element: Element) {
         elementList.add(element)
     }
 
     fun getElementList(): List<Element> = elementList
+    fun getFeatureTypingList(): List<FeatureTyping> = featureTypingList
+    fun getSubsettingList(): List<Subsetting> = subsettingList
+    fun getReferenceSubsettingList(): List<ReferenceSubsetting> = referenceSubsettingList
+    fun getRedefinitionList(): List<Redefinition> = redefinitionList
+    fun getSubclassificationList(): List<Subclassification> = subclassificationList
+
+    fun getElementMap(): Map<String, Element> {
+        val map = mutableMapOf<String, Element>()
+        for (element in elementList) {
+            element.declaredName?.let { map[it] = element }
+        }
+        return map;
+    }
 
     //---------------------------------
     fun registerAcceptActionUsage() : AcceptActionUsage {
         val acceptActionUsage: AcceptActionUsage = AcceptActionUsageImpl(
-            payloadParameter = TODO()
+            payloadParameter = ReferenceUsageImpl()
         )
         register(acceptActionUsage)
         return acceptActionUsage
@@ -395,13 +418,13 @@ class SysmlRegistry {
 
     fun registerEndFeatureMembership() : EndFeatureMembership {
         val endFeatureMembership: EndFeatureMembership = EndFeatureMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            owningType = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            owningType = TypeImpl(),
+            type = TypeImpl()
         )
         register(endFeatureMembership)
         return endFeatureMembership
@@ -512,14 +535,15 @@ class SysmlRegistry {
         return featureReferenceExpression
     }
 
-    fun registerFeatureTyping() : FeatureTyping {
+    fun registerFeatureTyping(needProcess: Boolean = false) : FeatureTyping {
         val featureTyping: FeatureTyping = FeatureTypingImpl(
-            general = TODO(),
-            specific = TODO(),
-            type = TODO(),
-            typedFeature = TODO()
+            general = TypeImpl(),
+            specific = TypeImpl(),
+            type = TypeImpl(),
+            typedFeature = FeatureImpl()
         )
         register(featureTyping)
+        if (needProcess) featureTypingList.add(featureTyping)
         return featureTyping
     }
 
@@ -779,8 +803,8 @@ class SysmlRegistry {
 
     fun registerMembership() : Membership {
         val membership: Membership = MembershipImpl(
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO()
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl()
         )
         register(membership)
         return membership
@@ -946,14 +970,14 @@ class SysmlRegistry {
 
     fun registerParameterMembership() : ParameterMembership {
         val parameterMembership: ParameterMembership = ParameterMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            ownedMemberParameter = TODO(),
-            owningType = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            ownedMemberParameter = FeatureImpl(),
+            owningType = TypeImpl(),
+            type = TypeImpl()
         )
         register(parameterMembership)
         return parameterMembership
@@ -1011,29 +1035,31 @@ class SysmlRegistry {
         return predicate
     }
 
-    fun registerRedefinition() : Redefinition {
+    fun registerRedefinition(needProcess: Boolean = false) : Redefinition {
         val redefinition: Redefinition = RedefinitionImpl(
-            general = TODO(),
-            redefinedFeature = TODO(),
-            redefiningFeature = TODO(),
-            specific = TODO(),
-            subsettedFeature = TODO(),
-            subsettingFeature = TODO()
+            general = TypeImpl(),
+            redefinedFeature = FeatureImpl(),
+            redefiningFeature = FeatureImpl(),
+            specific = TypeImpl(),
+            subsettedFeature = FeatureImpl(),
+            subsettingFeature = FeatureImpl()
         )
         register(redefinition)
+        if (needProcess) redefinitionList.add(redefinition)
         return redefinition
     }
 
-    fun registerReferenceSubsetting() : ReferenceSubsetting {
+    fun registerReferenceSubsetting(needProcess: Boolean = false) : ReferenceSubsetting {
         val referenceSubsetting: ReferenceSubsetting = ReferenceSubsettingImpl(
-            general = TODO(),
-            referencedFeature = TODO(),
-            referencingFeature = TODO(),
-            specific = TODO(),
-            subsettedFeature = TODO(),
-            subsettingFeature = TODO()
+            general = TypeImpl(),
+            referencedFeature = FeatureImpl(),
+            referencingFeature = FeatureImpl(),
+            specific = TypeImpl(),
+            subsettedFeature = FeatureImpl(),
+            subsettingFeature = FeatureImpl()
         )
         register(referenceSubsetting)
+        if (needProcess) referenceSubsettingList.add(referenceSubsetting)
         return referenceSubsetting
     }
 
@@ -1235,7 +1261,7 @@ class SysmlRegistry {
         return structure
     }
 
-    fun registerSubclassification() : Subclassification {
+    fun registerSubclassification(needProcess: Boolean = false) : Subclassification {
         val subclassification: Subclassification = SubclassificationImpl(
             general = TypeImpl(),
             specific = TypeImpl(),
@@ -1243,6 +1269,7 @@ class SysmlRegistry {
             superclassifier = ClassifierImpl()
         )
         register(subclassification)
+        if (needProcess) subclassificationList.add(subclassification)
         return subclassification
     }
 
@@ -1262,14 +1289,15 @@ class SysmlRegistry {
         return subjectMembership
     }
 
-    fun registerSubsetting() : Subsetting {
+    fun registerSubsetting(needProcess: Boolean = false) : Subsetting {
         val subsetting: Subsetting = SubsettingImpl(
-            general = TODO(),
-            specific = TODO(),
-            subsettedFeature = TODO(),
-            subsettingFeature = TODO()
+            general = TypeImpl(),
+            specific = TypeImpl(),
+            subsettedFeature = FeatureImpl(),
+            subsettingFeature = FeatureImpl()
         )
         register(subsetting)
+        if (needProcess) subsettingList.add(subsetting)
         return subsetting
     }
 
@@ -1309,14 +1337,14 @@ class SysmlRegistry {
 
     fun registerTransitionFeatureMembership() : TransitionFeatureMembership {
         val transitionFeatureMembership: TransitionFeatureMembership = TransitionFeatureMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            owningType = TODO(),
-            transitionFeature = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            owningType = TypeImpl(),
+            transitionFeature = StepImpl(),
+            type = TypeImpl()
         )
         register(transitionFeatureMembership)
         return transitionFeatureMembership
@@ -1324,9 +1352,9 @@ class SysmlRegistry {
 
     fun registerTransitionUsage() : TransitionUsage {
         val transitionUsage: TransitionUsage = TransitionUsageImpl(
-            source = TODO(),
-            succession = TODO(),
-            target = TODO()
+            source = ActionUsageImpl(),
+            succession = SuccessionImpl(),
+            target = ActionUsageImpl()
         )
         register(transitionUsage)
         return transitionUsage

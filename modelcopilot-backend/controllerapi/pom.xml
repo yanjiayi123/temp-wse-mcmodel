@@ -39,6 +39,19 @@
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
+            <version>${springdoc.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.wse.modelcopilot</groupId>
+            <artifactId>modelcopilot-text2modelparser</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.wse.modelcopilot</groupId>
+            <artifactId>modelcopilot-model2diagramgenerator</artifactId>
+            <version>1.0-SNAPSHOT</version>
         </dependency>
 
 

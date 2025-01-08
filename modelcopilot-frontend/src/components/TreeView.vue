@@ -253,14 +253,25 @@ const parseProject = async () => {
   
   if (!formData || !handle) {
     errorMessage.value = '没有可用的项目数据'
+    editorStore.setErrorMessage('没有可用的项目数据')
     return
   }
-  
   await parseAndSaveProject(formData, handle)
 }
 
 const parseFile = async () => {
   // TODO: 解析单个文件
+  if (!selectedNode.value) {
+    errorMessage.value = 'please select a file to be parsed'
+    editorStore.setErrorMessage('please select a file to be parsed')
+  } else {
+    console.log('selectedNode')
+    console.log(selectedNode.value)
+    const selectedPath = selectedNode.value.filePath
+    console.log(selectedPath)
+    const formData = fileSystemStore.formData
+    const handle = fileSystemStore.getCurrentHandle()
+  }
 }
 
 const parseFileImage = async () => {
@@ -283,7 +294,6 @@ const parseAndSaveProject = async (
 ) => {
   try {
     // 直接使用传入的 formData 获取模型数据
-    console.log(123)
     const modelData = await fetchModels(formData)
     if (modelData) {
       if (modelData.message) {
@@ -591,6 +601,8 @@ const handleDelete = async () => {
         isExpanded,
         errorMessage
   )
+  treeData.value.fileTree = props.initialNode()
+
   console.log("treeData", treeData)
   console.log("rootNode", rootNode)
        

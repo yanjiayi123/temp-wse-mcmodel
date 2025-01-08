@@ -50,7 +50,11 @@ export const fetchModels = async (formData?: FormData) => {
     let files = [];
     let root = "";
     if (formData) {
+      console.log(111)
+      console.log(formData.entries())
       for (const [, file] of formData.entries()) {
+        console.log('api-file')
+        console.log(file)
         if (!root) {
           root = file.toString()
         }

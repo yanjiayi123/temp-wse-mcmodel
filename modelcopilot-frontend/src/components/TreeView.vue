@@ -261,7 +261,6 @@ const parseProject = async () => {
 
 const parseFile = async () => {
   // TODO: 解析单个文件
-  console.log(editorStore.currentFilePath)
 }
 
 const parseFileImage = async () => {
@@ -284,9 +283,7 @@ const parseAndSaveProject = async (
 ) => {
   try {
     // 直接使用传入的 formData 获取模型数据
-    console.log("当前项目名称:", fileSystemStore.currentProjectName);
-    console.log("当前文件路径:", editorStore.currentFilePath);
-    console.log("当前结构路径:", editorStore.currentStructurePath);
+    console.log(123)
     const modelData = await fetchModels(formData)
     if (modelData) {
       if (modelData.message) {

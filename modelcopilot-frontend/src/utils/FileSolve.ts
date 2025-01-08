@@ -147,7 +147,7 @@ export const handleFiles = async (
     } else {
       fileSystemStore.saveFileHandle(filePath, handle as FileSystemFileHandle)
     }
-    
+    console.log('files', file)
     formData.append('files', file)
   }
 

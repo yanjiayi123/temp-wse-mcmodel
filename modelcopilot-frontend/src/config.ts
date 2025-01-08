@@ -21,6 +21,15 @@ export const sysMLV2keywords = ['about', 'abstract', 'accept', 'action', 'actor'
     'until', 'use', 'variant', 'variation', 'verification', 'verify', 'via', 'view', 'viewpoint', 'when',
     'while', 'xor']
 
+export const typeIconMap: Record<string, string> = {
+    'directory': '📁',
+    'file': '📄',
+    'structure': '🔧',
+    'Part': '📦',
+    'PartDefinition': '📋',
+    'Attribute': '🏷️',
+}
+
 // 库文件内容
 export const sysMLV2Lib = `
 package goods {

@@ -15,8 +15,7 @@ const fileSystemStore = useFileSystemStore()
 const treeWidth = ref(window.innerWidth * 0.2)
 const editorWidth = ref(window.innerWidth * 0.55)
 const graphWidth = ref(window.innerWidth * 0.25)
-const isCollapsed = ref(false) // 是否收缩
-const showCollapseIcon = ref(false) // 是否显示缩放图标
+
 
 // 调整大小相关状态
 const isResizing = ref(false)
@@ -130,7 +129,6 @@ onMounted(() => {
 
 // 创建 TreeView 的引用
 const treeViewRef = ref<InstanceType<typeof TreeView> | null>(null)
-const graphViewRef = ref<InstanceType<typeof GraphDisplay> | null>(null)
 // 处理打开文件夹的方法
 const handleOpenFolder = async () => {
   if (treeViewRef.value) {
@@ -163,6 +161,12 @@ const handleParseProject = async () => {
   }
 }
 
+const handleCreatProject = async () => {
+  if (treeViewRef.value) {
+    await treeViewRef.value.creatProject()
+  }
+}
+
 const isTreeCollapsed = ref(false)
 const isGraphCollapsed = ref(false)
 
@@ -192,8 +196,8 @@ const toggleGraph = () => {
 
 <template>
   <div class="app-container">
-    <MenuBar @open-folder="handleOpenFolder" @open-file="handleOpenFile" @open-project="handleParseProject"
-             @parse-file="handleParseFile" @parse-file-image="handleParseFileImage" />
+    <MenuBar @open-folder="handleOpenFolder" @open-file="handleOpenFile" @parse-project="handleParseProject"
+             @parse-file="handleParseFile" @parse-file-image="handleParseFileImage" @creat-project="handleCreatProject" />
     <div class="main-container">
       <div class="tree-view" :style="{ width: treeWidth + 'px' }">
         <div class="collapse-button" @click="toggleTree">

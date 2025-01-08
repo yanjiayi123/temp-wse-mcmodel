@@ -193,6 +193,12 @@ export const useFileSystemStore = defineStore('fileSystem', () => {
         handle: testFileHandle
       })
 
+      // 更新 formData
+      const currentFormData = formData.value || new FormData()
+      const testFile = new File([''], 'test.sysml', { type: 'text/plain' })
+      currentFormData.append('files[]', testFile, testFilePath)
+      formData.value = currentFormData
+
       console.log('文件夹创建成功')
       return true
     } catch (error) {

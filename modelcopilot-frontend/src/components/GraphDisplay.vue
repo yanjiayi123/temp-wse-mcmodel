@@ -63,7 +63,7 @@ import {storageManager} from '../utils/StorageManager';
 const selectedFormat = ref('svg');
 const loading = ref(false);
 const error = ref('');
-const imageUrl = ref('');
+const imageUrl = computed(() => useEditorStore().currentImage);
 const fileSystemStore = useFileSystemStore();
 const editorStore = useEditorStore();
 const isCollapsed = ref(false); // 是否收缩

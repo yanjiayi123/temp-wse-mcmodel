@@ -98,6 +98,7 @@ class Text2SysMLV2ParserController {
      */
     @PostMapping(path = ["/img"])
     fun fetchImage(@RequestBody drawDto: DrawDto): ResponseEntity<ImageDto> {
+        println(drawDto)
         return try {
             // 获取当前选中的结构元素路径
             val targetPath = drawDto.targetPath

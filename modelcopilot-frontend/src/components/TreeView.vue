@@ -459,6 +459,7 @@ const parseAndSaveFile = async (
         console.log(modelData)
         errorMessage.value = ''
         editorStore.setErrorMessage('')
+
         // 保存结构树
         treeData.value.structureTree = processTreeData(modelData.root)
         console.log('treeData', treeData.value.structureTree)
@@ -496,7 +497,6 @@ const parseAndSaveImage = async (
     selectedPath: any
 ) => {
   try {
-    // 直接使用传入的 formData 获取模型数据
     const modelData = await fetchImage(formData,selectedPath)
     if (modelData) {
       if (modelData.message) {
@@ -506,10 +506,16 @@ const parseAndSaveImage = async (
         console.log(modelData)
         errorMessage.value = ''
         editorStore.setErrorMessage('')
-        // 保存结构树
+        
+        // 如果存在图像数据，更新到 editorStore
+        if (modelData.images && modelData.images.length > 0) {
+          const firstImage = modelData.images[0];
+          console.log('firstImage', firstImage)
+          editorStore.setCurrentImage(`data:image/svg+xml;base64,${firstImage.imageData}`);
+        }
+
         treeData.value.structureTree = processTreeData(modelData.root)
-        console.log('treeData', treeData.value.structureTree)
-        // 保存项目数据到历史记录
+        
         if (modelData.images) {
           const projectName = handle instanceof FileSystemDirectoryHandle
               ? handle.name
@@ -661,7 +667,6 @@ const errorMessage = ref('')
       };
       dialog.appendChild(btn);
     });
-
     document.body.appendChild(dialog);
 
     // 点击外部关闭历史记录
@@ -1084,3 +1089,4 @@ const refreshTree = () => {
   background-color: #f5f5f5;
 }
 </style>
+

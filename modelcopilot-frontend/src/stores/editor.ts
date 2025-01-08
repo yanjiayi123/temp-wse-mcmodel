@@ -5,6 +5,7 @@ import { ref } from 'vue'
 export const useEditorStore = defineStore('editor', () => {
   const currentContent = ref('')
   const currentFilePath = ref('')
+  const currentImage = ref('')
   const currentStructurePath = ref('')
   const errorMessage = ref('')
 
@@ -16,6 +17,10 @@ export const useEditorStore = defineStore('editor', () => {
   const setFilePath = (path: string = '') => {
     currentFilePath.value = path
     // console.log('store中的filePath已更新:', path)
+  }
+
+  const setCurrentImage = (imageData: string) => {
+    currentImage.value = imageData;
   }
 
   const setStructurePath = (path: string = '') => {
@@ -32,9 +37,11 @@ export const useEditorStore = defineStore('editor', () => {
     currentFilePath,
     currentStructurePath,
     errorMessage,
+    currentImage,
     setContent,
     setFilePath,
     setStructurePath,
-    setErrorMessage
+    setErrorMessage,
+    setCurrentImage
   }
 }) 

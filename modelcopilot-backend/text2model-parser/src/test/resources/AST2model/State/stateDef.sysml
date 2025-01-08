@@ -9,7 +9,10 @@ state def VehicleStates {
         then starting;
 
     state off;
+        then on;
+    state on;
     state starting;
+    exit;
 }
 action def PowerUp;
 item def VehicleStartSignal;

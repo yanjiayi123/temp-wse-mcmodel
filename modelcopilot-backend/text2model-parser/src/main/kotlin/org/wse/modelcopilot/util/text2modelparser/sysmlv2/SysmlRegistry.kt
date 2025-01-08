@@ -454,9 +454,9 @@ class SysmlRegistry {
 
     fun registerExhibitStateUsage() : ExhibitStateUsage {
         val exhibitStateUsage: ExhibitStateUsage = ExhibitStateUsageImpl(
-            eventOccurrence = TODO(),
-            exhibitedState = TODO(),
-            performedAction = TODO()
+            eventOccurrence = OccurrenceUsageImpl(),
+            exhibitedState = StateUsageImpl(),
+            performedAction = ActionUsageImpl()
         )
         register(exhibitStateUsage)
         return exhibitStateUsage

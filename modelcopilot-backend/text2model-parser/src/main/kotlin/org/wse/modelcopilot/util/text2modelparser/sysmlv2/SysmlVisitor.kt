@@ -1811,7 +1811,15 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitExitActionMember(ctx: SysmlParserParser.ExitActionMemberContext?): Element? {
-        return super.visitExitActionMember(ctx)
+        if (ctx == null) return null
+
+        val stateSubactionMembership = registry.registerStateSubactionMembership()
+
+        visitMemberPrefix(ctx.memberPrefix(), stateSubactionMembership)
+        stateSubactionMembership.kind = SysmlParseUtil.stateSubactionKindFromStr("exit")
+        visitStateActionUsage(ctx.stateActionUsage())?.let { stateSubactionMembership.ownedRelatedElement.add(it) }
+
+        return stateSubactionMembership
     }
 
     override fun visitExitActionKind(ctx: SysmlParserParser.ExitActionKindContext?): Element? {
@@ -1832,8 +1840,17 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return featureMembership
     }
 
+    // Ignore EmptyActionUsage
     override fun visitStateActionUsage(ctx: SysmlParserParser.StateActionUsageContext?): Element? {
-        return super.visitStateActionUsage(ctx)
+        if (ctx == null) return null
+
+        if (ctx.SEMI() != null) {
+            return null
+        } else {
+            val actionUsage = visitPerformedActionUsage(ctx.performedActionUsage())
+            visitActionBody(ctx.actionBody(), actionUsage as Type)
+            return actionUsage
+        }
     }
 
     override fun visitEmptyActionUsage(ctx: SysmlParserParser.EmptyActionUsageContext?): Element? {
@@ -1880,7 +1897,14 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitTargetTransitionUsageMember(ctx: SysmlParserParser.TargetTransitionUsageMemberContext?): Element? {
-        return super.visitTargetTransitionUsageMember(ctx)
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership()
+
+        visitMemberPrefix(ctx.memberPrefix(), featureMembership)
+        visitTargetTransitionUsage(ctx.targetTransitionUsage())?.let { featureMembership.ownedRelatedElement.add(it) }
+
+        return featureMembership
     }
 
     override fun visitStateUsageKeyword(ctx: SysmlParserParser.StateUsageKeywordContext?): Element? {
@@ -1913,7 +1937,21 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitExhibitStateUsage(ctx: SysmlParserParser.ExhibitStateUsageContext?): Element? {
-        return super.visitExhibitStateUsage(ctx)
+        if (ctx == null) return null
+
+        val exhibitStateUsage = registry.registerExhibitStateUsage()
+
+        visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), exhibitStateUsage)
+        if (ctx.stateUsageKeyword() != null) {
+            visitUsageDeclaration(ctx.usageDeclaration(), exhibitStateUsage)
+        } else {
+            visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting())?.let { exhibitStateUsage.ownedRelationship.add(it as Relationship) }
+            visitFeatureSpecializationPart(ctx.featureSpecializationPart(), exhibitStateUsage)
+        }
+        visitValuePart(ctx.valuePart(), exhibitStateUsage)
+        visitStateUsageBody(ctx.stateUsageBody(), exhibitStateUsage)
+
+        return exhibitStateUsage
     }
 
     override fun visitTransitionUsageKeyword(ctx: SysmlParserParser.TransitionUsageKeywordContext?): Element? {
@@ -1939,8 +1977,19 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return transitionUsage
     }
 
+    // Ignore EmptyParameterMember
     override fun visitTargetTransitionUsage(ctx: SysmlParserParser.TargetTransitionUsageContext?): Element? {
-        return super.visitTargetTransitionUsage(ctx)
+        if (ctx == null) return null
+
+        val transitionUsage  = registry.registerTransitionUsage()
+
+        visitTriggerActionMember(ctx.triggerActionMember())?.let { transitionUsage.ownedRelationship.add(it as Relationship) }
+        visitGuardExpressionMember(ctx.guardExpressionMember())?.let { transitionUsage.ownedRelationship.add(it as Relationship) }
+        visitEffectBehaviorMember(ctx.effectBehaviorMember())?.let { transitionUsage.ownedRelationship.add(it as Relationship) }
+        visitTransitionSuccessionMember(ctx.transitionSuccessionMember())?.let { transitionUsage.ownedRelationship.add(it as Relationship) }
+        visitActionBody(ctx.actionBody(), transitionUsage)
+
+        return transitionUsage
     }
 
     override fun visitTransitionSourceMember(ctx: SysmlParserParser.TransitionSourceMemberContext?): Element? {

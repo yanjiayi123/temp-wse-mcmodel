@@ -24,6 +24,9 @@ class ControllerUtil private constructor() {
                         element.relatedElement.forEach {
                             constructJsonTree(path, it, curNode)
                         }
+                        element.ownedRelatedElement.forEach {
+                            constructJsonTree(path, it, curNode)
+                        }
                     }
                 }
             }
@@ -32,6 +35,9 @@ class ControllerUtil private constructor() {
             }
             if (element is OwningMembership) {
                 element.relatedElement.forEach {
+                    constructJsonTree(path, it, father)
+                }
+                element.ownedRelatedElement.forEach {
                     constructJsonTree(path, it, father)
                 }
             }

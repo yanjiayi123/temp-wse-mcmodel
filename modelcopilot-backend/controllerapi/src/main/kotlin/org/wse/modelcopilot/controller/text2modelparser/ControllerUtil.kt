@@ -50,7 +50,8 @@ class ControllerUtil private constructor() {
             "AttributeDefinition",
             "AttributeUsage",
             "EnumerationDefinition",
-            "EnumerationUsage"
+            "EnumerationUsage",
+            "Package"
         )
 
     }

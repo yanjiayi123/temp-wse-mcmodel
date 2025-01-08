@@ -192,7 +192,7 @@ const toggleGraph = () => {
 
 <template>
   <div class="app-container">
-    <MenuBar @open-folder="handleOpenFolder" @open-file="handleOpenFile" @open-project="handleParseProject"
+    <MenuBar @open-folder="handleOpenFolder" @open-file="handleOpenFile" @parse-project="handleParseProject"
              @parse-file="handleParseFile" @parse-file-image="handleParseFileImage" />
     <div class="main-container">
       <div class="tree-view" :style="{ width: treeWidth + 'px' }">

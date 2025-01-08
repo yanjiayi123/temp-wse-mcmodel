@@ -17,6 +17,7 @@ class Text2SysMLV2ParserController {
     @PostMapping(path = ["/models"])
     fun fetchModels(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<TreeDto> {
         return try {
+            println(1222)
             val files = textModelsDto.files
             if (files.isEmpty()) {
                 return ResponseEntity.ok(TreeDto().apply {

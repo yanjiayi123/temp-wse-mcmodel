@@ -283,6 +283,7 @@ const parseAndSaveProject = async (
 ) => {
   try {
     // 直接使用传入的 formData 获取模型数据
+    console.log(123)
     const modelData = await fetchModels(formData)
     if (modelData) {
       if (modelData.message) {

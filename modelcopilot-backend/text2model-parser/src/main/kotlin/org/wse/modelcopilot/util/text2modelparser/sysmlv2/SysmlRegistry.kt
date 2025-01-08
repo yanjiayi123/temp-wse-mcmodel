@@ -438,7 +438,7 @@ class SysmlRegistry {
 
     fun registerEnumerationUsage() : EnumerationUsage {
         val enumerationUsage: EnumerationUsage = EnumerationUsageImpl(
-            enumerationDefinition = TODO()
+            enumerationDefinition = EnumerationDefinitionImpl()
         )
         register(enumerationUsage)
         return enumerationUsage
@@ -1422,10 +1422,10 @@ class SysmlRegistry {
 
     fun registerVariantMembership() : VariantMembership {
         val variantMembership: VariantMembership = VariantMembershipImpl(
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO(),
-            ownedVariantUsage = TODO()
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedMemberElement = ElementImpl(),
+            ownedVariantUsage = UsageImpl()
         )
         register(variantMembership)
         return variantMembership

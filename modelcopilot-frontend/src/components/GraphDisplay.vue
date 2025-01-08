@@ -28,7 +28,7 @@
         <div v-else-if="error" class="error-message">
           {{ error }}
         </div>
-        <div v-else>
+        <div v-else-if="imageUrl">
 
           <!--        <div class="image-container" @mouseover="isHovered = true " @mouseleave="isHovered = false">-->
           <img
@@ -49,7 +49,7 @@
 </template>
 
 <script setup lang="ts">
-import {computed, ref} from 'vue';
+import {computed, ref, watch} from 'vue';
 import {useFileSystemStore} from '../stores/fileSystem';
 import {useEditorStore} from '../stores/editor';
 import {fetchImg} from '../api';
@@ -82,7 +82,7 @@ const getDefaultImage = () => {
 // 处理图片加载错误
 const handleImageError = () => {
   error.value = 'Image Load Failure';
-  imageUrl.value = getDefaultImage();
+  //imageUrl.value = getDefaultImage();
 };
 
 // 获取图像
@@ -129,7 +129,7 @@ const fetchImage = async () => {
     const message = err instanceof Error ? err.message : 'Get Image Failure';
     error.value = message;
     editorStore.setErrorMessage(message);
-    imageUrl.value = getDefaultImage();
+    //imageUrl.value = getDefaultImage();
   } finally {
     loading.value = false;
   }
@@ -191,6 +191,14 @@ const zoomWindowStyle = computed(() => {
 //   document.removeEventListener('mousemove', handleDrag);
 //   document.removeEventListener('mouseup', stopDrag);
 // };
+
+// 监听 imageUrl 变化并触发事件
+watch(imageUrl, (newValue) => {
+  emit('image-status-change', !!newValue);
+});
+
+// 定义 emit
+const emit = defineEmits(['image-status-change']);
 </script>
 
 <style scoped>

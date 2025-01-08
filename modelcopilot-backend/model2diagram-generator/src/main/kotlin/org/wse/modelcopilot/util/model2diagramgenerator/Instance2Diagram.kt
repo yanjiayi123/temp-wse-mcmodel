@@ -87,16 +87,16 @@ class Instance2Diagram {
                                                             var lowerBound = multiplicityRangeImpl.lowerBound
                                                             var upperBound = multiplicityRangeImpl.upperBound
                                                             var string = ""
-//                                                            when(upperBound) {
-//                                                                is LiteralIntegerImpl -> {
-//                                                                    string += upperBound.value
-//                                                                }
-//                                                                is LiteralInfinityImpl -> {
-//                                                                    string += "*"
-//                                                                }
-//                                                            }
+                                                            when(upperBound) {
+                                                                is LiteralIntegerImpl -> {
+                                                                    string += upperBound.value
+                                                                }
+                                                                is LiteralInfinityImpl -> {
+                                                                    string += "*"
+                                                                }
+                                                            }
                                                             if(lowerBound != null) {
-//                                                                string += ".."
+                                                                string += ".."
                                                                 when(lowerBound) {
                                                                     is LiteralIntegerImpl -> {
                                                                         string += lowerBound.value
@@ -179,10 +179,27 @@ class Instance2Diagram {
         @JvmStatic
         fun main(args: Array<String>) {
             val text = "package ModelCopilot{  \n" +
+                    "\n" +
+                    "    part def Universe{\n" +
+                    "        attribute name;\n" +
+                    "    }\n" +
+                    "    \n" +
+                    "    part def SystemUniverse :> Universe;\n" +
+                    "    part def ModelUniverse :> Universe;\n" +
+                    "    \n" +
                     "    part def Model;\n" +
                     "    part def ModelEnsemble{\n" +
                     "        part model : Model [0..*];\n" +
                     "    }\n" +
+                    "    \n" +
+                    "    part def Capability;\n" +
+                    "    part def ApplicationCapability :> Capability;\n" +
+                    "    part def AssessmentCapability :> Capability;\n" +
+                    "    part def ModelHandlingCapability :> Capability;\n" +
+                    "    \n" +
+                    "    part def DecisionMaking :> ApplicationCapability;\n" +
+                    "    part def Uncertainty :> AssessmentCapability;\n" +
+                    "    \n" +
                     "}"
 
             trans(text)

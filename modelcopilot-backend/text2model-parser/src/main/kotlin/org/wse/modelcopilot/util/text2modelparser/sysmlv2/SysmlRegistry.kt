@@ -130,7 +130,7 @@ class SysmlRegistry {
 
     fun registerAssignmentActionUsage() : AssignmentActionUsage {
         val assignmentActionUsage: AssignmentActionUsage = AssignmentActionUsageImpl(
-            referent = TODO()
+            referent = FeatureImpl()
         )
         register(assignmentActionUsage)
         return assignmentActionUsage
@@ -999,8 +999,8 @@ class SysmlRegistry {
 
     fun registerPerformActionUsage() : PerformActionUsage {
         val performActionUsage: PerformActionUsage = PerformActionUsageImpl(
-            eventOccurrence = TODO(),
-            performedAction = TODO()
+            eventOccurrence = OccurrenceUsageImpl(),
+            performedAction = ActionUsageImpl()
         )
         register(performActionUsage)
         return performActionUsage

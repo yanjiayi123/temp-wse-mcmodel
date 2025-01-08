@@ -44,8 +44,8 @@ class SysmlParseUtil private constructor() {
         fun transitionFeatureKindFromStr(str: String): TransitionFeatureKind {
             return when(str) {
                 "accept" -> TransitionFeatureKind.TRIGGER
-                "guard" -> TransitionFeatureKind.GUARD
-                "effect" -> TransitionFeatureKind.EFFECT
+                "if" -> TransitionFeatureKind.GUARD
+                "do" -> TransitionFeatureKind.EFFECT
                 else -> throw IllegalArgumentException()
             }
         }

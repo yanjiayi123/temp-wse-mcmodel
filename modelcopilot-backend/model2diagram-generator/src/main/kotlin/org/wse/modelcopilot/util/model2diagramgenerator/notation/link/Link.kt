@@ -15,6 +15,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.enum.ExtremityType
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.CubicCurve
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Point
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.Node
+import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Text
 import org.wse.modelcopilot.util.model2diagramgenerator.utils.DotUtils
 import java.awt.Color
 import java.lang.Math.PI
@@ -34,6 +35,10 @@ class Link (node1 : Node, node2 : Node, extremityType: ExtremityType): Drawable 
     private var extremityType : ExtremityType
     private var extremityStartPoint : Point = Point(0.0, 0.0)
 
+    private var labelText : Text? = null
+    private var startText : Text? = null
+    private var endText : Text? = null
+
     var node1Port : Point? = null
     var node2Port : Point? = null
 
@@ -50,6 +55,14 @@ class Link (node1 : Node, node2 : Node, extremityType: ExtremityType): Drawable 
 
         this.extremityType = extremityType
     }
+
+    constructor(node1 : Node, node2 : Node, extremityType: ExtremityType
+                , labelText: Text?, startText: Text?, endText: Text?)
+            : this(node1, node2, extremityType) {
+        this.labelText = labelText
+        this.startText = startText
+        this.endText = endText
+            }
 
     fun setCurve(p0 : Point, p1 : Point, p2 : Point, p3 : Point) {
         curve = Curve(arrayListOf(CubicCurve(p0,p1,p2,p3)))

@@ -77,8 +77,8 @@ class Text2SysMLV2ParserController {
                     }
                     children.add(jsonRoot)
                     //children.add(SysMLV2ModelDto(filePath = "ModelCopilot.sysml", name = "ModelCopilot", type = "structure"))
-                    Instance2Diagram.trans(textModelDto.content)
-                    images.add(ImageDto(Instance2Diagram.svg2Base64()).apply { imageFilePath = textModelDto.path })
+//                    Instance2Diagram.trans(textModelDto.content)
+//                    images.add(ImageDto(Instance2Diagram.svg2Base64()).apply { imageFilePath = textModelDto.path })
                 }
             }
             println(result.root.children.size)
@@ -91,7 +91,7 @@ class Text2SysMLV2ParserController {
     }
     /**
      * 生成图像的接口
-     * @param drawDto 包含绘图相关参数的请求体
+     * @param textModelDto 包含绘图相关参数的请求体
      * @return 返回生成的图像数据
      * 成功时返回200状态码和图像数据
      * 失败时返回400状态码

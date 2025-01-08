@@ -15,8 +15,7 @@ const fileSystemStore = useFileSystemStore()
 const treeWidth = ref(window.innerWidth * 0.2)
 const editorWidth = ref(window.innerWidth * 0.55)
 const graphWidth = ref(window.innerWidth * 0.25)
-const isCollapsed = ref(false) // 是否收缩
-const showCollapseIcon = ref(false) // 是否显示缩放图标
+
 
 // 调整大小相关状态
 const isResizing = ref(false)
@@ -130,7 +129,6 @@ onMounted(() => {
 
 // 创建 TreeView 的引用
 const treeViewRef = ref<InstanceType<typeof TreeView> | null>(null)
-const graphViewRef = ref<InstanceType<typeof GraphDisplay> | null>(null)
 // 处理打开文件夹的方法
 const handleOpenFolder = async () => {
   if (treeViewRef.value) {
@@ -159,6 +157,7 @@ const handleParseFileImage = async () => {
 
 const handleParseProject = async () => {
   if (treeViewRef.value) {
+    console.log("1")
     await treeViewRef.value.parseProject()
   }
 }

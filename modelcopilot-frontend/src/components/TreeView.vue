@@ -14,10 +14,10 @@
     </div>
     <div class="tree-node" v-if="currentNode">
       <!-- 节点内容区域，支持高亮显示和点击事件 -->
-      <div 
-        class="node-content" 
-        :class="{ 
-          'node': true, 
+      <div
+        class="node-content"
+        :class="{
+          'node': true,
           'highlighted': isNodeHighlighted(currentNode),
           'directory': currentNode.type === 'directory',
           'structure': currentNode.type === 'structure'
@@ -25,8 +25,8 @@
         @click.stop="handleNodeClickWrapper(currentNode)"
       >
         <!-- 如果有子节点，显示展开/折叠图标 -->
-        <span 
-          v-if="currentNode.children?.length" 
+        <span
+          v-if="currentNode.children?.length"
           class="expand-icon"
           @click.stop="toggleExpand"
         >
@@ -36,8 +36,8 @@
       </div>
       <!-- 子节点区域，递归渲染子TreeView组件 -->
       <div v-if="isExpanded && currentNode.children?.length" class="node-children">
-        <TreeView 
-          v-for="child in currentNode.children" 
+        <TreeView
+          v-for="child in currentNode.children"
           :key="child.name"
           :initial-node="child"
           :is-root="false"
@@ -93,7 +93,7 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 // 高亮节点名称，根节点创建ref，子节点通过inject获取
-const highlightedNodeName = props.isRoot 
+const highlightedNodeName = props.isRoot
   ? ref<string>('')
   : inject('highlightedNodeName') as any
 
@@ -118,8 +118,8 @@ const treeData = ref({
 
 // 计算属性获取当前应该显示的树
 const currentNode = computed(() => {
-  return fileSystemStore.viewMode === 'file' 
-    ? treeData.value.fileTree 
+  return fileSystemStore.viewMode === 'file'
+    ? treeData.value.fileTree
     : treeData.value.structureTree
 })
 
@@ -241,17 +241,26 @@ const parseProject = async () => {
   // TODO: 解析项目
   const formData = fileSystemStore.getFormData()
   const handle = fileSystemStore.getCurrentHandle()
-  
+  console.log(formData)
+  console.log(handle)
   if (!formData || !handle) {
     errorMessage.value = '没有可用的项目数据'
     return
   }
-  
+
   await parseAndSaveProject(formData, handle)
 }
 
 const parseFile = async () => {
   // TODO: 解析单个文件
+  const formData = fileSystemStore.getFormData()
+  const handle = fileSystemStore.getCurrentHandle()
+
+  if (!formData || !handle) {
+    errorMessage.value = '没有可用的项目数据'
+    return
+  }
+
 }
 
 const parseFileImage = async () => {
@@ -274,6 +283,7 @@ const parseAndSaveProject = async (
 ) => {
   try {
     // 直接使用传入的 formData 获取模型数据
+    console.log(formData)
     const modelData = await fetchModels(formData)
     if (modelData) {
       if (modelData.message) {
@@ -284,15 +294,15 @@ const parseAndSaveProject = async (
         editorStore.setErrorMessage('')
         // 保存结构树
         treeData.value.structureTree = processTreeData(modelData.root)
-        
+
         // 保存项目数据到历史记录
         if (modelData.images) {
-          const projectName = handle instanceof FileSystemDirectoryHandle 
-            ? handle.name 
-            : handle instanceof FileSystemFileHandle 
+          const projectName = handle instanceof FileSystemDirectoryHandle
+            ? handle.name
+            : handle instanceof FileSystemFileHandle
               ? handle.name.split('.')[0]
               : 'unnamed_project';
-              
+
           fileSystemStore.setCurrentProjectName(projectName);
 
           const projectData = {
@@ -352,35 +362,35 @@ const errorMessage = ref('')
       btn.onclick = async () => {
         try {
           console.log('开始恢复项目:', project.name);
-          
+
           // 恢复项目状态
           currentNode.value = processTreeData(project.root);
           console.log('已恢复项目状态:', currentNode.value);
-          
+
           // 更新文件系统
           fileSystemStore.clearFiles();
           for (const [path, content] of project.fileSystem.entries()) {
             console.log('正在恢复文件:', path, content);
             fileSystemStore.saveFile(path, content.content);
           }
-          
+
           // 设置当前项目名称
           fileSystemStore.setCurrentProjectName(project.name);
           console.log('已设置当前项目名称:', project.name);
-          
+
           // 重置编辑器状态
           editorStore.$reset(); // 使用 pinia 的 $reset 方法完全重置状态
 
           // 清除报错
           errorMessage.value = '';
-          
+
           // 清除高亮状态
           highlightedNodeName.value = '';
           selectedNode.value = null;
-          
+
           document.body.removeChild(dialog);
           document.removeEventListener('click', handleClickOutside);
-          
+
           console.log('项目恢复完成');
         } catch (error) {
           console.error('恢复历史记录失败:', error);
@@ -399,7 +409,7 @@ const errorMessage = ref('')
         document.removeEventListener('click', handleClickOutside);
       }
     };
-    
+
     requestAnimationFrame(() => {
       document.addEventListener('click', handleClickOutside);
     });

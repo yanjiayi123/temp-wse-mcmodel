@@ -14,13 +14,13 @@
         >
           Error
         </div>
-        <div 
+        <!-- <div
           class="tab output-tab" 
           :class="{ active: activeTab === 'output' }"
           @click="toggleTab('output')"
         >
           Output
-        </div>
+        </div> -->
       </div>
       <div v-if="activeTab === 'error'" class="error-message">
         {{ editorStore.errorMessage }}
@@ -324,7 +324,7 @@ export default defineComponent({
 .tab {
   padding: 4px 12px;
   border-radius: 4px 4px 0 0;
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   background-color: #f0f0f0;
   border: 1px solid #ddd;
@@ -357,6 +357,7 @@ export default defineComponent({
   height: 100px;
   white-space: pre-wrap;
   word-wrap: break-word;
+  font-size: 14px;
 }
 
 .error-message {

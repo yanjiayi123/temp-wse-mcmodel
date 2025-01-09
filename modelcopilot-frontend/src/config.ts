@@ -25,10 +25,12 @@ export const typeIconMap: Record<string, string> = {
     'directory': '📁',
     'file': '📄',
     'structure': 'ㄴ',//🔧
-    'Part': '📦',
-    'PartDefinition': '📋',
-    'Attribute': '🏷️',
-    'Namespace': '🏠',
+    'Part': 'Ⓟ',//📦
+    'PartDefinition': 'Ⓟ',//📋
+    'Attribute': 'Ⓐ',//🏷️
+    'AttributeUsage': 'Ⓐ',//🏷️
+    'Namespace': '🕮',//🏠
+    'Package': '🗀',
 }
 
 // 库文件内容

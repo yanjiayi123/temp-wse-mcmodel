@@ -18,7 +18,7 @@
             :class="{ active: fileSystemStore.viewMode === 'file' }"
             @click="fileSystemStore.setViewMode('file')"
         >
-          File
+          Folder
         </div>
         <div
             class="tab model-tab"
@@ -1019,12 +1019,12 @@ const refreshTree = () => {
   line-height: 1.2;
   white-space: nowrap;
   min-width: fit-content;
-  padding: 0 8px;
+  padding: 0 2px;
 }
 
 .node-content {
   cursor: pointer;
-  padding: 2px 0;
+  padding: 2px 5px;
   display: flex;
   align-items: center;
   white-space: nowrap;
@@ -1038,7 +1038,7 @@ const refreshTree = () => {
 }
 
 .node-children {
-  margin-left: 0.5em;
+  margin-left: 1.5em;
   margin-top: -2px;
   min-width: fit-content;
 }

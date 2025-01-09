@@ -23,7 +23,7 @@ defineEmits(['openFolder', 'openFile', 'parseFile', 'parseFileImage', 'parseProj
             <div @click="$emit('openFolder')">Project</div>
           </div>
         </div>
-        <div @click="$emit('creatProject')">Creat Project</div>
+        <div @click="$emit('creatProject')">Create Project</div>
       </div>
     </div>
     <div class="menu-item">

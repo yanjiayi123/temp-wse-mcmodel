@@ -2142,7 +2142,7 @@ requirementUsage
     ;
 
 satisfyRequirementUsage
-    : occurrenceUsagePrefix ASSERT? NOT? SATISFY
+    : occurrenceUsagePrefix ASSERT? ( isNegated = NOT )? SATISFY
     (ownedReferenceSubsetting featureSpecializationPart?
     | requirementUsageKeyword usageDeclaration
     )

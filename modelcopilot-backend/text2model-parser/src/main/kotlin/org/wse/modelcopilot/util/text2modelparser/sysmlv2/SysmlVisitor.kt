@@ -10,8 +10,6 @@ import org.wse.modelcopilot.text2modelparser.SysmlParserParser.ElementFilterMemb
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.ImportRuleContext
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.PackageMemberContext
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
-import javax.management.relation.Relation
-import javax.swing.Action
 
 class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
@@ -2179,8 +2177,9 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return calculationDefinition
     }
 
-    override fun visitCalculationBody(ctx: SysmlParserParser.CalculationBodyContext?): Element? {
-        return super.visitCalculationBody(ctx)
+    fun visitCalculationBody(ctx: SysmlParserParser.CalculationBodyContext?,
+                             type: Type) {
+        // TODO
     }
 
     override fun visitCalculationBodyPart(ctx: SysmlParserParser.CalculationBodyPartContext?): Element? {
@@ -2231,8 +2230,12 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return super.visitAssertConstraintUsage(ctx)
     }
 
-    override fun visitConstraintUsageDeclaration(ctx: SysmlParserParser.ConstraintUsageDeclarationContext?): Element? {
-        return super.visitConstraintUsageDeclaration(ctx)
+    fun visitConstraintUsageDeclaration(ctx: SysmlParserParser.ConstraintUsageDeclarationContext?,
+                                        constraintUsage: ConstraintUsage) {
+        if (ctx == null) return
+
+        visitUsageDeclaration(ctx.usageDeclaration(), constraintUsage)
+        visitValuePart(ctx.valuePart(), constraintUsage)
     }
 
     override fun visitRequirementKeyword(ctx: SysmlParserParser.RequirementKeywordContext?): Element? {
@@ -2244,55 +2247,173 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitRequirementDefinition(ctx: SysmlParserParser.RequirementDefinitionContext?): Element? {
-        return super.visitRequirementDefinition(ctx)
+        if (ctx == null) return null
+        val requirementDefinition: RequirementDefinition = registry.registerRequirementDefinition()
+
+        visitOccurrenceDefinitionPrefix(ctx.occurrenceDefinitionPrefix(), requirementDefinition)
+        visitDefinitionDeclaration(ctx.definitionDeclaration(), requirementDefinition)
+        visitRequirementBody(ctx.requirementBody(), requirementDefinition)
+
+        return requirementDefinition
     }
 
-    override fun visitRequirementBody(ctx: SysmlParserParser.RequirementBodyContext?): Element? {
-        return super.visitRequirementBody(ctx)
+    fun visitRequirementBody(ctx: SysmlParserParser.RequirementBodyContext?,
+                             type: Type) {
+        if (ctx == null) return
+        ctx.requirementBodyItem().forEach { requirementBodyItemContext ->
+            type.ownedRelationship.add(visitRequirementBodyItem(requirementBodyItemContext) as Relationship)
+        }
     }
 
-    override fun visitRequirementBodyItem(ctx: SysmlParserParser.RequirementBodyItemContext?): Element? {
-        return super.visitRequirementBodyItem(ctx)
+    fun visitRequirementBodyItem(ctx: SysmlParserParser.RequirementBodyItemContext?,
+                                 type: Type) {
+        if (ctx == null) return
+
+        when {
+            ctx.subjectMember() != null -> type.ownedRelationship.add(visitSubjectMember(ctx.subjectMember()) as Relationship)
+            ctx.requirementConstraintMember() != null ->
+                type.ownedRelationship.add(visitRequirementConstraintMember(ctx.requirementConstraintMember()) as Relationship)
+            ctx.framedConcernMember() != null -> type.ownedRelationship.add(visitFramedConcernMember(ctx.framedConcernMember()) as Relationship)
+            ctx.requirementVerificationMember() != null ->
+                type.ownedRelationship.add(visitRequirementVerificationMember(ctx.requirementVerificationMember()) as Relationship)
+            ctx.actorMember() != null -> type.ownedRelationship.add(visitActorMember(ctx.actorMember()) as Relationship)
+            ctx.stakeholderMember() != null -> type.ownedRelationship.add(visitStakeholderMember(ctx.stakeholderMember()) as Relationship)
+        }
     }
 
     override fun visitSubjectMember(ctx: SysmlParserParser.SubjectMemberContext?): Element? {
-        return super.visitSubjectMember(ctx)
+        if (ctx == null) return null
+
+        val subjectMemberShip: SubjectMembership = registry.registerSubjectMembership()
+        visitMemberPrefix(ctx.memberPrefix(), subjectMemberShip)
+        subjectMemberShip.ownedRelatedElement.add(visitSubjectUsage(ctx.subjectUsage()) as Element)
+
+        return subjectMemberShip
     }
 
     override fun visitSubjectUsage(ctx: SysmlParserParser.SubjectUsageContext?): Element? {
-        return super.visitSubjectUsage(ctx)
+        if (ctx == null) return null
+
+        val referenceUsage: ReferenceUsage = registry.registerReferenceUsage()
+        ctx.usageExtensionKeyword().forEach { usageExtensionKeywordContext ->
+            visitUsageExtensionKeyword(usageExtensionKeywordContext, referenceUsage)
+        }
+        visitUsage(ctx.usage(), referenceUsage)
+
+        return referenceUsage
     }
 
     override fun visitRequirementConstraintMember(ctx: SysmlParserParser.RequirementConstraintMemberContext?): Element? {
-        return super.visitRequirementConstraintMember(ctx)
+        if (ctx == null) return null
+
+        val requirementConstraintMembership : RequirementConstraintMembership =
+            registry.registerRequirementConstraintMembership()
+        visitMemberPrefix(ctx.memberPrefix(), requirementConstraintMembership)
+        when {
+            ctx.ASSUME() != null -> requirementConstraintMembership.kind = RequirementConstraintKind.ASSUMPTION
+            ctx.REQUIRE() != null -> requirementConstraintMembership.kind = RequirementConstraintKind.REQUIREMENT
+        }
+        requirementConstraintMembership.ownedRelatedElement.add(
+            visitRequirementConstraintUsage(ctx.requirementConstraintUsage()) as Element
+        )
+
+        return requirementConstraintMembership
     }
 
     override fun visitRequirementConstraintUsage(ctx: SysmlParserParser.RequirementConstraintUsageContext?): Element? {
-        return super.visitRequirementConstraintUsage(ctx)
+        if (ctx == null) return null
+
+        val constraintUsage: ConstraintUsage = registry.registerConstraintUsage()
+        if (ctx.ownedReferenceSubsetting() != null) {
+            constraintUsage.ownedRelationship.add(visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship)
+            // xtext spec diff
+            visitFeatureSpecializationPart(ctx.featureSpecializationPart(), constraintUsage)
+            visitRequirementBody(ctx.requirementBody(), constraintUsage)
+        } else {
+            ctx.usageExtensionKeyword().forEach { usageExtensionKeywordContext ->
+                visitUsageExtensionKeyword(usageExtensionKeywordContext, constraintUsage)
+            }
+            visitConstraintUsageDeclaration(ctx.constraintUsageDeclaration(), constraintUsage)
+            visitCalculationBody(ctx.calculationBody(), constraintUsage)
+        }
+
+        return constraintUsage
     }
 
     override fun visitFramedConcernMember(ctx: SysmlParserParser.FramedConcernMemberContext?): Element? {
-        return super.visitFramedConcernMember(ctx)
+        if (ctx == null) return null
+
+        val framedConcernMembership: FramedConcernMembership =
+            registry.registerFramedConcernMembership()
+        visitMemberPrefix(ctx.memberPrefix(), framedConcernMembership)
+        framedConcernMembership.kind = RequirementConstraintKind.REQUIREMENT
+        framedConcernMembership.ownedRelatedElement.add(visitFramedConcernUsage(ctx.framedConcernUsage()) as Element)
+
+        return framedConcernMembership
     }
 
     override fun visitFramedConcernUsage(ctx: SysmlParserParser.FramedConcernUsageContext?): Element? {
-        return super.visitFramedConcernUsage(ctx)
+        if (ctx == null) return null
+
+        val concernUsage: ConcernUsage = registry.registerConcernUsage()
+        if (ctx.ownedReferenceSubsetting() != null) {
+            concernUsage.ownedRelationship.add(visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship)
+            // xtext spec diff
+            visitFeatureSpecializationPart(ctx.featureSpecializationPart(), concernUsage)
+            visitCalculationBody(ctx.calculationBody(), concernUsage)
+        } else {
+            ctx.usageExtensionKeyword().forEach { usageExtensionKeywordContext ->
+                visitUsageExtensionKeyword(usageExtensionKeywordContext, concernUsage)
+            }
+            visitConstraintUsageDeclaration(ctx.constraintUsageDeclaration(), concernUsage)
+            visitCalculationBody(ctx.calculationBody(), concernUsage)
+        }
+
+        return concernUsage
     }
 
     override fun visitActorMember(ctx: SysmlParserParser.ActorMemberContext?): Element? {
-        return super.visitActorMember(ctx)
+        if (ctx == null) return null
+
+        val actorMembership: ActorMembership = registry.registerActorMembership()
+        visitMemberPrefix(ctx.memberPrefix(), actorMembership)
+        actorMembership.ownedRelatedElement.add(visitActorUsage(ctx.actorUsage()) as Element)
+
+        return actorMembership
     }
 
     override fun visitActorUsage(ctx: SysmlParserParser.ActorUsageContext?): Element? {
-        return super.visitActorUsage(ctx)
+        if (ctx == null) return null
+
+        val partUsage: PartUsage = registry.registerPartUsage()
+        ctx.usageExtensionKeyword().forEach { usageExtensionKeywordContext ->
+            visitUsageExtensionKeyword(usageExtensionKeywordContext, partUsage)
+        }
+        visitUsage(ctx.usage(), partUsage)
+
+        return partUsage
     }
 
     override fun visitStakeholderMember(ctx: SysmlParserParser.StakeholderMemberContext?): Element? {
-        return super.visitStakeholderMember(ctx)
+        if (ctx == null) return null
+
+        val stakeholderMembership: StakeholderMembership = registry.registerStakeholderMembership()
+        visitMemberPrefix(ctx.memberPrefix(), stakeholderMembership)
+        stakeholderMembership.ownedRelatedElement.add(visitStakeholderUsage(ctx.stakeholderUsage()) as Element)
+
+        return stakeholderMembership
     }
 
     override fun visitStakeholderUsage(ctx: SysmlParserParser.StakeholderUsageContext?): Element? {
-        return super.visitStakeholderUsage(ctx)
+        if (ctx == null) return null
+
+        val partUsage: PartUsage = registry.registerPartUsage()
+        ctx.usageExtensionKeyword().forEach { usageExtensionKeywordContext ->
+            visitUsageExtensionKeyword(usageExtensionKeywordContext, partUsage)
+        }
+        visitUsage(ctx.usage(), partUsage)
+
+        return partUsage
     }
 
     override fun visitRequirementUsageKeyword(ctx: SysmlParserParser.RequirementUsageKeywordContext?): Element? {
@@ -2300,27 +2421,71 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitRequirementUsage(ctx: SysmlParserParser.RequirementUsageContext?): Element? {
-        return super.visitRequirementUsage(ctx)
+        if (ctx == null) return null
+
+        val requirementUsge: RequirementUsage = registry.registerRequirementUsage()
+        visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), requirementUsge)
+        visitConstraintUsageDeclaration(ctx.constraintUsageDeclaration(), requirementUsge)
+        visitRequirementBody(ctx.requirementBody(), requirementUsge)
+
+        return requirementUsge
     }
 
     override fun visitSatisfyRequirementUsage(ctx: SysmlParserParser.SatisfyRequirementUsageContext?): Element? {
-        return super.visitSatisfyRequirementUsage(ctx)
+        if (ctx == null) return null
+
+        val satisfyRequirementUsage: SatisfyRequirementUsage = registry.registerSatisfyRequirementUsage()
+        visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), satisfyRequirementUsage)
+        satisfyRequirementUsage.isNegated = (ctx.isNegated != null)
+        if (ctx.ownedReferenceSubsetting() != null) {
+            satisfyRequirementUsage.ownedRelationship.add(visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship)
+            visitFeatureSpecializationPart(ctx.featureSpecializationPart(), satisfyRequirementUsage)
+        } else {
+            visitUsageDeclaration(ctx.usageDeclaration(), satisfyRequirementUsage)
+        }
+        visitValuePart(ctx.valuePart(), satisfyRequirementUsage)
+        if (ctx.satisfactionSubjectMember() != null) {
+            satisfyRequirementUsage.ownedRelationship.add(visitSatisfactionSubjectMember(ctx.satisfactionSubjectMember()) as Relationship)
+        }
+        visitRequirementBody(ctx.requirementBody(), satisfyRequirementUsage)
+
+        return satisfyRequirementUsage
     }
 
     override fun visitSatisfactionSubjectMember(ctx: SysmlParserParser.SatisfactionSubjectMemberContext?): Element? {
-        return super.visitSatisfactionSubjectMember(ctx)
+        if (ctx == null) return null
+
+        val subjectMembership: SubjectMembership = registry.registerSubjectMembership()
+        subjectMembership.ownedRelatedElement.add(visitSatisfactionParameter(ctx.satisfactionParameter()) as Element)
+
+        return subjectMembership
     }
 
     override fun visitSatisfactionParameter(ctx: SysmlParserParser.SatisfactionParameterContext?): Element? {
-        return super.visitSatisfactionParameter(ctx)
+        if (ctx == null) return null
+
+        val referenceUsage: ReferenceUsage = registry.registerReferenceUsage()
+        referenceUsage.ownedRelationship.add(visitSatisfactionFeatureValue(ctx.satisfactionFeatureValue()) as Relationship)
+
+        return referenceUsage
     }
 
     override fun visitSatisfactionFeatureValue(ctx: SysmlParserParser.SatisfactionFeatureValueContext?): Element? {
-        return super.visitSatisfactionFeatureValue(ctx)
+        if (ctx == null) return null
+
+        val featureValue: FeatureValue = registry.registerFeatureValue()
+        featureValue.ownedRelatedElement.add(visitSatisfactionReferenceExpression(ctx.satisfactionReferenceExpression()) as Element)
+
+        return featureValue
     }
 
     override fun visitSatisfactionReferenceExpression(ctx: SysmlParserParser.SatisfactionReferenceExpressionContext?): Element? {
-        return super.visitSatisfactionReferenceExpression(ctx)
+        if (ctx == null) return null
+
+        val featureReferenceExpression: FeatureReferenceExpression = registry.registerFeatureReferenceExpression()
+        featureReferenceExpression.ownedRelationship.add(visitFeatureChainMember(ctx.featureChainMember()) as Relationship)
+
+        return featureReferenceExpression
     }
 
     override fun visitConcernKeyword(ctx: SysmlParserParser.ConcernKeywordContext?): Element? {

@@ -10,12 +10,12 @@ import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
 import org.wse.modelcopilot.util.model2diagramgenerator.enum.ShapeType
 import java.awt.Color
 
-class Def(stereo: String,name : String?,bodies : ArrayList<Body>?) : EntityImage {
+class Def(stereo: String,name : String?=null,bodies : ArrayList<Body>?=null) : EntityImage {
     private val stereo : String
     private var secondStereo : String? = null
     private val name : String
     private val header : Header
-    private val bodies : ArrayList<Body>
+    private var bodies : ArrayList<Body>? =null
 
     init {
         this.stereo = Char(171) + stereo + Char(187)
@@ -29,7 +29,7 @@ class Def(stereo: String,name : String?,bodies : ArrayList<Body>?) : EntityImage
             this.bodies = bodies
         }
         else{
-            this.bodies = arrayListOf(Body("", arrayListOf("")))
+            this.bodies = null
         }
     }
 
@@ -53,7 +53,7 @@ class Def(stereo: String,name : String?,bodies : ArrayList<Body>?) : EntityImage
                 stringBounder.getDescent(FontConfiguration.default(14).font,"a")
         ypos /= 2
 
-        for (body in bodies) {
+        for (body in bodies!!) {
             body.draw(graphic, dimTotal.width,dimHeader.height + ypos)
             ypos += body.calculateDimension(stringBounder).height
         }
@@ -62,7 +62,10 @@ class Def(stereo: String,name : String?,bodies : ArrayList<Body>?) : EntityImage
     override fun calculateDimension(stringBounder: StringBounder): Dimension {
         var width = header.calculateDimension(stringBounder).width
         var height = header.calculateDimension(stringBounder).height
-        for(body in bodies){
+        if (bodies == null) {
+            bodies = arrayListOf(Body("", arrayListOf("")))
+        }
+        for(body in bodies!!){
             width = width.coerceAtLeast(body.calculateDimension(stringBounder).width)
             height += body.calculateDimension(stringBounder).height
         }
@@ -73,10 +76,23 @@ class Def(stereo: String,name : String?,bodies : ArrayList<Body>?) : EntityImage
     }
 
     fun addBody(compartmentType : String, list : ArrayList<String>){
-        if(bodies[0].comparmentString.equals("")) {
-            bodies[0] = Body(compartmentType, list)
-        } else {
-            list.forEach { o -> bodies[0].addAttributes(o)}
+//        if(bodies[0].comparmentString.equals("")) {
+//            bodies[0] = Body(compartmentType, list)
+//        } else {
+//            list.forEach { o -> bodies[0].addAttributes(o)}
+//        }
+        if (bodies == null) {
+            bodies = arrayListOf(Body(compartmentType, list))
+        }
+        else{
+            val existingBody = bodies!!.find { it.compartmentString == compartmentType }
+            if (existingBody != null) {
+                // 如果找到对应的 Body，向其添加属性
+                list.forEach { attribute -> existingBody.addAttributes(attribute) }
+            } else {
+                // 如果没有找到对应的 Body，创建新的 Body 并插入到 bodies 中
+                bodies!!.add(Body(compartmentType, list))
+            }
         }
     }
 }

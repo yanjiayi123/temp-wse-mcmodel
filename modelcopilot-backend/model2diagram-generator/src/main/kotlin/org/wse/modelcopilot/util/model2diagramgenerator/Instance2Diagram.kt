@@ -31,10 +31,7 @@ class Instance2Diagram {
             for (namespace in instance.ownedRelationship) {
                 for (element in namespace.relatedElement) {
                     when (element) {
-                        is PackageImpl -> {
-                            tmpPackageDiagram = PackageDiagram(element.declaredName!!)
-                            tmpPackageDiagram = internalTrans(element, graphic, tmpPackageDiagram) as PackageDiagram
-                        }
+                        is PackageImpl -> tmpPackageDiagram = parsePackageImpl(element, graphic)
                         is PartDefinitionImpl -> {
                             val partDef = Def("part def",element.declaredName, arrayListOf(Body("", arrayListOf(""))))
                             val partDefNode = Node(partDef, graphic.getStringBounder())
@@ -46,14 +43,8 @@ class Instance2Diagram {
                                     is OwningMembershipImpl -> {
                                         for (relatedElement in relationship.ownedRelatedElement){
                                             when (relatedElement) {
-                                                is AttributeDefinitionImpl ->{
-                                                    val attributeDef = Def("attribute def",relatedElement.declaredName,arrayListOf(Body("", arrayListOf(""))))
-                                                    val attributeDefNode = Node(attributeDef, graphic.getStringBounder())
-                                                    nodeMap[relationship.declaredName] = attributeDefNode
-                                                    packageDiagram.addNode(attributeDefNode)
-                                                    val link = Link(attributeDefNode,partDefNode,ExtremityType.OWNED, graphic.getStringBounder())
-                                                    packageDiagram.addLink(link)
-                                                }
+                                                is AttributeDefinitionImpl ->
+                                                    parseAttributeDefinitionImpl(relatedElement, graphic, packageDiagram, nodeMap, relationship.declaredName!!, partDefNode)
                                                 is EnumerationDefinition -> {
                                                     val enumNode = parseEnumerationDefinition(relatedElement, graphic, packageDiagram, nodeMap)
                                                     packageDiagram.addLink(Link(enumNode, partDefNode, ExtremityType.OWNED,graphic.getStringBounder()))
@@ -131,9 +122,6 @@ class Instance2Diagram {
 
                             }
                         }
-                        is PartUsageImpl->{
-
-                        }
                         is EnumerationDefinitionImpl -> parseEnumerationDefinition(element, graphic, packageDiagram, nodeMap)
                     }
                 }
@@ -141,7 +129,27 @@ class Instance2Diagram {
             return tmpPackageDiagram
         }
 
-        fun parseEnumerationDefinition(element : EnumerationDefinition, graphic: Graphic
+        private fun parseAttributeDefinitionImpl(element: AttributeDefinitionImpl,
+                                                 graphic: Graphic,
+                                                 packageDiagram: PackageDiagram,
+                                                 nodeMap : MutableMap<String?, Node>,
+                                                 attributeName : String,
+                                                 partDefNode : Node) : Node {
+            val attributeDef = Def("attribute def",element.declaredName,arrayListOf(Body("", arrayListOf(""))))
+            val attributeDefNode = Node(attributeDef, graphic.getStringBounder())
+            nodeMap[attributeName] = attributeDefNode
+            packageDiagram.addNode(attributeDefNode)
+            val link = Link(attributeDefNode,partDefNode,ExtremityType.OWNED, graphic.getStringBounder())
+            packageDiagram.addLink(link)
+            return attributeDefNode
+        }
+
+        private fun parsePackageImpl(element : PackageImpl, graphic: Graphic): PackageDiagram {
+            val tmpPackageDiagram = PackageDiagram(element.declaredName!!)
+            return internalTrans(element, graphic, tmpPackageDiagram) as PackageDiagram
+        }
+
+        private fun parseEnumerationDefinition(element : EnumerationDefinition, graphic: Graphic
                                        , packageDiagram: PackageDiagram, nodeMap : MutableMap<String?, Node>)
         : Node {
             val enumDef = Def("enum def",element.declaredName, arrayListOf(Body("", arrayListOf(""))))

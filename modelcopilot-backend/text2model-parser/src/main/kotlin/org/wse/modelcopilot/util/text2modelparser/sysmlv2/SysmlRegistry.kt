@@ -188,7 +188,7 @@ class SysmlRegistry {
 
     fun registerCalculationDefinition() : CalculationDefinition {
         val calculationDefinition: CalculationDefinition = CalculationDefinitionImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(calculationDefinition)
         return calculationDefinition
@@ -196,7 +196,7 @@ class SysmlRegistry {
 
     fun registerCalculationUsage() : CalculationUsage {
         val calculationUsage: CalculationUsage = CalculationUsageImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(calculationUsage)
         return calculationUsage
@@ -464,8 +464,8 @@ class SysmlRegistry {
 
     fun registerExpose() : Expose {
         val expose: Expose = ExposeImpl(
-            importOwningNamespace = TODO(),
-            importedElement = TODO()
+            importOwningNamespace = NamespaceImpl(),
+            importedElement = ElementImpl()
         )
         register(expose)
         return expose
@@ -812,9 +812,12 @@ class SysmlRegistry {
 
     fun registerMembershipExpose() : MembershipExpose {
         val membershipExpose: MembershipExpose = MembershipExposeImpl(
-            importOwningNamespace = TODO(),
-            importedElement = TODO(),
-            importedMembership = TODO()
+            importOwningNamespace = NamespaceImpl(),
+            importedElement = ElementImpl(),
+            importedMembership = MembershipImpl(
+                memberElement = ElementImpl(),
+                membershipOwningNamespace = NamespaceImpl()
+            )
         )
         register(membershipExpose)
         return membershipExpose
@@ -893,9 +896,9 @@ class SysmlRegistry {
 
     fun registerNamespaceExpose() : NamespaceExpose {
         val namespaceExpose: NamespaceExpose = NamespaceExposeImpl(
-            importOwningNamespace = TODO(),
-            importedElement = TODO(),
-            importedNamespace = TODO()
+            importOwningNamespace = NamespaceImpl(),
+            importedElement = ElementImpl(),
+            importedNamespace = NamespaceImpl()
         )
         register(namespaceExpose)
         return namespaceExpose
@@ -1143,14 +1146,16 @@ class SysmlRegistry {
 
     fun registerResultExpressionMembership() : ResultExpressionMembership {
         val resultExpressionMembership: ResultExpressionMembership = ResultExpressionMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            ownedResultExpression = TODO(),
-            owningType = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            ownedResultExpression = ExpressionImpl(
+                result = FeatureImpl()
+            ),
+            owningType = TypeImpl(),
+            type = TypeImpl()
         )
         register(resultExpressionMembership)
         return resultExpressionMembership
@@ -1158,14 +1163,14 @@ class SysmlRegistry {
 
     fun registerReturnParameterMembership() : ReturnParameterMembership {
         val returnParameterMembership: ReturnParameterMembership = ReturnParameterMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            ownedMemberParameter = TODO(),
-            owningType = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            ownedMemberParameter = FeatureImpl(),
+            owningType = TypeImpl(),
+            type = TypeImpl()
         )
         register(returnParameterMembership)
         return returnParameterMembership
@@ -1457,8 +1462,8 @@ class SysmlRegistry {
 
     fun registerViewpointDefinition() : ViewpointDefinition {
         val viewpointDefinition: ViewpointDefinition = ViewpointDefinitionImpl(
-            result = TODO(),
-            subjectParameter = TODO()
+            result = FeatureImpl(),
+            subjectParameter = UsageImpl()
         )
         register(viewpointDefinition)
         return viewpointDefinition
@@ -1466,8 +1471,8 @@ class SysmlRegistry {
 
     fun registerViewpointUsage() : ViewpointUsage {
         val viewpointUsage: ViewpointUsage = ViewpointUsageImpl(
-            result = TODO(),
-            subjectParameter = TODO()
+            result = FeatureImpl(),
+            subjectParameter = UsageImpl()
         )
         register(viewpointUsage)
         return viewpointUsage
@@ -1475,15 +1480,15 @@ class SysmlRegistry {
 
     fun registerViewRenderingMembership() : ViewRenderingMembership {
         val viewRenderingMembership: ViewRenderingMembership = ViewRenderingMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            ownedRendering = TODO(),
-            owningType = TODO(),
-            referencedRendering = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            ownedRendering = RenderingUsageImpl(),
+            owningType = TypeImpl(),
+            referencedRendering = RenderingUsageImpl(),
+            type = TypeImpl()
         )
         register(viewRenderingMembership)
         return viewRenderingMembership

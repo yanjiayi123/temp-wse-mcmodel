@@ -86,7 +86,7 @@ class Main {
 
 //            graphic = graphic.apply(Position(50.0,20.0))
 //
-            var packageDiagram = PackageDiagram("Model Copilot")
+            val packageDiagram = PackageDiagram("Model Copilot")
 
 
             val uncertaintyDef = Def("partDef", "Uncertainty", arrayListOf(Body("", arrayListOf(""))))

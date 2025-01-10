@@ -36,7 +36,7 @@ class Instance2Diagram {
                             tmpPackageDiagram = internalTrans(element, graphic, tmpPackageDiagram) as PackageDiagram
                         }
                         is PartDefinitionImpl -> {
-                            val partDef = Def("part def",element.declaredName, arrayListOf(Body("", arrayListOf(""))))
+                            val partDef = Def("part def",element.declaredName)
                             val partDefNode = Node(partDef, graphic.getStringBounder())
                             nodeMap["def_" + element.declaredName] = partDefNode
                             packageDiagram.addNode(partDefNode)
@@ -47,7 +47,7 @@ class Instance2Diagram {
                                         for (relatedElement in relationship.ownedRelatedElement){
                                             when (relatedElement) {
                                                 is AttributeDefinitionImpl ->{
-                                                    val attributeDef = Def("attribute def",relatedElement.declaredName,arrayListOf(Body("", arrayListOf(""))))
+                                                    val attributeDef = Def("attribute def",relatedElement.declaredName)
                                                     val attributeDefNode = Node(attributeDef, graphic.getStringBounder())
                                                     nodeMap[relationship.declaredName] = attributeDefNode
                                                     packageDiagram.addNode(attributeDefNode)
@@ -77,7 +77,7 @@ class Instance2Diagram {
                                             if(relatedElement is AttributeUsageImpl) {
                                                 //todo 不只有 featureTyping
                                                 if(relatedElement.ownedRelationship.isNotEmpty()) {
-                                                    var attributeType = (relatedElement.ownedRelationship[0] as FeatureTypingImpl).type.declaredName
+                                                    val attributeType = (relatedElement.ownedRelationship[0] as FeatureTypingImpl).type.declaredName
                                                     partDef.addBody("attributes", arrayListOf(relatedElement.declaredName!! + ": " + attributeType))
                                                 } else{
                                                     partDef.addBody("attributes", arrayListOf(relatedElement.declaredName!!))
@@ -243,6 +243,14 @@ class Instance2Diagram {
                     "    part def Uncertainty :> AssessmentCapability;\n" +
                     "    \n" +
                     "}"
+
+
+//            val text = "package ModelCopilot{\n" +
+//                    "                part def A{\n" +
+//                    "                    attribute b;\n" +
+//                    "                    attribute c;\n" +
+//                    "                }\n" +
+//                    "            }"
 
             trans(text)
             println(svg2Base64())

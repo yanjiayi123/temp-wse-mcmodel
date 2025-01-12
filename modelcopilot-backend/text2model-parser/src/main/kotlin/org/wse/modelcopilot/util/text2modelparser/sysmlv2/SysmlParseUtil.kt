@@ -50,6 +50,15 @@ class SysmlParseUtil private constructor() {
             }
         }
 
+        fun triggerKindFromStr(str: String): TriggerKind {
+            return when(str) {
+                "at" -> TriggerKind.AT
+                "after" -> TriggerKind.AFTER
+                "when" -> TriggerKind.WHEN
+                else -> throw IllegalArgumentException()
+            }
+        }
+
         /**
          * Handling the superclass and subclass relationship in Subclassification
          * @param elementMap All elements indexed by name

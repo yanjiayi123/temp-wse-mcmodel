@@ -1369,7 +1369,7 @@ class SysmlRegistry {
 
     fun registerTriggerInvocationExpression() : TriggerInvocationExpression {
         val triggerInvocationExpression: TriggerInvocationExpression = TriggerInvocationExpressionImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(triggerInvocationExpression)
         return triggerInvocationExpression

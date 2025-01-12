@@ -37,10 +37,6 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         }
     }
 
-    override fun visitVisibilityIndicator(ctx: SysmlParserParser.VisibilityIndicatorContext?): Element? {
-        return super.visitVisibilityIndicator(ctx)
-    }
-
     fun visitIdentification(ctx: SysmlParserParser.IdentificationContext?, element: Element) {
         if (ctx == null) return
 
@@ -181,7 +177,19 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitLibraryPackage(ctx: SysmlParserParser.LibraryPackageContext?): Element? {
-        return super.visitLibraryPackage(ctx)
+        if (ctx == null) return null
+        val libraryPackage = registry.registerLibraryPackage()
+
+        if (ctx.isStandard != null) {
+            libraryPackage.isStandard = true
+        }
+        ctx.prefixMetadataMember().forEach { prefixMetadataMemberCtx ->
+            libraryPackage.ownedRelationship.add(visitPrefixMetadataMember(prefixMetadataMemberCtx) as Relationship)
+        }
+        visitPackageDeclaration(ctx.packageDeclaration(), libraryPackage)
+        visitPackageBody(ctx.packageBody(), libraryPackage)
+
+        return libraryPackage
     }
 
     fun visitPackageDeclaration(ctx: SysmlParserParser.PackageDeclarationContext?, packageElement: Package) {
@@ -234,8 +242,16 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return super.visitAliasMember(ctx)
     }
 
-    override fun visitImportPrefix(ctx: SysmlParserParser.ImportPrefixContext?): Element? {
-        return super.visitImportPrefix(ctx)
+    fun visitImportPrefix(ctx: SysmlParserParser.ImportPrefixContext?, importElement: Import) {
+        if (ctx == null) return
+        if (ctx.visibilityIndicator() != null) {
+            importElement.visibility = SysmlParseUtil.visibilityFromStr(ctx.visibilityIndicator().text)
+        } else {
+            importElement.visibility = VisibilityKind.PUBLIC
+        }
+        if (ctx.isImportAll != null) {
+            importElement.isImportAll = true
+        }
     }
 
     override fun visitImportRule(ctx: SysmlParserParser.ImportRuleContext?): Element? {
@@ -777,7 +793,6 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
         val attributeDefinition: AttributeDefinition = registry.registerAttributeDefinition()
 
-        //TODO visit DefinitionPrefix
         visitDefinitionPrefix(ctx.definitionPrefix(), attributeDefinition)
         visitDefinition(ctx.definition(), attributeDefinition)
         return attributeDefinition
@@ -795,7 +810,9 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     override fun visitEnumerationDefinition(ctx: SysmlParserParser.EnumerationDefinitionContext?): Element? {
         if (ctx == null) return null
         val enumerationDefinition = registry.registerEnumerationDefinition()
-        //TODO
+        ctx.definitionExtensionKeyword().forEach { definitionExtensionKeywordCtx ->
+            visitDefinitionExtensionKeyword(definitionExtensionKeywordCtx, enumerationDefinition)
+        }
         visitDefinitionDeclaration(ctx.definitionDeclaration(), enumerationDefinition)
         visitEnumerationBody(ctx.enumerationBody(), enumerationDefinition)
         return enumerationDefinition
@@ -859,7 +876,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     override fun visitOccurrenceDefinition(ctx: SysmlParserParser.OccurrenceDefinitionContext?): Element? {
         if (ctx == null) return null
-        val occurrenceDefinition: OccurrenceDefinition = OccurrenceDefinitionImpl()
+        val occurrenceDefinition = registry.registerOccurrenceDefinition()
         visitOccurrenceDefinitionPrefix(ctx.occurrenceDefinitionPrefix(), occurrenceDefinition)
         visitDefinition(ctx.definition(), occurrenceDefinition)
         return occurrenceDefinition

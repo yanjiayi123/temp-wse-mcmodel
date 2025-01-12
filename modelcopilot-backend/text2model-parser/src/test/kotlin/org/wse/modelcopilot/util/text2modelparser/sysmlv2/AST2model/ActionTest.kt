@@ -23,4 +23,19 @@ class ActionTest {
         actionDefinition as ActionDefinition
         assertEquals("TakePicture", actionDefinition.declaredName)
     }
+
+    @Test
+    fun structuredControlTest() {
+        val resource = javaClass.classLoader.getResource("AST2model/Action/structuredControl.sysml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = SysMLV2CodeParser()
+        val namespace = parser.parse(text)
+        assertEquals(1, namespace!!.ownedRelationship.size)
+        val actionDefinition = namespace.ownedRelationship[0].relatedElement[0]
+        assertTrue(actionDefinition is ActionDefinition)
+        actionDefinition as ActionDefinition
+        assertEquals("structuredControl", actionDefinition.declaredName)
+    }
 }

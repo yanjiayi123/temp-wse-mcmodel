@@ -473,7 +473,7 @@ class SysmlRegistry {
 
     fun registerExpression() : Expression {
         val expression: Expression = ExpressionImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(expression)
         return expression
@@ -626,8 +626,10 @@ class SysmlRegistry {
 
     fun registerIfActionUsage() : IfActionUsage {
         val ifActionUsage: IfActionUsage = IfActionUsageImpl(
-            ifArgument = TODO(),
-            thenAction = TODO()
+            ifArgument = ExpressionImpl(
+                result = FeatureImpl()
+            ),
+            thenAction = ActionUsageImpl()
         )
         register(ifActionUsage)
         return ifActionUsage
@@ -1198,7 +1200,9 @@ class SysmlRegistry {
 
     fun registerSendActionUsage() : SendActionUsage {
         val sendActionUsage: SendActionUsage = SendActionUsageImpl(
-            payloadArgument = TODO()
+            payloadArgument = ExpressionImpl(
+                result = FeatureImpl()
+            )
         )
         register(sendActionUsage)
         return sendActionUsage

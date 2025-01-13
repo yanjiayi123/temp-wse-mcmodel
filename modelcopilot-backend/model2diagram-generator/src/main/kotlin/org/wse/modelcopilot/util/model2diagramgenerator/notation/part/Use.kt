@@ -3,24 +3,21 @@ package org.wse.modelcopilot.util.model2diagramgenerator.notation.part
 import org.wse.modelcopilot.util.model2diagramgenerator.EntityImage
 import org.wse.modelcopilot.util.model2diagramgenerator.atom.Rectangle
 import org.wse.modelcopilot.util.model2diagramgenerator.change.OColor
-import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.font.FontConfiguration
 import org.wse.modelcopilot.util.model2diagramgenerator.font.StringBounder
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
-import org.wse.modelcopilot.util.model2diagramgenerator.notation.defAndUsage.CompartmentLine
-import org.wse.modelcopilot.util.model2diagramgenerator.WithDimension
 import org.wse.modelcopilot.util.model2diagramgenerator.enum.ShapeType
 import java.awt.Color
 
-class Use (name : String,bodies : ArrayList<Body>) : EntityImage {
+class Use (stereo : String, name : String,bodies : ArrayList<Body>) : EntityImage {
     private val stereo : String
     private val name : String
     private val header : Header
     private val bodies : ArrayList<Body>
 
     init {
-        this.stereo = Char(171) + "part" + Char(187)
+        this.stereo = Char(171) + stereo + Char(187)
         this.name = name
         this.header = Header(this.stereo,this.name)
         this.bodies = bodies

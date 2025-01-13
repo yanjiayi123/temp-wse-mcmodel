@@ -13,7 +13,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.utils.DotUtils
 class Node(image : EntityImage, stringBounder: StringBounder) {
     private var UID : String
     private var color : Int
-    private var image : EntityImage
+    var image : EntityImage
     private var dimension : Dimension? = null
 
     private var stringBounder : StringBounder
@@ -31,12 +31,19 @@ class Node(image : EntityImage, stringBounder: StringBounder) {
     }
 
     fun calculateDimension() {
+        if(dimension != null) {
+            return
+        }
         this.dimension = image.calculateDimension(stringBounder)
     }
 
     fun moveDelta(deltaX: Double, deltaY: Double) {
         this.xPosition += deltaX
         this.yPosition += deltaY
+    }
+
+    fun setDimension(dimension: Dimension) {
+        this.dimension = dimension
     }
 
     fun getUID() : String {
@@ -71,6 +78,9 @@ class Node(image : EntityImage, stringBounder: StringBounder) {
         when(shapeType) {
             RECTANGLE -> {
                 sb.append("shape=rect")
+            }
+            CIRCLE -> {
+                sb.append("shape=circle")
             }
         }
     }

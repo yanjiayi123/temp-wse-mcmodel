@@ -83,7 +83,7 @@ class Instance2Diagram {
                                                 }
                                             }
                                             if(relatedElement is PartUsageImpl) {
-                                                val use = Use(relatedElement.declaredName!!, arrayListOf(Body("", arrayListOf(""))))
+                                                val use = Use("part", relatedElement.declaredName!!, arrayListOf(Body("", arrayListOf(""))))
                                                 val useNode = Node(use, graphic.getStringBounder())
                                                 nodeMap["use_" + relatedElement.declaredName] = useNode
                                                 packageDiagram.addNode(useNode)

@@ -9,6 +9,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.change.OColor
 import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import org.wse.modelcopilot.util.model2diagramgenerator.config.Config
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.PackageDiagram
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.StateUsageDiagram
 import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.enum.DiagramType
 import org.wse.modelcopilot.util.model2diagramgenerator.enum.ExtremityType
@@ -20,6 +21,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.notation.PackageNotation
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.defAndUsage.CompartmentLine
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.link.Link
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.*
+import org.wse.modelcopilot.util.model2diagramgenerator.notation.state.StartCircle
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import java.awt.Color
 import java.io.BufferedOutputStream
@@ -39,7 +41,7 @@ class Main {
             val os: OutputStream = BufferedOutputStream(FileOutputStream(file))
             //
             var graphic = Graphic(FileFormatType.SVG, DiagramType.PART, os)
-            graphic = graphic.apply(Position(2.0,2.0))
+            graphic = graphic.apply(Position(20.0,20.0))
 //
 //            val packageNotation = PackageNotation("package", true, true)
 //            packageNotation.setBodyHeight(300.0)
@@ -85,17 +87,38 @@ class Main {
 
 
 //            graphic = graphic.apply(Position(50.0,20.0))
-//
-            val packageDiagram = PackageDiagram("Model Copilot")
+
+            val stateDiagram = StateUsageDiagram("VehicleStates")
+            val stateDiagram2 = StateUsageDiagram("aaa")
+            val node = Node(stateDiagram2, graphic.getStringBounder())
+            stateDiagram.addNode(node)
+
+            val offState = Use("state", "off", arrayListOf())
+            val offStateNode = Node(offState, graphic.getStringBounder())
+            val trans = Link(node, offStateNode, ExtremityType.SUBSETTING, graphic.getStringBounder(), Text("off"), null, null)
+            stateDiagram.addNode(offStateNode)
+            stateDiagram.addLink(trans)
+
+            val startCircle2 = StartCircle()
+            val startCircleNode2 = Node(startCircle2, graphic.getStringBounder())
+            val trans2 = Link(startCircleNode2, node, ExtremityType.SUBSETTING, graphic.getStringBounder(), Text("hahaha"), null, null)
+            stateDiagram.addNode(startCircleNode2)
+            stateDiagram.addLink(trans2)
+
+            stateDiagram.layout()
+            stateDiagram.draw(graphic)
 
 
-            val uncertaintyDef = Def("partDef", "Uncertainty", arrayListOf(Body("", arrayListOf(""))))
-            val uncertaintyDefNode = Node(uncertaintyDef, graphic.getStringBounder())
-            packageDiagram.addNode(uncertaintyDefNode)
+//            val packageDiagram = PackageDiagram("Model Copilot")
 //
-            val decisionMakingDef = Def("partDef", "DecisionMaking", arrayListOf(Body("", arrayListOf(""))))
-            val decisionMakingDefNode = Node(decisionMakingDef, graphic.getStringBounder())
-            packageDiagram.addNode(decisionMakingDefNode)
+//
+//            val uncertaintyDef = Def("partDef", "Uncertainty", arrayListOf(Body("", arrayListOf(""))))
+//            val uncertaintyDefNode = Node(uncertaintyDef, graphic.getStringBounder())
+//            packageDiagram.addNode(uncertaintyDefNode)
+////
+//            val decisionMakingDef = Def("partDef", "DecisionMaking", arrayListOf(Body("", arrayListOf(""))))
+//            val decisionMakingDefNode = Node(decisionMakingDef, graphic.getStringBounder())
+//            packageDiagram.addNode(decisionMakingDefNode)
 //
 //
 //            val assessmentCapabilityDef = Def("AssessmentCapability", arrayListOf(Body("", arrayListOf(""))))
@@ -148,10 +171,20 @@ class Main {
 //            packageDiagram.addNode(universeDefNode)
 //
 //
-            val l1 = Link(uncertaintyDefNode, decisionMakingDefNode, ExtremityType.SUBCLASSIFICATION, graphic.getStringBounder(),
-                null,
-                Text("* ", FontConfiguration.default(10)),
-                null)
+
+//            val def = Def("partDef", "AAA", arrayListOf(Body("", arrayListOf(""))))
+//            def.setSecondStereo("vasss")
+//            val defNode = Node(def, graphic.getStringBounder())
+//            packageDiagram.addNode(defNode)
+//
+//
+//
+//            val l1 = Link(uncertaintyDefNode, decisionMakingDefNode, ExtremityType.UNOWNED, graphic.getStringBounder(),
+//                null,
+//                Text("* ", FontConfiguration.default(10)),
+//                null)
+//
+//            val l2 = Link(defNode, decisionMakingDefNode, ExtremityType.UNOWNED, graphic.getStringBounder())
 //            val l2 = Link(decisionMakingDefNode, applicationCapabilityDefNode, ExtremityType.SUBCLASSIFICATION)
 //            val l3 = Link(assessmentCapabilityDefNode, capabilityDefNode, ExtremityType.SUBCLASSIFICATION)
 //            val l4 = Link(applicationCapabilityDefNode, capabilityDefNode, ExtremityType.SUBCLASSIFICATION)
@@ -162,7 +195,7 @@ class Main {
 //            val l9 = Link(systemUniverseDefNode, universeDefNode, ExtremityType.SUBCLASSIFICATION)
 //
 //
-            packageDiagram.addLink(l1)
+//            packageDiagram.addLink(l1)
 //            packageDiagram.addLink(l2)
 //            packageDiagram.addLink(l3)
 //            packageDiagram.addLink(l4)
@@ -172,7 +205,7 @@ class Main {
 //            packageDiagram.addLink(l8)
 //            packageDiagram.addLink(l9)
 //
-            packageDiagram.draw(graphic)
+//            packageDiagram.draw(graphic)
 
 
 

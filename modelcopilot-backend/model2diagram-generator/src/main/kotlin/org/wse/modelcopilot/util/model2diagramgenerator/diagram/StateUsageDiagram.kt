@@ -52,6 +52,14 @@ class StateUsageDiagram(name : String) : EntityImage{
     }
 
     fun layout() {
+        for(node in nodes) {
+            when(node.image) {
+                is StateUsageDiagram -> {
+                    (node.image as StateUsageDiagram).layout()
+                }
+            }
+        }
+
         val sb = StringBuilder()
         sb.append("digraph unix {\n")
         sb.append("remincross=true;\n")
@@ -220,14 +228,6 @@ class StateUsageDiagram(name : String) : EntityImage{
     }
 
     override fun draw(graphic: Graphic) {
-        for(node in nodes) {
-            when(node.image) {
-                is StateUsageDiagram -> {
-                    (node.image as StateUsageDiagram).layout()
-                }
-            }
-        }
-        layout()
         var graphic = graphic
         val headerDimension = header.calculateDimension(graphic.getStringBounder())
         totalWidth = max(headerDimension.width, fullWidth)

@@ -96,8 +96,8 @@ class SysmlRegistry {
 
     fun registerAnalysisCaseDefinition() : AnalysisCaseDefinition {
         val analysisCaseDefinition: AnalysisCaseDefinition = AnalysisCaseDefinitionImpl(
-            result = TODO(),
-            subjectParameter = TODO()
+            result = FeatureImpl(),
+            subjectParameter = UsageImpl()
         )
         register(analysisCaseDefinition)
         return analysisCaseDefinition
@@ -105,8 +105,8 @@ class SysmlRegistry {
 
     fun registerAnalysisCaseUsage() : AnalysisCaseUsage {
         val analysisCaseUsage: AnalysisCaseUsage = AnalysisCaseUsageImpl(
-            result = TODO(),
-            subjectParameter = TODO()
+            result = FeatureImpl(),
+            subjectParameter = UsageImpl()
         )
         register(analysisCaseUsage)
         return analysisCaseUsage
@@ -258,8 +258,8 @@ class SysmlRegistry {
 
     fun registerConcernDefinition() : ConcernDefinition {
         val concernDefinition: ConcernDefinition = ConcernDefinitionImpl(
-            result = TODO(),
-            subjectParameter = TODO()
+            result = FeatureImpl(),
+            subjectParameter = UsageImpl()
         )
         register(concernDefinition)
         return concernDefinition
@@ -267,8 +267,8 @@ class SysmlRegistry {
 
     fun registerConcernUsage() : ConcernUsage {
         val concernUsage: ConcernUsage = ConcernUsageImpl(
-            result = TODO(),
-            subjectParameter = TODO()
+            result = FeatureImpl(),
+            subjectParameter = UsageImpl()
         )
         register(concernUsage)
         return concernUsage
@@ -657,11 +657,14 @@ class SysmlRegistry {
 
     fun registerIncludeUseCaseUsage() : IncludeUseCaseUsage {
         val includeUseCaseUsage: IncludeUseCaseUsage = IncludeUseCaseUsageImpl(
-            eventOccurrence = TODO(),
-            performedAction = TODO(),
-            result = TODO(),
-            subjectParameter = TODO(),
-            useCaseIncluded = TODO()
+            eventOccurrence = OccurrenceUsageImpl(),
+            performedAction = ActionUsageImpl(),
+            result = FeatureImpl(),
+            subjectParameter = UsageImpl(),
+            useCaseIncluded = UseCaseUsageImpl(
+                result = FeatureImpl(),
+                subjectParameter = UsageImpl()
+            )
         )
         register(includeUseCaseUsage)
         return includeUseCaseUsage
@@ -1144,17 +1147,27 @@ class SysmlRegistry {
 
     fun registerRequirementVerificationMembership() : RequirementVerificationMembership {
         val requirementVerificationMembership: RequirementVerificationMembership = RequirementVerificationMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedConstraint = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            ownedRequirement = TODO(),
-            owningType = TODO(),
-            referencedConstraint = TODO(),
-            type = TODO(),
-            verifiedRequirement = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedConstraint = ConstraintUsageImpl(
+                result = FeatureImpl()
+            ),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            ownedRequirement = RequirementUsageImpl(
+                result = FeatureImpl(),
+                subjectParameter = UsageImpl()
+            ),
+            owningType = TypeImpl(),
+            referencedConstraint = ConstraintUsageImpl(
+                result = FeatureImpl()
+            ),
+            type = TypeImpl(),
+            verifiedRequirement = RequirementUsageImpl(
+                result = FeatureImpl(),
+                subjectParameter = UsageImpl()
+            )
         )
         register(requirementVerificationMembership)
         return requirementVerificationMembership
@@ -1427,8 +1440,8 @@ class SysmlRegistry {
 
     fun registerUseCaseDefinition() : UseCaseDefinition {
         val useCaseDefinition: UseCaseDefinition = UseCaseDefinitionImpl(
-            result = TODO(),
-            subjectParameter = TODO()
+            result = FeatureImpl(),
+            subjectParameter = UsageImpl()
         )
         register(useCaseDefinition)
         return useCaseDefinition
@@ -1436,8 +1449,8 @@ class SysmlRegistry {
 
     fun registerUseCaseUsage() : UseCaseUsage {
         val useCaseUsage: UseCaseUsage = UseCaseUsageImpl(
-            result = TODO(),
-            subjectParameter = TODO()
+            result = FeatureImpl(),
+            subjectParameter = UsageImpl()
         )
         register(useCaseUsage)
         return useCaseUsage
@@ -1456,8 +1469,8 @@ class SysmlRegistry {
 
     fun registerVerificationCaseDefinition() : VerificationCaseDefinition {
         val verificationCaseDefinition: VerificationCaseDefinition = VerificationCaseDefinitionImpl(
-            result = TODO(),
-            subjectParameter = TODO()
+            result = FeatureImpl(),
+            subjectParameter = UsageImpl()
         )
         register(verificationCaseDefinition)
         return verificationCaseDefinition
@@ -1465,8 +1478,8 @@ class SysmlRegistry {
 
     fun registerVerificationCaseUsage() : VerificationCaseUsage {
         val verificationCaseUsage: VerificationCaseUsage = VerificationCaseUsageImpl(
-            result = TODO(),
-            subjectParameter = TODO()
+            result = FeatureImpl(),
+            subjectParameter = UsageImpl()
         )
         register(verificationCaseUsage)
         return verificationCaseUsage

@@ -453,7 +453,7 @@ class SysmlRegistry {
 
     fun registerEventOccurrenceUsage() : EventOccurrenceUsage {
         val eventOccurrenceUsage: EventOccurrenceUsage = EventOccurrenceUsageImpl(
-            eventOccurrence = TODO()
+            eventOccurrence = OccurrenceUsageImpl()
         )
         register(eventOccurrenceUsage)
         return eventOccurrenceUsage

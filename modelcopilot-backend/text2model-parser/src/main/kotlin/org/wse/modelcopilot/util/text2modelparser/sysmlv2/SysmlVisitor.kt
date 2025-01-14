@@ -433,9 +433,6 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         feature.ownedRelationship.add(visitOwnedRedefinition(ctx.ownedRedefinition()) as Relationship)
     }
 
-    override fun visitRedefinesKeyword(ctx: SysmlParserParser.RedefinesKeywordContext?): Element? {
-        return super.visitRedefinesKeyword(ctx)
-    }
 
     override fun visitFeatureTyping(ctx: SysmlParserParser.FeatureTypingContext?): Element? {
         ctx?.ownedFeatureTyping()?.let { return visitOwnedFeatureTyping(it) }
@@ -455,7 +452,6 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return subsetting
     }
 
-    //TODO
     override fun visitOwnedReferenceSubsetting(ctx: SysmlParserParser.OwnedReferenceSubsettingContext?): Element? {
         if (ctx == null) return null
         val referenceSubsetting = registry.registerReferenceSubsetting(true)
@@ -953,35 +949,74 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return super.visitOccurrenceUsageKeyword(ctx)
     }
 
-    fun visitOccurrenceUsagePrefix(
-        ctx: SysmlParserParser.OccurrenceUsagePrefixContext?,
-        occurrenceUsage: OccurrenceUsage
-    ) {
+    fun visitOccurrenceUsagePrefix(ctx: SysmlParserParser.OccurrenceUsagePrefixContext?,
+                                   occurrenceUsage: OccurrenceUsage) {
         if (ctx == null) return
-        //TODO visitBasicUsagePrefix
+        visitBasicUsagePrefix(ctx.basicUsagePrefix(), occurrenceUsage)
         if (ctx.isIndividual != null) occurrenceUsage.isIndividual = true
         if (ctx.kind != null) occurrenceUsage.portionKind = SysmlParseUtil.portionKindFromStr(ctx.kind.text)
-        //TODO visitUsageExtensionKeyword
+        ctx.usageExtensionKeyword().forEach { usageExtensionKeywordCtx ->
+            visitUsageExtensionKeyword(usageExtensionKeywordCtx, occurrenceUsage)
+        }
     }
 
     override fun visitOccurrenceUsage(ctx: SysmlParserParser.OccurrenceUsageContext?): Element? {
-        return super.visitOccurrenceUsage(ctx)
+        if (ctx == null) return null
+        val occurrenceUsage = registry.registerOccurrenceUsage()
+
+        visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), occurrenceUsage)
+        visitUsage(ctx.usage(), occurrenceUsage)
+
+        return occurrenceUsage
     }
 
     override fun visitIndividualUsage(ctx: SysmlParserParser.IndividualUsageContext?): Element? {
-        return super.visitIndividualUsage(ctx)
+        if (ctx == null) return null
+        val occurrenceUsage = registry.registerOccurrenceUsage()
+
+        visitBasicUsagePrefix(ctx.basicUsagePrefix(), occurrenceUsage)
+        occurrenceUsage.isIndividual = true
+        ctx.usageExtensionKeyword().forEach { usageExtensionKeywordCtx ->
+            visitUsageExtensionKeyword(usageExtensionKeywordCtx, occurrenceUsage)
+        }
+        visitUsage(ctx.usage(), occurrenceUsage)
+
+        return occurrenceUsage
     }
 
     override fun visitPortionUsage(ctx: SysmlParserParser.PortionUsageContext?): Element? {
-        return super.visitPortionUsage(ctx)
-    }
+        if (ctx == null) return null
+        val occurrenceUsage = registry.registerOccurrenceUsage()
 
-    override fun visitPortionKind(ctx: SysmlParserParser.PortionKindContext?): Element? {
-        return super.visitPortionKind(ctx)
+        visitBasicUsagePrefix(ctx.basicUsagePrefix(), occurrenceUsage)
+        if (ctx.isIndividual != null) occurrenceUsage.isIndividual = true
+        occurrenceUsage.portionKind = SysmlParseUtil.portionKindFromStr(ctx.kind.text)
+        ctx.usageExtensionKeyword().forEach { usageExtensionKeywordCtx ->
+            visitUsageExtensionKeyword(usageExtensionKeywordCtx, occurrenceUsage)
+        }
+        visitUsage(ctx.usage(), occurrenceUsage)
+
+        return occurrenceUsage
     }
 
     override fun visitEventOccurrenceUsage(ctx: SysmlParserParser.EventOccurrenceUsageContext?): Element? {
-        return super.visitEventOccurrenceUsage(ctx)
+        if (ctx == null) return null
+        val occurrenceUsage = registry.registerOccurrenceUsage()
+
+        visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), occurrenceUsage)
+        if (ctx.ownedReferenceSubsetting() != null) {
+            occurrenceUsage.ownedRelationship.add(visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship)
+            if (ctx.featureSpecializationPart() != null) {
+                visitFeatureSpecializationPart(ctx.featureSpecializationPart(), occurrenceUsage)
+            }
+        } else {
+            if (ctx.usageDeclaration() != null) {
+                visitUsageDeclaration(ctx.usageDeclaration(), occurrenceUsage)
+            }
+        }
+        visitUsageCompletion(ctx.usageCompletion(), occurrenceUsage)
+
+        return occurrenceUsage
     }
 
     override fun visitEmptySuccessionMember(ctx: SysmlParserParser.EmptySuccessionMemberContext?): Element? {
@@ -3813,12 +3848,11 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return super.visitInvocationExpression(ctx)
     }
 
-    //TODO
     override fun visitOwnedFeatureTyping(ctx: SysmlParserParser.OwnedFeatureTypingContext?): Element? {
         val featureTyping = registry.registerFeatureTyping(true)
 
         if (ctx!!.qualifiedName() != null) {
-            featureTyping.type.declaredName = ctx.qualifiedName().text//TODO 后处理
+            featureTyping.type.declaredName = ctx.qualifiedName().text
         } else {
             featureTyping.relatedElement.add(visitOwnedFeatureChain(ctx.ownedFeatureChain())!!)
         }
@@ -3827,15 +3861,21 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitOwnedFeatureChain(ctx: SysmlParserParser.OwnedFeatureChainContext?): Element? {
-        return super.visitOwnedFeatureChain(ctx)
+        val feature = registry.registerFeature(needProcessFeatureChain = true)
+        visitFeatureChain(ctx!!.featureChain(), feature)
+        return feature
     }
 
-    override fun visitFeatureChain(ctx: SysmlParserParser.FeatureChainContext?): Element? {
-        return super.visitFeatureChain(ctx)
+    fun visitFeatureChain(ctx: SysmlParserParser.FeatureChainContext?, feature: Feature) {
+        ctx!!.ownedRelationship.forEach {
+            feature.ownedRelationship.add(visitOwnedFeatureChaining(it) as Relationship)
+        }
     }
 
     override fun visitOwnedFeatureChaining(ctx: SysmlParserParser.OwnedFeatureChainingContext?): Element? {
-        return super.visitOwnedFeatureChaining(ctx)
+        val featureChaining = registry.registerFeatureChaining()
+        featureChaining.chainingFeature.declaredName = ctx!!.qualifiedName().text
+        return featureChaining
     }
 
     override fun visitArgumentList(ctx: SysmlParserParser.ArgumentListContext?): Element? {
@@ -3933,6 +3973,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
         // 处理feature
         SysmlParseUtil.parseFeatureTyping(elementMap, registry.getFeatureTypingList())
+        SysmlParseUtil.parseFeatureChain(elementMap, registry.getFeatureWithChainList())
         SysmlParseUtil.parseSubsetting(elementMap, registry.getSubsettingList())
         SysmlParseUtil.parseReferenceSubsetting(elementMap, registry.getReferenceSubsettingList())
         SysmlParseUtil.parseRedefinition(elementMap, registry.getRedefinitionList())

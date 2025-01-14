@@ -7,8 +7,11 @@ import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 
 class SysmlRegistry {
     private val elementList = mutableListOf<Element>()
+    private val element2lineNumber = mutableMapOf<Element, Int>()
 
     private val featureTypingList = mutableListOf<FeatureTyping>() // 需要将type属性处理为正确的同名元素
+
+    private val featureWithChainList = mutableListOf<Feature>() // 需要将ownedRelationship中所有的featureChaining的chainingFeature属性处理为正确的同名元素
 
     private val subsettingList = mutableListOf<Subsetting>() // 需要将subsettedFeature属性处理为正确的同名元素
 
@@ -18,12 +21,16 @@ class SysmlRegistry {
 
     private val subclassificationList = mutableListOf<Subclassification>() // 需要将superclassifier属性处理为正确的同名元素
 
-    private fun register(element: Element) {
+    private fun register(element: Element, lineNumber: Int = 0) {
         elementList.add(element)
+        if (lineNumber != 0) {
+            element2lineNumber[element] = lineNumber
+        }
     }
 
     fun getElementList(): List<Element> = elementList
     fun getFeatureTypingList(): List<FeatureTyping> = featureTypingList
+    fun getFeatureWithChainList(): List<Feature> = featureWithChainList
     fun getSubsettingList(): List<Subsetting> = subsettingList
     fun getReferenceSubsettingList(): List<ReferenceSubsetting> = referenceSubsettingList
     fun getRedefinitionList(): List<Redefinition> = redefinitionList
@@ -479,9 +486,10 @@ class SysmlRegistry {
         return expression
     }
 
-    fun registerFeature() : Feature {
+    fun registerFeature(needProcessFeatureChain: Boolean = false) : Feature {
         val feature: Feature = FeatureImpl()
         register(feature)
+        if (needProcessFeatureChain) featureWithChainList.add(feature)
         return feature
     }
 
@@ -496,8 +504,8 @@ class SysmlRegistry {
 
     fun registerFeatureChaining() : FeatureChaining {
         val featureChaining: FeatureChaining = FeatureChainingImpl(
-            chainingFeature = TODO(),
-            featureChained = TODO()
+            chainingFeature = FeatureImpl(),
+            featureChained = FeatureImpl()
         )
         register(featureChaining)
         return featureChaining

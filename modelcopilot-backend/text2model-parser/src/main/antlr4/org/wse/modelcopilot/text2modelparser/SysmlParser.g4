@@ -809,8 +809,7 @@ individualUsage
     ;
 
 portionUsage
-    : basicUsagePrefix INDIVIDUAL? (SNAPSHOT | TIMESLICE)
-      usageExtensionKeyword* usage
+    : basicUsagePrefix (isIndividual = INDIVIDUAL)? kind = portionKind usageExtensionKeyword* usage
     ;
 
 portionKind
@@ -2713,8 +2712,8 @@ ownedFeatureChain
     ;
 
 featureChain
-    : ownedRelationship = ownedFeatureChaining
-	( DOT ownedRelationship = ownedFeatureChaining )+
+    : ownedRelationship += ownedFeatureChaining
+	( DOT ownedRelationship += ownedFeatureChaining )+
     ;
 
 ownedFeatureChaining

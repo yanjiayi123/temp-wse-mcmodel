@@ -2222,7 +2222,7 @@ objectiveRequirementUsage
 
 //---------Case Usages-------------
 caseUsage
-    : occurrenceUsagePrefix CASE constraintUsageDeclaration caseBody
+    : occurrenceUsagePrefix CASE actionUsageDeclaration caseBody
     ;
 
 //---------ANALYSIS CASES-------------
@@ -2231,7 +2231,7 @@ analysisCaseDefinition
     ;
 
 analysisCaseUsage
-    : occurrenceUsagePrefix ANALYSIS constraintUsageDeclaration caseBody
+    : occurrenceUsagePrefix ANALYSIS actionUsageDeclaration caseBody
     ;
 
 //---------VERIFICATION CASES-------------
@@ -2240,7 +2240,8 @@ verificationCaseDefinition
     ;
 
 verificationCaseUsage
-    : occurrenceUsagePrefix VERIFICATION constraintUsageDeclaration caseBody
+//actionUsageDeclaration
+    : occurrenceUsagePrefix VERIFICATION actionUsageDeclaration caseBody
     ;
 
 requirementVerificationMember
@@ -2260,7 +2261,7 @@ useCaseDefinition
 
 useCaseUsage
 // xtext中constraintUsageDeclaration 是 ActionUsageDeclaration
-    : occurrenceUsagePrefix USE CASE constraintUsageDeclaration caseBody
+    : occurrenceUsagePrefix USE CASE actionUsageDeclaration caseBody
     ;
 
 includeUseCaseUsage

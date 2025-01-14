@@ -706,24 +706,34 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return featureValue
     }
 
-    override fun visitReferenceKeyword(ctx: SysmlParserParser.ReferenceKeywordContext?): Element? {
-        return super.visitReferenceKeyword(ctx)
-    }
-
-    override fun visitReferenceUsageKeyword(ctx: SysmlParserParser.ReferenceUsageKeywordContext?): Element? {
-        return super.visitReferenceUsageKeyword(ctx)
-    }
-
     override fun visitDefaultReferenceUsage(ctx: SysmlParserParser.DefaultReferenceUsageContext?): Element? {
-        return super.visitDefaultReferenceUsage(ctx)
+        if (ctx == null) return null
+        val referenceUsage = registry.registerReferenceUsage()
+
+        visitRefPrefix(ctx.refPrefix(), referenceUsage)
+        visitUsage(ctx.usage(), referenceUsage)
+        return referenceUsage
     }
 
     override fun visitReferenceUsage(ctx: SysmlParserParser.ReferenceUsageContext?): Element? {
-        return super.visitReferenceUsage(ctx)
+        if (ctx == null) return null
+        val referenceUsage = registry.registerReferenceUsage()
+
+        visitRefPrefix(ctx.refPrefix(), referenceUsage)
+        visitUsage(ctx.usage(), referenceUsage)
+        return referenceUsage
     }
 
     override fun visitVariantReference(ctx: SysmlParserParser.VariantReferenceContext?): Element? {
-        return super.visitVariantReference(ctx)
+        if (ctx == null) return null
+        val referenceUsage = registry.registerReferenceUsage()
+
+        referenceUsage.ownedRelationship.add(visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship)
+        ctx.featureSpecialization().forEach { featureSpecializationCtx ->
+            visitFeatureSpecialization(featureSpecializationCtx, referenceUsage)
+        }
+        visitUsageBody(ctx.usageBody(), referenceUsage)
+        return referenceUsage
     }
 
     override fun visitNonOccurrenceUsageElement(ctx: SysmlParserParser.NonOccurrenceUsageElementContext?): Element? {
@@ -1058,7 +1068,6 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     override fun visitItemDefinition(ctx: SysmlParserParser.ItemDefinitionContext?): Element? {
         if (ctx == null) return null
-
         val itemDefinition: ItemDefinition = registry.registerItemDefinition()
 
         visitOccurrenceDefinitionPrefix(ctx.occurrenceDefinitionPrefix(), itemDefinition)
@@ -1067,7 +1076,12 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitItemUsage(ctx: SysmlParserParser.ItemUsageContext?): Element? {
-        return super.visitItemUsage(ctx)
+        if (ctx == null) return null
+        val itemUsage = registry.registerItemUsage()
+
+        visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), itemUsage)
+        visitUsage(ctx.usage(), itemUsage)
+        return itemUsage
     }
 
     override fun visitPartDefinition(ctx: SysmlParserParser.PartDefinitionContext?): Element? {

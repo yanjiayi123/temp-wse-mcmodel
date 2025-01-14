@@ -43,6 +43,6 @@ class DefinitionAndUsageTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        assertEquals(3, namespace!!.ownedRelationship.size)
+        assertEquals(5, namespace!!.ownedRelationship.size)
     }
 }

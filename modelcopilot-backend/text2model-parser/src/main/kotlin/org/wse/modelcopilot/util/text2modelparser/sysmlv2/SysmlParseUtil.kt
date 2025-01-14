@@ -64,13 +64,13 @@ class SysmlParseUtil private constructor() {
          * @param elementMap All elements indexed by name
          * @param list List of elements that need to be modified
          */
-        fun parseSubclassification(elementMap: Map<String, Element>, list: List<Subclassification>) {
+        fun parseSubclassification(elementMap: Map<String, Element>, list: List<Subclassification>, lineNumMap: Map<Element, Int>) {
             list.forEach{ subclassification ->
                 subclassification.superclassifier.declaredName?.let { name ->
                     if (name in elementMap && elementMap[name] is Classifier) {
                         subclassification.superclassifier = elementMap[name] as Classifier
                     } else {
-                        throw SemanticException("Use undefined superclass: '$name'")
+                        throw SemanticException("Use undefined superclass: '$name'", lineNumMap[subclassification])
                     }
                 }
             }
@@ -79,14 +79,14 @@ class SysmlParseUtil private constructor() {
         /**
          * Handling the type property in FeatureTyping
          */
-        fun parseFeatureTyping(elementMap: Map<String, Element>, list: List<FeatureTyping>) {
+        fun parseFeatureTyping(elementMap: Map<String, Element>, list: List<FeatureTyping>, lineNumMap: Map<Element, Int>) {
             list.forEach { featureType ->
                 featureType.type.declaredName?.let { name ->
                     if (name in elementMap && elementMap[name] is Type) {
                         featureType.type = elementMap[name] as Type
                     } else {
                         // typedBy 的对象不存在
-                        throw SemanticException("Use undefined typed by: '$name'")
+                        throw SemanticException("Use undefined typed by: '$name'", lineNumMap[featureType])
                     }
                 }
             }
@@ -95,7 +95,7 @@ class SysmlParseUtil private constructor() {
         /**
          * Handling feature chain
          */
-        fun parseFeatureChain(elementMap: Map<String, Element>, list: List<Feature>) {
+        fun parseFeatureChain(elementMap: Map<String, Element>, list: List<Feature>, lineNumMap: Map<Element, Int>) {
             list.forEach { feature ->
                 // 按顺序处理ownedRelationship中的FeatureChaining
                 // 先获取所有FeatureChaining
@@ -104,7 +104,7 @@ class SysmlParseUtil private constructor() {
                     if (it is FeatureChaining) featureChainingList.add(it)
                 }
                 if (featureChainingList.size < 2) { // 数量检查
-                    throw SemanticException("Feature ${feature.declaredName}'s feature chaining must have at least two elements")
+                    throw SemanticException("Feature ${feature.declaredName}'s feature chaining must have at least two elements", lineNumMap[feature])
                 }
 
                 // 处理第一个元素
@@ -112,7 +112,7 @@ class SysmlParseUtil private constructor() {
                     if (name in elementMap && elementMap[name] is Feature) {
                         featureChainingList[0].chainingFeature = elementMap[name] as Feature
                     } else {
-                        throw SemanticException("Use undefined feature: '$name'")
+                        throw SemanticException("Use undefined feature: '$name'", lineNumMap[feature])
                     }
                 }
                 // 处理后面的元素
@@ -130,7 +130,7 @@ class SysmlParseUtil private constructor() {
                             continue@outer
                         }
                     }
-                    throw SemanticException("Use undefined feature chain: '$parsedFeatureChain'")
+                    throw SemanticException("Use undefined feature chain: '$parsedFeatureChain'", lineNumMap[feature])
                 }
             }
         }
@@ -138,13 +138,13 @@ class SysmlParseUtil private constructor() {
         /**
          * Handling the subsettedFeature property in Subsetting
          */
-        fun parseSubsetting(elementMap: Map<String, Element>, list: List<Subsetting>) {
+        fun parseSubsetting(elementMap: Map<String, Element>, list: List<Subsetting>, lineNumMap: Map<Element, Int>) {
             list.forEach { subsetting ->
                 subsetting.subsettedFeature.declaredName?.let { name ->
                     if (name in elementMap && elementMap[name] is Feature) {
                         subsetting.subsettedFeature = elementMap[name] as Feature
                     } else {
-                        throw SemanticException("Use undefined subsets: '$name'")
+                        throw SemanticException("Use undefined subsets: '$name'", lineNumMap[subsetting])
                     }
                 }
             }
@@ -153,13 +153,13 @@ class SysmlParseUtil private constructor() {
         /**
          * Handling the referencedFeature property in ReferenceSubsetting
          */
-        fun parseReferenceSubsetting(elementMap: Map<String, Element>, list: List<ReferenceSubsetting>) {
+        fun parseReferenceSubsetting(elementMap: Map<String, Element>, list: List<ReferenceSubsetting>, lineNumMap: Map<Element, Int>) {
             list.forEach { referenceSubsetting ->
                 referenceSubsetting.referencedFeature.declaredName?.let { name ->
                     if (name in elementMap && elementMap[name] is Feature) {
                         referenceSubsetting.referencedFeature = elementMap[name] as Feature
                     } else {
-                        throw SemanticException("Use undefined reference subsetting: '$name'")
+                        throw SemanticException("Use undefined reference subsetting: '$name'", lineNumMap[referenceSubsetting])
                     }
                 }
             }
@@ -168,13 +168,13 @@ class SysmlParseUtil private constructor() {
         /**
          * Handling the redefinedFeature property in Redefinition
          */
-        fun parseRedefinition(elementMap: Map<String, Element>, list: List<Redefinition>) {
+        fun parseRedefinition(elementMap: Map<String, Element>, list: List<Redefinition>, lineNumMap: Map<Element, Int>) {
             list.forEach { redefinition ->
                 redefinition.redefinedFeature.declaredName?.let { name ->
                     if (name in elementMap && elementMap[name] is Feature) {
                         redefinition.redefinedFeature = elementMap[name] as Feature
                     } else {
-                        throw SemanticException("Use undefined redefinition: '$name'")
+                        throw SemanticException("Use undefined redefinition: '$name'", lineNumMap[redefinition])
                     }
                 }
             }

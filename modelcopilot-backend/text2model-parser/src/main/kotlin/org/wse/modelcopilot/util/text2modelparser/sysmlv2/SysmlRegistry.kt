@@ -21,14 +21,15 @@ class SysmlRegistry {
 
     private val subclassificationList = mutableListOf<Subclassification>() // 需要将superclassifier属性处理为正确的同名元素
 
-    private fun register(element: Element, lineNumber: Int = 0) {
+    private fun register(element: Element, lineNumber: Int? = null) {
         elementList.add(element)
-        if (lineNumber != 0) {
+        if (lineNumber != null) {
             element2lineNumber[element] = lineNumber
         }
     }
 
     fun getElementList(): List<Element> = elementList
+    fun getElement2LineNumber(): Map<Element, Int> = element2lineNumber
     fun getFeatureTypingList(): List<FeatureTyping> = featureTypingList
     fun getFeatureWithChainList(): List<Feature> = featureWithChainList
     fun getSubsettingList(): List<Subsetting> = subsettingList
@@ -486,9 +487,9 @@ class SysmlRegistry {
         return expression
     }
 
-    fun registerFeature(needProcessFeatureChain: Boolean = false) : Feature {
+    fun registerFeature(needProcessFeatureChain: Boolean = false, lineNumber: Int = 0) : Feature {
         val feature: Feature = FeatureImpl()
-        register(feature)
+        register(feature, lineNumber)
         if (needProcessFeatureChain) featureWithChainList.add(feature)
         return feature
     }
@@ -543,14 +544,14 @@ class SysmlRegistry {
         return featureReferenceExpression
     }
 
-    fun registerFeatureTyping(needProcess: Boolean = false) : FeatureTyping {
+    fun registerFeatureTyping(needProcess: Boolean = false, lineNumber: Int? = null) : FeatureTyping {
         val featureTyping: FeatureTyping = FeatureTypingImpl(
             general = TypeImpl(),
             specific = TypeImpl(),
             type = TypeImpl(),
             typedFeature = FeatureImpl()
         )
-        register(featureTyping)
+        register(featureTyping, lineNumber)
         if (needProcess) featureTypingList.add(featureTyping)
         return featureTyping
     }
@@ -1055,7 +1056,7 @@ class SysmlRegistry {
         return predicate
     }
 
-    fun registerRedefinition(needProcess: Boolean = false) : Redefinition {
+    fun registerRedefinition(needProcess: Boolean = false, lineNumber: Int? = null) : Redefinition {
         val redefinition: Redefinition = RedefinitionImpl(
             general = TypeImpl(),
             redefinedFeature = FeatureImpl(),
@@ -1064,12 +1065,12 @@ class SysmlRegistry {
             subsettedFeature = FeatureImpl(),
             subsettingFeature = FeatureImpl()
         )
-        register(redefinition)
+        register(redefinition, lineNumber)
         if (needProcess) redefinitionList.add(redefinition)
         return redefinition
     }
 
-    fun registerReferenceSubsetting(needProcess: Boolean = false) : ReferenceSubsetting {
+    fun registerReferenceSubsetting(needProcess: Boolean = false, lineNumber: Int? = null) : ReferenceSubsetting {
         val referenceSubsetting: ReferenceSubsetting = ReferenceSubsettingImpl(
             general = TypeImpl(),
             referencedFeature = FeatureImpl(),
@@ -1078,7 +1079,7 @@ class SysmlRegistry {
             subsettedFeature = FeatureImpl(),
             subsettingFeature = FeatureImpl()
         )
-        register(referenceSubsetting)
+        register(referenceSubsetting, lineNumber)
         if (needProcess) referenceSubsettingList.add(referenceSubsetting)
         return referenceSubsetting
     }
@@ -1285,14 +1286,14 @@ class SysmlRegistry {
         return structure
     }
 
-    fun registerSubclassification(needProcess: Boolean = false) : Subclassification {
+    fun registerSubclassification(needProcess: Boolean = false, lineNumber: Int? = null) : Subclassification {
         val subclassification: Subclassification = SubclassificationImpl(
             general = TypeImpl(),
             specific = TypeImpl(),
             subclassifier = ClassifierImpl(),
             superclassifier = ClassifierImpl()
         )
-        register(subclassification)
+        register(subclassification, lineNumber)
         if (needProcess) subclassificationList.add(subclassification)
         return subclassification
     }
@@ -1313,14 +1314,14 @@ class SysmlRegistry {
         return subjectMembership
     }
 
-    fun registerSubsetting(needProcess: Boolean = false) : Subsetting {
+    fun registerSubsetting(needProcess: Boolean = false, lineNumber: Int? = null) : Subsetting {
         val subsetting: Subsetting = SubsettingImpl(
             general = TypeImpl(),
             specific = TypeImpl(),
             subsettedFeature = FeatureImpl(),
             subsettingFeature = FeatureImpl()
         )
-        register(subsetting)
+        register(subsetting, lineNumber)
         if (needProcess) subsettingList.add(subsetting)
         return subsetting
     }

@@ -347,8 +347,9 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     override fun visitOwnedSubclassification(ctx: SysmlParserParser.OwnedSubclassificationContext?): Element? {
         if (ctx == null) return null
-        val subclassification: Subclassification = registry.registerSubclassification(true)
-        subclassification.superclassifier.declaredName = ctx.qualifiedName().text //TODO 只设定了父对象名 应该保存父对象本身
+        val subclassification: Subclassification = registry.registerSubclassification(
+            needProcess = true, lineNumber = ctx.start.line)
+        subclassification.superclassifier.declaredName = ctx.qualifiedName().text
 
         return subclassification
     }
@@ -441,9 +442,9 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitOwnedSubsetting(ctx: SysmlParserParser.OwnedSubsettingContext?): Element? {
-        val subsetting = registry.registerSubsetting(true)
+        val subsetting = registry.registerSubsetting(needProcess = true, lineNumber = ctx!!.start.line)
 
-        if (ctx!!.qualifiedName() != null) {
+        if (ctx.qualifiedName() != null) {
             subsetting.subsettedFeature.declaredName = ctx.qualifiedName().text
         } else {
             subsetting.ownedRelatedElement.add(visitOwnedFeatureChain(ctx.ownedFeatureChain())!!)
@@ -454,7 +455,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     override fun visitOwnedReferenceSubsetting(ctx: SysmlParserParser.OwnedReferenceSubsettingContext?): Element? {
         if (ctx == null) return null
-        val referenceSubsetting = registry.registerReferenceSubsetting(true)
+        val referenceSubsetting = registry.registerReferenceSubsetting(needProcess = true, lineNumber = ctx.start.line)
         if (ctx.qualifiedName() != null) {
             referenceSubsetting.referencedFeature.declaredName = ctx.qualifiedName().text
         } else {
@@ -464,8 +465,8 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitOwnedRedefinition(ctx: SysmlParserParser.OwnedRedefinitionContext?): Element? {
-        val redefinition = registry.registerRedefinition(true)
-        if (ctx!!.qualifiedName() != null) {
+        val redefinition = registry.registerRedefinition(needProcess = true, lineNumber = ctx!!.start.line)
+        if (ctx.qualifiedName() != null) {
             redefinition.redefinedFeature.declaredName = ctx.qualifiedName().text
         } else {
             redefinition.ownedRelatedElement.add(visitOwnedFeatureChain(ctx.ownedFeatureChain())!!)
@@ -3695,9 +3696,9 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitOwnedFeatureTyping(ctx: SysmlParserParser.OwnedFeatureTypingContext?): Element? {
-        val featureTyping = registry.registerFeatureTyping(true)
+        val featureTyping = registry.registerFeatureTyping(needProcess = true, lineNumber = ctx!!.start.line)
 
-        if (ctx!!.qualifiedName() != null) {
+        if (ctx.qualifiedName() != null) {
             featureTyping.type.declaredName = ctx.qualifiedName().text
         } else {
             featureTyping.relatedElement.add(visitOwnedFeatureChain(ctx.ownedFeatureChain())!!)
@@ -3707,8 +3708,8 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitOwnedFeatureChain(ctx: SysmlParserParser.OwnedFeatureChainContext?): Element? {
-        val feature = registry.registerFeature(needProcessFeatureChain = true)
-        visitFeatureChain(ctx!!.featureChain(), feature)
+        val feature = registry.registerFeature(needProcessFeatureChain = true, lineNumber = ctx!!.start.line)
+        visitFeatureChain(ctx.featureChain(), feature)
         return feature
     }
 
@@ -3815,14 +3816,14 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         val elementMap = registry.getElementMap()
 
         // 处理泛化
-        SysmlParseUtil.parseSubclassification(elementMap, registry.getSubclassificationList())
+        SysmlParseUtil.parseSubclassification(elementMap, registry.getSubclassificationList(), registry.getElement2LineNumber())
 
         // 处理feature
-        SysmlParseUtil.parseFeatureTyping(elementMap, registry.getFeatureTypingList())
-        SysmlParseUtil.parseFeatureChain(elementMap, registry.getFeatureWithChainList())
-        SysmlParseUtil.parseSubsetting(elementMap, registry.getSubsettingList())
-        SysmlParseUtil.parseReferenceSubsetting(elementMap, registry.getReferenceSubsettingList())
-        SysmlParseUtil.parseRedefinition(elementMap, registry.getRedefinitionList())
+        SysmlParseUtil.parseFeatureTyping(elementMap, registry.getFeatureTypingList(), registry.getElement2LineNumber())
+        SysmlParseUtil.parseFeatureChain(elementMap, registry.getFeatureWithChainList(), registry.getElement2LineNumber())
+        SysmlParseUtil.parseSubsetting(elementMap, registry.getSubsettingList(), registry.getElement2LineNumber())
+        SysmlParseUtil.parseReferenceSubsetting(elementMap, registry.getReferenceSubsettingList(), registry.getElement2LineNumber())
+        SysmlParseUtil.parseRedefinition(elementMap, registry.getRedefinitionList(), registry.getElement2LineNumber())
     }
 
 }

@@ -60,15 +60,15 @@ class SysmlRegistry {
 
     fun registerActorMembership() : ActorMembership {
         val actorMembership: ActorMembership = ActorMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedActorParameter = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            ownedMemberParameter = TODO(),
-            owningType = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedActorParameter = PartUsageImpl(),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            ownedMemberParameter = FeatureImpl(),
+            owningType = TypeImpl(),
+            type = TypeImpl()
         )
         register(actorMembership)
         return actorMembership
@@ -204,8 +204,8 @@ class SysmlRegistry {
 
     fun registerCaseDefinition() : CaseDefinition {
         val caseDefinition: CaseDefinition = CaseDefinitionImpl(
-            result = TODO(),
-            subjectParameter = TODO()
+            result = FeatureImpl(),
+            subjectParameter = UsageImpl()
         )
         register(caseDefinition)
         return caseDefinition
@@ -213,8 +213,8 @@ class SysmlRegistry {
 
     fun registerCaseUsage() : CaseUsage {
         val caseUsage: CaseUsage = CaseUsageImpl(
-            result = TODO(),
-            subjectParameter = TODO()
+            result = FeatureImpl(),
+            subjectParameter = UsageImpl()
         )
         register(caseUsage)
         return caseUsage
@@ -928,14 +928,17 @@ class SysmlRegistry {
 
     fun registerObjectiveMembership() : ObjectiveMembership {
         val objectiveMembership: ObjectiveMembership = ObjectiveMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            ownedObjectiveRequirement = TODO(),
-            owningType = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            ownedObjectiveRequirement = RequirementUsageImpl(
+                result = FeatureImpl(),
+                subjectParameter = UsageImpl()
+            ),
+            owningType = TypeImpl(),
+            type = TypeImpl()
         )
         register(objectiveMembership)
         return objectiveMembership
@@ -1114,8 +1117,8 @@ class SysmlRegistry {
 
     fun registerRequirementDefinition() : RequirementDefinition {
         val requirementDefinition: RequirementDefinition = RequirementDefinitionImpl(
-            result = TODO(),
-            subjectParameter = TODO()
+            result = FeatureImpl(),
+            subjectParameter = UsageImpl()
         )
         register(requirementDefinition)
         return requirementDefinition
@@ -1123,8 +1126,8 @@ class SysmlRegistry {
 
     fun registerRequirementUsage() : RequirementUsage {
         val requirementUsage: RequirementUsage = RequirementUsageImpl(
-            result = TODO(),
-            subjectParameter = TODO()
+            result = FeatureImpl(),
+            subjectParameter = UsageImpl()
         )
         register(requirementUsage)
         return requirementUsage
@@ -1288,15 +1291,15 @@ class SysmlRegistry {
 
     fun registerSubjectMembership() : SubjectMembership {
         val subjectMembership: SubjectMembership = SubjectMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            ownedMemberParameter = TODO(),
-            ownedSubjectParameter = TODO(),
-            owningType = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            ownedMemberParameter = FeatureImpl(),
+            ownedSubjectParameter = UsageImpl(),
+            owningType = TypeImpl(),
+            type = TypeImpl()
         )
         register(subjectMembership)
         return subjectMembership

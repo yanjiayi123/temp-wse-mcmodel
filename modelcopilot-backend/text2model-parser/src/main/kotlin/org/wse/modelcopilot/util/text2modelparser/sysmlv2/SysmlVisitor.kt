@@ -2876,12 +2876,12 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     override fun visitRequirementUsage(ctx: SysmlParserParser.RequirementUsageContext?): Element? {
         if (ctx == null) return null
 
-        val requirementUsge: RequirementUsage = registry.registerRequirementUsage()
-        visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), requirementUsge)
-        visitConstraintUsageDeclaration(ctx.constraintUsageDeclaration(), requirementUsge)
-        visitRequirementBody(ctx.requirementBody(), requirementUsge)
+        val requirementUsage: RequirementUsage = registry.registerRequirementUsage()
+        visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), requirementUsage)
+        visitConstraintUsageDeclaration(ctx.constraintUsageDeclaration(), requirementUsage)
+        visitRequirementBody(ctx.requirementBody(), requirementUsage)
 
-        return requirementUsge
+        return requirementUsage
     }
 
     override fun visitSatisfyRequirementUsage(ctx: SysmlParserParser.SatisfyRequirementUsageContext?): Element? {
@@ -2962,23 +2962,56 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitCaseDefinition(ctx: SysmlParserParser.CaseDefinitionContext?): Element? {
-        return super.visitCaseDefinition(ctx)
+        if (ctx == null) return null
+        val caseDefinition = registry.registerCaseDefinition()
+
+        visitOccurrenceDefinitionPrefix(ctx.occurrenceDefinitionPrefix(), caseDefinition)
+        visitDefinitionDeclaration(ctx.definitionDeclaration(), caseDefinition)
+        visitCaseBody(ctx.caseBody(), caseDefinition)
+
+        return caseDefinition
     }
 
-    override fun visitCaseBody(ctx: SysmlParserParser.CaseBodyContext?): Element? {
-        return super.visitCaseBody(ctx)
+    fun visitCaseBody(ctx: SysmlParserParser.CaseBodyContext?, type: Type) {
+        ctx?.caseBodyItem()?.forEach { caseBodyItemCtx ->
+            visitCaseBodyItem(caseBodyItemCtx, type)
+        }
+        if (ctx?.resultExpressionMember() != null) {
+            type.ownedRelationship.add(visitResultExpressionMember(ctx.resultExpressionMember()) as Relationship)
+        }
     }
 
-    override fun visitCaseBodyItem(ctx: SysmlParserParser.CaseBodyItemContext?): Element? {
-        return super.visitCaseBodyItem(ctx)
+    fun visitCaseBodyItem(ctx: SysmlParserParser.CaseBodyItemContext?, type: Type) {
+        if (ctx == null) return
+        when {
+            ctx.calculationBodyItem() != null -> visitCalculationBodyItem(ctx.calculationBodyItem(), type)
+            ctx.subjectMember() != null -> type.ownedRelationship.add(visitSubjectMember(ctx.subjectMember()) as Relationship)
+            ctx.actorMember() != null -> type.ownedRelationship.add(visitActorMember(ctx.actorMember()) as Relationship)
+            ctx.objectiveMember() != null -> type.ownedRelationship.add(visitObjectiveMember(ctx.objectiveMember()) as Relationship)
+            else -> throw ParsingException("CaseBodyItem")
+        }
     }
 
     override fun visitObjectiveMember(ctx: SysmlParserParser.ObjectiveMemberContext?): Element? {
-        return super.visitObjectiveMember(ctx)
+        if (ctx == null) return null
+        val objectiveMembership = registry.registerObjectiveMembership()
+
+        visitMemberPrefix(ctx.memberPrefix(), objectiveMembership)
+        objectiveMembership.ownedRelatedElement.add(visitObjectiveRequirementUsage(ctx.objectiveRequirementUsage())!!)
+
+        return objectiveMembership
     }
 
     override fun visitObjectiveRequirementUsage(ctx: SysmlParserParser.ObjectiveRequirementUsageContext?): Element? {
-        return super.visitObjectiveRequirementUsage(ctx)
+        val objectiveRequirementUsage = registry.registerRequirementUsage()
+
+        ctx!!.usageExtensionKeyword().forEach { usageExtensionKeywordCtx ->
+            visitUsageExtensionKeyword(usageExtensionKeywordCtx, objectiveRequirementUsage)
+        }
+        visitConstraintUsageDeclaration(ctx.constraintUsageDeclaration(), objectiveRequirementUsage)
+        visitRequirementBody(ctx.requirementBody(), objectiveRequirementUsage)
+
+        return objectiveRequirementUsage
     }
 
     override fun visitCaseUsage(ctx: SysmlParserParser.CaseUsageContext?): Element? {

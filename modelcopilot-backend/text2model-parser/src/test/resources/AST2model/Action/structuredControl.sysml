@@ -6,4 +6,16 @@ action def structuredControl {
     } else {
         assign i := i + 1;
     }
+
+    while i > 0 {
+        assign i := i - 1;
+    } until b;
+
+    loop {
+        assign i := i - 1;
+    } until b;
+
+    for n in (1, 2, 3) {
+        assign i := i * n;
+    }
 }

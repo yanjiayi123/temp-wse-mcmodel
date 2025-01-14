@@ -1953,47 +1953,136 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitWhileLoopNode(ctx: SysmlParserParser.WhileLoopNodeContext?): Element? {
-        return super.visitWhileLoopNode(ctx)
+        if (ctx == null) return null
+
+        val whileLoopActionUsage = registry.registerWhileLoopActionUsage()
+
+        visitActionNodePrefix(ctx.actionNodePrefix(), whileLoopActionUsage)
+        val iterator = ctx.expressionParameterMember().iterator()
+        if (ctx.WHILE() != null) {
+            visitExpressionParameterMember(iterator.next())?.let { whileLoopActionUsage.ownedRelationship.add(it as Relationship) }
+        } else if(ctx.LOOP() != null) {
+            visitEmptyParameterMember(ctx.emptyParameterMember())?.let { whileLoopActionUsage.ownedRelationship.add(it as Relationship) }
+        }
+        visitActionBodyParameterMember(ctx.actionBodyParameterMember())?.let { whileLoopActionUsage.ownedRelationship.add(it as Relationship) }
+        if (ctx.UNTIL() != null) {
+            visitExpressionParameterMember(iterator.next())?.let { whileLoopActionUsage.ownedRelationship.add(it as Relationship) }
+        }
+
+        return whileLoopActionUsage
     }
 
     override fun visitForLoopNode(ctx: SysmlParserParser.ForLoopNodeContext?): Element? {
-        return super.visitForLoopNode(ctx)
+        if (ctx == null) return null
+
+        val forLoopActionUsage = registry.registerForLoopActionUsage()
+
+        visitActionNodePrefix(ctx.actionNodePrefix(), forLoopActionUsage)
+        visitForVariableDeclarationMember(ctx.forVariableDeclarationMember())?.let { forLoopActionUsage.ownedRelationship.add(it as Relationship) }
+        visitNodeParameterMember(ctx.nodeParameterMember())?.let { forLoopActionUsage.ownedRelationship.add(it as Relationship) }
+        visitActionBodyParameterMember(ctx.actionBodyParameterMember())?.let { forLoopActionUsage.ownedRelationship.add(it as Relationship) }
+
+        return forLoopActionUsage
     }
 
     override fun visitForVariableDeclarationMember(ctx: SysmlParserParser.ForVariableDeclarationMemberContext?): Element? {
-        return super.visitForVariableDeclarationMember(ctx)
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership()
+
+        visitForVariableDeclaration(ctx.forVariableDeclaration())?.let { featureMembership.ownedRelatedElement.add(it) }
+
+        return featureMembership
     }
 
     override fun visitForVariableDeclaration(ctx: SysmlParserParser.ForVariableDeclarationContext?): Element? {
-        return super.visitForVariableDeclaration(ctx)
+        if (ctx == null) return null
+
+        val referenceUsage = registry.registerReferenceUsage()
+
+        visitUsageDeclaration(ctx.usageDeclaration(), referenceUsage)
+
+        return referenceUsage
     }
 
     override fun visitControlNode(ctx: SysmlParserParser.ControlNodeContext?): Element? {
-        return super.visitControlNode(ctx)
+        if (ctx == null) return null
+
+        return when {
+            ctx.mergeNode() != null -> return visitMergeNode(ctx.mergeNode())
+            ctx.decisionNode() != null -> return visitDecisionNode(ctx.decisionNode())
+            ctx.joinNode() != null -> return visitJoinNode(ctx.joinNode())
+            ctx.forkNode() != null -> return visitForkNode(ctx.forkNode())
+            else -> throw ParsingException("ControlNode")
+        }
     }
 
-    override fun visitControlNodePrefix(ctx: SysmlParserParser.ControlNodePrefixContext?): Element? {
-        return super.visitControlNodePrefix(ctx)
+    fun visitControlNodePrefix(ctx: SysmlParserParser.ControlNodePrefixContext?, occurrenceUsage: OccurrenceUsage) {
+        if (ctx == null) return
+
+        visitRefPrefix(ctx.refPrefix(), occurrenceUsage)
+        if (ctx.INDIVIDUAL() != null) occurrenceUsage.isIndividual = true
+        if (ctx.portionKind() != null) occurrenceUsage.portionKind = SysmlParseUtil.portionKindFromStr(ctx.portionKind().text)
+        ctx.usageExtensionKeyword().forEach { usageExtensionKeywordContext ->
+            visitUsageExtensionKeyword(usageExtensionKeywordContext, occurrenceUsage)
+        }
     }
 
     override fun visitMergeNode(ctx: SysmlParserParser.MergeNodeContext?): Element? {
-        return super.visitMergeNode(ctx)
+        if (ctx == null) return null
+
+        val mergeNode = registry.registerMergeNode()
+
+        visitControlNodePrefix(ctx.controlNodePrefix(), mergeNode)
+        visitUsageDeclaration(ctx.usageDeclaration(), mergeNode)
+        visitActionNodeBody(ctx.actionNodeBody(), mergeNode)
+
+        return mergeNode
     }
 
     override fun visitDecisionNode(ctx: SysmlParserParser.DecisionNodeContext?): Element? {
-        return super.visitDecisionNode(ctx)
+        if (ctx == null) return null
+
+        val decisionNode = registry.registerDecisionNode()
+
+        visitControlNodePrefix(ctx.controlNodePrefix(), decisionNode)
+        visitUsageDeclaration(ctx.usageDeclaration(), decisionNode)
+        visitActionNodeBody(ctx.actionNodeBody(), decisionNode)
+
+        return decisionNode
     }
 
     override fun visitJoinNode(ctx: SysmlParserParser.JoinNodeContext?): Element? {
-        return super.visitJoinNode(ctx)
+        if (ctx == null) return null
+
+        val joinNode = registry.registerJoinNode()
+
+        visitControlNodePrefix(ctx.controlNodePrefix(), joinNode)
+        visitUsageDeclaration(ctx.usageDeclaration(), joinNode)
+        visitActionNodeBody(ctx.actionNodeBody(), joinNode)
+
+        return joinNode
     }
 
     override fun visitForkNode(ctx: SysmlParserParser.ForkNodeContext?): Element? {
-        return super.visitForkNode(ctx)
+        if (ctx == null) return null
+
+        val forkNode = registry.registerForkNode()
+
+        visitControlNodePrefix(ctx.controlNodePrefix(), forkNode)
+        visitUsageDeclaration(ctx.usageDeclaration(), forkNode)
+        visitActionNodeBody(ctx.actionNodeBody(), forkNode)
+
+        return forkNode
     }
 
-    override fun visitActionNodeBody(ctx: SysmlParserParser.ActionNodeBodyContext?): Element? {
-        return super.visitActionNodeBody(ctx)
+    fun visitActionNodeBody(ctx: SysmlParserParser.ActionNodeBodyContext?, controlNode: ControlNode) {
+        if (ctx == null) return
+
+        if (ctx.SEMI() != null) return
+        ctx.annotatingMember().forEach { annotatingMemberContext ->
+            visitAnnotatingMember(annotatingMemberContext)?.let { controlNode.ownedRelationship.add(it as Relationship) }
+        }
     }
 
     override fun visitEmptyParameterMember(ctx: SysmlParserParser.EmptyParameterMemberContext?): Element? {
@@ -2015,23 +2104,69 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitActionTargetSuccession(ctx: SysmlParserParser.ActionTargetSuccessionContext?): Element? {
-        return super.visitActionTargetSuccession(ctx)
+        if (ctx == null) return null
+
+        val usage: Usage
+
+        if (ctx.targetSuccession() != null) {
+            usage = visitTargetSuccession(ctx.targetSuccession()) as Usage
+        } else if (ctx.guardedTargetSuccession() != null) {
+            usage = visitGuardedTargetSuccession(ctx.guardedTargetSuccession()) as Usage
+        } else {
+            usage = visitDefaultTargetSuccession(ctx.defaultTargetSuccession()) as Usage
+        }
+        visitUsageBody(ctx.usageBody(), usage)
+
+        return usage
     }
 
     override fun visitTargetSuccession(ctx: SysmlParserParser.TargetSuccessionContext?): Element? {
-        return super.visitTargetSuccession(ctx)
+        if (ctx == null) return null
+
+        val successionAsUsage = registry.registerSuccessionAsUsage()
+
+        visitMultiplicitySourceEndMember(ctx.multiplicitySourceEndMember())?.let { successionAsUsage.ownedRelationship.add(it as Relationship) }
+        visitConnectorEndMember(ctx.connectorEndMember())?.let { successionAsUsage.ownedRelationship.add(it as Relationship) }
+
+        return successionAsUsage
     }
 
     override fun visitGuardedTargetSuccession(ctx: SysmlParserParser.GuardedTargetSuccessionContext?): Element? {
-        return super.visitGuardedTargetSuccession(ctx)
+        if (ctx == null) return null
+
+        val transitionUsage = registry.registerTransitionUsage()
+
+        visitEmptyParameterMember(ctx.emptyParameterMember())?.let { transitionUsage.ownedRelationship.add(it as Relationship) }
+        visitGuardExpressionMember(ctx.guardExpressionMember())?.let { transitionUsage.ownedRelationship.add(it as Relationship) }
+        visitTransitionSuccessionMember(ctx.transitionSuccessionMember())?.let { transitionUsage.ownedRelationship.add(it as Relationship) }
+
+        return transitionUsage
     }
 
     override fun visitDefaultTargetSuccession(ctx: SysmlParserParser.DefaultTargetSuccessionContext?): Element? {
-        return super.visitDefaultTargetSuccession(ctx)
+        if (ctx == null) return null
+
+        val transitionUsage = registry.registerTransitionUsage()
+
+        visitEmptyParameterMember(ctx.emptyParameterMember())?.let { transitionUsage.ownedRelationship.add(it as Relationship) }
+        visitTransitionSuccessionMember(ctx.transitionSuccessionMember())?.let { transitionUsage.ownedRelationship.add(it as Relationship) }
+
+        return transitionUsage
     }
 
     override fun visitGuardedSuccession(ctx: SysmlParserParser.GuardedSuccessionContext?): Element? {
-        return super.visitGuardedSuccession(ctx)
+        if (ctx == null) return null
+
+        val transitionUsage = registry.registerTransitionUsage()
+
+        visitUsageDeclaration(ctx.usageDeclaration(), transitionUsage)
+        visitTransitionSourceMember(ctx.transitionSourceMember())?.let { transitionUsage.ownedRelationship.add(it as Relationship) }
+        visitEmptyParameterMember(ctx.emptyParameterMember())?.let { transitionUsage.ownedRelationship.add(it as Relationship) }
+        visitGuardExpressionMember(ctx.guardExpressionMember())?.let { transitionUsage.ownedRelationship.add(it as Relationship) }
+        visitTransitionSuccessionMember(ctx.transitionSuccessionMember())?.let { transitionUsage.ownedRelationship.add(it as Relationship) }
+        visitUsageBody(ctx.usageBody(), transitionUsage)
+
+        return transitionUsage
     }
 
     override fun visitStateKeyword(ctx: SysmlParserParser.StateKeywordContext?): Element? {

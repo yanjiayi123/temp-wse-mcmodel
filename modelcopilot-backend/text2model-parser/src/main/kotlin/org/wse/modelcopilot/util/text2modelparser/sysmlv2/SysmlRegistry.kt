@@ -590,9 +590,11 @@ class SysmlRegistry {
 
     fun registerForLoopActionUsage() : ForLoopActionUsage {
         val forLoopActionUsage: ForLoopActionUsage = ForLoopActionUsageImpl(
-            bodyAction = TODO(),
-            loopVariable = TODO(),
-            seqArgument = TODO()
+            bodyAction = ActionUsageImpl(),
+            loopVariable = ReferenceUsageImpl(),
+            seqArgument = ExpressionImpl(
+                result = FeatureImpl()
+            )
         )
         register(forLoopActionUsage)
         return forLoopActionUsage
@@ -1506,8 +1508,10 @@ class SysmlRegistry {
 
     fun registerWhileLoopActionUsage() : WhileLoopActionUsage {
         val whileLoopActionUsage: WhileLoopActionUsage = WhileLoopActionUsageImpl(
-            bodyAction = TODO(),
-            whileArgument = TODO()
+            bodyAction = ActionUsageImpl(),
+            whileArgument = ExpressionImpl(
+                result = FeatureImpl()
+            )
         )
         register(whileLoopActionUsage)
         return whileLoopActionUsage

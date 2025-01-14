@@ -1282,6 +1282,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
         visitOccurrenceDefinitionPrefix(ctx.occurrenceDefinitionPrefix(), flowConnectionDefinition)
         visitDefinition(ctx.definition(), flowConnectionDefinition)
+
         return flowConnectionDefinition
     }
 
@@ -1290,19 +1291,46 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitMessage(ctx: SysmlParserParser.MessageContext?): Element? {
-        return super.visitMessage(ctx)
+        if (ctx == null) return null
+
+        val flowConnectionUsage = registry.registerFlowConnectionUsage()
+
+        visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), flowConnectionUsage)
+        visitMessageDeclaration(ctx.messageDeclaration(), flowConnectionUsage)
+        visitDefinitionBody(ctx.definitionBody(), flowConnectionUsage)
+
+        return flowConnectionUsage
     }
 
-    override fun visitMessageDeclaration(ctx: SysmlParserParser.MessageDeclarationContext?): Element? {
-        return super.visitMessageDeclaration(ctx)
+    fun visitMessageDeclaration(ctx: SysmlParserParser.MessageDeclarationContext?, flowConnectionUsage: FlowConnectionUsage) {
+        if (ctx == null) return
+
+        visitUsageDeclaration(ctx.usageDeclaration(), flowConnectionUsage)
+        visitValuePart(ctx.valuePart(), flowConnectionUsage)
+        visitItemFeatureMember(ctx.itemFeatureMember())?.let { flowConnectionUsage.ownedRelationship.add(it as Relationship) }
+        ctx.messageEventMember()?.forEach { messageEventMemberContext ->
+            visitMessageEventMember(messageEventMemberContext)?.let { flowConnectionUsage.ownedRelationship.add(it as Relationship) }
+        }
     }
 
     override fun visitMessageEventMember(ctx: SysmlParserParser.MessageEventMemberContext?): Element? {
-        return super.visitMessageEventMember(ctx)
+        if (ctx == null) return null
+
+        val parameterMembership = registry.registerParameterMembership()
+
+        visitMessageEvent(ctx.messageEvent())?.let { parameterMembership.ownedRelatedElement.add(it) }
+
+        return parameterMembership
     }
 
     override fun visitMessageEvent(ctx: SysmlParserParser.MessageEventContext?): Element? {
-        return super.visitMessageEvent(ctx)
+        if (ctx == null) return null
+
+        val eventOccurrenceUsage = registry.registerEventOccurrenceUsage()
+
+        visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting())?.let { eventOccurrenceUsage.ownedRelationship.add(it as Relationship) }
+
+        return eventOccurrenceUsage
     }
 
     override fun visitFlowConnectionUsage(ctx: SysmlParserParser.FlowConnectionUsageContext?): Element? {
@@ -1322,11 +1350,19 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitItemFeatureMember(ctx: SysmlParserParser.ItemFeatureMemberContext?): Element? {
-        return super.visitItemFeatureMember(ctx)
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership()
+
+        visitItemFeature(ctx.itemFeature())?.let { featureMembership.ownedRelatedElement.add(it) }
+
+        return featureMembership
     }
 
     override fun visitItemFeature(ctx: SysmlParserParser.ItemFeatureContext?): Element? {
-        return super.visitItemFeature(ctx)
+        if (ctx == null) return null
+
+        return visitPayloadFeature(ctx.payloadFeature())
     }
 
     fun visitPayloadFeature(ctx: SysmlParserParser.PayloadFeatureContext?, feature: Feature) {

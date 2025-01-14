@@ -1,11 +1,9 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2.AST2model
 
+import org.jetbrains.kotlin.protobuf.Message
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.BindingConnectorAsUsage
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ConnectionDefinition
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ConnectionUsage
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.SuccessionAsUsage
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import java.nio.file.Files
 import java.nio.file.Paths
@@ -58,5 +56,17 @@ class ConnectionTest {
         val namespace = parser.parse(text)
         val connectionUsage = namespace!!.ownedRelationship[0].relatedElement[0] as ConnectionUsage
         assertEquals("testConnection", connectionUsage.declaredName)
+    }
+
+    @Test
+    fun messageTest() {
+        val resource = javaClass.classLoader.getResource("AST2model/Connection/message.sysml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = SysMLV2CodeParser()
+        val namespace = parser.parse(text)
+        val message = namespace!!.ownedRelationship[0].relatedElement[0] as FlowConnectionUsage
+        assertEquals("testMessage", message.declaredName)
     }
 }

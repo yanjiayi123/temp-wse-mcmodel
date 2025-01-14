@@ -1047,7 +1047,7 @@ messageKeyword
     ;
 
 message
-    : occurrenceDefinitionPrefix messageKeyword messageDeclaration definitionBody
+    : occurrenceUsagePrefix messageKeyword messageDeclaration definitionBody
     ;
 
 messageDeclaration

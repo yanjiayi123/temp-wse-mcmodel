@@ -1870,11 +1870,22 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitAllocationUsage(ctx: SysmlParserParser.AllocationUsageContext?): Element? {
-        return super.visitAllocationUsage(ctx)
+        if (ctx == null) return null
+
+        val allocationUsage = registry.registerAllocationUsage()
+
+        visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), allocationUsage)
+        visitAllocationUsageDeclaration(ctx.allocationUsageDeclaration(), allocationUsage)
+        visitUsageBody(ctx.usageBody(), allocationUsage)
+
+        return allocationUsage
     }
 
-    override fun visitAllocationUsageDeclaration(ctx: SysmlParserParser.AllocationUsageDeclarationContext?): Element? {
-        return super.visitAllocationUsageDeclaration(ctx)
+    fun visitAllocationUsageDeclaration(ctx: SysmlParserParser.AllocationUsageDeclarationContext?, allocationUsage: AllocationUsage) {
+        if (ctx == null) return
+
+        visitUsageDeclaration(ctx.usageDeclaration(), allocationUsage)
+        visitConnectorPart(ctx.connectorPart(), allocationUsage)
     }
 
     override fun visitActionKeyword(ctx: SysmlParserParser.ActionKeywordContext?): Element? {

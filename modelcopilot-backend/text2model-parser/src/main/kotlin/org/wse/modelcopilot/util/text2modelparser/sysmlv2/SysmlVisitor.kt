@@ -930,11 +930,25 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitExtendedDefinition(ctx: SysmlParserParser.ExtendedDefinitionContext?): Element? {
-        return super.visitExtendedDefinition(ctx)
+        if(ctx == null) return null
+        val definition = registry.registerDefinition()
+        visitBasicDefinitionPrefix(ctx.basicDefinitionPrefix(),definition)
+        ctx.definitionExtensionKeyword().forEach { definitionExtensionKeywordContext ->
+            visitDefinitionExtensionKeyword(definitionExtensionKeywordContext,definition)
+        }
+        visitDefinition(ctx.definition(),definition)
+        return definition
     }
 
     override fun visitExtendedUsage(ctx: SysmlParserParser.ExtendedUsageContext?): Element? {
-        return super.visitExtendedUsage(ctx)
+        if(ctx==null) return null
+        val usage = registry.registerUsage()
+        visitBasicUsagePrefix(ctx.basicUsagePrefix(),usage)
+        ctx.usageExtensionKeyword().forEach { usageExtensionKeywordContext ->
+            visitUsageExtensionKeyword(usageExtensionKeywordContext,usage)
+        }
+        visitUsage(ctx.usage(),usage)
+        return usage
     }
 
     override fun visitAttributeDefinition(ctx: SysmlParserParser.AttributeDefinitionContext?): Element? {

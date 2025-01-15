@@ -85,8 +85,8 @@ annotatingElement
 comment
 //ownedRelationship
     : ( COMMENT identification?
-      	  (ABOUT annotation+
-      	     ( COMMA annotation+ )* )?
+      	  (ABOUT ownedRelationship += annotation+
+      	     ( COMMA ownedRelationship += annotation+ )* )?
       	)?
       	( LOCALE locale = STRING_VALUE )?
       	body = REGULAR_COMMENT

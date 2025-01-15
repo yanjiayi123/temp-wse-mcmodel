@@ -72,31 +72,65 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitAnnotation(ctx: SysmlParserParser.AnnotationContext?): Element? {
-        return super.visitAnnotation(ctx)
+        val annotation = registry.registerAnnotation()
+        annotation.annotatedElement.declaredName = ctx!!.qualifiedName().text // TODO 仅命名未处理
+        return annotation
     }
 
     override fun visitOwnedAnnotation(ctx: SysmlParserParser.OwnedAnnotationContext?): Element? {
-        return super.visitOwnedAnnotation(ctx)
+        val annotation = registry.registerAnnotation()
+        annotation.ownedRelatedElement.add(visitAnnotatingElement(ctx!!.annotatingElement())!!)
+        return annotation
     }
 
     override fun visitAnnotatingMember(ctx: SysmlParserParser.AnnotatingMemberContext?): Element? {
-        return super.visitAnnotatingMember(ctx)
+        val owningMembership = registry.registerOwningMembership()
+        owningMembership.ownedRelatedElement.add(visitAnnotatingElement(ctx!!.annotatingElement())!!)
+        return owningMembership
     }
 
     override fun visitAnnotatingElement(ctx: SysmlParserParser.AnnotatingElementContext?): Element? {
-        return super.visitAnnotatingElement(ctx)
+        if (ctx == null) return null
+        return when {
+            ctx.comment()!= null -> visitComment(ctx.comment())
+            ctx.documentation() != null -> visitDocumentation(ctx.documentation())
+            ctx.textualRepresentation() != null -> visitTextualRepresentation(ctx.textualRepresentation())
+            ctx.metadataUsage() != null -> visitMetadataUsage(ctx.metadataUsage())
+            else -> throw ParsingException("AnnotatingElement", ctx.start.line)
+        }
     }
 
     override fun visitComment(ctx: SysmlParserParser.CommentContext?): Element? {
-        return super.visitComment(ctx)
+        if (ctx == null) return null
+        val comment = registry.registerComment()
+
+        ctx.identification()?.let { visitIdentification(it, comment) }
+        ctx.ownedRelationship?.forEach {
+            comment.ownedRelationship.add(visitAnnotation(it) as Relationship)
+        }
+        ctx.locale?.let { comment.locale = it.text }
+        comment.body = ctx.body.text
+        return comment
     }
 
     override fun visitDocumentation(ctx: SysmlParserParser.DocumentationContext?): Element? {
-        return super.visitDocumentation(ctx)
+        if (ctx == null) return null
+        val documentation = registry.registerDocumentation()
+
+        ctx.identification()?.let { visitIdentification(it, documentation) }
+        ctx.locale?.let { documentation.locale = it.text }
+        documentation.body = ctx.body.text
+        return documentation
     }
 
     override fun visitTextualRepresentation(ctx: SysmlParserParser.TextualRepresentationContext?): Element? {
-        return super.visitTextualRepresentation(ctx)
+        if (ctx == null) return null
+        val textualRepresentation = registry.registerTextualRepresentation()
+
+        ctx.identification()?.let { visitIdentification(it, textualRepresentation) }
+        textualRepresentation.language = ctx.language.text
+        textualRepresentation.body = ctx.body.text
+        return textualRepresentation
     }
 
     override fun visitMetadataKeyword(ctx: SysmlParserParser.MetadataKeywordContext?): Element? {

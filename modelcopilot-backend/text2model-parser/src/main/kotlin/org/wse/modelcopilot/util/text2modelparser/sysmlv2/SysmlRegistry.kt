@@ -120,8 +120,8 @@ class SysmlRegistry {
 
     fun registerAnnotation() : Annotation {
         val annotation: Annotation = AnnotationImpl(
-            annotatedElement = TODO(),
-            annotatingElement = TODO()
+            annotatedElement = ElementImpl(),
+            annotatingElement = AnnotatingElementImpl()
         )
         register(annotation)
         return annotation
@@ -250,7 +250,7 @@ class SysmlRegistry {
 
     fun registerComment() : Comment {
         val comment: Comment = CommentImpl(
-            body = TODO()
+            body = ""
         )
         register(comment)
         return comment
@@ -400,8 +400,8 @@ class SysmlRegistry {
 
     fun registerDocumentation() : Documentation {
         val documentation: Documentation = DocumentationImpl(
-            body = TODO(),
-            documentedElement = TODO()
+            body = "",
+            documentedElement = ElementImpl()
         )
         register(documentation)
         return documentation
@@ -1368,9 +1368,9 @@ class SysmlRegistry {
 
     fun registerTextualRepresentation() : TextualRepresentation {
         val textualRepresentation: TextualRepresentation = TextualRepresentationImpl(
-            body = TODO(),
-            language = TODO(),
-            representedElement = TODO()
+            body = "",
+            language = "",
+            representedElement = ElementImpl()
         )
         register(textualRepresentation)
         return textualRepresentation

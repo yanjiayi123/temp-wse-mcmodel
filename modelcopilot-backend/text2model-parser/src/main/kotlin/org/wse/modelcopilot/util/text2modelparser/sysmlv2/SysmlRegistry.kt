@@ -841,9 +841,12 @@ class SysmlRegistry {
 
     fun registerMembershipImport() : MembershipImport {
         val membershipImport: MembershipImport = MembershipImportImpl(
-            importOwningNamespace = TODO(),
-            importedElement = TODO(),
-            importedMembership = TODO()
+            importOwningNamespace = NamespaceImpl(),
+            importedElement = ElementImpl(),
+            importedMembership = MembershipImpl(
+                memberElement = ElementImpl(),
+                membershipOwningNamespace = NamespaceImpl()
+            )
         )
         register(membershipImport)
         return membershipImport
@@ -922,9 +925,9 @@ class SysmlRegistry {
 
     fun registerNamespaceImport() : NamespaceImport {
         val namespaceImport: NamespaceImport = NamespaceImportImpl(
-            importOwningNamespace = TODO(),
-            importedElement = TODO(),
-            importedNamespace = TODO()
+            importOwningNamespace = NamespaceImpl(),
+            importedElement = ElementImpl(),
+            importedNamespace = NamespaceImpl()
         )
         register(namespaceImport)
         return namespaceImport

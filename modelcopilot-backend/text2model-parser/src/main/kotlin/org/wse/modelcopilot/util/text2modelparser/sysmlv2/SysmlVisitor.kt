@@ -255,43 +255,79 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitImportRule(ctx: SysmlParserParser.ImportRuleContext?): Element? {
-        return super.visitImportRule(ctx)
+        if (ctx == null) return null
+        val importElement = if (ctx.membershipImport() != null) {
+            visitMembershipImport(ctx.membershipImport())
+        } else {
+            visitNamespaceImport(ctx.namespaceImport())
+        }
+        visitRelationshipBody(ctx.relationshipBody(), importElement as Import)
+        return importElement
     }
 
     override fun visitMembershipImport(ctx: SysmlParserParser.MembershipImportContext?): Element? {
-        return super.visitMembershipImport(ctx)
+        val membershipImport = registry.registerMembershipImport()
+        visitImportPrefix(ctx!!.importPrefix(), membershipImport)
+        visitImportedMembership(ctx.importedMembership(), membershipImport)
+        return membershipImport
     }
 
-    override fun visitImportedMembership(ctx: SysmlParserParser.ImportedMembershipContext?): Element? {
-        return super.visitImportedMembership(ctx)
+    fun visitImportedMembership(ctx: SysmlParserParser.ImportedMembershipContext?, membershipImport: MembershipImport) {
+        membershipImport.importedMembership.declaredName = ctx!!.qualifiedName().text // TODO 仅命名未处理
+        if (ctx.isRecursive != null) membershipImport.isRecursive = true
     }
 
     override fun visitNamespaceImport(ctx: SysmlParserParser.NamespaceImportContext?): Element? {
-        return super.visitNamespaceImport(ctx)
+        val namespaceImport = registry.registerNamespaceImport()
+        visitImportPrefix(ctx!!.importPrefix(), namespaceImport)
+        if (ctx.importedNamespace() != null) {
+            visitImportedNamespace(ctx.importedNamespace(), namespaceImport)
+        } else {
+            namespaceImport.ownedRelatedElement.add(visitFilterPackage(ctx.filterPackage())!!)
+        }
+        return namespaceImport
     }
 
-    override fun visitImportedNamespace(ctx: SysmlParserParser.ImportedNamespaceContext?): Element? {
-        return super.visitImportedNamespace(ctx)
+    fun visitImportedNamespace(ctx: SysmlParserParser.ImportedNamespaceContext?, namespaceImport: NamespaceImport) {
+        namespaceImport.importedNamespace.declaredName = ctx!!.qualifiedName().text // TODO 仅命名未处理
+        if (ctx.isRecursive != null) namespaceImport.isRecursive = true
     }
 
     override fun visitFilterPackage(ctx: SysmlParserParser.FilterPackageContext?): Element? {
-        return super.visitFilterPackage(ctx)
+        val filterPackage = registry.registerPackage()
+        filterPackage.ownedRelationship.add(visitFilterPackageImport(ctx!!.filterPackageImport()) as Relationship)
+        ctx.filterPackageMember().forEach {
+            filterPackage.ownedRelationship.add(visitFilterPackageMember(it) as Relationship)
+        }
+        return filterPackage
     }
 
     override fun visitFilterPackageImport(ctx: SysmlParserParser.FilterPackageImportContext?): Element? {
-        return super.visitFilterPackageImport(ctx)
+        val importElement = if (ctx!!.filterPackageMembershipImport() != null) {
+            visitFilterPackageMembershipImport(ctx.filterPackageMembershipImport())
+        } else {
+            visitFilterPackageNamespaceImport(ctx.filterPackageNamespaceImport())
+        }
+        return importElement
     }
 
     override fun visitFilterPackageMembershipImport(ctx: SysmlParserParser.FilterPackageMembershipImportContext?): Element? {
-        return super.visitFilterPackageMembershipImport(ctx)
+        val membershipImport = registry.registerMembershipImport()
+        visitImportedMembership(ctx!!.importedMembership(), membershipImport)
+        return membershipImport
     }
 
     override fun visitFilterPackageNamespaceImport(ctx: SysmlParserParser.FilterPackageNamespaceImportContext?): Element? {
-        return super.visitFilterPackageNamespaceImport(ctx)
+        val namespaceImport = registry.registerNamespaceImport()
+        visitImportedNamespace(ctx!!.importedNamespace(), namespaceImport)
+        return namespaceImport
     }
 
     override fun visitFilterPackageMember(ctx: SysmlParserParser.FilterPackageMemberContext?): Element? {
-        return super.visitFilterPackageMember(ctx)
+        val elementFilterMembership = registry.registerElementFilterMembership()
+        elementFilterMembership.visibility = VisibilityKind.PRIVATE
+        elementFilterMembership.ownedRelatedElement.add(visitOwnedExpression(ctx!!.ownedExpression())!!)
+        return elementFilterMembership
     }
 
     override fun visitDefinitionElement(ctx: SysmlParserParser.DefinitionElementContext?): Element? {

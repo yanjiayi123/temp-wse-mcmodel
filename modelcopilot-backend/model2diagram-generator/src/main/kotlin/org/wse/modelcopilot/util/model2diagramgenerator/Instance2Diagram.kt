@@ -18,9 +18,10 @@ import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.EnumerationDefi
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Text
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Use
+import org.wse.modelcopilot.util.model2diagramgenerator.notation.state.StateDef
+import org.wse.modelcopilot.util.model2diagramgenerator.notation.state.StateUse
 import java.io.*
 import java.util.*
-import kotlin.streams.toList
 
 
 class Instance2Diagram {
@@ -28,162 +29,101 @@ class Instance2Diagram {
         private fun internalTrans(instance : Element, graphic : Graphic, packageDiagram: PackageDiagram) : EntityImage {
             var tmpPackageDiagram = packageDiagram
             val nodeMap: MutableMap<String?, Node> = mutableMapOf()
+            val instanceParse = InstanceParse()
             for (namespace in instance.ownedRelationship) {
                 for (element in namespace.relatedElement) {
                     when (element) {
                         is PackageImpl -> tmpPackageDiagram = parsePackageImpl(element, graphic)
                         is PartDefinitionImpl -> {
-                            val partDef = Def("part def",element.declaredName)
-                            val partDefNode = Node(partDef, graphic.getStringBounder())
-                            nodeMap["def_" + element.declaredName] = partDefNode
-                            packageDiagram.addNode(partDefNode)
+                            val partDefPair = instanceParse.parsePartDefinitionImpl(element, graphic, nodeMap, packageDiagram)
+                            val partDef = partDefPair.second
+                            val partDefNode = partDefPair.first
                             for (relationship in element.ownedRelationship) {
-                                //
                                 when (relationship) {
                                     is OwningMembershipImpl -> {
                                         for (relatedElement in relationship.ownedRelatedElement){
                                             when (relatedElement) {
                                                 is AttributeDefinitionImpl ->
-                                                    parseAttributeDefinitionImpl(relatedElement, graphic, packageDiagram, nodeMap, relationship.declaredName!!, partDefNode)
-                                                is AttributeDefinitionImpl ->{
-                                                    val attributeDef = Def("attribute def",relatedElement.declaredName)
-                                                    val attributeDefNode = Node(attributeDef, graphic.getStringBounder())
-                                                    nodeMap[relationship.declaredName] = attributeDefNode
-                                                    packageDiagram.addNode(attributeDefNode)
-                                                    val link = Link(attributeDefNode,partDefNode,ExtremityType.OWNED, graphic.getStringBounder())
-                                                    packageDiagram.addLink(link)
-                                                }
+                                                    instanceParse.parseAttributeDefinitionImpl(relatedElement, graphic, packageDiagram, nodeMap, relationship.declaredName!!, partDefNode)
                                                 is EnumerationDefinition -> {
-                                                    val enumNode = parseEnumerationDefinition(relatedElement, graphic, packageDiagram, nodeMap)
+                                                    val enumNode = instanceParse.parseEnumerationDefinition(relatedElement, graphic, packageDiagram, nodeMap)
                                                     packageDiagram.addLink(Link(enumNode, partDefNode, ExtremityType.OWNED,graphic.getStringBounder()))
                                                 }
                                             }
                                         }
                                     }
                                     is SubclassificationImpl -> {
-                                        if ((relationship as Subclassification).superclassifier.declaredName != null) {
-                                            val link =
-                                                nodeMap["def_" + (relationship as Subclassification).superclassifier.declaredName]?.let {
-                                                    Link(
-                                                        partDefNode, it, ExtremityType.SUBCLASSIFICATION, graphic.getStringBounder()
-                                                    )
-                                                }
-                                            link?.let { packageDiagram.addLink(it) }
-                                        }
+                                        instanceParse.parseSubclassificationImpl(relationship, graphic,nodeMap, partDefNode, packageDiagram)
                                     }
                                     is FeatureMembershipImpl ->{
                                         for (relatedElement in relationship.ownedRelatedElement){
-                                            if(relatedElement is AttributeUsageImpl) {
-                                                //todo 不只有 featureTyping
-                                                if(relatedElement.ownedRelationship.isNotEmpty()) {
-                                                    val attributeType = (relatedElement.ownedRelationship[0] as FeatureTypingImpl).type.declaredName
-                                                    partDef.addBody("attributes", arrayListOf(relatedElement.declaredName!! + ": " + attributeType))
-                                                } else{
-                                                    partDef.addBody("attributes", arrayListOf(relatedElement.declaredName!!))
+                                            when (relatedElement) {
+                                                is AttributeUsageImpl->{
+                                                    //todo 不只有 featureTyping
+                                                    instanceParse.parseAttributeUsageImpl(relatedElement,partDef)
                                                 }
-                                            }
-                                            if(relatedElement is PartUsageImpl) {
-                                                val use = Use("part", relatedElement.declaredName!!, arrayListOf(Body("", arrayListOf(""))))
-                                                val useNode = Node(use, graphic.getStringBounder())
-                                                nodeMap["use_" + relatedElement.declaredName] = useNode
-                                                packageDiagram.addNode(useNode)
-                                                for (useShip in relatedElement.ownedRelationship) {
-                                                    when(useShip) {
-                                                        is FeatureTypingImpl -> {
-                                                            var endNode = nodeMap["def_" + useShip.type.declaredName]
-                                                            packageDiagram.addLink(Link(useNode, endNode!!, ExtremityType.DEFINITION,graphic.getStringBounder()))
-                                                        }
-                                                        is OwningMembershipImpl -> {
-                                                            var multiplicityRangeImpl = useShip.ownedRelatedElement[0] as MultiplicityRangeImpl
-                                                            var lowerBound = multiplicityRangeImpl.lowerBound
-                                                            var upperBound = multiplicityRangeImpl.upperBound
-                                                            var string = ""
-                                                            when(upperBound) {
-                                                                is LiteralIntegerImpl -> {
-                                                                    string += upperBound.value
-                                                                }
-                                                                is LiteralInfinityImpl -> {
-                                                                    string += "*"
-                                                                }
-                                                            }
-                                                            if(lowerBound != null) {
-                                                                string += ".."
-                                                                when(lowerBound) {
-                                                                    is LiteralIntegerImpl -> {
-                                                                        string += lowerBound.value
-                                                                    }
-                                                                    is LiteralInfinityImpl -> {
-                                                                        string += "*"
-                                                                    }
-                                                                }
-                                                            }
-                                                            packageDiagram.addLink(Link(useNode, partDefNode, ExtremityType.COMPOSITE, graphic.getStringBounder(),
-                                                                null, Text(string), null
-                                                            ))
-                                                        }
-                                                    }
+                                                is PartUsageImpl ->{
+                                                    instanceParse.parsePartUsageImpl(relatedElement, graphic, nodeMap, packageDiagram)
                                                 }
                                             }
                                         }
                                     }
+
                                 }
 
                             }
                         }
                         is PartUsageImpl->{
-
+                            instanceParse.parsePartUsageImpl(element, graphic, nodeMap, packageDiagram)
                         }
-                        is EnumerationDefinitionImpl -> parseEnumerationDefinition(element, graphic, packageDiagram, nodeMap)
+                        is EnumerationDefinitionImpl -> instanceParse.parseEnumerationDefinition(element, graphic, packageDiagram, nodeMap)
+                        is StateDefinitionImpl ->{
+                            val stateDef = StateDef("state def",element.declaredName)
+                            val stateDefNode = Node(stateDef, graphic.getStringBounder())
+                            nodeMap["def_" + element.declaredName] = stateDefNode
+                            packageDiagram.addNode(stateDefNode)
+                        }
+                        is StateUsageImpl ->{
+                            val stateDef = StateUse("state",element.declaredName)
+                            val stateUseNode = Node(stateDef, graphic.getStringBounder())
+                            nodeMap["use_" + element.declaredName] = stateUseNode
+                            packageDiagram.addNode(stateUseNode)
+                            for (relationship in element.ownedRelationship){
+                                when (relationship){
+                                    is FeatureTypingImpl -> {
+                                        val endNode = nodeMap["def_" + relationship.type.declaredName]
+                                        packageDiagram.addLink(Link(stateUseNode, endNode!!, ExtremityType.DEFINITION,graphic.getStringBounder()))
+                                    }
+                                    is StateSubactionMembershipImpl ->{
+                                        when (relationship.kind?.name){
+                                             "ENTRY" ->{
+
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        is AttributeDefinitionImpl ->{
+                            val attributeDef = Def("attribute def",element.declaredName)
+                            val attributeDefNode = Node(attributeDef, graphic.getStringBounder())
+                            nodeMap[element.declaredName] = attributeDefNode
+                            packageDiagram.addNode(attributeDefNode)
+                        }
                     }
                 }
             }
             return tmpPackageDiagram
         }
 
-        private fun parseAttributeDefinitionImpl(element: AttributeDefinitionImpl,
-                                                 graphic: Graphic,
-                                                 packageDiagram: PackageDiagram,
-                                                 nodeMap : MutableMap<String?, Node>,
-                                                 attributeName : String,
-                                                 partDefNode : Node) : Node {
-            val attributeDef = Def("attribute def",element.declaredName,arrayListOf(Body("", arrayListOf(""))))
-            val attributeDefNode = Node(attributeDef, graphic.getStringBounder())
-            nodeMap[attributeName] = attributeDefNode
-            packageDiagram.addNode(attributeDefNode)
-            val link = Link(attributeDefNode,partDefNode,ExtremityType.OWNED, graphic.getStringBounder())
-            packageDiagram.addLink(link)
-            return attributeDefNode
-        }
+
 
         private fun parsePackageImpl(element : PackageImpl, graphic: Graphic): PackageDiagram {
             val tmpPackageDiagram = PackageDiagram(element.declaredName!!)
             return internalTrans(element, graphic, tmpPackageDiagram) as PackageDiagram
         }
 
-        private fun parseEnumerationDefinition(element : EnumerationDefinition, graphic: Graphic
-                                       , packageDiagram: PackageDiagram, nodeMap : MutableMap<String?, Node>)
-        : Node {
-            val enumDef = Def("enum def",element.declaredName, arrayListOf(Body("", arrayListOf(""))))
-            val enumDefNode = Node(enumDef, graphic.getStringBounder())
-            nodeMap["enum_" + element.declaredName] = enumDefNode
-            packageDiagram.addNode(enumDefNode)
 
-            var enumUsageList = mutableListOf<EnumerationUsageImpl>()
-            for (relationship in element.ownedRelationship) {
-                when (relationship) {
-                    is VariantMembershipImpl -> {
-                        enumUsageList.addAll(relationship.ownedRelatedElement as MutableList<EnumerationUsageImpl>)
-                    }
-                }
-            }
-
-            if (!enumUsageList.isEmpty()) {
-                var tmpList : ArrayList<String> = arrayListOf()
-                enumUsageList.forEach { o->tmpList.add(o.declaredName!!)}
-                enumDef.addBody("enums", tmpList)
-            }
-            return enumDefNode
-        }
 
         fun trans(text : String) {
             val file = File(Config.getOutputPath())
@@ -234,33 +174,60 @@ class Instance2Diagram {
 
         @JvmStatic
         fun main(args: Array<String>) {
-            val text = "package ModelCopilot{  \n" +
-                    "    \n" +
+//            val text = "package ModelCopilot{\n" +
+//                    "    attribute def VehicleStartSignal;\n" +
+//                    "\tattribute def VehicleOnSignal;\n" +
+//                    "\tattribute def VehicleOffSignal;\n" +
+//                    "\t\n" +
+//                    "    state def VehicleStates;\n" +
+//                    "    state vehicleStates : VehicleStates {\n" +
+//                    "\t\tentry; then off;\n" +
+//                    "\t\t\n" +
+//                    "\t\tstate off;\n" +
+//                    "\t\taccept VehicleStartSignal \n" +
+//                    "\t\t\tthen starting;\n" +
+//                    "\t\t\t\n" +
+//                    "\t\tstate starting;\n" +
+//                    "\t\taccept VehicleOnSignal\n" +
+//                    "\t\t\tthen on;\n" +
+//                    "\t\t\t\n" +
+//                    "\t\tstate on;\n" +
+//                    "\t\taccept VehicleOffSignal\n" +
+//                    "\t\t\tthen off;\n" +
+//                    "\t}\n" +
+//                    "}"
+
+            val text = "package ModelCopilot{\n" +
+                    "\n" +
                     "    part def Universe;\n" +
-                    "    \n" +
-                    "    part def SystemUniverse :> Universe;\n" +
-                    "    part def ModelUniverse :> Universe;\n" +
+                    "\n" +
+                    "    enum def ModelType{\n" +
+                    "        Modelica;\n" +
+                    "        SysML;\n" +
+                    "        UML;\n" +
+                    "    }\n" +
                     "\n" +
                     "    part def Model{\n" +
-                    "        enum def A {\n" +
-                    "            Modelica;\n" +
-                    "            SysML;\n" +
-                    "            UML;\n" +
-                    "        }        \n" +
+                    "        attribute type : ModelType;\n" +
                     "    }\n" +
-                    "    \n" +
+                    "\n" +
+                    "\n" +
                     "    part def ModelEnsemble{\n" +
-                    "        part model : Model [1..*];\n" +
+                    "        part models : Model[1..*];\n" +
                     "    }\n" +
-                    "    \n" +
+                    "\n" +
+                    "    part def ModelUniverse :> Universe{\n" +
+                    "        part modelEnsemble : ModelEnsemble[1..*];\n" +
+                    "    }\n" +
+                    "\n" +
                     "    part def Capability;\n" +
                     "    part def ApplicationCapability :> Capability;\n" +
                     "    part def AssessmentCapability :> Capability;\n" +
                     "    part def ModelHandlingCapability :> Capability;\n" +
-                    "    \n" +
+                    "\n" +
                     "    part def DecisionMaking :> ApplicationCapability;\n" +
                     "    part def Uncertainty :> AssessmentCapability;\n" +
-                    "    \n" +
+                    "\n" +
                     "}"
 
             trans(text)

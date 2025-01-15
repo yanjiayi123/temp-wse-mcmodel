@@ -90,22 +90,22 @@ class Main {
 
             val stateDiagram = StateUsageDiagram("VehicleStates")
             val stateDiagram2 = StateUsageDiagram("aaa")
-            val node = Node(stateDiagram2, graphic.getStringBounder())
+            val node = Node(stateDiagram2)
             stateDiagram.addNode(node)
 
             val offState = Use("state", "off", arrayListOf())
-            val offStateNode = Node(offState, graphic.getStringBounder())
-            val trans = Link(node, offStateNode, ExtremityType.SUBSETTING, graphic.getStringBounder(), Text("off"), null, null)
+            val offStateNode = Node(offState)
+            val trans = Link(node, offStateNode, ExtremityType.SUBSETTING, Text("off"), null, null)
             stateDiagram.addNode(offStateNode)
             stateDiagram.addLink(trans)
 
             val startCircle2 = StartCircle()
-            val startCircleNode2 = Node(startCircle2, graphic.getStringBounder())
-            val trans2 = Link(startCircleNode2, node, ExtremityType.SUBSETTING, graphic.getStringBounder(), Text("hahaha"), null, null)
+            val startCircleNode2 = Node(startCircle2)
+            val trans2 = Link(startCircleNode2, node, ExtremityType.SUBSETTING, Text("hahaha"), null, null)
             stateDiagram.addNode(startCircleNode2)
             stateDiagram.addLink(trans2)
 
-            stateDiagram.layout()
+            stateDiagram.layout(graphic)
             stateDiagram.draw(graphic)
 
 

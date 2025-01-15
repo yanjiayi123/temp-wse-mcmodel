@@ -50,26 +50,34 @@ class Instance2Diagram {
         @JvmStatic
         fun main(args: Array<String>) {
 //            val text = "package ModelCopilot{\n" +
-//                    "    attribute def VehicleStartSignal;\n" +
+//                    "\tattribute def VehicleStartSignal;\n" +
 //                    "\tattribute def VehicleOnSignal;\n" +
 //                    "\tattribute def VehicleOffSignal;\n" +
 //                    "\t\n" +
-//                    "    state def VehicleStates;\n" +
-//                    "    state vehicleStates : VehicleStates {\n" +
-//                    "\t\tentry; then off;\n" +
-//                    "\t\t\n" +
-//                    "\t\tstate off;\n" +
-//                    "\t\taccept VehicleStartSignal \n" +
-//                    "\t\t\tthen starting;\n" +
-//                    "\t\t\t\n" +
-//                    "\t\tstate starting;\n" +
-//                    "\t\taccept VehicleOnSignal\n" +
-//                    "\t\t\tthen on;\n" +
-//                    "\t\t\t\n" +
-//                    "\t\tstate on;\n" +
-//                    "\t\taccept VehicleOffSignal\n" +
-//                    "\t\t\tthen off;\n" +
-//                    "\t}\n" +
+//                    "    state def VehicleStates {\n" +
+//                    "        entry; then off;\n" +
+//                    "        \n" +
+//                    "        state off;\n" +
+//                    "        \n" +
+//                    "        transition off_to_starting\n" +
+//                    "            first off\n" +
+//                    "            accept VehicleStartSignal\n" +
+//                    "            then starting;\n" +
+//                    "        \n" +
+//                    "        state starting;\n" +
+//                    "        \n" +
+//                    "        transition starting_to_on\n" +
+//                    "            first starting\n" +
+//                    "            accept VehicleOnSignal\n" +
+//                    "            then on;\n" +
+//                    "        \n" +
+//                    "        state on;\n" +
+//                    "        \n" +
+//                    "        transition on_to_off\n" +
+//                    "            first on\n" +
+//                    "            accept VehicleOffSignal\n" +
+//                    "            then off;\n" +
+//                    "    }\n" +
 //                    "}"
 
             val text = "package ModelCopilot{\n" +

@@ -13,9 +13,9 @@ import java.awt.Color
 class Use (stereo : String, name : String?=null,bodies : ArrayList<Body>?=null) : EntityImage {
     private val stereo : String
     private val name : String
-    private val header : Header
+    private var header : Header
     private var bodies : ArrayList<Body>?=null
-    private var type : String?
+    private var type : String?=null
     private var isSimple : Boolean
 
     init {
@@ -32,7 +32,6 @@ class Use (stereo : String, name : String?=null,bodies : ArrayList<Body>?=null) 
         else{
             this.bodies = null
         }
-        this.type = null
         this.isSimple = false
     }
 
@@ -80,6 +79,7 @@ class Use (stereo : String, name : String?=null,bodies : ArrayList<Body>?=null) 
 
     fun setType(type : String?){
         this.type = type
+        this.header = Header(this.stereo,this.name  + " : "+ this.type)
     }
 
     fun getType() : String? {

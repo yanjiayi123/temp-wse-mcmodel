@@ -120,8 +120,8 @@ class SysmlRegistry {
 
     fun registerAnnotation() : Annotation {
         val annotation: Annotation = AnnotationImpl(
-            annotatedElement = TODO(),
-            annotatingElement = TODO()
+            annotatedElement = ElementImpl(),
+            annotatingElement = AnnotatingElementImpl()
         )
         register(annotation)
         return annotation
@@ -250,7 +250,7 @@ class SysmlRegistry {
 
     fun registerComment() : Comment {
         val comment: Comment = CommentImpl(
-            body = TODO()
+            body = ""
         )
         register(comment)
         return comment
@@ -400,8 +400,8 @@ class SysmlRegistry {
 
     fun registerDocumentation() : Documentation {
         val documentation: Documentation = DocumentationImpl(
-            body = TODO(),
-            documentedElement = TODO()
+            body = "",
+            documentedElement = ElementImpl()
         )
         register(documentation)
         return documentation
@@ -415,10 +415,12 @@ class SysmlRegistry {
 
     fun registerElementFilterMembership() : ElementFilterMembership {
         val elementFilterMembership: ElementFilterMembership = ElementFilterMembershipImpl(
-            condition = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO()
+            condition = ExpressionImpl(
+                result = FeatureImpl()
+            ),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedMemberElement = ElementImpl()
         )
         register(elementFilterMembership)
         return elementFilterMembership
@@ -841,9 +843,12 @@ class SysmlRegistry {
 
     fun registerMembershipImport() : MembershipImport {
         val membershipImport: MembershipImport = MembershipImportImpl(
-            importOwningNamespace = TODO(),
-            importedElement = TODO(),
-            importedMembership = TODO()
+            importOwningNamespace = NamespaceImpl(),
+            importedElement = ElementImpl(),
+            importedMembership = MembershipImpl(
+                memberElement = ElementImpl(),
+                membershipOwningNamespace = NamespaceImpl()
+            )
         )
         register(membershipImport)
         return membershipImport
@@ -922,9 +927,9 @@ class SysmlRegistry {
 
     fun registerNamespaceImport() : NamespaceImport {
         val namespaceImport: NamespaceImport = NamespaceImportImpl(
-            importOwningNamespace = TODO(),
-            importedElement = TODO(),
-            importedNamespace = TODO()
+            importOwningNamespace = NamespaceImpl(),
+            importedElement = ElementImpl(),
+            importedNamespace = NamespaceImpl()
         )
         register(namespaceImport)
         return namespaceImport
@@ -1365,9 +1370,9 @@ class SysmlRegistry {
 
     fun registerTextualRepresentation() : TextualRepresentation {
         val textualRepresentation: TextualRepresentation = TextualRepresentationImpl(
-            body = TODO(),
-            language = TODO(),
-            representedElement = TODO()
+            body = "",
+            language = "",
+            representedElement = ElementImpl()
         )
         register(textualRepresentation)
         return textualRepresentation

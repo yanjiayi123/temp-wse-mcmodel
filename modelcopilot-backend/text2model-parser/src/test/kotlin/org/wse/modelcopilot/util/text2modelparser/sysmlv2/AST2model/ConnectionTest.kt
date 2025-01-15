@@ -1,13 +1,11 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2.AST2model
 
-import org.jetbrains.kotlin.protobuf.Message
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import java.nio.file.Files
 import java.nio.file.Paths
-import java.sql.Connection
 
 class ConnectionTest {
     @Test
@@ -68,5 +66,36 @@ class ConnectionTest {
         val namespace = parser.parse(text)
         val message = namespace!!.ownedRelationship[0].relatedElement[0] as FlowConnectionUsage
         assertEquals("testMessage", message.declaredName)
+    }
+
+    @Test
+    fun streamingFlowTest() {
+        val resource = javaClass.classLoader.getResource("AST2model/Connection/streamingFlow.sysml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = SysMLV2CodeParser()
+        val namespace = parser.parse(text)
+        val partDefinition = namespace!!.ownedRelationship[0].relatedElement[0] as PartDefinition
+        assertEquals("Vehicle", partDefinition.declaredName)
+        val flowConnectionUsage = partDefinition.ownedRelationship[2].ownedRelatedElement[0] as FlowConnectionUsage
+        assertEquals("fuelFlow", flowConnectionUsage.declaredName)
+    }
+
+    @Test
+    fun successionFlowTest() {
+        val resource = javaClass.classLoader.getResource("AST2model/Connection/successionFlow.sysml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = SysMLV2CodeParser()
+        val namespace = parser.parse(text)
+        val actionDefinition = namespace!!.ownedRelationship[0].relatedElement[0] as ActionDefinition
+        assertEquals("TakePicture", actionDefinition.declaredName)
+        val successionFlowConnectionUsage = actionDefinition.ownedRelationship[2].ownedRelatedElement[0] as SuccessionFlowConnectionUsage
+        val referenceSubsetting = successionFlowConnectionUsage.ownedRelationship[0].ownedRelatedElement[0].ownedRelationship[0] as ReferenceSubsetting
+        val redefinition = successionFlowConnectionUsage.ownedRelationship[0].ownedRelatedElement[0].ownedRelationship[1].ownedRelatedElement[0].ownedRelationship[0] as Redefinition
+        assertEquals("focus", referenceSubsetting.referencedFeature.declaredName)
+        assertEquals("image", redefinition.redefinedFeature.declaredName)
     }
 }

@@ -1115,7 +1115,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     override fun visitPortDefinition(ctx: SysmlParserParser.PortDefinitionContext?): Element? {
         if (ctx == null) return null
-        val portDefinition: PortDefinition = PortDefinitionImpl()
+        val portDefinition = registry.registerPortDefinition()
         visitDefinitionPrefix(ctx.definitionPrefix(), portDefinition)
         visitDefinition(ctx.definition(), portDefinition)
         visitConjugatedPortDefinitionMember(ctx.conjugatedPortDefinitionMember())?.let {
@@ -1128,11 +1128,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     override fun visitConjugatedPortDefinitionMember(ctx: SysmlParserParser.ConjugatedPortDefinitionMemberContext?): Element? {
         if (ctx == null) return null
-        val owningMembership: OwningMembership = OwningMembershipImpl(
-            memberElement = ElementImpl(),
-            membershipOwningNamespace = NamespaceImpl(),
-            ownedMemberElement = ElementImpl()
-        )
+        val owningMembership = registry.registerOwningMembership()
         owningMembership.ownedRelatedElement.add(visitConjugatedPortDefinition(ctx.conjugatedPortDefinition()) as Element)
         return owningMembership
     }
@@ -1146,13 +1142,18 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitPortConjugation(ctx: SysmlParserParser.PortConjugationContext?): Element? {
-        return super.visitPortConjugation(ctx)
-        //todo
+        //{SysML::PortConjugation}
+        val portConjugation = registry.registerPortConjugation()
+        return portConjugation
     }
 
     override fun visitConjugatedPortTyping(ctx: SysmlParserParser.ConjugatedPortTypingContext?): Element? {
-        return super.visitConjugatedPortTyping(ctx)
-        //todo
+        if(ctx==null) return null
+       // val featureTyping = registry.registerFeatureTyping(needProcess = true, lineNumber = ctx!!.start.line)
+        val conjugatedPortTyping = registry.registerConjugatedPortTyping()
+        conjugatedPortTyping.conjugatedPortDefinition.declaredName = ctx.conjugatedQualifiedName().text
+        return conjugatedPortTyping
+        //conjugatedPortDefinition = [SysML::ConjugatedPortDefinition | ConjugatedQualifiedName]
     }
 
     override fun visitConjugatedQualifiedName(ctx: SysmlParserParser.ConjugatedQualifiedNameContext?): Element? {
@@ -1443,13 +1444,17 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         visitOwnedFeatureTyping(ctx.ownedFeatureTyping())?.let { feature.ownedRelationship.add(it as Relationship) }
         visitOwnedMultiplicity(ctx.ownedMultiplicity())?.let { feature.ownedRelationship.add(it as Relationship) }
     }
-
-    //TODO
     fun visitPayloadFeatureSpecializationPart(
         ctx: SysmlParserParser.PayloadFeatureSpecializationPartContext?,
         feature: Feature
     ) {
+        //( -> FeatureSpecialization )+ MultiplicityPart? FeatureSpecialization*
+        //	| MultiplicityPart FeatureSpecialization+
         if (ctx == null) return
+        ctx.featureSpecialization().forEach { featureSpecializationContext ->
+            visitFeatureSpecialization(featureSpecializationContext,feature)
+        }
+        if(ctx.multiplicityPart()!=null) visitMultiplicityPart(ctx.multiplicityPart(),feature)
     }
 
     override fun visitFlowEndMember(ctx: SysmlParserParser.FlowEndMemberContext?): Element? {

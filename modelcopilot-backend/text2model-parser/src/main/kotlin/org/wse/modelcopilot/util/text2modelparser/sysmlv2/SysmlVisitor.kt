@@ -1293,11 +1293,11 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         val portDefinition = registry.registerPortDefinition()
         visitDefinitionPrefix(ctx.definitionPrefix(), portDefinition)
         visitDefinition(ctx.definition(), portDefinition)
-        visitConjugatedPortDefinitionMember(ctx.conjugatedPortDefinitionMember())?.let {
-            portDefinition.ownedRelationship.add(
-                it as Relationship
-            )
-        }
+//        visitConjugatedPortDefinitionMember(ctx.conjugatedPortDefinitionMember())?.let {
+//            portDefinition.ownedRelationship.add(
+//                it as Relationship
+//            )
+//        }
         return portDefinition
     }
 

@@ -282,14 +282,13 @@ class SysmlRegistry {
     }
 
     fun registerConjugatedPortDefinition() : ConjugatedPortDefinition {
-        val conjugatedPortDefinition: ConjugatedPortDefinition = ConjugatedPortDefinitionImpl(
+        lateinit var conjugatedPortDefinition: ConjugatedPortDefinition 
+        conjugatedPortDefinition.originalPortDefinition=PortDefinitionImpl()
+        conjugatedPortDefinition.ownedPortConjugator=PortConjugationImpl(
+            conjugatedPortDefinition = conjugatedPortDefinition,
+            conjugatedType = TypeImpl(),
             originalPortDefinition = PortDefinitionImpl(),
-            ownedPortConjugator = PortConjugationImpl(
-                conjugatedPortDefinition = TODO(),
-                conjugatedType = TODO(),
-                originalPortDefinition = TODO(),
-                originalType = TODO()
-            )
+            originalType = TypeImpl()
         )
         register(conjugatedPortDefinition)
         return conjugatedPortDefinition

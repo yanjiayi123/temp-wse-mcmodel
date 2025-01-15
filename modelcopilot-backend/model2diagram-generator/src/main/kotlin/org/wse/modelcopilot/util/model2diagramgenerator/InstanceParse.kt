@@ -15,6 +15,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.notation.link.Link
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Body
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Text
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Use
+import org.wse.modelcopilot.util.model2diagramgenerator.notation.state.StateDef
 import java.util.ArrayList
 
 class InstanceParse() {
@@ -30,14 +31,16 @@ class InstanceParse() {
                                              graphic: Graphic,
                                              packageDiagram: PackageDiagram,
                                              nodeMap : MutableMap<String?, Node>,
-                                             attributeName : String,
-                                             partDefNode : Node) : Node {
+                                             attributeName : String?,
+                                             partDefNode : Node?) : Node {
         val attributeDef = Def("attribute def",element.declaredName,arrayListOf(Body("", arrayListOf(""))))
         val attributeDefNode = Node(attributeDef, graphic.getStringBounder())
         nodeMap[attributeName] = attributeDefNode
         packageDiagram.addNode(attributeDefNode)
-        val link = Link(attributeDefNode,partDefNode, ExtremityType.OWNED, graphic.getStringBounder())
-        packageDiagram.addLink(link)
+        if (partDefNode != null) {
+            val link = Link(attributeDefNode,partDefNode, ExtremityType.OWNED, graphic.getStringBounder())
+            packageDiagram.addLink(link)
+        }
         return attributeDefNode
     }
 
@@ -76,9 +79,18 @@ class InstanceParse() {
         }
     }
 
-    fun parseFeatureFeatureMembershipImpl(){
+    fun parseFeatureMembershipImpl(relationship: Relationship,graphic : Graphic,nodeMap: MutableMap<String?, Node>, packageDiagram: PackageDiagram){
+        for (relatedElement in relationship.ownedRelatedElement){
+            when (relatedElement){
+                is StateUsageImpl ->{
+                    parseStateUsageImpl(relatedElement, graphic, nodeMap, packageDiagram)
+                }
+                is TransitionUsageImpl ->{
 
-    }
+                }
+            }
+        }
+        }
     fun parseAttributeUsageImpl(relatedElement:Element,partDef:Def){
         if(relatedElement.ownedRelationship.isNotEmpty()) {
             val attributeType = (relatedElement.ownedRelationship[0] as FeatureTypingImpl).type.declaredName
@@ -87,7 +99,7 @@ class InstanceParse() {
             partDef.addBody("attributes", arrayListOf(relatedElement.declaredName!!))
         }
     }
-    fun parsePartUsageImpl(relatedElement:Element,graphic: Graphic,nodeMap: MutableMap<String?, Node>,packageDiagram: PackageDiagram){
+    fun parsePartUsageImpl(relatedElement:Element,graphic: Graphic,nodeMap: MutableMap<String?, Node>,packageDiagram: PackageDiagram,partDefNode: Node?=null){
         val use = Use("part", relatedElement.declaredName!!)
         val useNode = Node(use, graphic.getStringBounder())
         nodeMap["use_" + relatedElement.declaredName] = useNode
@@ -123,7 +135,6 @@ class InstanceParse() {
                             }
                         }
                     }
-                    val partDefNode = nodeMap["def_" + use.getType()]
                     partDefNode?.let {
                         Link(useNode, it, ExtremityType.COMPOSITE, graphic.getStringBounder(),
                             null, Text(string), null
@@ -132,5 +143,51 @@ class InstanceParse() {
                 }
             }
         }
+    }
+
+    //todo: 考虑一种简洁的方法实现，目前传参过多
+//    fun parseFeatureTypingImpl(element: Element,useShip:Relationship, graphic : Graphic, nodeMap: MutableMap<String?, Node>, packageDiagram: PackageDiagram,use: Use){
+//        use.setType(useShip.type.declaredName)
+//        val defNode = nodeMap["def_" + element.declaredName]
+//        if (defNode != null) {
+//            packageDiagram.addLink(Link(useNode, defNode!!, ExtremityType.DEFINITION,graphic.getStringBounder()))
+//        }
+//
+//    }
+
+    fun parseStateDefinitionImpl(element: Element, graphic : Graphic, nodeMap: MutableMap<String?, Node>, packageDiagram: PackageDiagram): Pair<Node,Def>{
+        val stateDef = Def("state def",element.declaredName)
+        val stateDefNode = Node(stateDef, graphic.getStringBounder())
+        nodeMap["def_" + element.declaredName] = stateDefNode
+        packageDiagram.addNode(stateDefNode)
+        return Pair(stateDefNode,stateDef)
+    }
+
+    fun parseStateUsageImpl(element: Element,graphic : Graphic,nodeMap: MutableMap<String?, Node>, packageDiagram: PackageDiagram){
+        val stateUse = Use("state",element.declaredName)
+        val stateUseNode = Node(stateUse, graphic.getStringBounder())
+        nodeMap["use_" + element.declaredName] = stateUseNode
+        packageDiagram.addNode(stateUseNode)
+        for (relationship in element.ownedRelationship) {
+            when(relationship) {
+                is FeatureTypingImpl -> {
+                    stateUse.setType(relationship.type.declaredName)
+                    val endNode = nodeMap["def_" + relationship.type.declaredName]
+                    packageDiagram.addLink(Link(stateUseNode, endNode!!, ExtremityType.DEFINITION,graphic.getStringBounder()))
+                }
+                is StateSubactionMembershipImpl ->{
+                    if (relationship.kind != null){
+                        stateUse.addBody("successions", arrayListOf(relationship.kind!!.name))
+                    }
+                }
+                is FeatureMembershipImpl ->{
+                    parseFeatureMembershipImpl(relationship, graphic, nodeMap, packageDiagram)
+                }
+            }
+        }
+    }
+
+    fun parseTransitionUsageImpl(){
+
     }
 }

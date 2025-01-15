@@ -63,7 +63,7 @@ class Instance2Diagram {
                                                     instanceParse.parseAttributeUsageImpl(relatedElement,partDef)
                                                 }
                                                 is PartUsageImpl ->{
-                                                    instanceParse.parsePartUsageImpl(relatedElement, graphic, nodeMap, packageDiagram)
+                                                    instanceParse.parsePartUsageImpl(relatedElement, graphic, nodeMap, packageDiagram,partDefNode)
                                                 }
                                             }
                                         }
@@ -78,10 +78,7 @@ class Instance2Diagram {
                         }
                         is EnumerationDefinitionImpl -> instanceParse.parseEnumerationDefinition(element, graphic, packageDiagram, nodeMap)
                         is StateDefinitionImpl ->{
-                            val stateDef = StateDef("state def",element.declaredName)
-                            val stateDefNode = Node(stateDef, graphic.getStringBounder())
-                            nodeMap["def_" + element.declaredName] = stateDefNode
-                            packageDiagram.addNode(stateDefNode)
+                            instanceParse.parseStateDefinitionImpl(element, graphic, nodeMap, packageDiagram)
                         }
                         is StateUsageImpl ->{
                             val stateDef = StateUse("state",element.declaredName)
@@ -105,10 +102,7 @@ class Instance2Diagram {
                             }
                         }
                         is AttributeDefinitionImpl ->{
-                            val attributeDef = Def("attribute def",element.declaredName)
-                            val attributeDefNode = Node(attributeDef, graphic.getStringBounder())
-                            nodeMap[element.declaredName] = attributeDefNode
-                            packageDiagram.addNode(attributeDefNode)
+                            instanceParse.parseAttributeDefinitionImpl(element,graphic,packageDiagram,nodeMap,element.declaredName,null)
                         }
                     }
                 }

@@ -89,4 +89,25 @@ class Use (stereo : String, name : String?=null,bodies : ArrayList<Body>?=null) 
     fun setView(isSimple : Boolean){
         this.isSimple = isSimple
     }
+
+    fun addBody(compartmentType : String, list : ArrayList<String>){
+//        if(bodies[0].comparmentString.equals("")) {
+//            bodies[0] = Body(compartmentType, list)
+//        } else {
+//            list.forEach { o -> bodies[0].addAttributes(o)}
+//        }
+        if (bodies == null) {
+            bodies = arrayListOf(Body(compartmentType, list))
+        }
+        else{
+            val existingBody = bodies!!.find { it.compartmentString == compartmentType }
+            if (existingBody != null) {
+                // 如果找到对应的 Body，向其添加属性
+                list.forEach { attribute -> existingBody.addAttributes(attribute) }
+            } else {
+                // 如果没有找到对应的 Body，创建新的 Body 并插入到 bodies 中
+                bodies!!.add(Body(compartmentType, list))
+            }
+        }
+    }
 }

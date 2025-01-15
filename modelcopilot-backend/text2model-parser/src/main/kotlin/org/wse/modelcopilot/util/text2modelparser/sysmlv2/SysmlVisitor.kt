@@ -4411,6 +4411,9 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
      * visit完成后处理
      */
     fun process() {
+        //TODO 提取出visitor
+        //TODO 为顶层作用域（curScope）添加按名称索引的HashMap
+
         // 处理泛化
         registry.getSubclassificationList().forEach { subclassification ->
             registry.getDecl(subclassification)?.let { SysmlParseUtil.parseSubclassification(subclassification, it) }

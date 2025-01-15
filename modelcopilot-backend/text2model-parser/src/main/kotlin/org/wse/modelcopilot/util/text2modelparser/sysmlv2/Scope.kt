@@ -16,7 +16,7 @@ class Scope(val parent: Scope? = null) {
     fun lookup(name: String): List<Decl> {
         // 查找当前层级的所有匹配结果
         val currentResults = symbols.entries
-            .filter { it.key.declaredName == name }
+            .filter { it.key.declaredName == name } //TODO 修改为通过名称的map查找
             .map { it.value }
 
         // 如果有父级，递归查找父级的结果

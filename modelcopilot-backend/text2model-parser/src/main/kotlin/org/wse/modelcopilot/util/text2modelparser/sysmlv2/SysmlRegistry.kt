@@ -36,6 +36,8 @@ class SysmlRegistry {
     }
 
     fun exitingScope() {
+        //TODO 为作用域添加按名称索引的HashMap
+
         curScope.parent?.let {
             curScope = it
         } ?: throw SemanticException("Exited to a non-existent scope")

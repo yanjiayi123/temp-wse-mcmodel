@@ -88,14 +88,14 @@ class InstanceParse() {
         }
     }
     fun parsePartUsageImpl(relatedElement:Element,graphic: Graphic,nodeMap: MutableMap<String?, Node>,packageDiagram: PackageDiagram){
-        val use = Use("part", relatedElement.declaredName!!, arrayListOf(Body("", arrayListOf(""))))
+        val use = Use("part", relatedElement.declaredName!!)
         val useNode = Node(use, graphic.getStringBounder())
         nodeMap["use_" + relatedElement.declaredName] = useNode
         packageDiagram.addNode(useNode)
         for (useShip in relatedElement.ownedRelationship) {
             when(useShip) {
                 is FeatureTypingImpl -> {
-                    use.addType(useShip.type.declaredName)
+                    use.setType(useShip.type.declaredName)
                     val endNode = nodeMap["def_" + useShip.type.declaredName]
                     packageDiagram.addLink(Link(useNode, endNode!!, ExtremityType.DEFINITION,graphic.getStringBounder()))
                 }

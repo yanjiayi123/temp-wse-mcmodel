@@ -16,6 +16,7 @@ class Def(stereo: String,name : String?=null,bodies : ArrayList<Body>?=null) : E
     private val name : String
     private val header : Header
     private var bodies : ArrayList<Body>? =null
+    private var isSimple : Boolean = false
 
     init {
         this.stereo = Char(171) + stereo + Char(187)
@@ -49,25 +50,29 @@ class Def(stereo: String,name : String?=null,bodies : ArrayList<Body>?=null) : E
 
         header.draw(graphic, dimTotal.width, dimHeader.height)
 
-        var ypos = -stringBounder.calculateDimension(FontConfiguration.default(14).font, "a").height -
-                stringBounder.getDescent(FontConfiguration.default(14).font,"a")
-        ypos /= 2
+        if (!isSimple) {
+            var ypos = -stringBounder.calculateDimension(FontConfiguration.default(14).font, "a").height -
+                    stringBounder.getDescent(FontConfiguration.default(14).font,"a")
+            ypos /= 2
 
-        for (body in bodies!!) {
-            body.draw(graphic, dimTotal.width,dimHeader.height + ypos)
-            ypos += body.calculateDimension(stringBounder).height
+            for (body in bodies!!) {
+                body.draw(graphic, dimTotal.width,dimHeader.height + ypos)
+                ypos += body.calculateDimension(stringBounder).height
+            }
         }
     }
 
     override fun calculateDimension(stringBounder: StringBounder): Dimension {
         var width = header.calculateDimension(stringBounder).width
         var height = header.calculateDimension(stringBounder).height
-        if (bodies == null) {
-            bodies = arrayListOf(Body("", arrayListOf("")))
-        }
-        for(body in bodies!!){
-            width = width.coerceAtLeast(body.calculateDimension(stringBounder).width)
-            height += body.calculateDimension(stringBounder).height
+        if (!isSimple){
+            if (bodies == null) {
+                bodies = arrayListOf(Body("", arrayListOf("")))
+            }
+            for(body in bodies!!){
+                width = width.coerceAtLeast(body.calculateDimension(stringBounder).width)
+                height += body.calculateDimension(stringBounder).height
+            }
         }
         return Dimension(width+6.0, height)
     }
@@ -94,5 +99,8 @@ class Def(stereo: String,name : String?=null,bodies : ArrayList<Body>?=null) : E
                 bodies!!.add(Body(compartmentType, list))
             }
         }
+    }
+    fun setView(isSimple : Boolean) {
+        this.isSimple = isSimple
     }
 }

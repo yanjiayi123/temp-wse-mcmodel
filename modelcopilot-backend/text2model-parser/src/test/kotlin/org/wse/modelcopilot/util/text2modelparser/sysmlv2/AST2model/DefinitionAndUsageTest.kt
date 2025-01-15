@@ -34,4 +34,15 @@ class DefinitionAndUsageTest {
         assertTrue(partUsage is PartUsage)
         assertEquals("a", partUsage.declaredName)
     }
+
+    @Test
+    fun structureUsageTest() {
+        val resource = javaClass.classLoader.getResource("AST2model/DefinitionAndUsage/structureUsage.sysml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = SysMLV2CodeParser()
+        val namespace = parser.parse(text)
+        assertEquals(5, namespace!!.ownedRelationship.size)
+    }
 }

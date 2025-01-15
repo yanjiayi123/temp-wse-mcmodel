@@ -24,11 +24,11 @@ class CaseTest {
     fun analysisCaseUsageTest() {
         val parser = TestUtil.getParser("artificial/case/analysisCaseUsage.sysml")
         val analysisCaseUsageNode = parser!!.analysisCaseUsage()
-        assertEquals("analysis1:AnalysisDef1", analysisCaseUsageNode.constraintUsageDeclaration()
+        assertEquals("analysis1:AnalysisDef1", analysisCaseUsageNode.actionUsageDeclaration()
             .usageDeclaration().featureDeclaration().text)
         assertEquals("analysis2:AnalysisDef2", analysisCaseUsageNode.caseBody().caseBodyItem(0)
             .calculationBodyItem().actionBodyItem().behaviorUsageMember().behaviorUsageElement().analysisCaseUsage()
-            .constraintUsageDeclaration().usageDeclaration().featureDeclaration().text)
+            .actionUsageDeclaration().usageDeclaration().featureDeclaration().text)
     }
 
     @Test
@@ -42,7 +42,7 @@ class CaseTest {
     fun verificationCaseUsageTest() {
         val parser = TestUtil.getParser("artificial/case/verificationCaseUsage.sysml")
         val verificationCaseUsageNode = parser!!.verificationCaseUsage()
-        assertEquals("verification1:VerificationDef1", verificationCaseUsageNode.constraintUsageDeclaration()
+        assertEquals("verification1:VerificationDef1", verificationCaseUsageNode.actionUsageDeclaration()
             .usageDeclaration().featureDeclaration().text)
     }
 
@@ -68,7 +68,7 @@ class CaseTest {
     fun useCaseUsageTest() {
         val parser = TestUtil.getParser("artificial/case/useCaseUsage.sysml")
         val useCaseUsageNode = parser!!.useCaseUsage()
-        assertEquals("useCase1:UseCaseDef1", useCaseUsageNode.constraintUsageDeclaration().usageDeclaration()
+        assertEquals("useCase1:UseCaseDef1", useCaseUsageNode.actionUsageDeclaration().usageDeclaration()
             .featureDeclaration().text)
     }
 

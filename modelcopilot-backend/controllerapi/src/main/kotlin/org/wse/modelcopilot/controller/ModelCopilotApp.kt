@@ -8,7 +8,7 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 
 @SpringBootApplication(exclude = [SecurityAutoConfiguration::class])
-open class ModelCopilotApp {
+open class ModelCopilotApp{
 
     @Bean
     open fun corsConfigurer(): WebMvcConfigurer {
@@ -17,8 +17,8 @@ open class ModelCopilotApp {
                 registry.addMapping("/**")
                     .allowedOrigins(
                         "http://localhost:5173",
-                        "http://127.0.0.1:5173",// ÂºÄÂèëÁéØÂ¢É
-                        "http://localhost:4173"   // Áîü‰∫ßÁéØÂ¢ÉÈ¢ÑËßà
+                        "http://127.0.0.1:5173",// ø™∑¢ª∑æ≥
+                        "http://localhost:4173"   // …˙≤˙ª∑æ≥‘§¿¿
                     )
                     .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                     .allowedHeaders("*")

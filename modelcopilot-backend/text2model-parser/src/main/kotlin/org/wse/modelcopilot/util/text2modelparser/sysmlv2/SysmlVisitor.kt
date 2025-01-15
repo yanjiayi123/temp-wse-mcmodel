@@ -380,6 +380,8 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     fun visitMultiplicityPart(ctx: SysmlParserParser.MultiplicityPartContext?, feature: Feature) {
+        if (ctx == null) return
+
         if (ctx!!.ownedMultiplicity() != null) {
             feature.ownedRelationship.add(visitOwnedMultiplicity(ctx.ownedMultiplicity()) as Relationship)
         }
@@ -1394,7 +1396,15 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitFlowConnectionUsage(ctx: SysmlParserParser.FlowConnectionUsageContext?): Element? {
-        return super.visitFlowConnectionUsage(ctx)
+        if (ctx == null) return null
+
+        val flowConnectionUsage = registry.registerFlowConnectionUsage()
+
+        visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), flowConnectionUsage)
+        visitFlowConnectionDeclaration(ctx.flowConnectionDeclaration(), flowConnectionUsage)
+        visitDefinitionBody(ctx.definitionBody(), flowConnectionUsage)
+
+        return flowConnectionUsage
     }
 
     override fun visitSuccessionFlowConnectionKeyword(ctx: SysmlParserParser.SuccessionFlowConnectionKeywordContext?): Element? {
@@ -1402,11 +1412,28 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitSuccessionFlowConnectionUsage(ctx: SysmlParserParser.SuccessionFlowConnectionUsageContext?): Element? {
-        return super.visitSuccessionFlowConnectionUsage(ctx)
+        if (ctx == null) return null
+
+        val successionFlowConnectionUsage = registry.registerSuccessionFlowConnectionUsage()
+
+        visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), successionFlowConnectionUsage)
+        visitFlowConnectionDeclaration(ctx.flowConnectionDeclaration(), successionFlowConnectionUsage)
+        visitDefinitionBody(ctx.definitionBody(), successionFlowConnectionUsage)
+
+        return successionFlowConnectionUsage
     }
 
-    override fun visitFlowConnectionDeclaration(ctx: SysmlParserParser.FlowConnectionDeclarationContext?): Element? {
-        return super.visitFlowConnectionDeclaration(ctx)
+    fun visitFlowConnectionDeclaration(ctx: SysmlParserParser.FlowConnectionDeclarationContext?, flowConnectionUsage: FlowConnectionUsage) {
+        if (ctx == null) return
+
+        visitUsageDeclaration(ctx.usageDeclaration(), flowConnectionUsage)
+        visitValuePart(ctx.valuePart(), flowConnectionUsage)
+        if (ctx.OF() != null) {
+            visitItemFeatureMember(ctx.itemFeatureMember())?.let { flowConnectionUsage.ownedRelationship.add(it as Relationship) }
+        }
+        ctx.flowEndMember()?.forEach { flowEndMemberContext ->
+            visitFlowEndMember(flowEndMemberContext)?.let { flowConnectionUsage.ownedRelationship.add(it as Relationship) }
+        }
     }
 
     override fun visitItemFeatureMember(ctx: SysmlParserParser.ItemFeatureMemberContext?): Element? {
@@ -1422,7 +1449,10 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     override fun visitItemFeature(ctx: SysmlParserParser.ItemFeatureContext?): Element? {
         if (ctx == null) return null
 
-        return visitPayloadFeature(ctx.payloadFeature())
+        val itemFeature = registry.registerItemFeature()
+        visitPayloadFeature(ctx.payloadFeature(), itemFeature)
+
+        return itemFeature
     }
 
     fun visitPayloadFeature(ctx: SysmlParserParser.PayloadFeatureContext?, feature: Feature) {
@@ -1444,40 +1474,95 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         visitOwnedMultiplicity(ctx.ownedMultiplicity())?.let { feature.ownedRelationship.add(it as Relationship) }
     }
 
-    //TODO
-    fun visitPayloadFeatureSpecializationPart(
-        ctx: SysmlParserParser.PayloadFeatureSpecializationPartContext?,
-        feature: Feature
-    ) {
+    fun visitPayloadFeatureSpecializationPart(ctx: SysmlParserParser.PayloadFeatureSpecializationPartContext?, feature: Feature) {
         if (ctx == null) return
+
+        ctx.featureSpecialization()?.forEach { featureSpecializationContext ->
+            visitFeatureSpecialization(featureSpecializationContext, feature)
+        }
+        visitMultiplicityPart(ctx.multiplicityPart(), feature)
     }
 
     override fun visitFlowEndMember(ctx: SysmlParserParser.FlowEndMemberContext?): Element? {
-        return super.visitFlowEndMember(ctx)
+        if (ctx == null) return null
+
+        val endFeatureMembership = registry.registerEndFeatureMembership()
+
+        visitFlowEnd(ctx.flowEnd())?.let { endFeatureMembership.ownedRelatedElement.add(it) }
+
+        return endFeatureMembership
     }
 
     override fun visitFlowEnd(ctx: SysmlParserParser.FlowEndContext?): Element? {
-        return super.visitFlowEnd(ctx)
+        if (ctx == null) return null
+
+        val itemFlowEnd = registry.registerItemFlowEnd()
+
+        visitFlowEndSubsetting(ctx.flowEndSubsetting())?.let { itemFlowEnd.ownedRelationship.add(it as Relationship) }
+        visitFlowFeatureMember(ctx.flowFeatureMember())?.let { itemFlowEnd.ownedRelationship.add(it as Relationship) }
+
+        return itemFlowEnd
     }
 
     override fun visitFlowEndSubsetting(ctx: SysmlParserParser.FlowEndSubsettingContext?): Element? {
-        return super.visitFlowEndSubsetting(ctx)
+        if (ctx == null) return null
+
+        val referenceSubsetting = registry.registerReferenceSubsetting()
+
+        if (ctx.qualifiedName() != null) {
+            referenceSubsetting.referencedFeature.declaredName = ctx.qualifiedName().text
+        } else {
+            visitFeatureChainPrefix(ctx.featureChainPrefix())?.let {
+                referenceSubsetting.ownedRelatedElement.add(it)
+                referenceSubsetting.referencedFeature = it as Feature
+            }
+        }
+
+        return referenceSubsetting
     }
 
     override fun visitFeatureChainPrefix(ctx: SysmlParserParser.FeatureChainPrefixContext?): Element? {
-        return super.visitFeatureChainPrefix(ctx)
+        if (ctx == null) return null
+
+        val feature = registry.registerFeature()
+
+        ctx.ownedFeatureChaining()?.forEach { ownedFeatureChainingContext ->
+            visitOwnedFeatureChaining(ownedFeatureChainingContext)?.let { feature.ownedRelationship.add(it as Relationship) }
+        }
+
+        return feature
     }
 
     override fun visitFlowFeatureMember(ctx: SysmlParserParser.FlowFeatureMemberContext?): Element? {
-        return super.visitFlowFeatureMember(ctx)
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership()
+
+        visitFlowFeature(ctx.flowFeature())?.let { featureMembership.ownedRelatedElement.add(it) }
+
+        return featureMembership
     }
 
     override fun visitFlowFeature(ctx: SysmlParserParser.FlowFeatureContext?): Element? {
-        return super.visitFlowFeature(ctx)
+        if (ctx == null) return null
+
+        val referenceUsage = registry.registerReferenceUsage()
+
+        visitFlowRedefinition(ctx.flowRedefinition())?.let { referenceUsage.ownedRelationship.add(it as Relationship) }
+
+        return referenceUsage
     }
 
     override fun visitFlowRedefinition(ctx: SysmlParserParser.FlowRedefinitionContext?): Element? {
-        return super.visitFlowRedefinition(ctx)
+        if (ctx == null) return null
+
+        val redefinition = registry.registerRedefinition()
+
+        if (ctx.qualifiedName() != null) {
+            redefinition.redefinedFeature.declaredName = ctx.qualifiedName().text
+        }
+
+        return redefinition
     }
 
     override fun visitInterfaceKeyword(ctx: SysmlParserParser.InterfaceKeywordContext?): Element? {
@@ -3870,6 +3955,8 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitOwnedFeatureTyping(ctx: SysmlParserParser.OwnedFeatureTypingContext?): Element? {
+        if (ctx == null) return null
+
         val featureTyping = registry.registerFeatureTyping(needProcess = true, lineNumber = ctx!!.start.line)
 
         if (ctx.qualifiedName() != null) {

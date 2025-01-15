@@ -130,13 +130,15 @@ class StateUsageDiagram(name : String) : EntityImage{
                         }
                     }
                 } else if(classStr.equals("edge")){
+                    //todo 可能会有多个path，目前只解析了一个path，所以会断开
+
                     // todo 不管link的两个断点，只在乎path
                     var paths = paragraph.select("path")
                     var str = paths[0].attr("stroke")
                     str = str.replace("#", "")
                     var color = str.toInt(16)
                     var d = paths[0].attr("d")
-                    //todo 麻了，正则表达式咋就是不能用，先用笨方法了
+                    //todo 正则表达式咋就是不能用，先用笨方法了
                     d = d.replace("M", "")
                     d = d.replace(" ", ",")
                     d = d.replace("C", ",")

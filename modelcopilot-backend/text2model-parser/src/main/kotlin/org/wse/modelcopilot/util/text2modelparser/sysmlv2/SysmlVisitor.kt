@@ -1106,27 +1106,61 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitEmptySuccessionMember(ctx: SysmlParserParser.EmptySuccessionMemberContext?): Element? {
-        return super.visitEmptySuccessionMember(ctx)
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership()
+
+        visitEmptySuccession(ctx.emptySuccession())?.let { featureMembership.ownedRelatedElement.add(it) }
+
+        return featureMembership
     }
 
     override fun visitEmptySuccession(ctx: SysmlParserParser.EmptySuccessionContext?): Element? {
-        return super.visitEmptySuccession(ctx)
+        if (ctx == null) return null
+
+        val successionAsUsage = registry.registerSuccessionAsUsage()
+
+        visitMultiplicitySourceEndMember(ctx.multiplicitySourceEndMember())?.let { successionAsUsage.ownedRelationship.add(it as Relationship) }
+        visitEmptyTargetEndMember(ctx.emptyTargetEndMember())?.let { successionAsUsage.ownedRelationship.add(it as Relationship) }
+
+        return successionAsUsage
     }
 
     override fun visitMultiplicitySourceEndMember(ctx: SysmlParserParser.MultiplicitySourceEndMemberContext?): Element? {
-        return super.visitMultiplicitySourceEndMember(ctx)
+        if (ctx == null) return null
+
+        val endFeatureMembership = registry.registerEndFeatureMembership()
+
+        visitMultiplicitySourceEnd(ctx.multiplicitySourceEnd())?.let { endFeatureMembership.ownedRelatedElement.add(it) }
+
+        return endFeatureMembership
     }
 
     override fun visitMultiplicitySourceEnd(ctx: SysmlParserParser.MultiplicitySourceEndContext?): Element? {
-        return super.visitMultiplicitySourceEnd(ctx)
+        if (ctx == null) return null
+
+        val referenceUsage = registry.registerReferenceUsage()
+        visitOwnedMultiplicity(ctx.ownedMultiplicity())?.let { referenceUsage.ownedRelationship.add(it as Relationship) }
+
+        return referenceUsage
     }
 
     override fun visitEmptyTargetEndMember(ctx: SysmlParserParser.EmptyTargetEndMemberContext?): Element? {
-        return super.visitEmptyTargetEndMember(ctx)
+        if (ctx == null) return null
+
+        val endFeatureMembership = registry.registerEndFeatureMembership()
+
+        visitEmptyTargetEnd(ctx.emptyTargetEnd())?.let { endFeatureMembership.ownedRelatedElement.add(it) }
+
+        return endFeatureMembership
     }
 
     override fun visitEmptyTargetEnd(ctx: SysmlParserParser.EmptyTargetEndContext?): Element? {
-        return super.visitEmptyTargetEnd(ctx)
+        if (ctx == null) return null
+
+        val referenceUsage = registry.registerReferenceUsage()
+
+        return referenceUsage
     }
 
     override fun visitItemKeyword(ctx: SysmlParserParser.ItemKeywordContext?): Element? {
@@ -1185,26 +1219,23 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return super.visitPortDefKeyword(ctx)
     }
 
+    //TODO registerConjugatedPortDefinition()
     override fun visitPortDefinition(ctx: SysmlParserParser.PortDefinitionContext?): Element? {
         if (ctx == null) return null
-        val portDefinition: PortDefinition = PortDefinitionImpl()
+        val portDefinition = registry.registerPortDefinition()
         visitDefinitionPrefix(ctx.definitionPrefix(), portDefinition)
         visitDefinition(ctx.definition(), portDefinition)
-        visitConjugatedPortDefinitionMember(ctx.conjugatedPortDefinitionMember())?.let {
+/*        visitConjugatedPortDefinitionMember(ctx.conjugatedPortDefinitionMember())?.let {
             portDefinition.ownedRelationship.add(
                 it as Relationship
             )
-        }
+        }*/
         return portDefinition
     }
 
     override fun visitConjugatedPortDefinitionMember(ctx: SysmlParserParser.ConjugatedPortDefinitionMemberContext?): Element? {
         if (ctx == null) return null
-        val owningMembership: OwningMembership = OwningMembershipImpl(
-            memberElement = ElementImpl(),
-            membershipOwningNamespace = NamespaceImpl(),
-            ownedMemberElement = ElementImpl()
-        )
+        val owningMembership = registry.registerOwningMembership()
         owningMembership.ownedRelatedElement.add(visitConjugatedPortDefinition(ctx.conjugatedPortDefinition()) as Element)
         return owningMembership
     }
@@ -1644,35 +1675,102 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitInterfaceDefinition(ctx: SysmlParserParser.InterfaceDefinitionContext?): Element? {
-        return super.visitInterfaceDefinition(ctx)
+        if (ctx == null) return null
+
+        val interfaceDefinition = registry.registerInterfaceDefinition()
+
+        visitOccurrenceDefinitionPrefix(ctx.occurrenceDefinitionPrefix(), interfaceDefinition)
+        visitDefinitionDeclaration(ctx.definitionDeclaration(), interfaceDefinition)
+        visitInterfaceBody(ctx.interfaceBody(), interfaceDefinition)
+
+        return interfaceDefinition
     }
 
-    override fun visitInterfaceBody(ctx: SysmlParserParser.InterfaceBodyContext?): Element? {
-        return super.visitInterfaceBody(ctx)
+    fun visitInterfaceBody(ctx: SysmlParserParser.InterfaceBodyContext?, type: Type) {
+        if (ctx == null) return
+
+        if (ctx.SEMI() != null) return
+        ctx.interfaceBodyItem()?.forEach { interfaceBodyItemContext ->
+            visitInterfaceBodyItem(interfaceBodyItemContext, type)
+        }
     }
 
-    override fun visitInterfaceBodyItem(ctx: SysmlParserParser.InterfaceBodyItemContext?): Element? {
-        return super.visitInterfaceBodyItem(ctx)
+    fun visitInterfaceBodyItem(ctx: SysmlParserParser.InterfaceBodyItemContext?, type: Type) {
+        if (ctx == null) return
+
+        when{
+            ctx.definitionMember() != null -> visitDefinitionMember(ctx.definitionMember())?.let { type.ownedRelationship.add(it as Relationship) }
+            ctx.variantUsageMember() != null -> visitVariantUsageMember(ctx.variantUsageMember())?.let { type.ownedRelationship.add(it as Relationship) }
+            ctx.interfaceNonOccurrenceUsageMember() != null -> visitInterfaceNonOccurrenceUsageMember(ctx.interfaceNonOccurrenceUsageMember())?.let { type.ownedRelationship.add(it as Relationship) }
+            ctx.interfaceOccurrenceUsageMember() != null ->{
+                visitEmptySuccessionMember(ctx.emptySuccessionMember())?.let { type.ownedRelationship.add(it as Relationship) }
+                visitInterfaceOccurrenceUsageMember(ctx.interfaceOccurrenceUsageMember())?.let { type.ownedRelationship.add(it as Relationship) }
+            }
+            ctx.aliasMember() != null -> visitAliasMember(ctx.aliasMember())?.let { type.ownedRelationship.add(it as Relationship) }
+            ctx.importRule() != null -> visitImportRule(ctx.importRule())?.let { type.ownedRelationship.add(it as Relationship) }
+        }
     }
 
     override fun visitInterfaceNonOccurrenceUsageMember(ctx: SysmlParserParser.InterfaceNonOccurrenceUsageMemberContext?): Element? {
-        return super.visitInterfaceNonOccurrenceUsageMember(ctx)
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership()
+
+        visitMemberPrefix(ctx.memberPrefix(), featureMembership)
+        visitInterfaceNonOccurrenceUsageElement(ctx.interfaceNonOccurrenceUsageElement())?.let { featureMembership.ownedRelatedElement.add(it) }
+
+        return featureMembership
     }
 
     override fun visitInterfaceNonOccurrenceUsageElement(ctx: SysmlParserParser.InterfaceNonOccurrenceUsageElementContext?): Element? {
-        return super.visitInterfaceNonOccurrenceUsageElement(ctx)
+        if (ctx == null) return null
+
+        return when{
+            ctx.referenceUsage() != null -> visitReferenceUsage(ctx.referenceUsage())
+            ctx.attributeUsage() != null -> visitAttributeUsage(ctx.attributeUsage())
+            ctx.enumerationUsage() != null -> visitEnumerationUsage(ctx.enumerationUsage())
+            ctx.bindingConnectorAsUsage() != null -> visitBindingConnectorAsUsage(ctx.bindingConnectorAsUsage())
+            ctx.successionAsUsage() != null -> visitSuccessionAsUsage(ctx.successionAsUsage())
+            else -> throw ParsingException("InterfaceNonOccurrenceUsageElement")
+        }
     }
 
     override fun visitInterfaceOccurrenceUsageMember(ctx: SysmlParserParser.InterfaceOccurrenceUsageMemberContext?): Element? {
-        return super.visitInterfaceOccurrenceUsageMember(ctx)
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership()
+
+        visitMemberPrefix(ctx.memberPrefix(), featureMembership)
+        visitInterfaceOccurrenceUsageElement(ctx.interfaceOccurrenceUsageElement())?.let { featureMembership.ownedRelatedElement.add(it) }
+
+        return featureMembership
     }
 
     override fun visitInterfaceOccurrenceUsageElement(ctx: SysmlParserParser.InterfaceOccurrenceUsageElementContext?): Element? {
-        return super.visitInterfaceOccurrenceUsageElement(ctx)
+        if (ctx == null) return null
+
+        return when{
+            ctx.defaultInterfaceEnd() != null -> visitDefaultInterfaceEnd(ctx.defaultInterfaceEnd())
+            ctx.structureUsageElement() != null -> visitStructureUsageElement(ctx.structureUsageElement())
+            ctx.behaviorUsageElement() != null -> visitBehaviorUsageElement(ctx.behaviorUsageElement())
+            else -> throw ParsingException("InterfaceOccurrenceUsageElement")
+        }
     }
 
     override fun visitDefaultInterfaceEnd(ctx: SysmlParserParser.DefaultInterfaceEndContext?): Element? {
-        return super.visitDefaultInterfaceEnd(ctx)
+        if (ctx == null) return null
+
+        val portUsage = registry.registerPortUsage()
+
+        if (ctx.featureDirection() != null) {
+            portUsage.direction = SysmlParseUtil.featureDirectionFromStr(ctx.featureDirection().text)
+        }
+        ctx.ABSTRACT()?.let { portUsage.isAbstract = true }
+        ctx.VARIATION()?.let { portUsage.isVariation = true }
+        ctx.END().let { portUsage.isEnd = true }
+        visitUsage(ctx.usage(), portUsage)
+
+        return portUsage
     }
 
     override fun visitInterfaceUsageKeyword(ctx: SysmlParserParser.InterfaceUsageKeywordContext?): Element? {
@@ -1680,31 +1778,70 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitInterfaceUsage(ctx: SysmlParserParser.InterfaceUsageContext?): Element? {
-        return super.visitInterfaceUsage(ctx)
+        if (ctx == null) return null
+
+        val interfaceUsage = registry.registerInterfaceUsage()
+
+        visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), interfaceUsage)
+        visitInterfaceUsageDeclaration(ctx.interfaceUsageDeclaration(), interfaceUsage)
+        visitInterfaceBody(ctx.interfaceBody())
+
+        return interfaceUsage
     }
 
-    override fun visitInterfaceUsageDeclaration(ctx: SysmlParserParser.InterfaceUsageDeclarationContext?): Element? {
-        return super.visitInterfaceUsageDeclaration(ctx)
+    fun visitInterfaceUsageDeclaration(ctx: SysmlParserParser.InterfaceUsageDeclarationContext?, interfaceUsage: InterfaceUsage) {
+        if (ctx == null) return
+
+        visitUsageDeclaration(ctx.usageDeclaration(), interfaceUsage)
+        visitInterfacePart(ctx.interfacePart(), interfaceUsage)
     }
 
-    override fun visitInterfacePart(ctx: SysmlParserParser.InterfacePartContext?): Element? {
-        return super.visitInterfacePart(ctx)
+    fun visitInterfacePart(ctx: SysmlParserParser.InterfacePartContext?, interfaceUsage: InterfaceUsage) {
+        if (ctx == null) return
+
+        if (ctx.binaryInterfacePart() != null) {
+            visitBinaryInterfacePart(ctx.binaryInterfacePart(), interfaceUsage)
+        } else {
+            visitNaryInterfacePart(ctx.naryInterfacePart(), interfaceUsage)
+        }
     }
 
-    override fun visitBinaryInterfacePart(ctx: SysmlParserParser.BinaryInterfacePartContext?): Element? {
-        return super.visitBinaryInterfacePart(ctx)
+    fun visitBinaryInterfacePart(ctx: SysmlParserParser.BinaryInterfacePartContext?, interfaceUsage: InterfaceUsage) {
+        if (ctx == null) return
+
+        ctx.interfaceEndMember()?.forEach { interfaceEndMemberContext ->
+            visitInterfaceEndMember(interfaceEndMemberContext)?.let { interfaceUsage.ownedRelationship.add(it as Relationship) }
+        }
     }
 
-    override fun visitNaryInterfacePart(ctx: SysmlParserParser.NaryInterfacePartContext?): Element? {
-        return super.visitNaryInterfacePart(ctx)
+    fun visitNaryInterfacePart(ctx: SysmlParserParser.NaryInterfacePartContext?, interfaceUsage: InterfaceUsage) {
+        if (ctx == null) return
+
+        ctx.interfaceEndMember()?.forEach { interfaceEndMemberContext ->
+            visitInterfaceEndMember(interfaceEndMemberContext)?.let { interfaceUsage.ownedRelationship.add(it as Relationship) }
+        }
     }
 
     override fun visitInterfaceEndMember(ctx: SysmlParserParser.InterfaceEndMemberContext?): Element? {
-        return super.visitInterfaceEndMember(ctx)
+        if (ctx == null) return null
+
+        val endFeatureMembership = registry.registerEndFeatureMembership()
+
+        visitInterfaceEnd(ctx.interfaceEnd())?.let { endFeatureMembership.ownedRelatedElement.add(it) }
+
+        return endFeatureMembership
     }
 
     override fun visitInterfaceEnd(ctx: SysmlParserParser.InterfaceEndContext?): Element? {
-        return super.visitInterfaceEnd(ctx)
+        if (ctx == null) return null
+
+        val portUsage = registry.registerPortUsage()
+
+        if (ctx.referencesKeyword() != null) portUsage.declaredName = ctx.name().text
+        visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting())?.let { portUsage.ownedRelationship.add(it as Relationship) }
+        visitOwnedMultiplicity(ctx.ownedMultiplicity())?.let { portUsage.ownedRelationship.add(it as Relationship) }
+
+        return portUsage
     }
 
     override fun visitAllocationKeyword(ctx: SysmlParserParser.AllocationKeywordContext?): Element? {
@@ -1908,13 +2045,13 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         if (ctx == null) return null
 
         return when {
-            ctx.sendNode() != null -> return visitSendNode(ctx.sendNode())
-            ctx.acceptNode() != null -> return visitAcceptNode(ctx.acceptNode())
-            ctx.assignmentNode() != null -> return visitAssignmentNode(ctx.assignmentNode())
-            ctx.ifNode() != null -> return visitIfNode(ctx.ifNode())
-            ctx.whileLoopNode() != null -> return visitWhileLoopNode(ctx.whileLoopNode())
-            ctx.forLoopNode() != null -> return visitForLoopNode(ctx.forLoopNode())
-            ctx.controlNode() != null -> return visitControlNode(ctx.controlNode())
+            ctx.sendNode() != null -> visitSendNode(ctx.sendNode())
+            ctx.acceptNode() != null -> visitAcceptNode(ctx.acceptNode())
+            ctx.assignmentNode() != null -> visitAssignmentNode(ctx.assignmentNode())
+            ctx.ifNode() != null -> visitIfNode(ctx.ifNode())
+            ctx.whileLoopNode() != null -> visitWhileLoopNode(ctx.whileLoopNode())
+            ctx.forLoopNode() != null -> visitForLoopNode(ctx.forLoopNode())
+            ctx.controlNode() != null -> visitControlNode(ctx.controlNode())
             else -> throw ParsingException("ActionNode")
         }
     }

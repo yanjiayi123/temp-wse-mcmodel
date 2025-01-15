@@ -45,7 +45,7 @@ class PackageDiagram(packageName : String) : EntityImage {
     }
 
     // todo 布局算法先暂时写在这个类里面，应该抽象出来一个ImageBuilder类，里面实现布局算法
-    fun layout() {
+    fun layout(graphic: Graphic) {
         val sb = StringBuilder()
         sb.append("digraph unix {\n")
         sb.append("remincross=true;\n")
@@ -53,12 +53,12 @@ class PackageDiagram(packageName : String) : EntityImage {
         sb.append("graph [splines=line];\n")
 
         for (node in nodes) {
-            node.calculateDimension()
+            node.calculateDimension(graphic.getStringBounder())
             node.appendShape(sb)
         }
 
         for (link in links) {
-            link.appendLink(sb)
+            link.appendLink(sb, graphic.getStringBounder())
         }
 
         sb.append("}")
@@ -188,7 +188,7 @@ class PackageDiagram(packageName : String) : EntityImage {
     }
 
     override fun draw(graphic: Graphic) {
-        layout()
+        layout(graphic)
         packagePic.draw(graphic)
         var graphic = graphic.apply(startPosition)
         for(node in nodes) {

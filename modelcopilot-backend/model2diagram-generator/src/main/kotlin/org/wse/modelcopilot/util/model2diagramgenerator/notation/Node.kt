@@ -10,13 +10,12 @@ import org.wse.modelcopilot.util.model2diagramgenerator.font.StringBounder
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Dimension
 import org.wse.modelcopilot.util.model2diagramgenerator.utils.DotUtils
 
-class Node(image : EntityImage, stringBounder: StringBounder) {
+class Node(image : EntityImage) {
     private var UID : String
     private var color : Int
     var image : EntityImage
     private var dimension : Dimension? = null
 
-    private var stringBounder : StringBounder
     private val shapeType : ShapeType
 
     private var xPosition = 0.0
@@ -25,12 +24,11 @@ class Node(image : EntityImage, stringBounder: StringBounder) {
     init {
         this.image = image
         this.shapeType = image.getShapeType()
-        this.stringBounder = stringBounder
         this.color = ColorCounter.get()
         this.UID = String.format("node%04d", color)
     }
 
-    fun calculateDimension() {
+    fun calculateDimension(stringBounder: StringBounder) {
         if(dimension != null) {
             return
         }

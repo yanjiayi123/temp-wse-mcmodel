@@ -26,7 +26,7 @@ import java.lang.Math.PI
 import java.lang.Math.atan2
 
 
-class Link (node1 : Node, node2 : Node, extremityType: ExtremityType, stringBounder: StringBounder): Drawable {
+class Link (node1 : Node, node2 : Node, extremityType: ExtremityType): Drawable {
     private var dx : Double
     private var dy : Double
 
@@ -49,8 +49,6 @@ class Link (node1 : Node, node2 : Node, extremityType: ExtremityType, stringBoun
     var endTextColor : Int = 0
     private var endTextDimension : Point? = null
 
-    private var stringBounder : StringBounder
-
     var node1Port : Point? = null
     var node2Port : Point? = null
 
@@ -66,13 +64,11 @@ class Link (node1 : Node, node2 : Node, extremityType: ExtremityType, stringBoun
         this.color = ColorCounter.get()
 
         this.extremityType = extremityType
-
-        this.stringBounder = stringBounder
     }
 
-    constructor(node1 : Node, node2 : Node, extremityType: ExtremityType, stringBounder: StringBounder
+    constructor(node1 : Node, node2 : Node, extremityType: ExtremityType
                 , labelText: Text?, startText: Text?, endText: Text?)
-            : this(node1, node2, extremityType, stringBounder) {
+            : this(node1, node2, extremityType) {
         this.labelText = labelText
         this.labelTextColor = ColorCounter.get()
         this.startText = startText
@@ -102,8 +98,6 @@ class Link (node1 : Node, node2 : Node, extremityType: ExtremityType, stringBoun
     }
 
     fun setExtremity(angle : Double) {
-        var angle = angle
-
         extremity = when(extremityType) {
             ExtremityType.NONCOMPOSITE -> DiamondExtremity(false, Point(0.0, 0.0), angle)
             ExtremityType.COMPOSITE -> DiamondExtremity(true, Point(0.0, 0.0), angle)
@@ -181,7 +175,7 @@ class Link (node1 : Node, node2 : Node, extremityType: ExtremityType, stringBoun
         return result.withTOBECHANGED(stereotype)
     }
 
-    fun appendLink(sb : StringBuilder) {
+    fun appendLink(sb : StringBuilder, stringBounder: StringBounder) {
         sb.append(node1.getUID())
         sb.append("->")
         sb.append(node2.getUID())

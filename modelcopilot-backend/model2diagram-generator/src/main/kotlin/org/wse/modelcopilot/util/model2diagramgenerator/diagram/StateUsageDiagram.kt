@@ -51,11 +51,11 @@ class StateUsageDiagram(name : String) : EntityImage{
         return ShapeType.RECTANGLE
     }
 
-    fun layout() {
+    fun layout(graphic: Graphic) {
         for(node in nodes) {
             when(node.image) {
                 is StateUsageDiagram -> {
-                    (node.image as StateUsageDiagram).layout()
+                    (node.image as StateUsageDiagram).layout(graphic)
                 }
             }
         }
@@ -67,12 +67,12 @@ class StateUsageDiagram(name : String) : EntityImage{
         sb.append("graph [splines=line];\n")
 
         for (node in nodes) {
-            node.calculateDimension()
+            node.calculateDimension(graphic.getStringBounder())
             node.appendShape(sb)
         }
 
         for (link in links) {
-            link.appendLink(sb)
+            link.appendLink(sb, graphic.getStringBounder())
         }
 
         sb.append("}")

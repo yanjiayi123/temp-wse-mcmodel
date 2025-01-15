@@ -132,15 +132,15 @@ metadataUsage
 //ownedRelationship
     : usageExtensionKeyword*
       	metadataUsageKeyword metadataUsageDeclaration
-      	( ABOUT annotation
-      		( COMMA annotation )*
+      	( ABOUT ownedRelationship += annotation
+      		( COMMA ownedRelationship += annotation )*
       	)?
       	metadataBody
     ;
 
 metadataUsageDeclaration
 //ownedRelationship
-    : ( identification? definedByKeyword )? metadataTyping+
+    : ( identification? definedByKeyword )? metadataTyping
     ;
 
 metadataBody

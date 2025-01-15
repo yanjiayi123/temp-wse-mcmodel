@@ -7,8 +7,10 @@ import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.text2modelparser.SysmlParserBaseVisitor
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.AliasMemberContext
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.DefinitionMemberContext
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.ElementFilterMemberContext
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.ImportRuleContext
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.MetadataBodyUsageMemberContext
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.PackageMemberContext
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 
@@ -146,18 +148,6 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return textualRepresentation
     }
 
-    override fun visitMetadataKeyword(ctx: SysmlParserParser.MetadataKeywordContext?): Element? {
-        return super.visitMetadataKeyword(ctx)
-    }
-
-    override fun visitMetadataDefKeyword(ctx: SysmlParserParser.MetadataDefKeywordContext?): Element? {
-        return super.visitMetadataDefKeyword(ctx)
-    }
-
-    override fun visitMetadataUsageKeyword(ctx: SysmlParserParser.MetadataUsageKeywordContext?): Element? {
-        return super.visitMetadataUsageKeyword(ctx)
-    }
-
     override fun visitMetadataDefinition(ctx: SysmlParserParser.MetadataDefinitionContext?): Element? {
         if (ctx == null) return null
         val metadataDefinition = registry.registerMetadataDefinition()
@@ -176,23 +166,57 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitMetadataUsage(ctx: SysmlParserParser.MetadataUsageContext?): Element? {
-        return super.visitMetadataUsage(ctx)
+        if (ctx == null) return null
+        val metadataUsage = registry.registerMetadataUsage()
+
+        ctx.usageExtensionKeyword().forEach {
+            visitUsageExtensionKeyword(it, metadataUsage)
+        }
+        visitMetadataUsageDeclaration(ctx.metadataUsageDeclaration(), metadataUsage)
+        ctx.ownedRelationship.forEach {
+            metadataUsage.ownedRelationship.add(visitAnnotation(it) as Relationship)
+        }
+        visitMetadataBody(ctx.metadataBody(), metadataUsage)
+
+        return metadataUsage
     }
 
-    override fun visitMetadataUsageDeclaration(ctx: SysmlParserParser.MetadataUsageDeclarationContext?): Element? {
-        return super.visitMetadataUsageDeclaration(ctx)
+    fun visitMetadataUsageDeclaration(ctx: SysmlParserParser.MetadataUsageDeclarationContext?, metadataUsage: MetadataUsage) {
+        if (ctx == null) return
+        if (ctx.identification() != null) visitIdentification(ctx.identification(), metadataUsage)
+        metadataUsage.ownedRelationship.add(visitMetadataTyping(ctx.metadataTyping()) as Relationship)
     }
 
-    override fun visitMetadataBody(ctx: SysmlParserParser.MetadataBodyContext?): Element? {
-        return super.visitMetadataBody(ctx)
+    fun visitMetadataBody(ctx: SysmlParserParser.MetadataBodyContext?, usage: Usage) {
+        if (ctx != null && ctx.children.size > 0) {
+            registry.enterScope(usage.declaredName)
+            ctx.children.forEach {
+                usage.ownedRelationship.add( when (it) {
+                    is DefinitionMemberContext -> visitDefinitionMember(it)
+                    is MetadataBodyUsageMemberContext -> visitMetadataBodyUsageMember(it)
+                    is AliasMemberContext -> visitAliasMember(it)
+                    is ImportRuleContext -> visitImportRule(it)
+                    else -> throw ParsingException("MetadataBody", ctx.start.line)
+                } as Relationship)
+            }
+            registry.exitingScope()
+        }
     }
 
     override fun visitMetadataBodyUsage(ctx: SysmlParserParser.MetadataBodyUsageContext?): Element? {
-        return super.visitMetadataBodyUsage(ctx)
+        val referenceUsage = registry.registerReferenceUsage()
+        referenceUsage.ownedRelationship.add(visitOwnedRedefinition(ctx!!.ownedRedefinition()) as Relationship)
+        ctx.featureSpecializationPart()?.let { visitFeatureSpecializationPart(it, referenceUsage) }
+        ctx.valuePart()?.let { visitValuePart(it, referenceUsage) }
+        visitMetadataBody(ctx.metadataBody(), referenceUsage)
+        return referenceUsage
     }
 
     override fun visitMetadataBodyUsageMember(ctx: SysmlParserParser.MetadataBodyUsageMemberContext?): Element? {
-        return super.visitMetadataBodyUsageMember(ctx)
+        if (ctx == null) return null
+        val featureMembership = registry.registerFeatureMembership()
+        featureMembership.ownedRelatedElement.add(visitMetadataBodyUsage(ctx.metadataBodyUsage())!!)
+        return featureMembership
     }
 
     override fun visitPrefixMetadataMember(ctx: SysmlParserParser.PrefixMetadataMemberContext?): Element? {
@@ -215,9 +239,10 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     override fun visitPackage(ctx: SysmlParserParser.PackageContext?): Element? {
         val packageElement = registry.registerPackage()
-
-        //TODO PrefixMetadataMember
-        visitPackageDeclaration(ctx!!.packageDeclaration(), packageElement)
+        ctx!!.prefixMetadataMember().forEach {
+            packageElement.ownedRelationship.add(visitPrefixMetadataMember(it) as Relationship)
+        }
+        visitPackageDeclaration(ctx.packageDeclaration(), packageElement)
         visitPackageBody(ctx.packageBody(), packageElement)
 
         return packageElement

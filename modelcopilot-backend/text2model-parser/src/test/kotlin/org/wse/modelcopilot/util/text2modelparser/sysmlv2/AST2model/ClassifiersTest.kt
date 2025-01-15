@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions.*
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Subclassification
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
+import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException
 import java.nio.file.Files
 import java.nio.file.Paths
 
@@ -17,8 +18,20 @@ class ClassifiersTest {
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
         val partDefA = namespace!!.ownedRelationship[0].relatedElement[0]
-        val partDefB = namespace!!.ownedRelationship[1].relatedElement[0]
+        val partDefB = namespace.ownedRelationship[1].relatedElement[0]
         val subclassification = partDefB.ownedRelationship[0] as Subclassification
         assertSame(subclassification.superclassifier, partDefA)
+    }
+
+    @Test
+    fun superclassErrorTest() {
+        val resource = javaClass.classLoader.getResource("AST2model/Classifiers/superclassError.sysml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = SysMLV2CodeParser()
+        assertThrows(SemanticException::class.java) {
+            parser.parse(text)
+        }
     }
 }

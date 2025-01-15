@@ -1,13 +1,15 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
+import org.antlr.v4.runtime.ParserRuleContext
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Annotation
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Function
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
+import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException
 
 class SysmlRegistry {
-    private val elementList = mutableListOf<Element>()
-    private val element2lineNumber = mutableMapOf<Element, Int>()
+    private var curScope : Scope = Scope()
+    private val globalSymbolTable = mutableMapOf<Element, Decl>()
 
     private val featureTypingList = mutableListOf<FeatureTyping>() // 需要将type属性处理为正确的同名元素
 
@@ -21,15 +23,24 @@ class SysmlRegistry {
 
     private val subclassificationList = mutableListOf<Subclassification>() // 需要将superclassifier属性处理为正确的同名元素
 
-    private fun register(element: Element, lineNumber: Int? = null) {
-        elementList.add(element)
-        if (lineNumber != null) {
-            element2lineNumber[element] = lineNumber
-        }
+    private fun register(element: Element, ctx: ParserRuleContext? = null) {
+        val decl = Decl(element = element, scope = curScope, lineNumber = ctx?.start?.line)
+        curScope.addSymbol(element, decl)
+        globalSymbolTable[element] = decl
     }
 
-    fun getElementList(): List<Element> = elementList
-    fun getElement2LineNumber(): Map<Element, Int> = element2lineNumber
+    fun enterScope(name: String? = null) {
+        val newScope : Scope = Scope(curScope)
+        name?.let { newScope.name = name }
+        curScope = newScope
+    }
+
+    fun exitingScope() {
+        curScope.parent?.let {
+            curScope = it
+        } ?: throw SemanticException("Exited to a non-existent scope")
+    }
+
     fun getFeatureTypingList(): List<FeatureTyping> = featureTypingList
     fun getFeatureWithChainList(): List<Feature> = featureWithChainList
     fun getSubsettingList(): List<Subsetting> = subsettingList
@@ -37,13 +48,9 @@ class SysmlRegistry {
     fun getRedefinitionList(): List<Redefinition> = redefinitionList
     fun getSubclassificationList(): List<Subclassification> = subclassificationList
 
-    fun getElementMap(): Map<String, Element> {
-        val map = mutableMapOf<String, Element>()
-        for (element in elementList) {
-            element.declaredName?.let { map[it] = element }
-        }
-        return map;
-    }
+    fun getDecl(element: Element): Decl? = globalSymbolTable[element]
+
+
 
     //---------------------------------
     fun registerAcceptActionUsage() : AcceptActionUsage {
@@ -487,9 +494,9 @@ class SysmlRegistry {
         return expression
     }
 
-    fun registerFeature(needProcessFeatureChain: Boolean = false, lineNumber: Int = 0) : Feature {
+    fun registerFeature(needProcessFeatureChain: Boolean = false, ctx: ParserRuleContext? = null) : Feature {
         val feature: Feature = FeatureImpl()
-        register(feature, lineNumber)
+        register(feature, ctx)
         if (needProcessFeatureChain) featureWithChainList.add(feature)
         return feature
     }
@@ -544,14 +551,14 @@ class SysmlRegistry {
         return featureReferenceExpression
     }
 
-    fun registerFeatureTyping(needProcess: Boolean = false, lineNumber: Int? = null) : FeatureTyping {
+    fun registerFeatureTyping(needProcess: Boolean = false, ctx: ParserRuleContext? = null) : FeatureTyping {
         val featureTyping: FeatureTyping = FeatureTypingImpl(
             general = TypeImpl(),
             specific = TypeImpl(),
             type = TypeImpl(),
             typedFeature = FeatureImpl()
         )
-        register(featureTyping, lineNumber)
+        register(featureTyping, ctx)
         if (needProcess) featureTypingList.add(featureTyping)
         return featureTyping
     }
@@ -1010,9 +1017,9 @@ class SysmlRegistry {
         return parameterMembership
     }
 
-    fun registerPartDefinition() : PartDefinition {
+    fun registerPartDefinition(ctx: ParserRuleContext? = null) : PartDefinition {
         val partDefinition: PartDefinition = PartDefinitionImpl()
-        register(partDefinition)
+        register(partDefinition, ctx)
         return partDefinition
     }
 
@@ -1062,7 +1069,7 @@ class SysmlRegistry {
         return predicate
     }
 
-    fun registerRedefinition(needProcess: Boolean = false, lineNumber: Int? = null) : Redefinition {
+    fun registerRedefinition(needProcess: Boolean = false, ctx: ParserRuleContext? = null) : Redefinition {
         val redefinition: Redefinition = RedefinitionImpl(
             general = TypeImpl(),
             redefinedFeature = FeatureImpl(),
@@ -1071,12 +1078,12 @@ class SysmlRegistry {
             subsettedFeature = FeatureImpl(),
             subsettingFeature = FeatureImpl()
         )
-        register(redefinition, lineNumber)
+        register(redefinition, ctx)
         if (needProcess) redefinitionList.add(redefinition)
         return redefinition
     }
 
-    fun registerReferenceSubsetting(needProcess: Boolean = false, lineNumber: Int? = null) : ReferenceSubsetting {
+    fun registerReferenceSubsetting(needProcess: Boolean = false, ctx: ParserRuleContext? = null) : ReferenceSubsetting {
         val referenceSubsetting: ReferenceSubsetting = ReferenceSubsettingImpl(
             general = TypeImpl(),
             referencedFeature = FeatureImpl(),
@@ -1085,7 +1092,7 @@ class SysmlRegistry {
             subsettedFeature = FeatureImpl(),
             subsettingFeature = FeatureImpl()
         )
-        register(referenceSubsetting, lineNumber)
+        register(referenceSubsetting, ctx)
         if (needProcess) referenceSubsettingList.add(referenceSubsetting)
         return referenceSubsetting
     }
@@ -1302,14 +1309,14 @@ class SysmlRegistry {
         return structure
     }
 
-    fun registerSubclassification(needProcess: Boolean = false, lineNumber: Int? = null) : Subclassification {
+    fun registerSubclassification(needProcess: Boolean = false, ctx: ParserRuleContext? = null) : Subclassification {
         val subclassification: Subclassification = SubclassificationImpl(
             general = TypeImpl(),
             specific = TypeImpl(),
             subclassifier = ClassifierImpl(),
             superclassifier = ClassifierImpl()
         )
-        register(subclassification, lineNumber)
+        register(subclassification, ctx)
         if (needProcess) subclassificationList.add(subclassification)
         return subclassification
     }
@@ -1330,14 +1337,14 @@ class SysmlRegistry {
         return subjectMembership
     }
 
-    fun registerSubsetting(needProcess: Boolean = false, lineNumber: Int? = null) : Subsetting {
+    fun registerSubsetting(needProcess: Boolean = false, ctx: ParserRuleContext? = null) : Subsetting {
         val subsetting: Subsetting = SubsettingImpl(
             general = TypeImpl(),
             specific = TypeImpl(),
             subsettedFeature = FeatureImpl(),
             subsettingFeature = FeatureImpl()
         )
-        register(subsetting, lineNumber)
+        register(subsetting, ctx)
         if (needProcess) subsettingList.add(subsetting)
         return subsetting
     }

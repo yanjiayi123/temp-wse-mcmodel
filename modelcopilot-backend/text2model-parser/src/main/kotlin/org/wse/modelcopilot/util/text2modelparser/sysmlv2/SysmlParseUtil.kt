@@ -60,34 +60,37 @@ class SysmlParseUtil private constructor() {
         }
 
         /**
-         * Handling the superclass and subclass relationship in Subclassification
-         * @param elementMap All elements indexed by name
-         * @param list List of elements that need to be modified
+         * Handling the superclass relationship in Subclassification
+         * @param subclassification Subclassification element which superclassifier property needs to be replaced with the correct element
+         * @param decl Subclassification element's decl
          */
-        fun parseSubclassification(elementMap: Map<String, Element>, list: List<Subclassification>, lineNumMap: Map<Element, Int>) {
-            list.forEach{ subclassification ->
-                subclassification.superclassifier.declaredName?.let { name ->
-                    if (name in elementMap && elementMap[name] is Classifier) {
-                        subclassification.superclassifier = elementMap[name] as Classifier
-                    } else {
-                        throw SemanticException("Use undefined superclass: '$name'", lineNumMap[subclassification])
-                    }
+        fun parseSubclassification(subclassification: Subclassification, decl: Decl) {
+            val name = subclassification.superclassifier.declaredName
+            if (name != null) {
+                // 查找作用域中符合名称的类型为Classifier的对象
+                val results = decl.scope.lookup(name).mapNotNull { it.element as? Classifier }
+                if (results.isNotEmpty()) {
+                    subclassification.superclassifier = results.first()
+                    //TODO 找到多个是否报错？
+                } else {
+                    throw SemanticException("Use undefined superclass: '$name'", decl.lineNumber)
                 }
             }
         }
 
         /**
          * Handling the type property in FeatureTyping
+         * @param featureTyping FeatureTyping element which type property needs to be replaced with the correct element
+         * @param decl FeatureTyping element's decl
          */
-        fun parseFeatureTyping(elementMap: Map<String, Element>, list: List<FeatureTyping>, lineNumMap: Map<Element, Int>) {
-            list.forEach { featureType ->
-                featureType.type.declaredName?.let { name ->
-                    if (name in elementMap && elementMap[name] is Type) {
-                        featureType.type = elementMap[name] as Type
-                    } else {
-                        // typedBy 的对象不存在
-                        throw SemanticException("Use undefined typed by: '$name'", lineNumMap[featureType])
-                    }
+        fun parseFeatureTyping(featureTyping: FeatureTyping, decl: Decl) {
+            val name = featureTyping.type.declaredName
+            if (name != null) {
+                val results = decl.scope.lookup(name).mapNotNull { it.element as? Type }
+                if (results.isNotEmpty()) {
+                    featureTyping.type = results.first()
+                } else {
+                    throw SemanticException("Use undefined type: $name", decl.lineNumber)
                 }
             }
         }
@@ -95,57 +98,58 @@ class SysmlParseUtil private constructor() {
         /**
          * Handling feature chain
          */
-        fun parseFeatureChain(elementMap: Map<String, Element>, list: List<Feature>, lineNumMap: Map<Element, Int>) {
-            list.forEach { feature ->
-                // 按顺序处理ownedRelationship中的FeatureChaining
-                // 先获取所有FeatureChaining
-                val featureChainingList = mutableListOf<FeatureChaining>()
-                feature.ownedRelationship.forEach{
-                    if (it is FeatureChaining) featureChainingList.add(it)
-                }
-                if (featureChainingList.size < 2) { // 数量检查
-                    throw SemanticException("Feature ${feature.declaredName}'s feature chaining must have at least two elements", lineNumMap[feature])
-                }
+        fun parseFeatureChain(feature: Feature, decl: Decl) {
+            // 按顺序处理ownedRelationship中的FeatureChaining
+            // 先获取所有FeatureChaining
+            val featureChainingList = mutableListOf<FeatureChaining>()
+            feature.ownedRelationship.forEach{
+                if (it is FeatureChaining) featureChainingList.add(it)
+            }
+            if (featureChainingList.size < 2) { // 数量检查
+                throw SemanticException("Feature ${feature.declaredName}'s feature chaining must have at least two elements", decl.lineNumber)
+            }
 
-                // 处理第一个元素
-                featureChainingList[0].chainingFeature.declaredName?.let { name ->
-                    if (name in elementMap && elementMap[name] is Feature) {
-                        featureChainingList[0].chainingFeature = elementMap[name] as Feature
-                    } else {
-                        throw SemanticException("Use undefined feature: '$name'", lineNumMap[feature])
+            //处理第一个元素
+            val name = featureChainingList[0].chainingFeature.declaredName
+            if (name != null) {
+                val results = decl.scope.lookup(name).mapNotNull { it.element as? Feature }
+                if (results.isNotEmpty()) {
+                    featureChainingList[0].chainingFeature = results.first()
+                } else {
+                    throw SemanticException("Use undefined feature: '$name'", decl.lineNumber)
+                }
+            }
+
+            //处理后面的元素
+            var parsedFeatureChain : String = featureChainingList[0].chainingFeature.declaredName!!
+            var curFeature = featureChainingList[0].chainingFeature
+            outer@ for (i in 1 until featureChainingList.size) {
+                parsedFeatureChain = parsedFeatureChain + '.' + featureChainingList[i].chainingFeature.declaredName
+                // 遍历上一个feature的所有membership
+                for (membership in curFeature.ownedRelationship) {
+                    if (membership is Membership &&
+                        membership.ownedRelatedElement.isNotEmpty() &&
+                        membership.ownedRelatedElement[0].declaredName == featureChainingList[i].chainingFeature.declaredName) {
+                        featureChainingList[i].chainingFeature = membership.ownedRelatedElement[0] as Feature
+                        curFeature = featureChainingList[i].chainingFeature
+                        continue@outer
                     }
                 }
-                // 处理后面的元素
-                var parsedFeatureChain : String = featureChainingList[0].chainingFeature.declaredName!!
-                var curFeature = featureChainingList[0].chainingFeature
-                outer@ for (i in 1 until featureChainingList.size) {
-                    parsedFeatureChain = parsedFeatureChain + '.' + featureChainingList[i].chainingFeature.declaredName
-                    // 遍历上一个feature的所有membership
-                    for (membership in curFeature.ownedRelationship) {
-                        if (membership is Membership &&
-                            membership.ownedRelatedElement.isNotEmpty() &&
-                            membership.ownedRelatedElement[0].declaredName == featureChainingList[i].chainingFeature.declaredName) {
-                            featureChainingList[i].chainingFeature = membership.ownedRelatedElement[0] as Feature
-                            curFeature = featureChainingList[i].chainingFeature
-                            continue@outer
-                        }
-                    }
-                    throw SemanticException("Use undefined feature chain: '$parsedFeatureChain'", lineNumMap[feature])
-                }
+                throw SemanticException("Use undefined feature chain: '$parsedFeatureChain'", decl.lineNumber)
             }
         }
 
         /**
          * Handling the subsettedFeature property in Subsetting
          */
-        fun parseSubsetting(elementMap: Map<String, Element>, list: List<Subsetting>, lineNumMap: Map<Element, Int>) {
-            list.forEach { subsetting ->
-                subsetting.subsettedFeature.declaredName?.let { name ->
-                    if (name in elementMap && elementMap[name] is Feature) {
-                        subsetting.subsettedFeature = elementMap[name] as Feature
-                    } else {
-                        throw SemanticException("Use undefined subsets: '$name'", lineNumMap[subsetting])
-                    }
+        fun parseSubsetting(subsetting: Subsetting, decl: Decl) {
+            val name = subsetting.subsettedFeature.declaredName
+            if (name != null) {
+                val results = decl.scope.lookup(name).mapNotNull { it.element as? Feature }
+                if (results.isNotEmpty()) {
+                    subsetting.subsettedFeature = results.first()
+                } else {
+                    throw SemanticException("Use undefined subsets: '$name'", decl.lineNumber)
                 }
             }
         }
@@ -153,14 +157,14 @@ class SysmlParseUtil private constructor() {
         /**
          * Handling the referencedFeature property in ReferenceSubsetting
          */
-        fun parseReferenceSubsetting(elementMap: Map<String, Element>, list: List<ReferenceSubsetting>, lineNumMap: Map<Element, Int>) {
-            list.forEach { referenceSubsetting ->
-                referenceSubsetting.referencedFeature.declaredName?.let { name ->
-                    if (name in elementMap && elementMap[name] is Feature) {
-                        referenceSubsetting.referencedFeature = elementMap[name] as Feature
-                    } else {
-                        throw SemanticException("Use undefined reference subsetting: '$name'", lineNumMap[referenceSubsetting])
-                    }
+        fun parseReferenceSubsetting(referenceSubsetting: ReferenceSubsetting, decl: Decl) {
+            val name = referenceSubsetting.referencedFeature.declaredName
+            if (name != null) {
+                val results = decl.scope.lookup(name).mapNotNull { it.element as? Feature }
+                if (results.isNotEmpty()) {
+                    referenceSubsetting.subsettedFeature = results.first()
+                } else {
+                    throw SemanticException("Use undefined reference subsetting: '$name'", decl.lineNumber)
                 }
             }
         }
@@ -168,16 +172,18 @@ class SysmlParseUtil private constructor() {
         /**
          * Handling the redefinedFeature property in Redefinition
          */
-        fun parseRedefinition(elementMap: Map<String, Element>, list: List<Redefinition>, lineNumMap: Map<Element, Int>) {
-            list.forEach { redefinition ->
-                redefinition.redefinedFeature.declaredName?.let { name ->
-                    if (name in elementMap && elementMap[name] is Feature) {
-                        redefinition.redefinedFeature = elementMap[name] as Feature
-                    } else {
-                        throw SemanticException("Use undefined redefinition: '$name'", lineNumMap[redefinition])
-                    }
+        fun parseRedefinition(redefinition: Redefinition, decl: Decl) {
+            val name = redefinition.redefinedFeature.declaredName
+            if (name != null) {
+                val results = decl.scope.lookup(name).mapNotNull { it.element as? Feature }
+                if (results.isNotEmpty()) {
+                    redefinition.redefinedFeature = results.first()
+                } else {
+                    throw SemanticException("Use undefined redefinition: '$name'", decl.lineNumber)
                 }
             }
         }
+
+
     }
 }

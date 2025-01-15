@@ -9,6 +9,7 @@ import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Relationship
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Subclassification
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.PackageDiagram
+import org.wse.modelcopilot.util.model2diagramgenerator.draw.Graphic
 import org.wse.modelcopilot.util.model2diagramgenerator.enum.ExtremityType
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.link.Link
 import org.wse.modelcopilot.util.model2diagramgenerator.notation.part.Body
@@ -213,5 +214,51 @@ class InstanceParse {
                 }
             }
         }
+    }
+
+    //todo: 考虑一种简洁的方法实现，目前传参过多
+//    fun parseFeatureTypingImpl(element: Element,useShip:Relationship, graphic : Graphic, nodeMap: MutableMap<String?, Node>, packageDiagram: PackageDiagram,use: Use){
+//        use.setType(useShip.type.declaredName)
+//        val defNode = nodeMap["def_" + element.declaredName]
+//        if (defNode != null) {
+//            packageDiagram.addLink(Link(useNode, defNode!!, ExtremityType.DEFINITION,graphic.getStringBounder()))
+//        }
+//
+//    }
+
+    fun parseStateDefinitionImpl(element: Element, graphic : Graphic, nodeMap: MutableMap<String?, Node>, packageDiagram: PackageDiagram): Pair<Node,Def>{
+        val stateDef = Def("state def",element.declaredName)
+        val stateDefNode = Node(stateDef, graphic.getStringBounder())
+        nodeMap["def_" + element.declaredName] = stateDefNode
+        packageDiagram.addNode(stateDefNode)
+        return Pair(stateDefNode,stateDef)
+    }
+
+    fun parseStateUsageImpl(element: Element,graphic : Graphic,nodeMap: MutableMap<String?, Node>, packageDiagram: PackageDiagram){
+        val stateUse = Use("state",element.declaredName)
+        val stateUseNode = Node(stateUse, graphic.getStringBounder())
+        nodeMap["use_" + element.declaredName] = stateUseNode
+        packageDiagram.addNode(stateUseNode)
+        for (relationship in element.ownedRelationship) {
+            when(relationship) {
+                is FeatureTypingImpl -> {
+                    stateUse.setType(relationship.type.declaredName)
+                    val endNode = nodeMap["def_" + relationship.type.declaredName]
+                    packageDiagram.addLink(Link(stateUseNode, endNode!!, ExtremityType.DEFINITION,graphic.getStringBounder()))
+                }
+                is StateSubactionMembershipImpl ->{
+                    if (relationship.kind != null){
+                        stateUse.addBody("successions", arrayListOf(relationship.kind!!.name))
+                    }
+                }
+                is FeatureMembershipImpl ->{
+                    parseFeatureMembershipImpl(relationship, graphic, nodeMap, packageDiagram)
+                }
+            }
+        }
+    }
+
+    fun parseTransitionUsageImpl(){
+
     }
 }

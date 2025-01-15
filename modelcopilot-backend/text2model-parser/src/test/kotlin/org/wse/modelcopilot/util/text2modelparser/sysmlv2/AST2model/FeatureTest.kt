@@ -1,9 +1,9 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2.AST2model
 
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
+import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import java.nio.file.Files
 import java.nio.file.Paths
@@ -64,5 +64,33 @@ class FeatureTest {
         val multiplicityRange = partB.ownedRelationship[1].ownedRelatedElement[0] as MultiplicityRange
         assertEquals(0, (multiplicityRange.upperBound as LiteralInteger).value)
         assertTrue(multiplicityRange.lowerBound is LiteralInfinity)
+    }
+
+    @Test
+    fun featureChainTest() {
+        val resource = javaClass.classLoader.getResource("AST2model/Feature/featureChain.sysml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = SysMLV2CodeParser()
+        val namespace = parser.parse(text)
+        val usage = namespace!!.ownedRelationship[0].relatedElement[0]
+        assertEquals("uncles", usage.declaredName)
+        val feature = usage.ownedRelationship[0].ownedRelatedElement[0]
+        assertEquals(2, feature.ownedRelationship.size)
+        assertEquals("parents", (feature.ownedRelationship[0] as FeatureChaining).chainingFeature.declaredName)
+        assertEquals("siblings", (feature.ownedRelationship[1] as FeatureChaining).chainingFeature.declaredName)
+    }
+
+    @Test
+    fun featureChainErrorTest() {
+        val resource = javaClass.classLoader.getResource("AST2model/Feature/featureChainError.sysml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = SysMLV2CodeParser()
+        assertThrows(SemanticException::class.java) {
+            parser.parse(text)
+        }
     }
 }

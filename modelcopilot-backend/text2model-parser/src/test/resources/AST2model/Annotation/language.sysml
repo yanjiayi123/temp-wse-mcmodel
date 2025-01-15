@@ -1,0 +1,3 @@
+language "alf"
+	        /* WriteLine("hello");
+	         */

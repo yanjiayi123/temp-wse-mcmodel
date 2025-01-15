@@ -24,6 +24,18 @@ class FeatureTest {
     }
 
     @Test
+    fun defineByErrorTest() {
+        val resource = javaClass.classLoader.getResource("AST2model/Feature/typedByError.sysml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = SysMLV2CodeParser()
+        assertThrows(SemanticException::class.java) {
+            parser.parse(text)
+        }
+    }
+
+    @Test
     fun subsetTest() {
         val resource = javaClass.classLoader.getResource("AST2model/Feature/subset.sysml")
         val file = Paths.get(resource!!.toURI())
@@ -38,6 +50,18 @@ class FeatureTest {
     }
 
     @Test
+    fun subsetErrorTest() {
+        val resource = javaClass.classLoader.getResource("AST2model/Feature/subsetError.sysml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = SysMLV2CodeParser()
+        assertThrows(SemanticException::class.java) {
+            parser.parse(text)
+        }
+    }
+
+    @Test
     fun redefinitionTest() {
         val resource = javaClass.classLoader.getResource("AST2model/Feature/redefinition.sysml")
         val file = Paths.get(resource!!.toURI())
@@ -49,6 +73,18 @@ class FeatureTest {
         val partB = namespace.ownedRelationship[1].relatedElement[0]
         val redefinition = partB.ownedRelationship[0] as Redefinition
         assertEquals(redefinition.redefinedFeature, partA)
+    }
+
+    @Test
+    fun redefinitionErrorTest() {
+        val resource = javaClass.classLoader.getResource("AST2model/Feature/redefinitionError.sysml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = SysMLV2CodeParser()
+        assertThrows(SemanticException::class.java) {
+            parser.parse(text)
+        }
     }
 
     @Test

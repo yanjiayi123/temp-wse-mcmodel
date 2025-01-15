@@ -15,12 +15,14 @@ class Use (stereo : String, name : String,bodies : ArrayList<Body>) : EntityImag
     private val name : String
     private val header : Header
     private val bodies : ArrayList<Body>
+    private var type : String?
 
     init {
         this.stereo = Char(171) + stereo + Char(187)
         this.name = name
         this.header = Header(this.stereo,this.name)
         this.bodies = bodies
+        this.type = null
     }
 
     override fun draw(graphic: Graphic) {
@@ -56,5 +58,13 @@ class Use (stereo : String, name : String,bodies : ArrayList<Body>) : EntityImag
     }
     override fun getShapeType(): ShapeType {
         return ShapeType.RECTANGLE
+    }
+
+    fun addType(type : String?){
+        this.type = type
+    }
+
+    fun getType() : String? {
+        return type
     }
 }

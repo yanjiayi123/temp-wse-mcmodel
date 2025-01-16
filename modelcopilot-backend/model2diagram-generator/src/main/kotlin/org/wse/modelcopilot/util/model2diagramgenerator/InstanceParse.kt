@@ -24,18 +24,81 @@ class InstanceParse {
             for (namespace in instance.ownedRelationship) {
                 for (element in namespace.relatedElement) {
                     when (element) {
-                        is PackageImpl -> packageDiagram = parsePackageImpl(element)
-                        is PartDefinitionImpl -> parsePartDefinitionImpl(element, nodeMap, packageDiagram)
-                        is PartUsageImpl -> parsePartUsageImpl(element, nodeMap, packageDiagram)
-                        is EnumerationDefinitionImpl -> parseEnumerationDefinition(element, nodeMap, packageDiagram)
-                        is StateDefinitionImpl -> parseStateDefinitionImpl(element, nodeMap, packageDiagram)
-                        is StateUsageImpl -> parseStateUsageImpl(element, nodeMap, packageDiagram)
-                        is AttributeDefinitionImpl -> parseAttributeDefinitionImpl(element, nodeMap, packageDiagram)
+                        is PackageImpl -> {
+                            packageDiagram = parsePackageImpl(element)
+                        }
+                        else -> parseElement(element, defaultPackageDiagram)
+
+//                        is PartDefinitionImpl -> parsePartDefinitionImpl(element, nodeMap, packageDiagram)
+//                        is PartUsageImpl -> parsePartUsageImpl(element, nodeMap, packageDiagram)
+//                        is EnumerationDefinitionImpl -> parseEnumerationDefinition(element, nodeMap, packageDiagram)
+//                        is StateDefinitionImpl -> parseStateDefinitionImpl(element, nodeMap, packageDiagram)
+//                        is StateUsageImpl -> parseStateUsageImpl(element, nodeMap, packageDiagram)
+//                        is AttributeDefinitionImpl -> parseAttributeDefinitionImpl(element, nodeMap, packageDiagram)
                     }
                 }
             }
             return packageDiagram
         }
+
+        private fun transImpl2Stereo(element: Element) : String{
+            when(element) {
+                is StateUsageImpl -> return "states"
+                is TransitionUsageImpl -> return "state transition"
+                is AttributeUsageImpl -> return "attributes"
+                else -> return "features"
+            }
+        }
+
+        private fun parseElement(element: Element, defaultPackageDiagram: PackageDiagram, father : Node? = null) {
+            var type = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
+            if(type.contains("Usage")) {
+                type = type.replace("Usage", "")
+            }
+            if(type.contains("Definition")) {
+                type = type.replace("Definition", " def")
+            }
+
+            if(element is FeatureMembership && element.ownedRelatedElement != null
+                && element.ownedRelatedElement.isNotEmpty()
+                && ! element.ownedRelatedElement[0].declaredName.isNullOrEmpty()) {
+                (father?.image as Def).addBody("feature memberships", arrayListOf(element.ownedRelatedElement[0].declaredName.toString()))
+            }
+
+            if(element.declaredName != null && !(element is Usage)) {
+                val cur = Def(type, element.declaredName)
+                val curNode = Node(cur)
+                defaultPackageDiagram.addNode(curNode)
+                if (father != null) {
+                    defaultPackageDiagram.addLink(Link(curNode, father, ExtremityType.OWNED))
+                }
+                element.ownedRelationship.forEach {
+                    parseElement(it, defaultPackageDiagram, curNode)
+                }
+                if (element is OwningMembership) {
+                    element.relatedElement.forEach {
+                        parseElement(it, defaultPackageDiagram, curNode)
+                    }
+                    element.ownedRelatedElement.forEach {
+                        parseElement(it, defaultPackageDiagram, curNode)
+                    }
+                }
+            } else {
+                element.ownedRelationship.forEach {
+                    parseElement(it, defaultPackageDiagram, father)
+                }
+                if (element is OwningMembership) {
+                    element.relatedElement.forEach {
+                        parseElement(it, defaultPackageDiagram, father)
+                    }
+                    element.ownedRelatedElement.forEach {
+                        parseElement(it, defaultPackageDiagram, father)
+                    }
+                }
+            }
+        }
+
+
 
         private fun parsePackageImpl(element : PackageImpl): PackageDiagram {
             val tmpPackageDiagram = PackageDiagram(element.declaredName!!)

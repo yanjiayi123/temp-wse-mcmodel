@@ -55,23 +55,28 @@ class Def(stereo: String,name : String?=null,bodies : ArrayList<Body>?=null) : E
                     stringBounder.getDescent(FontConfiguration.default(14).font,"a")
             ypos /= 2
 
-            for (body in bodies!!) {
-                body.draw(graphic, dimTotal.width,dimHeader.height + ypos)
-                ypos += body.calculateDimension(stringBounder).height
+            if (bodies != null) {
+                for (body in bodies!!) {
+                    body.draw(graphic, dimTotal.width,dimHeader.height + ypos)
+                    ypos += body.calculateDimension(stringBounder).height
+                }
             }
-        }
+            }
+
     }
 
     override fun calculateDimension(stringBounder: StringBounder): Dimension {
         var width = header.calculateDimension(stringBounder).width
         var height = header.calculateDimension(stringBounder).height
         if (!isSimple){
-            if (bodies == null) {
-                bodies = arrayListOf(Body("", arrayListOf("")))
-            }
-            for(body in bodies!!){
-                width = width.coerceAtLeast(body.calculateDimension(stringBounder).width)
-                height += body.calculateDimension(stringBounder).height
+//            if (bodies == null) {
+//                bodies = arrayListOf(Body("", arrayListOf("")))
+//            }
+            if(bodies != null){
+                for(body in bodies!!){
+                    width = width.coerceAtLeast(body.calculateDimension(stringBounder).width)
+                    height += body.calculateDimension(stringBounder).height
+                }
             }
         }
         return Dimension(width+6.0, height)

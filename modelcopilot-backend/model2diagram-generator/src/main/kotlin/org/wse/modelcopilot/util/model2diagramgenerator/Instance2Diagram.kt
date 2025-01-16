@@ -49,6 +49,18 @@ class Instance2Diagram {
 
         @JvmStatic
         fun main(args: Array<String>) {
+            val text = "package PictureTaking {\n" +
+                    "\tpart def A {\n" +
+                    "        attribute a;\n" +
+                    "        part def B {\n" +
+                    "            attribute b;\n" +
+                    "            part def C {\n" +
+                    "                attribute c;\n" +
+                    "            }\n" +
+                    "        }\n" +
+                    "    }\n" +
+                    "}"
+
 //            val text = "package ModelCopilot{\n" +
 //                    "\tattribute def VehicleStartSignal;\n" +
 //                    "\tattribute def VehicleOnSignal;\n" +
@@ -79,39 +91,28 @@ class Instance2Diagram {
 //                    "            then off;\n" +
 //                    "    }\n" +
 //                    "}"
+//
+//            val text = "package ModelCopilot{\n" +
+//                    "    state def VehicleStates {\n" +
+//                    "        entry; then off;\n" +
+//                    "        \n" +
+//                    "        state off;\n" +
+//                    "    }\n" +
+//                    "}"
 
-            val text = "package ModelCopilot{\n" +
-                    "\n" +
-                    "    part def Universe;\n" +
-                    "\n" +
-                    "    enum def ModelType{\n" +
-                    "        Modelica;\n" +
-                    "        SysML;\n" +
-                    "        UML;\n" +
-                    "    }\n" +
-                    "\n" +
-                    "    part def Model{\n" +
-                    "        attribute type : ModelType;\n" +
-                    "    }\n" +
-                    "\n" +
-                    "\n" +
-                    "    part def ModelEnsemble{\n" +
-                    "        part models : Model[1..*];\n" +
-                    "    }\n" +
-                    "\n" +
-                    "    part def ModelUniverse :> Universe{\n" +
-                    "        part modelEnsemble : ModelEnsemble[1..*];\n" +
-                    "    }\n" +
-                    "\n" +
-                    "    part def Capability;\n" +
-                    "    part def ApplicationCapability :> Capability;\n" +
-                    "    part def AssessmentCapability :> Capability;\n" +
-                    "    part def ModelHandlingCapability :> Capability;\n" +
-                    "\n" +
-                    "    part def DecisionMaking :> ApplicationCapability;\n" +
-                    "    part def Uncertainty :> AssessmentCapability;\n" +
-                    "\n" +
-                    "}"
+//            val text = "package A {\n" +
+//                    "                part def B {\n" +
+//                    "                    attribute c;\n" +
+//                    "                    attribute d;\n" +
+//                    "                }\n" +
+//                    "            }"
+
+//                val text=        "package ModelCopilot{\n" +
+//                    "\n" +
+//                    "    part def Universe;\n" +
+//                    "    part def ModelUniverse :> Universe{\n" +
+//                    "    }\n" +
+//                    "}"
 
             trans(text)
             println(svg2Base64())

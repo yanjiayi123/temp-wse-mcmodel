@@ -6,23 +6,25 @@ class Scope(val parent: Scope? = null) {
     private val symbols = mutableMapOf<Element, Decl>() // 符号表
 
     var name : String? = null // 作用域的名称
+    val children = mutableListOf<Scope>() // 子作用域
+    var nameMap = mapOf<String, List<Element>>()
 
     // 添加声明
     fun addSymbol(element: Element, decl: Decl) {
         symbols[element] = decl
     }
 
+    // 建立按名索引的map
+    fun createNameMap() {
+        nameMap = symbols.keys.filter { it.declaredName != null }.groupBy { it.declaredName!! }
+        //TODO 有多个元素时warning
+    }
+
     // 按名称查找所有元素
-    fun lookup(name: String): List<Decl> {
-        // 查找当前层级的所有匹配结果
-        val currentResults = symbols.entries
-            .filter { it.key.declaredName == name } //TODO 修改为通过名称的map查找
-            .map { it.value }
+    fun lookup(name: String): List<Element> {
+        val currentResults = nameMap[name] ?: emptyList()
+        val parentResults = parent?.lookup(name) ?: emptyList() // 如果有，递归查找父作用域
 
-        // 如果有父级，递归查找父级的结果
-        val parentResults = parent?.lookup(name) ?: emptyList()
-
-        // 合并当前层级和父级的结果
         return currentResults + parentResults
     }
 }

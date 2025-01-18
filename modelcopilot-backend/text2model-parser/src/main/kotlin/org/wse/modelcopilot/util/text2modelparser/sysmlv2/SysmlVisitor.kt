@@ -466,8 +466,16 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     override fun visitOwnedSubclassification(ctx: SysmlParserParser.OwnedSubclassificationContext?): Element? {
         if (ctx == null) return null
-        val subclassification: Subclassification = registry.registerSubclassification(true, ctx)
-        subclassification.superclassifier.declaredName = ctx.qualifiedName().text
+        val subclassification: Subclassification = registry.registerSubclassification(ctx)
+
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                subclassification,
+                "superclassifier",
+                ctx.qualifiedName().text,
+                Classifier::class
+            )
+        )
 
         return subclassification
     }
@@ -562,10 +570,17 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitOwnedSubsetting(ctx: SysmlParserParser.OwnedSubsettingContext?): Element? {
-        val subsetting = registry.registerSubsetting(true, ctx)
+        val subsetting = registry.registerSubsetting(ctx)
 
         if (ctx!!.qualifiedName() != null) {
-            subsetting.subsettedFeature.declaredName = ctx.qualifiedName().text
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    subsetting,
+                    "subsettedFeature",
+                    ctx.qualifiedName().text,
+                    Feature::class
+                )
+            )
         } else {
             subsetting.ownedRelatedElement.add(visitOwnedFeatureChain(ctx.ownedFeatureChain())!!)
         }
@@ -575,9 +590,16 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     override fun visitOwnedReferenceSubsetting(ctx: SysmlParserParser.OwnedReferenceSubsettingContext?): Element? {
         if (ctx == null) return null
-        val referenceSubsetting = registry.registerReferenceSubsetting(true, ctx)
+        val referenceSubsetting = registry.registerReferenceSubsetting(ctx)
         if (ctx.qualifiedName() != null) {
-            referenceSubsetting.referencedFeature.declaredName = ctx.qualifiedName().text
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    referenceSubsetting,
+                    "referencedFeature",
+                    ctx.qualifiedName().text,
+                    Feature::class
+                )
+            )
         } else {
             referenceSubsetting.ownedRelatedElement.add(visitOwnedFeatureChain(ctx.ownedFeatureChain())!!)
         }
@@ -585,9 +607,16 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitOwnedRedefinition(ctx: SysmlParserParser.OwnedRedefinitionContext?): Element? {
-        val redefinition = registry.registerRedefinition(true, ctx)
+        val redefinition = registry.registerRedefinition(ctx)
         if (ctx!!.qualifiedName() != null) {
-            redefinition.redefinedFeature.declaredName = ctx.qualifiedName().text
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    redefinition,
+                    "redefinedFeature",
+                    ctx.qualifiedName().text,
+                    Feature::class
+                )
+            )
         } else {
             redefinition.ownedRelatedElement.add(visitOwnedFeatureChain(ctx.ownedFeatureChain())!!)
         }
@@ -4294,10 +4323,17 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     override fun visitOwnedFeatureTyping(ctx: SysmlParserParser.OwnedFeatureTypingContext?): Element? {
         if (ctx == null) return null
 
-        val featureTyping = registry.registerFeatureTyping(true, ctx)
+        val featureTyping = registry.registerFeatureTyping(ctx)
 
         if (ctx.qualifiedName() != null) {
-            featureTyping.type.declaredName = ctx.qualifiedName().text
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    featureTyping,
+                    "type",
+                    ctx.qualifiedName().text,
+                    Type::class
+                )
+            )
         } else {
             featureTyping.relatedElement.add(visitOwnedFeatureChain(ctx.ownedFeatureChain())!!)
         }
@@ -4412,33 +4448,15 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
      */
     fun process() {
         //TODO 提取出visitor
-        //TODO 为顶层作用域（curScope）添加按名称索引的HashMap
 
-        // 处理泛化
-        registry.getSubclassificationList().forEach { subclassification ->
-            registry.getDecl(subclassification)?.let { SysmlParseUtil.parseSubclassification(subclassification, it) }
-        }
+        registry.createMapForScope() // 为顶层作用域添加按名称索引的HashMap
 
+        // 处理引用元素
+        registry.processReference()
 
-        // 处理feature
-        registry.getFeatureTypingList().forEach { featureTyping ->
-            registry.getDecl(featureTyping)?.let { SysmlParseUtil.parseFeatureTyping(featureTyping, it) }
-        }
 
         registry.getFeatureWithChainList().forEach { feature ->
             registry.getDecl(feature)?.let { SysmlParseUtil.parseFeatureChain(feature, it) }
-        }
-
-        registry.getSubsettingList().forEach { subsetting ->
-            registry.getDecl(subsetting)?.let { SysmlParseUtil.parseSubsetting(subsetting, it) }
-        }
-
-        registry.getReferenceSubsettingList().forEach { referenceSubsetting ->
-            registry.getDecl(referenceSubsetting)?.let { SysmlParseUtil.parseReferenceSubsetting(referenceSubsetting, it) }
-        }
-
-        registry.getRedefinitionList().forEach { redefinition ->
-            registry.getDecl(redefinition)?.let { SysmlParseUtil.parseRedefinition(redefinition, it) }
         }
 
     }

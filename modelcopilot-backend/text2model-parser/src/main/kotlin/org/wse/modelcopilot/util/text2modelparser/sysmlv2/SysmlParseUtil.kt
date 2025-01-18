@@ -59,41 +59,7 @@ class SysmlParseUtil private constructor() {
             }
         }
 
-        /**
-         * Handling the superclass relationship in Subclassification
-         * @param subclassification Subclassification element which superclassifier property needs to be replaced with the correct element
-         * @param decl Subclassification element's decl
-         */
-        fun parseSubclassification(subclassification: Subclassification, decl: Decl) {
-            val name = subclassification.superclassifier.declaredName
-            if (name != null) {
-                // 查找作用域中符合名称的类型为Classifier的对象
-                val results = decl.scope.lookup(name).mapNotNull { it.element as? Classifier }
-                if (results.isNotEmpty()) {
-                    subclassification.superclassifier = results.first()
-                    //TODO 找到多个是否报错？
-                } else {
-                    throw SemanticException("Use undefined superclass: '$name'", decl.lineNumber)
-                }
-            }
-        }
 
-        /**
-         * Handling the type property in FeatureTyping
-         * @param featureTyping FeatureTyping element which type property needs to be replaced with the correct element
-         * @param decl FeatureTyping element's decl
-         */
-        fun parseFeatureTyping(featureTyping: FeatureTyping, decl: Decl) {
-            val name = featureTyping.type.declaredName
-            if (name != null) {
-                val results = decl.scope.lookup(name).mapNotNull { it.element as? Type }
-                if (results.isNotEmpty()) {
-                    featureTyping.type = results.first()
-                } else {
-                    throw SemanticException("Use undefined type: $name", decl.lineNumber)
-                }
-            }
-        }
 
         /**
          * Handling feature chain
@@ -112,7 +78,7 @@ class SysmlParseUtil private constructor() {
             //处理第一个元素
             val name = featureChainingList[0].chainingFeature.declaredName
             if (name != null) {
-                val results = decl.scope.lookup(name).mapNotNull { it.element as? Feature }
+                val results = decl.scope.lookup(name).mapNotNull { it as? Feature }
                 if (results.isNotEmpty()) {
                     featureChainingList[0].chainingFeature = results.first()
                 } else {
@@ -136,51 +102,6 @@ class SysmlParseUtil private constructor() {
                     }
                 }
                 throw SemanticException("Use undefined feature chain: '$parsedFeatureChain'", decl.lineNumber)
-            }
-        }
-
-        /**
-         * Handling the subsettedFeature property in Subsetting
-         */
-        fun parseSubsetting(subsetting: Subsetting, decl: Decl) {
-            val name = subsetting.subsettedFeature.declaredName
-            if (name != null) {
-                val results = decl.scope.lookup(name).mapNotNull { it.element as? Feature }
-                if (results.isNotEmpty()) {
-                    subsetting.subsettedFeature = results.first()
-                } else {
-                    throw SemanticException("Use undefined subsets: '$name'", decl.lineNumber)
-                }
-            }
-        }
-
-        /**
-         * Handling the referencedFeature property in ReferenceSubsetting
-         */
-        fun parseReferenceSubsetting(referenceSubsetting: ReferenceSubsetting, decl: Decl) {
-            val name = referenceSubsetting.referencedFeature.declaredName
-            if (name != null) {
-                val results = decl.scope.lookup(name).mapNotNull { it.element as? Feature }
-                if (results.isNotEmpty()) {
-                    referenceSubsetting.subsettedFeature = results.first()
-                } else {
-                    throw SemanticException("Use undefined reference subsetting: '$name'", decl.lineNumber)
-                }
-            }
-        }
-
-        /**
-         * Handling the redefinedFeature property in Redefinition
-         */
-        fun parseRedefinition(redefinition: Redefinition, decl: Decl) {
-            val name = redefinition.redefinedFeature.declaredName
-            if (name != null) {
-                val results = decl.scope.lookup(name).mapNotNull { it.element as? Feature }
-                if (results.isNotEmpty()) {
-                    redefinition.redefinedFeature = results.first()
-                } else {
-                    throw SemanticException("Use undefined redefinition: '$name'", decl.lineNumber)
-                }
             }
         }
 

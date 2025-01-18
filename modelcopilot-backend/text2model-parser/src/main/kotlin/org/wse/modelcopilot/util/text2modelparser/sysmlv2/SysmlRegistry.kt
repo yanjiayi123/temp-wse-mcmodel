@@ -7,52 +7,60 @@ import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Function
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException
 
+/**
+ * 负责Sysml element的创建和管理
+ */
 class SysmlRegistry {
     private var curScope : Scope = Scope()
     private val globalSymbolTable = mutableMapOf<Element, Decl>()
 
-    private val featureTypingList = mutableListOf<FeatureTyping>() // 需要将type属性处理为正确的同名元素
-
     private val featureWithChainList = mutableListOf<Feature>() // 需要将ownedRelationship中所有的featureChaining的chainingFeature属性处理为正确的同名元素
 
-    private val subsettingList = mutableListOf<Subsetting>() // 需要将subsettedFeature属性处理为正确的同名元素
+    private val referenceAssignmentList = mutableListOf<ReferenceAssignment<*>>() // 用于设置引用对象
 
-    private val referenceSubsettingList = mutableListOf<ReferenceSubsetting>() // 需要将referencedFeature属性处理为正确的同名元素
 
-    private val redefinitionList = mutableListOf<Redefinition>() // 需要将redefinedFeature属性处理为正确的同名元素
+    // 进入新作用域
+    fun enterScope(name: String? = null) {
+        val newScope = Scope(curScope)
+        curScope.children.add(newScope)
+        name?.let { newScope.name = name }
+        curScope = newScope
+    }
 
-    private val subclassificationList = mutableListOf<Subclassification>() // 需要将superclassifier属性处理为正确的同名元素
+    // 退出当前作用域
+    fun exitingScope() {
+        createMapForScope() // 离开作用域时为其建立索引
+        curScope.parent?.let {
+            curScope = it
+        } ?: throw SemanticException("Exited to a non-existent scope")
+    }
+
+    fun createMapForScope() {
+        curScope.createNameMap()
+    }
+
+    fun addReferenceAssignment(referenceAssignment: ReferenceAssignment<*>) {
+        referenceAssignmentList.add(referenceAssignment)
+    }
+
+    fun processReference() {
+        referenceAssignmentList.forEach { referenceAssignment ->
+            getDecl(referenceAssignment.element)?.let { decl ->
+                referenceAssignment.setProperty(decl)
+            }
+        }
+    }
+
+    fun getFeatureWithChainList(): List<Feature> = featureWithChainList
+
+    fun getDecl(element: Element): Decl? = globalSymbolTable[element]
+
 
     private fun register(element: Element, ctx: ParserRuleContext? = null) {
         val decl = Decl(element = element, scope = curScope, lineNumber = ctx?.start?.line)
         curScope.addSymbol(element, decl)
         globalSymbolTable[element] = decl
     }
-
-    fun enterScope(name: String? = null) {
-        val newScope : Scope = Scope(curScope)
-        name?.let { newScope.name = name }
-        curScope = newScope
-    }
-
-    fun exitingScope() {
-        //TODO 为作用域添加按名称索引的HashMap
-
-        curScope.parent?.let {
-            curScope = it
-        } ?: throw SemanticException("Exited to a non-existent scope")
-    }
-
-    fun getFeatureTypingList(): List<FeatureTyping> = featureTypingList
-    fun getFeatureWithChainList(): List<Feature> = featureWithChainList
-    fun getSubsettingList(): List<Subsetting> = subsettingList
-    fun getReferenceSubsettingList(): List<ReferenceSubsetting> = referenceSubsettingList
-    fun getRedefinitionList(): List<Redefinition> = redefinitionList
-    fun getSubclassificationList(): List<Subclassification> = subclassificationList
-
-    fun getDecl(element: Element): Decl? = globalSymbolTable[element]
-
-
 
     //---------------------------------
     fun registerAcceptActionUsage() : AcceptActionUsage {
@@ -554,7 +562,7 @@ class SysmlRegistry {
         return featureReferenceExpression
     }
 
-    fun registerFeatureTyping(needProcess: Boolean = false, ctx: ParserRuleContext? = null) : FeatureTyping {
+    fun registerFeatureTyping(ctx: ParserRuleContext? = null) : FeatureTyping {
         val featureTyping: FeatureTyping = FeatureTypingImpl(
             general = TypeImpl(),
             specific = TypeImpl(),
@@ -562,7 +570,6 @@ class SysmlRegistry {
             typedFeature = FeatureImpl()
         )
         register(featureTyping, ctx)
-        if (needProcess) featureTypingList.add(featureTyping)
         return featureTyping
     }
 
@@ -1072,7 +1079,7 @@ class SysmlRegistry {
         return predicate
     }
 
-    fun registerRedefinition(needProcess: Boolean = false, ctx: ParserRuleContext? = null) : Redefinition {
+    fun registerRedefinition(ctx: ParserRuleContext? = null) : Redefinition {
         val redefinition: Redefinition = RedefinitionImpl(
             general = TypeImpl(),
             redefinedFeature = FeatureImpl(),
@@ -1082,11 +1089,10 @@ class SysmlRegistry {
             subsettingFeature = FeatureImpl()
         )
         register(redefinition, ctx)
-        if (needProcess) redefinitionList.add(redefinition)
         return redefinition
     }
 
-    fun registerReferenceSubsetting(needProcess: Boolean = false, ctx: ParserRuleContext? = null) : ReferenceSubsetting {
+    fun registerReferenceSubsetting(ctx: ParserRuleContext? = null) : ReferenceSubsetting {
         val referenceSubsetting: ReferenceSubsetting = ReferenceSubsettingImpl(
             general = TypeImpl(),
             referencedFeature = FeatureImpl(),
@@ -1096,7 +1102,6 @@ class SysmlRegistry {
             subsettingFeature = FeatureImpl()
         )
         register(referenceSubsetting, ctx)
-        if (needProcess) referenceSubsettingList.add(referenceSubsetting)
         return referenceSubsetting
     }
 
@@ -1312,7 +1317,7 @@ class SysmlRegistry {
         return structure
     }
 
-    fun registerSubclassification(needProcess: Boolean = false, ctx: ParserRuleContext? = null) : Subclassification {
+    fun registerSubclassification(ctx: ParserRuleContext? = null) : Subclassification {
         val subclassification: Subclassification = SubclassificationImpl(
             general = TypeImpl(),
             specific = TypeImpl(),
@@ -1320,7 +1325,6 @@ class SysmlRegistry {
             superclassifier = ClassifierImpl()
         )
         register(subclassification, ctx)
-        if (needProcess) subclassificationList.add(subclassification)
         return subclassification
     }
 
@@ -1340,7 +1344,7 @@ class SysmlRegistry {
         return subjectMembership
     }
 
-    fun registerSubsetting(needProcess: Boolean = false, ctx: ParserRuleContext? = null) : Subsetting {
+    fun registerSubsetting(ctx: ParserRuleContext? = null) : Subsetting {
         val subsetting: Subsetting = SubsettingImpl(
             general = TypeImpl(),
             specific = TypeImpl(),
@@ -1348,7 +1352,6 @@ class SysmlRegistry {
             subsettingFeature = FeatureImpl()
         )
         register(subsetting, ctx)
-        if (needProcess) subsettingList.add(subsetting)
         return subsetting
     }
 

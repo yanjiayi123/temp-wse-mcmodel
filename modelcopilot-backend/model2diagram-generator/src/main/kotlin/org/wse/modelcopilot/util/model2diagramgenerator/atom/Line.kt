@@ -1,23 +1,43 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.atom
 
-class Line(x : Double, y : Double) : Shape {
-    private var x : Double
-    private var y : Double
+import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Point
 
-    init {
-        this.x = x
-        this.y = y
+class Line(x : Double,
+           y : Double,
+           override var layer: Int,
+           override var startingPoint: Point? = null,
+           override var visible: Boolean) : AtomicGraphicalElement() {
+    private val endingPoint = Pair(x,y)
+
+    override fun getStartingPoint(): Point?{
+        return startingPoint
     }
 
-    fun getX() : Double {
-        return this.x
+    override fun getLayer(): Int {
+        return layer
     }
-    fun getY() : Double {
-        return this.y
+
+    override fun getVisible(): Boolean {
+        return visible
+    }
+
+    override fun setStartingPoint(point: Point) {
+        this.startingPoint = point
+    }
+
+    override fun setVisible(visible: Boolean) {
+        this.visible = visible
+    }
+
+    override fun setLayer(layer: Int) {
+        this.layer = layer
     }
 
     fun rotate(theta: Double) {
         if(theta == 0.0) return
+    }
 
+    fun getEndingPoint(): Pair<Double, Double> {
+        return endingPoint
     }
 }

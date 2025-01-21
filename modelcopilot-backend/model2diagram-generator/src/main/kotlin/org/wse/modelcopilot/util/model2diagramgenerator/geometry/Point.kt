@@ -1,18 +1,10 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.geometry
 
-import org.wse.modelcopilot.util.model2diagramgenerator.change.Position
 import java.awt.geom.AffineTransform
 import java.awt.geom.Point2D
+import kotlin.math.sqrt
 
-class Point(x : Double, y : Double) {
-    private var x : Double
-    private var y : Double
-
-    init {
-        this.x = x
-        this.y = y
-    }
-
+class Point(private var x: Double, private var y: Double) {
     fun rotate(theta: Double) : Point {
         if (theta == 0.0) return this
         return transform(AffineTransform.getRotateInstance(theta))
@@ -32,8 +24,10 @@ class Point(x : Double, y : Double) {
         return y
     }
 
-    fun toPosition() : Position {
-        return Position(x,y)
+    fun distanceTo(other: Point): Double {
+        val dx = other.getX() - this.getX()
+        val dy = other.getY() - this.getY()
+        return sqrt(dx * dx + dy * dy)
     }
 
     fun delta(p : Point) {

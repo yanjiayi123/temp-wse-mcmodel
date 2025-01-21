@@ -3,14 +3,13 @@ package org.wse.modelcopilot.util.model2diagramgenerator.atom
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.CubicCurve
 import org.wse.modelcopilot.util.model2diagramgenerator.geometry.Point
 
-class Curve(cubicList : List<CubicCurve>): Shape {
-    var cubicList : List<CubicCurve>
-
-    init {
-        this.cubicList = cubicList
-    }
-
-    constructor(start : Point, end : Point) : this(
+class Curve(
+    private var cubicList: List<CubicCurve>,
+    override var startingPoint: Point?=null,
+    override var layer: Int,
+    override var visible: Boolean
+): AtomicGraphicalElement() {
+    constructor(start : Point, end : Point,layer: Int,visible: Boolean) : this(
         // 调用主构造函数所需的 cubicList
         ArrayList<CubicCurve>().apply {
             val oneThirdPoint = calculateDivisionPoint(
@@ -32,6 +31,7 @@ class Curve(cubicList : List<CubicCurve>): Shape {
                 )
             )
         }
+        ,layer=layer,visible=visible
     )
 
     companion object {
@@ -42,8 +42,32 @@ class Curve(cubicList : List<CubicCurve>): Shape {
         }
     }
 
-    fun getMyCubicList(): List<CubicCurve> {
+    fun getCubicList(): List<CubicCurve> {
         return cubicList
+    }
+
+    override fun getStartingPoint(): Point? {
+        return startingPoint
+    }
+
+    override fun getLayer(): Int {
+        return layer
+    }
+
+    override fun getVisible(): Boolean {
+        return visible
+    }
+
+    override fun setStartingPoint(point: Point) {
+        this.startingPoint = point
+    }
+
+    override fun setVisible(visible: Boolean) {
+        this.visible = visible
+    }
+
+    override fun setLayer(layer: Int) {
+        this.layer = layer
     }
 
 }

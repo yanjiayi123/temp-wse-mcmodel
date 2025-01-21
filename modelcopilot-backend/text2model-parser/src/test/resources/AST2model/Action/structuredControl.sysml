@@ -19,3 +19,4 @@ action def structuredControl {
         assign i := i * n;
     }
 }
+item i;

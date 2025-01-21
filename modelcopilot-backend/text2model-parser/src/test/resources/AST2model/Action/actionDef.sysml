@@ -8,3 +8,9 @@ action def TakePicture {
 }
 action m;
 action done;
+part record {
+    attribute names;
+}
+part entries {
+    attribute names;
+}

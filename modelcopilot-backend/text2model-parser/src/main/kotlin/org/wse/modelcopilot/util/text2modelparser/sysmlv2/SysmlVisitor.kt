@@ -320,7 +320,14 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         visitMemberPrefix(ctx.memberPrefix(),membership)
         membership.memberShortName=ctx.memberShortName.text
         membership.memberName=ctx.memberName.text
-        membership.memberElement.declaredName=ctx.qualifiedName().text
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                membership,
+                "memberElement",
+                ctx.qualifiedName().text,
+                Element::class
+            )
+        )
         visitRelationshipBody(ctx.relationshipBody(),membership)
         return membership
     }
@@ -1370,7 +1377,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     override fun visitPortUsage(ctx: SysmlParserParser.PortUsageContext?): Element? {
         if (ctx == null) return null
-        val portUsage: PortUsage = PortUsageImpl()
+        val portUsage = registry.registerPortUsage()
         visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), portUsage)
         visitUsage(ctx.usage(), portUsage)
         return portUsage
@@ -1720,7 +1727,14 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         val referenceSubsetting = registry.registerReferenceSubsetting()
 
         if (ctx.qualifiedName() != null) {
-            referenceSubsetting.referencedFeature.declaredName = ctx.qualifiedName().text
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    referenceSubsetting,
+                    "referencedFeature",
+                    ctx.qualifiedName().text,
+                    Feature::class
+                )
+            )
         } else {
             visitFeatureChainPrefix(ctx.featureChainPrefix())?.let {
                 referenceSubsetting.ownedRelatedElement.add(it)
@@ -1769,7 +1783,14 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         val redefinition = registry.registerRedefinition()
 
         if (ctx.qualifiedName() != null) {
-            redefinition.redefinedFeature.declaredName = ctx.qualifiedName().text
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    redefinition,
+                    "redefinedFeature",
+                    ctx.qualifiedName().text,
+                    Feature::class
+                )
+            )
         }
 
         return redefinition
@@ -2106,7 +2127,14 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
         visitMemberPrefix(ctx.memberPrefix(), membership)
         if (ctx.qualifiedName() != null) {
-            membership.memberElement.declaredName = ctx.qualifiedName().text //TODO 后处理
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    membership,
+                    "memberElement",
+                    ctx.qualifiedName().text,
+                    Element::class
+                )
+            )
         }
         visitRelationshipBody(ctx.relationshipBody(), membership)
 
@@ -2446,7 +2474,14 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         val membership = registry.registerMembership()
 
         if (ctx.qualifiedName() != null) {
-            membership.memberElement.qualifiedName = ctx.qualifiedName().text //TODO 后处理
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    membership,
+                    "memberElement",
+                    ctx.qualifiedName().text,
+                    Element::class
+                )
+            )
         } else {
             return visitOwnedFeatureChainMember(ctx.ownedFeatureChainMember())
         }
@@ -3170,7 +3205,14 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
         when {
             ctx.qualifiedName() != null -> {
-                membership.memberElement.declaredName = ctx.qualifiedName().text
+                registry.addReferenceAssignment(
+                    ReferenceAssignment(
+                        membership,
+                        "memberElement",
+                        ctx.qualifiedName().text,
+                        Element::class
+                    )
+                )
             }
 
             ctx.ownedFeatureChain() != null -> {
@@ -4355,7 +4397,14 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     override fun visitOwnedFeatureChaining(ctx: SysmlParserParser.OwnedFeatureChainingContext?): Element? {
         val featureChaining = registry.registerFeatureChaining()
-        featureChaining.chainingFeature.declaredName = ctx!!.qualifiedName().text
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                featureChaining,
+                "chainingFeature",
+                ctx!!.qualifiedName().text,
+                Feature::class
+            )
+        )
         return featureChaining
     }
 

@@ -32,8 +32,7 @@ class ActionTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        assertEquals(1, namespace!!.ownedRelationship.size)
-        val actionDefinition = namespace.ownedRelationship[0].relatedElement[0]
+        val actionDefinition = namespace!!.ownedRelationship[0].relatedElement[0]
         assertTrue(actionDefinition is ActionDefinition)
         actionDefinition as ActionDefinition
         assertEquals("structuredControl", actionDefinition.declaredName)

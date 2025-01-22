@@ -66,7 +66,7 @@ package VehicleVariabilityModel {
 	
 		package PartsTree {
 		
-		    // Variation point definitions
+		    // Variation MCPoint definitions
 		
 		    variation attribute def DiameterChoices :> Diameter {
 		    	variant attribute diameterSmall;
@@ -95,10 +95,10 @@ package VehicleVariabilityModel {
 		    // Part superset model
 		    
 		    abstract part vehicleFamily :> vehicle {
-		    	// Variation point usage
+		    	// Variation MCPoint usage
 		        part :>> engine : EngineChoices[1];
 		        
-		        // Variation point with embedded variant definitions
+		        // Variation MCPoint with embedded variant definitions
 		        variation part :>> transmission : Transmission[1] {
 		        	variant manualTransmission;
 		        	variant automaticTransmission;
@@ -109,7 +109,7 @@ package VehicleVariabilityModel {
 		            (engine == '6cylEngine' & transmission == transmission::automaticTransmission)
 		        }
 		        
-		        // Variation point on variant multiplicity (inherited multiplicity is [0..1]) 
+		        // Variation MCPoint on variant multiplicity (inherited multiplicity is [0..1])
 		        variation part :>> sunroof {
 		        	variant part withSunroof[1];
 		        	variant part withoutSunroof[0];

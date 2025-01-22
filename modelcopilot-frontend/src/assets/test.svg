@@ -14,7 +14,7 @@
     <text x="110" y="180" fill="black">Complete Setup</text>
 
     <!-- Decision node -->
-    <polygon points="160,220 180,240 160,260 140,240" fill="yellow" stroke="black" />
+    <polygon MCPoints="160,220 180,240 160,260 140,240" fill="yellow" stroke="black" />
     <text x="120" y="245" fill="black">Decision</text>
 
     <!-- End node -->

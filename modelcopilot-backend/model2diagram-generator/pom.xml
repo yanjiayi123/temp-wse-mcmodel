@@ -45,6 +45,12 @@
             <groupId>org.wse.modelcopilot</groupId>
             <artifactId>modelcopilot-text2modelparser</artifactId>
         </dependency>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <version>RELEASE</version>
+            <scope>test</scope>
+        </dependency>
 
 
     </dependencies>

@@ -3,6 +3,7 @@ package org.wse.modelcopilot.util.model2diagramgenerator.diagram
 import net.atmp.ImageBuilder
 import net.sourceforge.plantuml.FileFormat
 import net.sourceforge.plantuml.FileFormatOption
+import net.sourceforge.plantuml.klimt.UStroke
 import net.sourceforge.plantuml.klimt.UTranslate
 import net.sourceforge.plantuml.klimt.color.HColorSimple
 import net.sourceforge.plantuml.klimt.color.HColors
@@ -42,7 +43,11 @@ class Figure(fileFormat: FileFormatType = FileFormatType.SVG,
         else -> createGraphicSVG(skinParam)
     }
 
-    fun draw(graphicalElement: GraphicalElement) {
+    fun draw() {
+        for (graphicalElement in graphicalElements) draw(graphicalElement)
+    }
+
+    private fun draw(graphicalElement: GraphicalElement) {
         var newUGraphic = uGraphic.apply(UTranslate(graphicalElement.startingPoint.x, graphicalElement.startingPoint.y))
 
         when (graphicalElement) {
@@ -56,11 +61,16 @@ class Figure(fileFormat: FileFormatType = FileFormatType.SVG,
     }
 
     private fun drawAtomic(atomicGraphicalElement: AtomicGraphicalElement, uGraphic: UGraphic) {
+        var newUGraphic = uGraphic
+            .apply(UTranslate(atomicGraphicalElement.startingPoint.x, atomicGraphicalElement.startingPoint.y))
+            .apply(UStroke(atomicGraphicalElement.style.stroke.dashVisible, atomicGraphicalElement.style.stroke.dashSpace, atomicGraphicalElement.style.stroke.thickness))
+            .apply(HColorSimple.create(atomicGraphicalElement.style.backgroundColor).bg())
+            .apply(HColorSimple.create(atomicGraphicalElement.style.color))
         when(atomicGraphicalElement) {
             is Ellipse -> {
 //                if (graphicalElement.getFill()) newUGraphic = newUGraphic.apply(HColorSimple.create(
 //                    graphicalElement.getStyle()?.getMCColor()?.getColor()).bg())
-                uGraphic.draw(
+                newUGraphic.draw(
                     UEllipse(
                         atomicGraphicalElement.width,
                         atomicGraphicalElement.height,
@@ -71,12 +81,12 @@ class Figure(fileFormat: FileFormatType = FileFormatType.SVG,
             }
 
             is Line -> {
-                uGraphic.draw(ULine(atomicGraphicalElement.endingPoint.x - atomicGraphicalElement.startingPoint.x
+                newUGraphic.draw(ULine(atomicGraphicalElement.endingPoint.x - atomicGraphicalElement.startingPoint.x
                     , atomicGraphicalElement.endingPoint.y - atomicGraphicalElement.startingPoint.y))
             }
 
             is Curve -> {
-                uGraphic.draw(DotPath.fromBeziers(atomicGraphicalElement.cubicList.stream().map { o ->
+                newUGraphic.draw(DotPath.fromBeziers(atomicGraphicalElement.cubicList.stream().map { o ->
                     XCubicCurve2D(
                         o.p1.x,
                         o.p1.y,
@@ -95,17 +105,17 @@ class Figure(fileFormat: FileFormatType = FileFormatType.SVG,
                 for (pair in atomicGraphicalElement.points) {
                     uPolygon.addPoint(pair.x, pair.y)
                 }
-                uGraphic.draw(uPolygon)
+                newUGraphic.draw(uPolygon)
             }
 
             is Rectangle -> {
-                uGraphic.draw(
+                newUGraphic.draw(
                     URectangle.build(atomicGraphicalElement.width, atomicGraphicalElement.height).rounded(atomicGraphicalElement.rounded)
                 )
             }
 
             is AtomicText -> {
-                uGraphic.draw(
+                newUGraphic.draw(
                     UText.build(
                         atomicGraphicalElement.text,
                         FontConfiguration.create(

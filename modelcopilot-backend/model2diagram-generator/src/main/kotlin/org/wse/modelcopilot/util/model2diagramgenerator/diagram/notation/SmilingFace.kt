@@ -1,21 +1,32 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation
 
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.GraphicalElement
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.shape.Circle
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.shape.IsoscelesTriangle
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.shape.Rectangle
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.MCStroke
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.Style
+import java.awt.Color
 
 class SmilingFace : GraphicalNotation() {
-    val circle = Circle(20.0)
-    val rectangle1 = Rectangle(5.0, 5.0)
-    val rectangle2 = Rectangle(5.0, 5.0)
-    val isoscelesTriangle = IsoscelesTriangle(5.0, 5.0)
+    val circle = Circle(50.0)
+    val rectangle1 = Rectangle(10.0, 10.0)
+    val rectangle2 = Rectangle(10.0, 10.0)
+    val isoscelesTriangle = IsoscelesTriangle(10.0, 10.0)
 
     init {
-        val elements = mutableListOf<GraphicalElement>()
+        circle.style = Style(Color.PINK, Color.PINK, MCStroke.default())
+        circle.startingPoint = MCPoint(10.0, 10.0)
         elements.add(circle)
+        rectangle1.style = Style(Color.GREEN, Color.GREEN, MCStroke.default())
+        rectangle1.startingPoint = MCPoint(15.0, 15.0)
         elements.add(rectangle1)
+        rectangle2.style = Style(Color.BLUE, Color.BLUE, MCStroke.default())
+        rectangle2.startingPoint = MCPoint(25.0, 15.0)
         elements.add(rectangle2)
+        isoscelesTriangle.style = Style(Color.ORANGE,  Color.ORANGE, MCStroke.default())
+        isoscelesTriangle.startingPoint = MCPoint(22.5, 26.0)
         elements.add(isoscelesTriangle)
     }
 

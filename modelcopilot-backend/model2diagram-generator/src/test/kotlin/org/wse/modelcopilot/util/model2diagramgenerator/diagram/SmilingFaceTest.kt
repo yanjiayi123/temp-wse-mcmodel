@@ -10,6 +10,8 @@ class SmilingFaceTest {
         val smilingFace = SmilingFace()
         val figure = Figure()
         figure.addGraphicalElement(smilingFace)
+        figure.draw()
+
 
         TestUtil.run(filePath, figure)
     }

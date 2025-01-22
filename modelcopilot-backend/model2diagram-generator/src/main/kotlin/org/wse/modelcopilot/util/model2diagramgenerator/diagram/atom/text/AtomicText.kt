@@ -11,8 +11,4 @@ class AtomicText(var text: String,
                  var font: FontConfiguration = FontConfiguration.default()
 ) : Shape() {
 
-    override fun getShape(): ShapeType {
-        return ShapeType.RECTANGLE
-    }
-
 }

@@ -14,8 +14,7 @@ class TestUtil {
                 println("Resource not found, creating the file at: $filePath")
 
                 try {
-                    // 获取资源路径的绝对路径
-                    val resourcePath = Paths.get(filePath)
+                    val resourcePath = Paths.get("src/test/resources/$filePath")
 
                     // 创建文件
                     if (!Files.exists(resourcePath)) {
@@ -29,7 +28,9 @@ class TestUtil {
                     println("Failed to create file: ${e.message}")
                 }
             } else {
-                println("Resource found at: $resourceUrl")
+                val resourcePath = Paths.get("src/test/resources/$filePath")
+                val os = FileOutputStream(resourcePath.toFile())
+                figure.flush(os)
             }
         }
     }

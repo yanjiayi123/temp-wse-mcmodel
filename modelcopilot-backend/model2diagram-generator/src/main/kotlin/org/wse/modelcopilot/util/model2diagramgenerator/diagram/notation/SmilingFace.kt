@@ -1,6 +1,5 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation
 
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.GraphicalElement
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.shape.Circle
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.shape.IsoscelesTriangle

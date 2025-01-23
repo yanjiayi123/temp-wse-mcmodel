@@ -1,7 +1,13 @@
 <script setup lang="ts">
+import {  } from '../components/CodeEditor.vue'
 import { useFileSystemStore } from '../stores/fileSystem'
 import mark from '../assets/mark.png'
 const fileSystemStore = useFileSystemStore()
+
+const test = async () => {
+  console.log("begin test")
+  console.log("end test")
+}
 
 // 定义要发出的事件
 defineEmits(['openFolder', 'openFile', 'parseFile', 'parseFileImage', 'parseProject', 'creatProject', 'formatCode'])
@@ -33,6 +39,9 @@ defineEmits(['openFolder', 'openFile', 'parseFile', 'parseFileImage', 'parseProj
         <div @click="$emit('parseFile')">Compile Model</div>
         <div @click="$emit('parseFileImage')">Visualize Model</div>
       </div>
+    </div>
+    <div class="menu-item">
+      <div @click="test()">Test</div>
     </div>
     <!-- <div class="menu-item" @click="$emit('formatCode')">Format</div> -->
   </div>

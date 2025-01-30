@@ -14,8 +14,6 @@ class SysmlRegistry {
     private var curScope : Scope = Scope()
     private val globalSymbolTable = mutableMapOf<Element, Decl>()
 
-    private val featureWithChainList = mutableListOf<Feature>() // 需要将ownedRelationship中所有的featureChaining的chainingFeature属性处理为正确的同名元素
-
     private val referenceAssignmentList = mutableListOf<ReferenceAssignment<*>>() // 用于设置引用对象
 
 
@@ -40,18 +38,15 @@ class SysmlRegistry {
     }
 
     fun addReferenceAssignment(referenceAssignment: ReferenceAssignment<*>) {
+        referenceAssignment.decl = getDecl(referenceAssignment.element)
         referenceAssignmentList.add(referenceAssignment)
     }
 
     fun processReference() {
         referenceAssignmentList.forEach { referenceAssignment ->
-            getDecl(referenceAssignment.element)?.let { decl ->
-                referenceAssignment.setProperty(decl)
-            }
+            referenceAssignment.setProperty()
         }
     }
-
-    fun getFeatureWithChainList(): List<Feature> = featureWithChainList
 
     fun getDecl(element: Element): Decl? = globalSymbolTable[element]
 
@@ -505,10 +500,9 @@ class SysmlRegistry {
         return expression
     }
 
-    fun registerFeature(needProcessFeatureChain: Boolean = false, ctx: ParserRuleContext? = null) : Feature {
+    fun registerFeature(ctx: ParserRuleContext? = null) : Feature {
         val feature: Feature = FeatureImpl()
         register(feature, ctx)
-        if (needProcessFeatureChain) featureWithChainList.add(feature)
         return feature
     }
 

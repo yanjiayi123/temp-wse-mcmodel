@@ -20,6 +20,7 @@ class SysMLV2CodeParser {
             errors.add("Line:${line},error:${msg}")
         }
     }
+
     fun parse(text: String) : Element? {
         val lexer = SysmlParserLexer(CharStreams.fromString(text))
         val tokens = CommonTokenStream(lexer)

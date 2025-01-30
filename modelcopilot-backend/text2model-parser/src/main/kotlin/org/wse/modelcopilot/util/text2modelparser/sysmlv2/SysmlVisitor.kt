@@ -4384,7 +4384,8 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitOwnedFeatureChain(ctx: SysmlParserParser.OwnedFeatureChainContext?): Element? {
-        val feature = registry.registerFeature(true, ctx)
+        val feature = registry.registerFeature(ctx)
+        registry.addReferenceAssignment(FeatureChainAssignment(feature))
         visitFeatureChain(ctx!!.featureChain(), feature)
         return feature
     }
@@ -4397,14 +4398,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     override fun visitOwnedFeatureChaining(ctx: SysmlParserParser.OwnedFeatureChainingContext?): Element? {
         val featureChaining = registry.registerFeatureChaining()
-        registry.addReferenceAssignment(
-            ReferenceAssignment(
-                featureChaining,
-                "chainingFeature",
-                ctx!!.qualifiedName().text,
-                Feature::class
-            )
-        )
+        featureChaining.chainingFeature.declaredName = ctx!!.qualifiedName().text //FIXME
         return featureChaining
     }
 
@@ -4502,11 +4496,6 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
         // 处理引用元素
         registry.processReference()
-
-
-        registry.getFeatureWithChainList().forEach { feature ->
-            registry.getDecl(feature)?.let { SysmlParseUtil.parseFeatureChain(feature, it) }
-        }
 
     }
 

@@ -26,7 +26,7 @@ class FeatureChainAssignment<T: Element>(
         //处理第一个元素
         val name = featureChainingList[0].chainingFeature.declaredName
         if (name != null) {
-            val results = decl!!.scope.lookup(name).mapNotNull { it as? Feature }
+            val results = decl!!.scope.lookup(name).mapNotNull { it.element as? Feature }
             if (results.isNotEmpty()) {
                 featureChainingList[0].chainingFeature = results.first()
             } else {

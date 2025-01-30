@@ -4489,14 +4489,19 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     /**
      * visit完成后处理
      */
-    fun process() {
+    fun process(): Scope{
         //TODO 提取出visitor
 
         registry.createMapForScope() // 为顶层作用域添加按名称索引的HashMap
 
         // 处理引用元素
-        registry.processReference()
+        //registry.processReference()
 
+        return registry.getRootScope()
+    }
+
+    fun getReferenceAssignments(): List<ReferenceAssignment<*>>{
+        return registry.getReferenceAssignments()
     }
 
 }

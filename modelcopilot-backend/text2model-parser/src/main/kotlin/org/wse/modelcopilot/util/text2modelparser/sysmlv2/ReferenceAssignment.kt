@@ -27,7 +27,7 @@ open class ReferenceAssignment<T : Element>(
         if (decl != null) {
             val property = element::class.memberProperties.find { it.name == propertyName } as KProperty1<T, *>?
             if (property != null && property is KMutableProperty1) {
-                val targetElement = decl!!.scope.lookup(elementName).firstOrNull { type.isInstance(it) }
+                val targetElement = decl!!.scope.lookup(elementName).firstOrNull { type.isInstance(it.element) }?.element
                 if (targetElement != null) {
                     property.setter.call(element, targetElement)
                 } else {

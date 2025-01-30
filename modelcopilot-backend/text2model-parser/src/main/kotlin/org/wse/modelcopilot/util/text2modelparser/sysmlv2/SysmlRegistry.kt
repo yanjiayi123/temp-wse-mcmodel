@@ -50,6 +50,8 @@ class SysmlRegistry {
 
     fun getDecl(element: Element): Decl? = globalSymbolTable[element]
 
+    fun getRootScope(): Scope = curScope
+    fun getReferenceAssignments(): List<ReferenceAssignment<*>> = referenceAssignmentList
 
     private fun register(element: Element, ctx: ParserRuleContext? = null) {
         val decl = Decl(element = element, scope = curScope, lineNumber = ctx?.start?.line)

@@ -17,8 +17,8 @@ class FeatureTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val partDef = namespace!!.ownedRelationship[0].relatedElement[0]
-        val partUsage = namespace.ownedRelationship[1].relatedElement[0]
+        val partDef = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
+        val partUsage = namespace.ownedRelationship[1].ownedRelatedElement[0]
         val feature = partUsage.ownedRelationship[0] as FeatureTyping
         assertEquals(partDef, feature.type)
     }
@@ -43,8 +43,8 @@ class FeatureTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val partA = namespace!!.ownedRelationship[0].relatedElement[0]
-        val partB = namespace.ownedRelationship[1].relatedElement[0]
+        val partA = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
+        val partB = namespace.ownedRelationship[1].ownedRelatedElement[0]
         val subset = partB.ownedRelationship[0] as Subsetting
         assertEquals(subset.subsettedFeature, partA)
     }
@@ -69,8 +69,8 @@ class FeatureTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val partA = namespace!!.ownedRelationship[0].relatedElement[0]
-        val partB = namespace.ownedRelationship[1].relatedElement[0]
+        val partA = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
+        val partB = namespace.ownedRelationship[1].ownedRelatedElement[0]
         val redefinition = partB.ownedRelationship[0] as Redefinition
         assertEquals(redefinition.redefinedFeature, partA)
     }
@@ -95,8 +95,8 @@ class FeatureTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val partA = namespace!!.ownedRelationship[0].relatedElement[0]
-        val partB = namespace.ownedRelationship[1].relatedElement[0]
+        val partA = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
+        val partB = namespace.ownedRelationship[1].ownedRelatedElement[0]
         val multiplicityRange = partB.ownedRelationship[1].ownedRelatedElement[0] as MultiplicityRange
         assertEquals(0, (multiplicityRange.upperBound as LiteralInteger).value)
         assertTrue(multiplicityRange.lowerBound is LiteralInfinity)
@@ -110,7 +110,7 @@ class FeatureTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val usage = namespace!!.ownedRelationship[0].relatedElement[0]
+        val usage = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
         assertEquals("uncles", usage.declaredName)
         val feature = usage.ownedRelationship[0].ownedRelatedElement[0]
         assertEquals(2, feature.ownedRelationship.size)

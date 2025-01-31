@@ -17,8 +17,8 @@ class InterfaceTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val interfaceDefinition = namespace!!.ownedRelationship[2].relatedElement[0] as InterfaceDefinition
-        val interfaceUsage = namespace!!.ownedRelationship[3].relatedElement[0] as InterfaceUsage
+        val interfaceDefinition = namespace!!.ownedRelationship[2].ownedRelatedElement[0] as InterfaceDefinition
+        val interfaceUsage = namespace.ownedRelationship[3].ownedRelatedElement[0] as InterfaceUsage
         assertEquals("FuelingInterface", interfaceDefinition.declaredName)
         assertEquals("fuelLine", interfaceUsage.declaredName)
     }

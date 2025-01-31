@@ -16,7 +16,7 @@ class ConnectionTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val bindingConnectorAsUsage = namespace!!.ownedRelationship[0].relatedElement[0] as BindingConnectorAsUsage
+        val bindingConnectorAsUsage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as BindingConnectorAsUsage
         assertEquals("bindingTest", bindingConnectorAsUsage.declaredName)
     }
 
@@ -28,7 +28,7 @@ class ConnectionTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val successionAsUsage = namespace!!.ownedRelationship[0].relatedElement[0] as SuccessionAsUsage
+        val successionAsUsage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as SuccessionAsUsage
         assertEquals("successionTest", successionAsUsage.declaredName)
     }
 
@@ -40,7 +40,7 @@ class ConnectionTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val connectionDefinition = namespace!!.ownedRelationship[0].relatedElement[0] as ConnectionDefinition
+        val connectionDefinition = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as ConnectionDefinition
         assertEquals("myConnection", connectionDefinition.declaredName)
     }
 
@@ -52,7 +52,7 @@ class ConnectionTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val connectionUsage = namespace!!.ownedRelationship[0].relatedElement[0] as ConnectionUsage
+        val connectionUsage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as ConnectionUsage
         assertEquals("testConnection", connectionUsage.declaredName)
     }
 
@@ -64,7 +64,7 @@ class ConnectionTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val message = namespace!!.ownedRelationship[0].relatedElement[0] as FlowConnectionUsage
+        val message = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as FlowConnectionUsage
         assertEquals("testMessage", message.declaredName)
     }
 
@@ -76,7 +76,7 @@ class ConnectionTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val partDefinition = namespace!!.ownedRelationship[0].relatedElement[0] as PartDefinition
+        val partDefinition = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as PartDefinition
         assertEquals("Vehicle", partDefinition.declaredName)
         val flowConnectionUsage = partDefinition.ownedRelationship[2].ownedRelatedElement[0] as FlowConnectionUsage
         assertEquals("fuelFlow", flowConnectionUsage.declaredName)
@@ -90,7 +90,7 @@ class ConnectionTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val actionDefinition = namespace!!.ownedRelationship[0].relatedElement[0] as ActionDefinition
+        val actionDefinition = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as ActionDefinition
         assertEquals("TakePicture", actionDefinition.declaredName)
         val successionFlowConnectionUsage = actionDefinition.ownedRelationship[2].ownedRelatedElement[0] as SuccessionFlowConnectionUsage
         val referenceSubsetting = successionFlowConnectionUsage.ownedRelationship[0].ownedRelatedElement[0].ownedRelationship[0] as ReferenceSubsetting

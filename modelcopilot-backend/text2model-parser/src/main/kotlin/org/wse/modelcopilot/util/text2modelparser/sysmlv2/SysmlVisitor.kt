@@ -26,6 +26,8 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         if (ctx == null) return null
 
         val namespace = registry.registerNamespace()
+        registry.enterNamespace(namespace)
+
         ctx.packageBodyElement().forEach { packageBodyElementContext ->
             namespace.ownedRelationship.add(visitPackageBodyElement(packageBodyElementContext) as Relationship)
         }
@@ -189,7 +191,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     fun visitMetadataBody(ctx: SysmlParserParser.MetadataBodyContext?, usage: Usage) {
         if (ctx != null && ctx.children.size > 0) {
-            registry.enterScope(usage.declaredName)
+            registry.enterNamespace(usage)
             ctx.children.forEach {
                 usage.ownedRelationship.add( when (it) {
                     is DefinitionMemberContext -> visitDefinitionMember(it)
@@ -199,7 +201,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
                     else -> throw ParsingException("MetadataBody", ctx.start.line)
                 } as Relationship)
             }
-            registry.exitingScope()
+            registry.exitNamespace()
         }
     }
 
@@ -272,6 +274,8 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     fun visitPackageBody(ctx: SysmlParserParser.PackageBodyContext?, packageElement: Package) {
         if (ctx == null) return
+
+        registry.enterNamespace(packageElement)
         ctx.children.forEach {
             when (it) {
                 is PackageMemberContext -> packageElement.ownedRelationship.add(visitPackageMember(it) as Relationship)
@@ -280,6 +284,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
                 is ImportRuleContext -> packageElement.ownedRelationship.add(visitImportRule(it) as Relationship)
             }
         }
+        registry.exitNamespace()
     }
 
     override fun visitPackageBodyElement(ctx: SysmlParserParser.PackageBodyElementContext?): Element? {
@@ -300,8 +305,8 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         val owningMembership = registry.registerOwningMembership()
 
         visitMemberPrefix(ctx.memberPrefix(), owningMembership)
-        visitDefinitionElement(ctx.definitionElement())?.let { owningMembership.relatedElement.add(it) }
-        visitUsageElement(ctx.usageElement())?.let { owningMembership.relatedElement.add(it) }
+        visitDefinitionElement(ctx.definitionElement())?.let { owningMembership.ownedRelatedElement.add(it) }
+        visitUsageElement(ctx.usageElement())?.let { owningMembership.ownedRelatedElement.add(it) }
 
         return owningMembership
     }
@@ -700,9 +705,11 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     fun visitDefinitionBody(ctx: SysmlParserParser.DefinitionBodyContext?, type: Type) {
+        registry.enterNamespace(type)
         ctx?.definitionBodyItem()?.forEach { definitionBodyItemCtx ->
             visitDefinitionBodyItem(definitionBodyItemCtx, type)
         }
+        registry.exitNamespace()
     }
 
     fun visitDefinitionBodyItem(ctx: SysmlParserParser.DefinitionBodyItemContext?, type: Type) {
@@ -1045,12 +1052,15 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         enumerationDefinition: EnumerationDefinition
     ) {
         if (ctx == null) return
+
+        registry.enterNamespace(enumerationDefinition)
         ctx.annotatingMember().forEach { annotatingMemberContext ->
             visitAnnotatingMember(annotatingMemberContext)?.let { enumerationDefinition.ownedRelationship.add(it as Relationship) }
         }
         ctx.enumerationUsageMember().forEach { enumerationUsageMemberCtx ->
             visitEnumerationUsageMember(enumerationUsageMemberCtx)?.let { enumerationDefinition.ownedRelationship.add(it as Relationship) }
         }
+        registry.exitNamespace()
     }
 
     override fun visitEnumerationUsageMember(ctx: SysmlParserParser.EnumerationUsageMemberContext?): Element? {
@@ -1818,11 +1828,13 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     fun visitInterfaceBody(ctx: SysmlParserParser.InterfaceBodyContext?, type: Type) {
         if (ctx == null) return
-
         if (ctx.SEMI() != null) return
+
+        registry.enterNamespace(type)
         ctx.interfaceBodyItem()?.forEach { interfaceBodyItemContext ->
             visitInterfaceBodyItem(interfaceBodyItemContext, type)
         }
+        registry.exitNamespace()
     }
 
     fun visitInterfaceBodyItem(ctx: SysmlParserParser.InterfaceBodyItemContext?, type: Type) {
@@ -2073,11 +2085,13 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     fun visitActionBody(ctx: SysmlParserParser.ActionBodyContext?, type: Type) {
         if (ctx == null) return
-
         if (ctx.SEMI() != null) return
-        else ctx.actionBodyItem()?.forEach { actionBodyItemContext ->
+
+        registry.enterNamespace(type)
+        ctx.actionBodyItem()?.forEach { actionBodyItemContext ->
             visitActionBodyItem(actionBodyItemContext, type)
         }
+        registry.exitNamespace()
     }
 
     // Ignore EmptySuccessionMember
@@ -2626,9 +2640,12 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         val actionUsage = registry.registerActionUsage()
 
         visitUsageDeclaration(ctx.usageDeclaration(), actionUsage)
+
+        registry.enterNamespace(actionUsage)
         ctx.actionBodyItem().forEach { actionBodyItemContext ->
             visitActionBodyItem(actionBodyItemContext, actionUsage)
         }
+        registry.exitNamespace()
 
         return actionUsage
     }
@@ -2784,9 +2801,12 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         if (ctx == null) return
 
         if (ctx.SEMI() != null) return
+
+        registry.enterNamespace(controlNode)
         ctx.annotatingMember().forEach { annotatingMemberContext ->
             visitAnnotatingMember(annotatingMemberContext)?.let { controlNode.ownedRelationship.add(it as Relationship) }
         }
+        registry.exitNamespace()
     }
 
     override fun visitEmptyParameterMember(ctx: SysmlParserParser.EmptyParameterMemberContext?): Element? {
@@ -2912,11 +2932,13 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         if (ctx == null) return
 
         if (ctx.SEMI() != null) return
-        else
-            stateDefinition.isParallel = false
+
+        stateDefinition.isParallel = false
         ctx.isParallel?.let { stateDefinition.isParallel = true }
 
+        registry.enterNamespace(stateDefinition)
         visitStateBodyPart(ctx.stateBodyPart(), stateDefinition)
+        registry.exitNamespace()
     }
 
     fun visitStateBodyPart(ctx: SysmlParserParser.StateBodyPartContext?, type: Type) {
@@ -3125,7 +3147,10 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
             ctx.stateBodyPart() != null -> {
                 stateUsage.isParallel = false
                 ctx.PARALLEL()?.let { stateUsage.isParallel = true }
+
+                registry.enterNamespace(stateUsage)
                 visitStateBodyPart(ctx.stateBodyPart(), stateUsage)
+                registry.exitNamespace()
             }
         }
     }
@@ -3279,9 +3304,11 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
         if (ctx.performedActionUsage() != null) {
             actionUsage = visitPerformedActionUsage(ctx.performedActionUsage()) as ActionUsage
+            registry.enterNamespace(actionUsage)
             ctx.actionBodyItem().forEach { actionBodyItemContext ->
                 visitActionBodyItem(actionBodyItemContext, actionUsage)
             }
+            registry.exitNamespace()
         }
 
         return actionUsage
@@ -3331,7 +3358,9 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         type: Type
     ) {
         if (ctx == null) return
+        registry.enterNamespace(type)
         visitCalculationBodyPart(ctx.calculationBodyPart(), type)
+        registry.exitNamespace()
     }
 
     fun visitCalculationBodyPart(ctx: SysmlParserParser.CalculationBodyPartContext?, type: Type) {
@@ -3460,9 +3489,11 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         type: Type
     ) {
         if (ctx == null) return
+        registry.enterNamespace(type)
         ctx.requirementBodyItem().forEach { requirementBodyItemContext ->
             type.ownedRelationship.add(visitRequirementBodyItem(requirementBodyItemContext) as Relationship)
         }
+        registry.exitNamespace()
     }
 
     fun visitRequirementBodyItem(
@@ -3734,12 +3765,14 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     fun visitCaseBody(ctx: SysmlParserParser.CaseBodyContext?, type: Type) {
+        registry.enterNamespace(type)
         ctx?.caseBodyItem()?.forEach { caseBodyItemCtx ->
             visitCaseBodyItem(caseBodyItemCtx, type)
         }
         if (ctx?.resultExpressionMember() != null) {
             type.ownedRelationship.add(visitResultExpressionMember(ctx.resultExpressionMember()) as Relationship)
         }
+        registry.exitNamespace()
     }
 
     fun visitCaseBodyItem(ctx: SysmlParserParser.CaseBodyItemContext?, type: Type) {
@@ -3906,9 +3939,11 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     fun visitViewDefinitionBody(ctx: SysmlParserParser.ViewDefinitionBodyContext?, viewDefinition: ViewDefinition) {
         if (ctx == null) return
+        registry.enterNamespace(viewDefinition)
         ctx.viewDefinitionBodyItem().forEach { viewDefinitionBodyItemCtx ->
             visitViewDefinitionBodyItem(viewDefinitionBodyItemCtx, viewDefinition)
         }
+        registry.exitNamespace()
     }
 
     fun visitViewDefinitionBodyItem(
@@ -3965,9 +4000,11 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
     fun visitViewBody(ctx: SysmlParserParser.ViewBodyContext?, viewUsage: ViewUsage) {
         if (ctx == null) return
+        registry.enterNamespace(viewUsage)
         ctx.viewBodyItem().forEach { viewBodyItemCtx ->
             visitViewBodyItem(viewBodyItemCtx, viewUsage)
         }
+        registry.exitNamespace()
     }
 
     fun visitViewBodyItem(ctx: SysmlParserParser.ViewBodyItemContext?, viewUsage: ViewUsage) {
@@ -4377,7 +4414,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
                 )
             )
         } else {
-            featureTyping.relatedElement.add(visitOwnedFeatureChain(ctx.ownedFeatureChain())!!)
+            featureTyping.ownedRelatedElement.add(visitOwnedFeatureChain(ctx.ownedFeatureChain())!!)
         }
 
         return featureTyping

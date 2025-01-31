@@ -17,8 +17,8 @@ class ClassifiersTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val partDefA = namespace!!.ownedRelationship[0].relatedElement[0]
-        val partDefB = namespace.ownedRelationship[1].relatedElement[0]
+        val partDefA = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
+        val partDefB = namespace.ownedRelationship[1].ownedRelatedElement[0]
         val subclassification = partDefB.ownedRelationship[0] as Subclassification
         assertSame(subclassification.superclassifier, partDefA)
     }

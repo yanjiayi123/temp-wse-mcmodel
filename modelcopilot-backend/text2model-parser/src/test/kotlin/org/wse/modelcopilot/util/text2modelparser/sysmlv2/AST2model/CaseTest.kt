@@ -15,7 +15,7 @@ class CaseTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val caseDefinition = namespace!!.ownedRelationship[0].relatedElement[0]
+        val caseDefinition = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
         assertEquals("FaultRecovery", caseDefinition.declaredName)
     }
 }

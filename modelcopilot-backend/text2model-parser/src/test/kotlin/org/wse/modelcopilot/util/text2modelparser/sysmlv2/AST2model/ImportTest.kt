@@ -16,7 +16,7 @@ class ImportTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val membershipImport = namespace!!.ownedRelationship[1].relatedElement[0].ownedRelationship[0] as MembershipImport
+        val membershipImport = namespace!!.ownedRelationship[1].ownedRelatedElement[0].ownedRelationship[0] as MembershipImport
         assertEquals("a", membershipImport.importedMembership.declaredName)
     }
 }

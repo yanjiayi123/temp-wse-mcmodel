@@ -49,6 +49,7 @@ class SysMLV2CodeParser {
         }
 
         val rootNamespace = visitor.visitRootNamespace(root.rootNamespace())
+        if (rootNamespace != null) SysmlParseUtil.processElement(rootNamespace)
         val scope = visitor.process()
         parseImport(scope)
         val referenceList = visitor.getReferenceAssignments()

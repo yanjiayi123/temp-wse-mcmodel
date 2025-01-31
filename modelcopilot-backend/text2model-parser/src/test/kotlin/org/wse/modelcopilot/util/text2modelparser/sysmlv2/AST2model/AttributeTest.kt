@@ -17,7 +17,7 @@ class AttributeTest {
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
         assertEquals(1, namespace!!.ownedRelationship.size)
-        val attributeUsage = namespace.ownedRelationship[0].relatedElement[0]
+        val attributeUsage = namespace.ownedRelationship[0].ownedRelatedElement[0]
         assertTrue(attributeUsage is AttributeUsage)
         attributeUsage as AttributeUsage
         assertEquals("a", attributeUsage.declaredName)

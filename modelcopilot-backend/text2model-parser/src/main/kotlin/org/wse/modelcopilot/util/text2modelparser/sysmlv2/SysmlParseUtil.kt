@@ -59,6 +59,51 @@ class SysmlParseUtil private constructor() {
             }
         }
 
+        /// 设置派生属性
+        fun processElement(element: Element) {
+            element.ownedRelationship.forEach {
+                it.owningRelatedElement = element
+                processElement(it)
+            }
+            // attribute
+            //TODO isLibraryElement
+            //TODO name
+            //TODO ownedAnnotation
+
+            // ownedElement
+            element.ownedRelationship.forEach {
+                element.ownedElement.addAll(it.ownedRelatedElement)
+            }
+            // owner
+            element.owner = element.owningRelationship?.owningRelatedElement
+            // owningMembership
+            if (element.owningRelationship is Membership) {
+                element.owningMembership = element.owningRelationship as OwningMembership
+            }
+            // owningNamespace
+            element.owningNamespace = element.owningMembership?.membershipOwningNamespace // 未设置
+
+            //TODO qualifiedName
+            //TODO shortName
+            //TODO textualRepresentation
+
+            if (element is Relationship) {
+                processRelationship(element)
+            } else if (element is Namespace) {
+                processNamespace(element)
+            }
+        }
+
+        fun processRelationship(relationship: Relationship) {
+            relationship.ownedRelatedElement.forEach {
+                it.owningRelationship = relationship
+                processElement(it)
+            }
+        }
+
+        fun processNamespace(namespace: Namespace) {
+
+        }
 
     }
 }

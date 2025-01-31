@@ -18,7 +18,7 @@ class AnnotationTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val comment = namespace!!.ownedRelationship[0].relatedElement[0] as Comment
+        val comment = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as Comment
         assertEquals("/* Comment about something */", comment.body)
     }
 
@@ -30,7 +30,7 @@ class AnnotationTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val doc = namespace!!.ownedRelationship[0].relatedElement[0] as Documentation
+        val doc = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as Documentation
         assertEquals("/* Documentation Comment */", doc.body)
     }
 
@@ -42,7 +42,7 @@ class AnnotationTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val textualRepresentation = namespace!!.ownedRelationship[0].relatedElement[0] as TextualRepresentation
+        val textualRepresentation = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as TextualRepresentation
         assertEquals("\"alf\"", textualRepresentation.language)
     }
 }

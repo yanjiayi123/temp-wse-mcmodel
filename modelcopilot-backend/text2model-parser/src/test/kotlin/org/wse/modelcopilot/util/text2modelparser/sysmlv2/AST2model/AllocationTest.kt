@@ -17,8 +17,8 @@ class AllocationTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val allocationDefinition = namespace!!.ownedRelationship[0].relatedElement[0] as AllocationDefinition
-        val allocationUsage = namespace!!.ownedRelationship[1].relatedElement[0] as AllocationUsage
+        val allocationDefinition = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as AllocationDefinition
+        val allocationUsage = namespace.ownedRelationship[1].ownedRelatedElement[0] as AllocationUsage
         assertEquals("allocationTest", allocationDefinition.declaredName)
         assertEquals("test", allocationUsage.declaredName)
     }

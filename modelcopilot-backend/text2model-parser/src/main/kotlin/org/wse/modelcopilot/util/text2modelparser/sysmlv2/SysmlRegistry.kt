@@ -16,6 +16,15 @@ class SysmlRegistry {
 
     private val referenceAssignmentList = mutableListOf<ReferenceAssignment<*>>() // 用于设置引用对象
 
+    private var curNamespace: Namespace? = null
+
+    fun enterNamespace(namespace: Namespace) {
+        curNamespace = namespace
+    }
+
+    fun exitNamespace() {
+        curNamespace = curNamespace!!.owningNamespace
+    }
 
     // 进入新作用域
     fun enterScope(name: String? = null) {
@@ -57,6 +66,8 @@ class SysmlRegistry {
         val decl = Decl(element = element, scope = curScope, lineNumber = ctx?.start?.line)
         curScope.addSymbol(element, decl)
         globalSymbolTable[element] = decl
+
+        element.owningNamespace = curNamespace
     }
 
     //---------------------------------

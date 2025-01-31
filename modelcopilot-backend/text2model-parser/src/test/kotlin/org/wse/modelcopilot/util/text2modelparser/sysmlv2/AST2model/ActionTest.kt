@@ -18,7 +18,7 @@ class ActionTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val actionDefinition = namespace!!.ownedRelationship[0].relatedElement[0]
+        val actionDefinition = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
         assertTrue(actionDefinition is ActionDefinition)
         actionDefinition as ActionDefinition
         assertEquals("TakePicture", actionDefinition.declaredName)
@@ -32,7 +32,7 @@ class ActionTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val actionDefinition = namespace!!.ownedRelationship[0].relatedElement[0]
+        val actionDefinition = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
         assertTrue(actionDefinition is ActionDefinition)
         actionDefinition as ActionDefinition
         assertEquals("structuredControl", actionDefinition.declaredName)
@@ -46,7 +46,7 @@ class ActionTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val partDefinition = namespace!!.ownedRelationship[0].relatedElement[0] as PartDefinition
+        val partDefinition = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as PartDefinition
         assertEquals("Vehicle", partDefinition.declaredName)
     }
 
@@ -59,7 +59,7 @@ class ActionTest {
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
         assertEquals(1, namespace!!.ownedRelationship.size)
-        val actionDefinition = namespace.ownedRelationship[0].relatedElement[0]
+        val actionDefinition = namespace.ownedRelationship[0].ownedRelatedElement[0]
         assertTrue(actionDefinition is ActionDefinition)
         actionDefinition as ActionDefinition
         assertEquals("ControlNodeTest", actionDefinition.declaredName)

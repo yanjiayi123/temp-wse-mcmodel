@@ -4,58 +4,60 @@ import TreeView from '@/views/tree/TreeView.vue'
 import EditorView from '@/views/editor/EditorView.vue'
 import OutputView from '@/views/output/OutputView.vue'
 import DiagramView from '@/views/diagram/DiagramView.vue'
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { layoutSolve } from '@/components/layout/LayoutSolve'
 
-// 菜单与主区高度固定
-const menuHeight = ref(40); // 菜单高度
-// 用于处理伸缩的长宽度量(后续直接用比例变量vh/vw，调整高宽时将鼠标移动距离转化为比例)
-const treeHeight = ref(window.innerHeight - menuHeight.value); // 树图高度
-const treeWidth = ref(window.innerWidth * 0.2) // 树图宽度
-const ediOutWeight = ref(window.innerWidth * 0.55) // 代码输出框宽度
-const editorHeight = ref(treeHeight.value * 0.7); // 代码框高度
-const outputHeight = ref(treeHeight.value * 0.3); // 输出框高度
-const diagramWidth = ref(window.innerWidth * 0.25) // 图片框宽度
+const layout = layoutSolve()
 
-// 根据浏览器窗口大小更新布局
-const updateDimensions = () => {
-  treeHeight.value = window.innerHeight - menuHeight.value;
-  treeWidth.value = window.innerWidth * 0.2;
-  ediOutWeight.value = window.innerWidth * 0.55;
-  editorHeight.value = treeHeight.value * 0.7;
-  outputHeight.value = treeHeight.value * 0.3;
-  diagramWidth.value = window.innerWidth * 0.25;
-};
-
-// 监听浏览器窗口大小变化，实时更新布局
-onMounted(() => {
-  window.addEventListener('resize', updateDimensions);
-  updateDimensions(); // 初始化时更新尺寸
-});
-
-// 卸载组件时移除监听器
-onBeforeUnmount(() => {
-  window.removeEventListener('resize', updateDimensions);
-});
+// 计算可用高度（总高度减去菜单栏）
+const mainHeight = `calc(100vh - ${layout.menuHeight}px)`
 </script>
 
 <template>
   <div class="app-container">
-    <div class="view-container" :style="{ height: menuHeight + 'px' }">
+    <!-- 菜单栏 -->
+    <div class="view-container" :style="{ height: layout.menuHeight + 'px' }">
       <MenuView />
     </div>
-    <div class="main-container" :style="{ height: treeHeight + 'px' }">
-      <div class="view-container" :style="{ width: treeWidth + 'px' }">
+    <!-- 出去菜单栏的主要区域 -->
+    <div class="main-container" :style="{ height: mainHeight }">
+      <!-- 左侧树形面板 -->
+      <div class="view-container" :style="{ width: `${layout.treeWidth}vw` }">
         <TreeView />
       </div>
-      <div class="editor-output-container" :style="{ width: ediOutWeight + 'px' }">
-        <div class="view-container" :style="{ height: editorHeight + 'px' }">
+      <!-- 树图右侧拖动条(收缩状态触发disabled禁止高亮) -->
+      <div class="drag-handle horizontal" :class="{ disabled: !layout.isTreeExpanded }"
+           @mousedown="layout.startDrag($event, 'tree')">
+        <button class="collapse-button" @click="layout.toggleTreePanel">
+          {{ layout.isTreeExpanded ? '◀' : '▶' }}
+        </button>
+      </div>
+      <!-- 中间代码输出区域 -->
+      <div class="editor-output-container" :style="{ width: `${layout.ediOutWidth}vw` }">
+        <div class="view-container" :style="{ height: `${layout.editorHeight}%` }">
           <EditorView />
         </div>
-        <div class="view-container" :style="{ height: outputHeight + 'px' }">
+
+        <!-- 输出区拖动条(收缩状态触发disabled禁止高亮) -->
+        <div class="drag-handle vertical" :class="{ disabled: !layout.isOutputExpanded }"
+             @mousedown="layout.startDrag($event, 'output')">
+          <button class="collapse-button" @click="layout.toggleOutputPanel">
+            {{ layout.isOutputExpanded ? '▼' : '▲' }}
+          </button>
+        </div>
+
+        <div class="view-container" :style="{ height: `${layout.outputHeight}%` }">
           <OutputView />
         </div>
       </div>
-      <div class="view-container" :style="{ width: diagramWidth + 'px' }">
+      <!-- 图片栏拖动条 -->
+      <div class="drag-handle horizontal" :class="{ disabled: !layout.isDiagramExpanded }"
+           @mousedown="layout.startDrag($event, 'diagram')">
+        <button class="collapse-button" @click="layout.toggleDiagramPanel">
+          {{ layout.isDiagramExpanded ? '▶' : '◀' }}
+        </button>
+      </div>
+      <!-- 右侧图表面板 -->
+      <div class="view-container" :style="{ width: `${layout.diagramWidth}vw` }">
         <DiagramView />
       </div>
     </div>
@@ -63,29 +65,61 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-/* 整个页面的布局 */
+/* 整个页面样式 */
 .app-container {
   display: flex;
-  flex-direction: column; /* 纵向布局 */
-  height: 100vh; /* 填满整个浏览器高度 */
+  flex-direction: column;
+  height: 100vh;
 }
-
-/* 除去菜单的主体布局 */
+/* 除去菜单的主体样式 */
 .main-container {
   display: flex;
-  flex: 1; /* 根据浏览器大小调整 */
+  flex: 1;
+  overflow: hidden;
 }
-
-/* 代码输出区域的布局 */
+/* 代码与输出区域样式 */
 .editor-output-container {
   display: flex;
-  flex-direction: column; /* 纵向布局 */
-  flex: 1; /* 根据浏览器大小调整 */
+  flex-direction: column;
+  flex: 1;
 }
-
 /* 每个view框的统一样式 */
 .view-container {
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); /* 添加边界阴影 */
-  border-radius: 5px; /* 添加圆角 */
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  border-radius: 5px;
+  overflow: auto;
+}
+/* 拖动条样式 */
+.drag-handle {
+  background: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* 左右拖动条 */
+  &.horizontal {
+    width: 4px;
+    &:not(.disabled):hover {
+      background: #ddd;
+      cursor: col-resize;
+    }
+  }
+  /* 上下拖动条 */
+  &.vertical {
+    height: 4px;
+    &:not(.disabled):hover {
+      background: #ddd;
+      cursor: row-resize;
+    }
+  }
+}
+/* 伸展缩进按钮 */
+.collapse-button {
+  border: none;
+  background: #fff;
+  border-radius: 3px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  cursor: pointer;
+  font-size: 8px;
+  &:hover { background: #e0e0e0; }
 }
 </style>

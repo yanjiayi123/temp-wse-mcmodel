@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { layoutSolve } from '@/components/layout/LayoutSolve'
 
 export const menuSolve = defineStore('menu', () => {
   // 此处定义各种方法/变量
@@ -10,6 +10,7 @@ export const menuSolve = defineStore('menu', () => {
     console.log("begin test")
     // 此处可以调用其他ts文件内的函数来实现调试，
     // 对于需要未实现模块中的数据传递的，可以参考原项目代码的数据形式，写一个固定的数据类型
+    layoutSolve().diagramIndent()
     console.log("end test")
   }
   return {

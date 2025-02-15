@@ -102,6 +102,22 @@ class SysmlParseUtil private constructor() {
         }
 
         fun processNamespace(namespace: Namespace) {
+            //TODO importedMembership
+            //TODO member
+            //TODO membership
+
+            namespace.ownedRelationship.forEach {
+                // ownedImport
+                if (it is Import && it.importOwningNamespace == namespace) {
+                    namespace.ownedImport.add(it)
+                }
+                // ownedMembership
+                if (it is Membership && it.membershipOwningNamespace == namespace) {
+                    namespace.ownedMembership.add(it)
+                }
+            }
+
+            //TODO ownedMember
 
         }
 

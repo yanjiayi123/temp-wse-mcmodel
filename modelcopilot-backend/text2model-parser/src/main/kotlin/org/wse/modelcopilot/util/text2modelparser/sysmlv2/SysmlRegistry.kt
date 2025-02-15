@@ -864,8 +864,11 @@ class SysmlRegistry {
     }
 
     fun registerMembershipImport() : MembershipImport {
+        if (curNamespace == null) {
+            throw SemanticException("curNamespace is null")
+        }
         val membershipImport: MembershipImport = MembershipImportImpl(
-            importOwningNamespace = NamespaceImpl(),
+            importOwningNamespace = curNamespace!!,
             importedElement = ElementImpl(),
             importedMembership = MembershipImpl(
                 memberElement = ElementImpl(),
@@ -948,8 +951,11 @@ class SysmlRegistry {
     }
 
     fun registerNamespaceImport() : NamespaceImport {
+        if (curNamespace == null) {
+            throw SemanticException("curNamespace is null")
+        }
         val namespaceImport: NamespaceImport = NamespaceImportImpl(
-            importOwningNamespace = NamespaceImpl(),
+            importOwningNamespace = curNamespace!!,
             importedElement = ElementImpl(),
             importedNamespace = NamespaceImpl()
         )

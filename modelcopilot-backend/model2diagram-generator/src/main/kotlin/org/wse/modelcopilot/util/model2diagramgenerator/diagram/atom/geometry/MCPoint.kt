@@ -4,6 +4,10 @@ import java.awt.geom.AffineTransform
 import java.awt.geom.Point2D
 import kotlin.math.sqrt
 
+/**
+ * Point coordinates
+ */
+
 class MCPoint(var x: Double, var y: Double) {
     companion object {
         fun zero() : MCPoint {

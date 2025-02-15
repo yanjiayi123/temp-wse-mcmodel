@@ -5,5 +5,4 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.AtomicGraph
 /**
  * Atomic graphic element with shape
  */
-abstract class Shape() : AtomicGraphicalElement(){
-}
+abstract class Shape : AtomicGraphicalElement()

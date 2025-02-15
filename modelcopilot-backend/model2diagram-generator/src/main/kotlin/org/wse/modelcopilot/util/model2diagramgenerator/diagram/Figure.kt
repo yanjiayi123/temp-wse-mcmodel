@@ -60,8 +60,9 @@ class Figure(fileFormat: FileFormatType = FileFormatType.SVG,
         }
     }
 
+    //Each element has its own drawing
     private fun drawAtomic(atomicGraphicalElement: AtomicGraphicalElement, uGraphic: UGraphic) {
-        var newUGraphic = uGraphic
+        val newUGraphic = uGraphic
             .apply(UTranslate(atomicGraphicalElement.startingPoint.x, atomicGraphicalElement.startingPoint.y))
             .apply(UStroke(atomicGraphicalElement.style.stroke.dashVisible, atomicGraphicalElement.style.stroke.dashSpace, atomicGraphicalElement.style.stroke.thickness))
             .apply(HColorSimple.create(atomicGraphicalElement.style.backgroundColor).bg())
@@ -143,6 +144,7 @@ class Figure(fileFormat: FileFormatType = FileFormatType.SVG,
         graphicalElements.add(graphicalElement)
     }
 
+    //Generate svg canvas
     private fun createGraphicSVG(skinParam : SkinParam): UGraphic {
         val fileFormatOption = FileFormatOption(FileFormat.SVG, false)
         val scaleFactor = 1.0

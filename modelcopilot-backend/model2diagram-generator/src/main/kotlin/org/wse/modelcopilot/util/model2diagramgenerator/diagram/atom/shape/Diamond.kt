@@ -2,6 +2,10 @@ package org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.shape
 
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
 
+/**
+ * Diamond shape: Allows configuration by two diagonals and four vertices
+ */
+
 class Diamond(
     diagonal1: Double,
     diagonal2: Double,
@@ -24,15 +28,15 @@ class Diamond(
     }
 
     companion object {
-        fun fromPoints(MCPoints: List<MCPoint>): Diamond {
-            require(MCPoints.size == 4) { "A rhombus must have exactly 4 MCPoints." }
+        fun fromPoints(mcPoints: List<MCPoint>): Diamond {
+            require(mcPoints.size == 4) { "A rhombus must have exactly 4 MCPoints." }
 
             // 计算对角线的长度
-            val d1 = MCPoints[0].distanceTo(MCPoints[1])
-            val d2 = MCPoints[2].distanceTo(MCPoints[3])
+            val d1 = mcPoints[0].distanceTo(mcPoints[1])
+            val d2 = mcPoints[2].distanceTo(mcPoints[3])
 
             return Diamond(d1, d2).apply {
-                MCPoints.forEach { addPoint(MCPoint(it.x, it.y)) }
+                mcPoints.forEach { addPoint(MCPoint(it.x, it.y)) }
             }
         }
     }

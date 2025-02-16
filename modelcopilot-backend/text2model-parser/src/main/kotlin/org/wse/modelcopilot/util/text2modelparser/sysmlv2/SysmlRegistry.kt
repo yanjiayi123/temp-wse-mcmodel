@@ -360,7 +360,7 @@ class SysmlRegistry {
 
     fun registerConstraintDefinition() : ConstraintDefinition {
         val constraintDefinition: ConstraintDefinition = ConstraintDefinitionImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(constraintDefinition)
         return constraintDefinition
@@ -368,7 +368,7 @@ class SysmlRegistry {
 
     fun registerConstraintUsage() : ConstraintUsage {
         val constraintUsage: ConstraintUsage = ConstraintUsageImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(constraintUsage)
         return constraintUsage
@@ -635,17 +635,27 @@ class SysmlRegistry {
 
     fun registerFramedConcernMembership() : FramedConcernMembership {
         val framedConcernMembership: FramedConcernMembership = FramedConcernMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedConcern = TODO(),
-            ownedConstraint = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            owningType = TODO(),
-            referencedConcern = TODO(),
-            referencedConstraint = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedConcern = ConcernUsageImpl(
+                result = FeatureImpl(),
+                subjectParameter = UsageImpl()
+            ),
+            ownedConstraint = ConstraintUsageImpl(
+                result = FeatureImpl()
+            ),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            owningType = TypeImpl(),
+            referencedConcern = ConcernUsageImpl(
+                result = FeatureImpl(),
+                subjectParameter = UsageImpl()
+            ),
+            referencedConstraint = ConstraintUsageImpl(
+                result = FeatureImpl()
+            ),
+            type = TypeImpl()
         )
         register(framedConcernMembership)
         return framedConcernMembership
@@ -1144,15 +1154,19 @@ class SysmlRegistry {
 
     fun registerRequirementConstraintMembership() : RequirementConstraintMembership {
         val requirementConstraintMembership: RequirementConstraintMembership = RequirementConstraintMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedConstraint = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            owningType = TODO(),
-            referencedConstraint = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedConstraint = ConstraintUsageImpl(
+                result = FeatureImpl()
+            ),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            owningType = TypeImpl(),
+            referencedConstraint = ConstraintUsageImpl(
+                result = FeatureImpl()
+            ),
+            type = TypeImpl()
         )
         register(requirementConstraintMembership)
         return requirementConstraintMembership
@@ -1238,11 +1252,16 @@ class SysmlRegistry {
 
     fun registerSatisfyRequirementUsage() : SatisfyRequirementUsage {
         val satisfyRequirementUsage: SatisfyRequirementUsage = SatisfyRequirementUsageImpl(
-            assertedConstraint = TODO(),
-            result = TODO(),
-            satisfiedRequirement = TODO(),
-            satisfyingFeature = TODO(),
-            subjectParameter = TODO()
+            assertedConstraint = ConstraintUsageImpl(
+                result = FeatureImpl()
+            ),
+            result = FeatureImpl(),
+            satisfiedRequirement = RequirementUsageImpl(
+                result = FeatureImpl(),
+                subjectParameter = UsageImpl()
+            ),
+            satisfyingFeature = FeatureImpl(),
+            subjectParameter = UsageImpl()
         )
         register(satisfyRequirementUsage)
         return satisfyRequirementUsage
@@ -1277,15 +1296,16 @@ class SysmlRegistry {
 
     fun registerStakeholderMembership() : StakeholderMembership {
         val stakeholderMembership: StakeholderMembership = StakeholderMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            ownedMemberParameter = TODO(),
-            ownedStakeholderParameter = TODO(),
-            owningType = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            owningType = TypeImpl(),
+            type = TypeImpl(),
+            ownedMemberParameter = FeatureImpl(),
+            ownedStakeholderParameter = PartUsageImpl()
         )
         register(stakeholderMembership)
         return stakeholderMembership

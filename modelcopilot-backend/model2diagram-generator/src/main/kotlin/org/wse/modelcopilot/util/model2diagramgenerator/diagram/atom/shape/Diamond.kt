@@ -20,24 +20,10 @@ class Diamond(
         val halfD2 = diagonal2 / 2
 
         addPoint(MCPoint(-halfD1, 0.0))  // 左顶点
-        addPoint(MCPoint(halfD1, 0.0) )  // 右顶点
         addPoint(MCPoint(0.0, halfD2))   // 上顶点
+        addPoint(MCPoint(halfD1, 0.0) )  // 右顶点
         addPoint(MCPoint(0.0, -halfD2))  // 下顶点
         addPoint(MCPoint(-halfD1, 0.0))  // 左顶点
 
-    }
-
-    companion object {
-        fun fromPoints(mcPoints: List<MCPoint>): Diamond {
-            require(mcPoints.size == 4) { "A rhombus must have exactly 4 MCPoints." }
-
-            // 计算对角线的长度
-            val d1 = mcPoints[0].distanceTo(mcPoints[1])
-            val d2 = mcPoints[2].distanceTo(mcPoints[3])
-
-            return Diamond(d1, d2).apply {
-                mcPoints.forEach { addPoint(MCPoint(it.x, it.y)) }
-            }
-        }
     }
 }

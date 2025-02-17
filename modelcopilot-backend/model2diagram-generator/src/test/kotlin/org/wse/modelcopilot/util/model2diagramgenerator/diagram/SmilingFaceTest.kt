@@ -14,5 +14,6 @@ class SmilingFaceTest {
 
 
         TestUtil.run(filePath, figure)
+        TestUtil.assert(filePath)
     }
 }

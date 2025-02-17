@@ -7,10 +7,10 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.Style
  * an element can be graphed
  */
 abstract class GraphicalElement(
-    open var startingPoint : MCPoint = MCPoint.zero(),
-    open var layer : Int = 0,
-    open var visible : Boolean = true,
-    open var style: Style = Style.default()) {
+    var startingPoint : MCPoint = MCPoint.zero(),
+    var layer : Int = 0,
+    var visible : Boolean = true,
+    var style: Style = Style.default()) {
 
 }
 

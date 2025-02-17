@@ -2,7 +2,9 @@ package org.wse.modelcopilot.util.model2diagramgenerator.diagram
 
 import org.junit.Test
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.shape.*
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.*
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.Style
+import java.awt.Color
 
 class BasicShapeTest {
     @Test
@@ -14,6 +16,7 @@ class BasicShapeTest {
         figure.addGraphicalElement(circle)
 
         val diamond = Diamond(20.0,20.0)
+        diamond.style = Style(Color.ORANGE, Color.PINK)
         diamond.startingPoint = MCPoint(50.0, 10.0)
         figure.addGraphicalElement(diamond)
 

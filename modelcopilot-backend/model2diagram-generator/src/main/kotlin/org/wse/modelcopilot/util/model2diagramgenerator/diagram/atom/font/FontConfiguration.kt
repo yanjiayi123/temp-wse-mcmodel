@@ -5,7 +5,6 @@ import java.awt.Font
 /**
  * Set text font
  */
-
 class FontConfiguration(var font: Font) {
     companion object {
         //Default font

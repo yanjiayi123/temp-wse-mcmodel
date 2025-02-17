@@ -22,9 +22,9 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.enum.FileFormatT
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.*
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.line.Curve
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.line.Line
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.shape.Ellipse
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.shape.Polygon
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.shape.Rectangle
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Ellipse
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Polygon
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Rectangle
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.Style
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.text.AtomicText
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.GraphicalNotation

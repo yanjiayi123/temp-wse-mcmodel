@@ -1,4 +1,4 @@
-package org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.shape
+package org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape
 
 /**
  * @param width The width of the ellipse.

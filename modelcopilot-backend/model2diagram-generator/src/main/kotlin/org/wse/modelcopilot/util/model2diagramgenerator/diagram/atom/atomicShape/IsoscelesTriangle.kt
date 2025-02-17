@@ -1,4 +1,4 @@
-package org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.shape
+package org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape
 
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
 
@@ -6,7 +6,6 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MC
  * @param base The length of the base of the triangle.
  * @param height The height of the triangle, measured from the base to the apex.
  */
-
 class IsoscelesTriangle(base: Double,
                         height: Double) : Polygon() {
     init {

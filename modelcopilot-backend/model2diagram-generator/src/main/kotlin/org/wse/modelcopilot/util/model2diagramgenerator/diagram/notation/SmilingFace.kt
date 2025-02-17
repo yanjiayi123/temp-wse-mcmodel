@@ -1,9 +1,9 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation
 
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.shape.Circle
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.shape.IsoscelesTriangle
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.shape.Rectangle
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Circle
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.IsoscelesTriangle
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Rectangle
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.MCStroke
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.Style
 import java.awt.Color

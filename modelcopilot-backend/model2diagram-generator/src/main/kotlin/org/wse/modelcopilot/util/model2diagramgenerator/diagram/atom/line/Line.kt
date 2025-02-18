@@ -7,5 +7,8 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MC
  * Straight line
  */
 
-abstract class Line(var endingPoint : MCPoint = MCPoint.zero()) : AtomicGraphicalElement() {
+class Line(var endingPoint : MCPoint = MCPoint.zero()) : AtomicGraphicalElement() {
+    fun getLength() : Double{
+        return endingPoint.distanceTo(this.startingPoint)
+    }
 }

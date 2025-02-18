@@ -1,6 +1,86 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Rectangle
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.Style
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.text.AtomicText
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.FeatureNotation
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.HeaderNotation
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.ShapeNotation
+import java.awt.Color
 
-class GeneralViewNotation : ShapeNotation(){
+class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bodies : MutableList<FeatureNotation>?=null) : ShapeNotation(){
+    val stereos : MutableList<String> = mutableListOf()
+    val name : String
+    var header : HeaderNotation
+    var bodies : MutableList<FeatureNotation>?=null
+    var type : String?=null
+    var isSimple : Boolean
+    var width = 0.0
+    var height = 0.0
+
+    init {
+        for(stereo in stereos){
+            this.stereos.add(Char(171) + stereo + Char(187))
+        }
+
+        if (name != null) {
+            this.name = name
+        }else{
+            this.name = ""
+        }
+        this.header = HeaderNotation(this.stereos,this.name)
+        if (bodies != null) {
+            this.bodies = bodies
+        }
+        else{
+            this.bodies = null
+        }
+        this.isSimple = false
+
+        this.width = this.header.width
+        this.height = this.header.height
+        if (!isSimple){
+            if (bodies == null) {
+                this.bodies = arrayListOf(FeatureNotation("", arrayListOf("")))
+            }
+            for(body in bodies!!){
+                this.width = this.width.coerceAtLeast(body.width)
+                this.height += body.height
+            }
+        }
+
+        val border = Rectangle(this.width,this.height,25.0)
+        border.style = Style(Color.BLACK,Color.WHITE)
+        elements.add(border)
+
+        header.setWidthAndHeight(this.width,header.height)
+        elements.add(header)
+
+        if (!isSimple) {
+            var ypos = -AtomicText("a").calculateDimension().height - 5.0
+            ypos /= 2
+            for (body in this.bodies!!) {
+                body.setWidthAndYPos(this.width,header.height + ypos)
+                elements.add(body)
+                ypos += body.height
+            }
+        }
+    }
+
+    fun addBody(compartmentType : String, list : MutableList<String>){
+        if (this.bodies == null) {
+            this.bodies = arrayListOf(FeatureNotation(compartmentType, list))
+        }
+        else{
+            val existingBody = this.bodies!!.find { it.compartmentString == compartmentType }
+            if (existingBody != null) {
+                // 如果找到对应的 Feature，向其添加属性
+                list.forEach { attribute -> existingBody.addAttribute(attribute) }
+            } else {
+                // 如果没有找到对应的 Feature，创建新的 Feature 并插入到 bodies 中
+                bodies!!.add(FeatureNotation(compartmentType, list))
+            }
+        }
+    }
 }
+

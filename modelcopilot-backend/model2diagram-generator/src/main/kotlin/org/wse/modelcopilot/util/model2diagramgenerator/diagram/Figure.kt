@@ -27,6 +27,8 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Rectangle
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.Style
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.text.AtomicText
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.CompartmentLineNotation
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.FeatureNotation
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.GraphicalNotation
 import java.awt.Color
 import java.io.OutputStream
@@ -48,10 +50,11 @@ class Figure(fileFormat: FileFormatType = FileFormatType.SVG,
     }
 
     private fun draw(graphicalElement: GraphicalElement) {
-        var newUGraphic = uGraphic.apply(UTranslate(graphicalElement.startingPoint.x, graphicalElement.startingPoint.y))
+        val newUGraphic = uGraphic.apply(UTranslate(graphicalElement.startingPoint.x, graphicalElement.startingPoint.y))
 
         when (graphicalElement) {
             is AtomicGraphicalElement -> drawAtomic(graphicalElement, newUGraphic)
+//            is FeatureNotation -> drawFeatureNotation(graphicalElement,newUGraphic)
             is GraphicalNotation -> {
                 for(item in graphicalElement.elements) {
                     draw(item)
@@ -60,13 +63,21 @@ class Figure(fileFormat: FileFormatType = FileFormatType.SVG,
         }
     }
 
+    private fun drawFeatureNotation(featureNotation: FeatureNotation, uGraphic: UGraphic){
+        if(featureNotation.compartmentName != null){
+            val compartmentLineNotation = CompartmentLineNotation(featureNotation.width)
+        }
+    }
+
     //Each element has its own drawing
     private fun drawAtomic(atomicGraphicalElement: AtomicGraphicalElement, uGraphic: UGraphic) {
-        val newUGraphic = uGraphic
-            .apply(UTranslate(atomicGraphicalElement.startingPoint.x, atomicGraphicalElement.startingPoint.y))
+        var newUGraphic = uGraphic
+        newUGraphic.apply(UTranslate(atomicGraphicalElement.startingPoint.x, atomicGraphicalElement.startingPoint.y))
+        newUGraphic = newUGraphic
             .apply(UStroke(atomicGraphicalElement.style.stroke.dashVisible, atomicGraphicalElement.style.stroke.dashSpace, atomicGraphicalElement.style.stroke.thickness))
             .apply(HColorSimple.create(atomicGraphicalElement.style.backgroundColor).bg())
             .apply(HColorSimple.create(atomicGraphicalElement.style.color))
+
         when(atomicGraphicalElement) {
             is Ellipse -> {
 //                if (graphicalElement.getFill()) newUGraphic = newUGraphic.apply(HColorSimple.create(
@@ -83,7 +94,7 @@ class Figure(fileFormat: FileFormatType = FileFormatType.SVG,
 
             is Line -> {
                 newUGraphic.draw(ULine(atomicGraphicalElement.endingPoint.x - atomicGraphicalElement.startingPoint.x
-                    , atomicGraphicalElement.endingPoint.y - atomicGraphicalElement.startingPoint.y))
+                    , 0.0))
             }
 
             is Curve -> {
@@ -121,9 +132,9 @@ class Figure(fileFormat: FileFormatType = FileFormatType.SVG,
                         atomicGraphicalElement.text,
                         FontConfiguration.create(
                             UFont.build(
-                                atomicGraphicalElement.font.font.fontName,
-                                atomicGraphicalElement.font.font.style,
-                                atomicGraphicalElement.font.font.size
+                                atomicGraphicalElement.fontConfig.font.fontName,
+                                atomicGraphicalElement.fontConfig.font.style,
+                                atomicGraphicalElement.fontConfig.font.size
                             ),
                             HColorSimple.create(atomicGraphicalElement.style.color),
                             HColorSimple.create(Color.BLACK),

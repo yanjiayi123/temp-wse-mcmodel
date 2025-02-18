@@ -1,0 +1,71 @@
+package org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation
+
+import net.sourceforge.plantuml.klimt.font.StringBounder
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.font.FontConfiguration
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.Dimension
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.text.AtomicText
+import java.awt.Color
+import java.util.ArrayList
+
+class FeatureNotation(compartmentName: String, attributes: MutableList<String>)  : ShapeNotation(){
+    var compartmentName : AtomicText ?= null
+    var compartmentString : String
+    var features : MutableList<AtomicText>
+    var compartmentLine : CompartmentLineNotation = CompartmentLineNotation(0.0)
+
+    var width : Double = 0.0
+    var height : Double = 0.0
+    var ypos : Double = 0.0
+
+    init{
+        this.compartmentString = compartmentName
+        this.compartmentName = AtomicText(compartmentName, FontConfiguration.italic(12))
+        this.features = arrayListOf()
+        for (str in attributes) {
+            this.features.add(AtomicText(str))
+        }
+
+        if (this.compartmentName != null){
+            this.width = this.compartmentName!!.calculateDimension().width
+            this.height = this.compartmentName!!.calculateDimension().height
+        }
+        for(i in this.features) {
+            this.width = this.width.coerceAtLeast(i.calculateDimension().width)
+            this.height += i.calculateDimension().height
+        }
+    }
+
+    fun setWidthAndYPos(width: Double,ypos:Double) {
+        this.width = width
+        this.ypos = ypos
+        setPosition()
+    }
+
+    fun addAttribute(string : String) {
+        features.add(AtomicText(string))
+    }
+
+    private fun setPosition(){
+        this.compartmentLine = CompartmentLineNotation(this.width)
+        compartmentLine.setTitle(compartmentString)
+        compartmentLine.setPosition(ypos)
+        elements.add(compartmentLine)
+
+        val x = 4.0
+        var y = this.features[0].calculateDimension().height + 1.0
+        if (this.compartmentName != null){
+            y += this.compartmentName!!.calculateDimension().height + 10.0
+        }
+        y /= 2
+        var bodyWidth = 0.0
+        for(i in this.features) {
+            bodyWidth = bodyWidth.coerceAtLeast(i.calculateDimension().width)
+        }
+        for(i in this.features) {
+            i.startingPoint = MCPoint(x,y+ypos)
+            elements.add(i)
+            y += i.calculateDimension().height
+        }
+    }
+}

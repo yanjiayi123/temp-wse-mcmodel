@@ -1,10 +1,10 @@
 package org.wse.modelcopilot.metamodel.generated.kerml.elements
 
 /**
- *  This class namely Multiplicity is automatically generated at 2025-02-18T19:08:49.444061
- *  More info can be conducted with https://www.omg.org/spec/KerML/20230201/Multiplicity
+ *  This class namely Multiplicity is automatically generated at 2025-02-18T21:49:09.408250
+ *  More info can be conducted with https://www.omg.org/spec/KerML/20240201/Multiplicity
  */
 
 
-interface Multiplicity : Feature {
+interface Multiplicity : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature {
 }

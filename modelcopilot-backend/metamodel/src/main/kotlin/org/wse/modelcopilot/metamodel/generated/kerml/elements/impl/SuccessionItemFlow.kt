@@ -1,8 +1,8 @@
 package org.wse.modelcopilot.metamodel.generated.kerml.elements.impl
 
 /**
- *  This class namely SuccessionItemFlowImpl is automatically generated at 2025-02-18T19:08:49.465496
- *  More info can be conducted with https://www.omg.org/spec/KerML/20230201/SuccessionItemFlow
+ *  This class namely SuccessionItemFlowImpl is automatically generated at 2025-02-18T21:49:09.420657
+ *  More info can be conducted with https://www.omg.org/spec/KerML/20240201/SuccessionItemFlow
  */
 
 
@@ -12,6 +12,7 @@ class SuccessionItemFlowImpl (
     override var behavior : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Behavior> = mutableListOf(),
     override var chainingFeature : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature> = mutableListOf(),
     override var connectorEnd : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature> = mutableListOf(),
+    override var crossFeature : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature? = null,
     override var declaredName : String? = null,
     override var declaredShortName : String? = null,
     override var differencingType : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Type> = mutableListOf(),
@@ -24,6 +25,7 @@ class SuccessionItemFlowImpl (
     override var endOwningType : org.wse.modelcopilot.metamodel.generated.kerml.elements.Type? = null,
     override var feature : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature> = mutableListOf(),
     override var featureMembership : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureMembership> = mutableListOf(),
+    override var featureTarget : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature,
     override var featuringType : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Type> = mutableListOf(),
     override var guardExpression : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Expression> = mutableListOf(),
     override var importedMembership : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Membership> = mutableListOf(),
@@ -36,7 +38,6 @@ class SuccessionItemFlowImpl (
     override var isComposite : Boolean? = null,
     override var isConjugated : Boolean? = null,
     override var isDerived : Boolean? = null,
-    override var isDirected : Boolean? = null,
     override var isEnd : Boolean? = null,
     override var isImplied : Boolean? = null,
     override var isImpliedIncluded : Boolean? = null,
@@ -56,6 +57,7 @@ class SuccessionItemFlowImpl (
     override var output : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature> = mutableListOf(),
     override var ownedAnnotation : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation> = mutableListOf(),
     override var ownedConjugator : org.wse.modelcopilot.metamodel.generated.kerml.elements.Conjugation? = null,
+    override var ownedCrossSubsetting : org.wse.modelcopilot.metamodel.generated.kerml.elements.CrossSubsetting? = null,
     override var ownedDifferencing : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Differencing> = mutableListOf(),
     override var ownedDisjoining : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Disjoining> = mutableListOf(),
     override var ownedElement : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Element> = mutableListOf(),

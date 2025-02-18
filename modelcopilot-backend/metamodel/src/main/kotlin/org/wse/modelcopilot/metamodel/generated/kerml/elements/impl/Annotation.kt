@@ -1,8 +1,8 @@
 package org.wse.modelcopilot.metamodel.generated.kerml.elements.impl
 
 /**
- *  This class namely AnnotationImpl is automatically generated at 2025-02-18T19:08:49.427698
- *  More info can be conducted with https://www.omg.org/spec/KerML/20230201/Annotation
+ *  This class namely AnnotationImpl is automatically generated at 2025-02-18T21:49:09.362647
+ *  More info can be conducted with https://www.omg.org/spec/KerML/20240201/Annotation
  */
 
 
@@ -18,12 +18,14 @@ class AnnotationImpl (
     override var isImpliedIncluded : Boolean? = null,
     override var isLibraryElement : Boolean? = null,
     override var name : String? = null,
+    override var ownedAnnotatingElement : org.wse.modelcopilot.metamodel.generated.kerml.elements.AnnotatingElement? = null,
     override var ownedAnnotation : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation> = mutableListOf(),
     override var ownedElement : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Element> = mutableListOf(),
     override var ownedRelatedElement : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Element> = mutableListOf(),
     override var ownedRelationship : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship> = mutableListOf(),
     override var owner : org.wse.modelcopilot.metamodel.generated.kerml.elements.Element? = null,
     override var owningAnnotatedElement : org.wse.modelcopilot.metamodel.generated.kerml.elements.Element? = null,
+    override var owningAnnotatingElement : org.wse.modelcopilot.metamodel.generated.kerml.elements.AnnotatingElement? = null,
     override var owningMembership : org.wse.modelcopilot.metamodel.generated.kerml.elements.OwningMembership? = null,
     override var owningNamespace : org.wse.modelcopilot.metamodel.generated.kerml.elements.Namespace? = null,
     override var owningRelatedElement : org.wse.modelcopilot.metamodel.generated.kerml.elements.Element? = null,

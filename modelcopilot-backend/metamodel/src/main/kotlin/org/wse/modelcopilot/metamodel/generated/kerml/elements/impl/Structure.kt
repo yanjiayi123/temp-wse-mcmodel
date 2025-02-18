@@ -1,8 +1,8 @@
 package org.wse.modelcopilot.metamodel.generated.kerml.elements.impl
 
 /**
- *  This class namely StructureImpl is automatically generated at 2025-02-18T19:08:49.460315
- *  More info can be conducted with https://www.omg.org/spec/KerML/20230201/Structure
+ *  This class namely StructureImpl is automatically generated at 2025-02-18T21:49:09.418386
+ *  More info can be conducted with https://www.omg.org/spec/KerML/20240201/Structure
  */
 
 

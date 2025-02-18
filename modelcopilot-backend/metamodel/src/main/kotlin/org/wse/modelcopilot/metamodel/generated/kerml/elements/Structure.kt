@@ -1,10 +1,10 @@
 package org.wse.modelcopilot.metamodel.generated.kerml.elements
 
 /**
- *  This class namely Structure is automatically generated at 2025-02-18T19:08:49.460153
- *  More info can be conducted with https://www.omg.org/spec/KerML/20230201/Structure
+ *  This class namely Structure is automatically generated at 2025-02-18T21:49:09.418224
+ *  More info can be conducted with https://www.omg.org/spec/KerML/20240201/Structure
  */
 
 
-interface Structure : Class {
+interface Structure : org.wse.modelcopilot.metamodel.generated.kerml.elements.Class {
 }

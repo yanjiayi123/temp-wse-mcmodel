@@ -1,12 +1,12 @@
 package org.wse.modelcopilot.metamodel.generated.kerml.elements
 
 /**
- *  This class namely Succession is automatically generated at 2025-02-18T19:08:49.448691
- *  More info can be conducted with https://www.omg.org/spec/KerML/20230201/Succession
+ *  This class namely Succession is automatically generated at 2025-02-18T21:49:09.419342
+ *  More info can be conducted with https://www.omg.org/spec/KerML/20240201/Succession
  */
 
 
-interface Succession : Connector {
+interface Succession : org.wse.modelcopilot.metamodel.generated.kerml.elements.Connector {
     var effectStep : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Step>
     var guardExpression : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Expression>
     var transitionStep : org.wse.modelcopilot.metamodel.generated.kerml.elements.Step?

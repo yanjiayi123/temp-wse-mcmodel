@@ -1,14 +1,15 @@
 package org.wse.modelcopilot.metamodel.generated.kerml.elements.impl
 
 /**
- *  This class namely MultiplicityImpl is automatically generated at 2025-02-18T19:08:49.444273
- *  More info can be conducted with https://www.omg.org/spec/KerML/20230201/Multiplicity
+ *  This class namely MultiplicityImpl is automatically generated at 2025-02-18T21:49:09.408439
+ *  More info can be conducted with https://www.omg.org/spec/KerML/20240201/Multiplicity
  */
 
 
 class MultiplicityImpl (
     override var aliasIds : MutableList<String> = mutableListOf(),
     override var chainingFeature : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature> = mutableListOf(),
+    override var crossFeature : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature? = null,
     override var declaredName : String? = null,
     override var declaredShortName : String? = null,
     override var differencingType : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Type> = mutableListOf(),
@@ -20,6 +21,7 @@ class MultiplicityImpl (
     override var endOwningType : org.wse.modelcopilot.metamodel.generated.kerml.elements.Type? = null,
     override var feature : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature> = mutableListOf(),
     override var featureMembership : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureMembership> = mutableListOf(),
+    override var featureTarget : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature,
     override var featuringType : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Type> = mutableListOf(),
     override var importedMembership : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Membership> = mutableListOf(),
     override var inheritedFeature : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature> = mutableListOf(),
@@ -45,6 +47,7 @@ class MultiplicityImpl (
     override var output : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature> = mutableListOf(),
     override var ownedAnnotation : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation> = mutableListOf(),
     override var ownedConjugator : org.wse.modelcopilot.metamodel.generated.kerml.elements.Conjugation? = null,
+    override var ownedCrossSubsetting : org.wse.modelcopilot.metamodel.generated.kerml.elements.CrossSubsetting? = null,
     override var ownedDifferencing : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Differencing> = mutableListOf(),
     override var ownedDisjoining : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Disjoining> = mutableListOf(),
     override var ownedElement : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Element> = mutableListOf(),

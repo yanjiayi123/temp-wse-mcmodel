@@ -1,8 +1,8 @@
 package org.wse.modelcopilot.metamodel.generated.kerml.elements.impl
 
 /**
- *  This class namely CommentImpl is automatically generated at 2025-02-18T19:08:49.428339
- *  More info can be conducted with https://www.omg.org/spec/KerML/20230201/Comment
+ *  This class namely CommentImpl is automatically generated at 2025-02-18T21:49:09.374484
+ *  More info can be conducted with https://www.omg.org/spec/KerML/20240201/Comment
  */
 
 
@@ -19,10 +19,12 @@ class CommentImpl (
     override var isLibraryElement : Boolean? = null,
     override var locale : String? = null,
     override var name : String? = null,
+    override var ownedAnnotatingRelationship : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation> = mutableListOf(),
     override var ownedAnnotation : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation> = mutableListOf(),
     override var ownedElement : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Element> = mutableListOf(),
     override var ownedRelationship : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship> = mutableListOf(),
     override var owner : org.wse.modelcopilot.metamodel.generated.kerml.elements.Element? = null,
+    override var owningAnnotatingRelationship : org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation? = null,
     override var owningMembership : org.wse.modelcopilot.metamodel.generated.kerml.elements.OwningMembership? = null,
     override var owningNamespace : org.wse.modelcopilot.metamodel.generated.kerml.elements.Namespace? = null,
     override var owningRelationship : org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship? = null,

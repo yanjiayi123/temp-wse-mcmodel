@@ -1,8 +1,8 @@
 package org.wse.modelcopilot.metamodel.generated.kerml.elements.impl
 
 /**
- *  This class namely UnioningImpl is automatically generated at 2025-02-18T19:08:49.443038
- *  More info can be conducted with https://www.omg.org/spec/KerML/20230201/Unioning
+ *  This class namely UnioningImpl is automatically generated at 2025-02-18T21:49:09.422687
+ *  More info can be conducted with https://www.omg.org/spec/KerML/20240201/Unioning
  */
 
 

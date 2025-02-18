@@ -1,8 +1,8 @@
 package org.wse.modelcopilot.metamodel.generated.kerml.elements.impl
 
 /**
- *  This class namely MetadataFeatureImpl is automatically generated at 2025-02-18T19:08:49.461897
- *  More info can be conducted with https://www.omg.org/spec/KerML/20230201/MetadataFeature
+ *  This class namely MetadataFeatureImpl is automatically generated at 2025-02-18T21:49:09.407845
+ *  More info can be conducted with https://www.omg.org/spec/KerML/20240201/MetadataFeature
  */
 
 
@@ -11,6 +11,7 @@ class MetadataFeatureImpl (
     override var annotatedElement : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Element> = mutableListOf(),
     override var annotation : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation> = mutableListOf(),
     override var chainingFeature : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature> = mutableListOf(),
+    override var crossFeature : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature? = null,
     override var declaredName : String? = null,
     override var declaredShortName : String? = null,
     override var differencingType : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Type> = mutableListOf(),
@@ -22,6 +23,7 @@ class MetadataFeatureImpl (
     override var endOwningType : org.wse.modelcopilot.metamodel.generated.kerml.elements.Type? = null,
     override var feature : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature> = mutableListOf(),
     override var featureMembership : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureMembership> = mutableListOf(),
+    override var featureTarget : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature,
     override var featuringType : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Type> = mutableListOf(),
     override var importedMembership : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Membership> = mutableListOf(),
     override var inheritedFeature : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature> = mutableListOf(),
@@ -46,8 +48,10 @@ class MetadataFeatureImpl (
     override var multiplicity : org.wse.modelcopilot.metamodel.generated.kerml.elements.Multiplicity? = null,
     override var name : String? = null,
     override var output : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature> = mutableListOf(),
+    override var ownedAnnotatingRelationship : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation> = mutableListOf(),
     override var ownedAnnotation : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation> = mutableListOf(),
     override var ownedConjugator : org.wse.modelcopilot.metamodel.generated.kerml.elements.Conjugation? = null,
+    override var ownedCrossSubsetting : org.wse.modelcopilot.metamodel.generated.kerml.elements.CrossSubsetting? = null,
     override var ownedDifferencing : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Differencing> = mutableListOf(),
     override var ownedDisjoining : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Disjoining> = mutableListOf(),
     override var ownedElement : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Element> = mutableListOf(),
@@ -69,6 +73,7 @@ class MetadataFeatureImpl (
     override var ownedTyping : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureTyping> = mutableListOf(),
     override var ownedUnioning : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Unioning> = mutableListOf(),
     override var owner : org.wse.modelcopilot.metamodel.generated.kerml.elements.Element? = null,
+    override var owningAnnotatingRelationship : org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation? = null,
     override var owningFeatureMembership : org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureMembership? = null,
     override var owningMembership : org.wse.modelcopilot.metamodel.generated.kerml.elements.OwningMembership? = null,
     override var owningNamespace : org.wse.modelcopilot.metamodel.generated.kerml.elements.Namespace? = null,

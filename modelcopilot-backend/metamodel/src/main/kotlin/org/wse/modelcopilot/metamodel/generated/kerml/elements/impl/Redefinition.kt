@@ -1,8 +1,8 @@
 package org.wse.modelcopilot.metamodel.generated.kerml.elements.impl
 
 /**
- *  This class namely RedefinitionImpl is automatically generated at 2025-02-18T19:08:49.431698
- *  More info can be conducted with https://www.omg.org/spec/KerML/20230201/Redefinition
+ *  This class namely RedefinitionImpl is automatically generated at 2025-02-18T21:49:09.414526
+ *  More info can be conducted with https://www.omg.org/spec/KerML/20240201/Redefinition
  */
 
 
@@ -22,7 +22,7 @@ class RedefinitionImpl (
     override var ownedRelatedElement : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Element> = mutableListOf(),
     override var ownedRelationship : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship> = mutableListOf(),
     override var owner : org.wse.modelcopilot.metamodel.generated.kerml.elements.Element? = null,
-    override var owningFeature : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature,
+    override var owningFeature : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature? = null,
     override var owningMembership : org.wse.modelcopilot.metamodel.generated.kerml.elements.OwningMembership? = null,
     override var owningNamespace : org.wse.modelcopilot.metamodel.generated.kerml.elements.Namespace? = null,
     override var owningRelatedElement : org.wse.modelcopilot.metamodel.generated.kerml.elements.Element? = null,

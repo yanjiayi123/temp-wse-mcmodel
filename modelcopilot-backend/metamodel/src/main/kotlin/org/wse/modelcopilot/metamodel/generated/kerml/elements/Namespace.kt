@@ -1,12 +1,12 @@
 package org.wse.modelcopilot.metamodel.generated.kerml.elements
 
 /**
- *  This class namely Namespace is automatically generated at 2025-02-18T19:08:49.421645
- *  More info can be conducted with https://www.omg.org/spec/KerML/20230201/Namespace
+ *  This class namely Namespace is automatically generated at 2025-02-18T21:49:09.409324
+ *  More info can be conducted with https://www.omg.org/spec/KerML/20240201/Namespace
  */
 
 
-interface Namespace : Element {
+interface Namespace : org.wse.modelcopilot.metamodel.generated.kerml.elements.Element {
     var importedMembership : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Membership>
     var member : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Element>
     var membership : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Membership>

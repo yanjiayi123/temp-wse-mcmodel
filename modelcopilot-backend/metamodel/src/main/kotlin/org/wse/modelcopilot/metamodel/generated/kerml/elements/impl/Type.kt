@@ -1,8 +1,8 @@
 package org.wse.modelcopilot.metamodel.generated.kerml.elements.impl
 
 /**
- *  This class namely TypeImpl is automatically generated at 2025-02-18T19:08:49.441925
- *  More info can be conducted with https://www.omg.org/spec/KerML/20230201/Type
+ *  This class namely TypeImpl is automatically generated at 2025-02-18T21:49:09.421715
+ *  More info can be conducted with https://www.omg.org/spec/KerML/20240201/Type
  */
 
 

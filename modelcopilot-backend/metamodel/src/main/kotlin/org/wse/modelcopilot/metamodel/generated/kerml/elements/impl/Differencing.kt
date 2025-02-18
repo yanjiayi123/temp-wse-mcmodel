@@ -1,8 +1,8 @@
 package org.wse.modelcopilot.metamodel.generated.kerml.elements.impl
 
 /**
- *  This class namely DifferencingImpl is automatically generated at 2025-02-18T19:08:49.443857
- *  More info can be conducted with https://www.omg.org/spec/KerML/20230201/Differencing
+ *  This class namely DifferencingImpl is automatically generated at 2025-02-18T21:49:09.379677
+ *  More info can be conducted with https://www.omg.org/spec/KerML/20240201/Differencing
  */
 
 

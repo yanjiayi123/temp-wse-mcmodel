@@ -1,12 +1,12 @@
 package org.wse.modelcopilot.metamodel.generated.kerml.elements
 
 /**
- *  This class namely Type is automatically generated at 2025-02-18T19:08:49.441646
- *  More info can be conducted with https://www.omg.org/spec/KerML/20230201/Type
+ *  This class namely Type is automatically generated at 2025-02-18T21:49:09.421496
+ *  More info can be conducted with https://www.omg.org/spec/KerML/20240201/Type
  */
 
 
-interface Type : Namespace {
+interface Type : org.wse.modelcopilot.metamodel.generated.kerml.elements.Namespace {
     var differencingType : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Type>
     var directedFeature : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature>
     var endFeature : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature>

@@ -5,10 +5,10 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
-import org.wse.modelcopilot.handling.handlers.SysMLV2SchemaHandler
+import org.wse.modelcopilot.handling.handlers.KerMLExSchemaHandler
 import java.io.File
 
-class SysMLV2SchemaHandlerTest {
+class KerMLExSchemaHandlerTest {
 
     companion object {
         val SYSMLV2_JSON_SCHEMA_PATH = "schema/SysML.json"
@@ -18,7 +18,7 @@ class SysMLV2SchemaHandlerTest {
         @BeforeAll
         @JvmStatic
         fun setup() {
-            sysmlv2SchemaObject = SysMLV2SchemaHandler.loadSysMLV2JsonSchema(
+            sysmlv2SchemaObject = KerMLExSchemaHandler.loadJsonSchema(
                 this::class.java.classLoader.getResourceAsStream(SYSMLV2_JSON_SCHEMA_PATH)!!.readAllBytes().toString(Charsets.UTF_8))
             assertNotNull(sysmlv2SchemaObject)
         }
@@ -26,7 +26,7 @@ class SysMLV2SchemaHandlerTest {
 
     @Test
     fun testPackageInfoAsPath(){
-        val path = SysMLV2SchemaHandler.handlePackageInfoAsFilePath("foo.bar.xyz")
+        val path = KerMLExSchemaHandler.handlePackageInfoAsFilePath("foo.bar.xyz")
         assertEquals(listOf("foo","bar","xyz").joinToString(File.separatorChar.toString()), path)
     }
 

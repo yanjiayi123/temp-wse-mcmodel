@@ -19,7 +19,7 @@ object KerMLExSchemaHandler {
 
     private const val KERML_METAMODEL_JSON = "schema/KerML.json"
 
-    private const val KERML_METAMODEL_COMMENT_PREFIX = "https://www.omg.org/spec/KerML/20230201/"
+    private const val KERML_METAMODEL_COMMENT_PREFIX = "https://www.omg.org/spec/KerML/20240201/"
     /**
      * path where a SysML v2 schema with json format is located
      */

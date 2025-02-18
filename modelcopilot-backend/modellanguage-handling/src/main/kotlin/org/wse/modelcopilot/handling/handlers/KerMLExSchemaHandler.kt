@@ -12,22 +12,29 @@ import java.nio.file.Files
 import java.nio.file.Paths
 import java.time.LocalDateTime
 
-object SysMLV2SchemaHandler {
+/**
+ * handler for KerML and its extension, eg, SysML V2
+ */
+object KerMLExSchemaHandler {
 
+    private const val KERML_METAMODEL_JSON = "schema/KerML.json"
+
+    private const val KERML_METAMODEL_COMMENT_PREFIX = "https://www.omg.org/spec/KerML/20230201/"
     /**
      * path where a SysML v2 schema with json format is located
      */
     private const val SYSMLV2_METAMODEL_JSON = "schema/SysML.json"
 
-    private const val SYSMLV2_METAMODEL_JSON_DEF_PATH = "\$defs"
-
-    private const val SYSMLV2_METAMODEL_REF_PREFIX = "#/$SYSMLV2_METAMODEL_JSON_DEF_PATH/"
-
     private const val SYSMLV2_METAMODEL_COMMENT_PREFIX = "https://www.omg.org/spec/SysML/20240201/"
 
-    private const val SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH = "properties"
 
-    private const val SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF = "anyOf"
+    private const val KERML_METAMODEL_JSON_DEF_PATH = "\$defs"
+
+    private const val KERML_METAMODEL_REF_PREFIX = "#/$KERML_METAMODEL_JSON_DEF_PATH/"
+
+    private const val KERML_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH = "properties"
+
+    private const val KERML_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF = "anyOf"
 
     private const val MODEL_ELEMENT_ID_PATH = "\$id"
 
@@ -58,31 +65,58 @@ object SysMLV2SchemaHandler {
 
     private val skippedModelElements = listOf("Identified")
 
-    fun generate(dirToSave: String, fileSuffix: String = MODEL_ELEMENT_CLASS_FILE_SUFFIX, genType: WSEGenerationType = WSEGenerationType.GENERATE_METAMODEL_CLASSES) {
-
-        val packageInfo = when(genType){
-            WSEGenerationType.GENERATE_METAMODEL_CLASSES -> WSEModelConfig.sysmlv2ElementsPath
-            WSEGenerationType.GENERATE_AST_TO_MODEL_CONVERTOR -> WSEModelConfig.sysmlv2ConverterPath
-        }
-        validatePackageInfo(packageInfo)
-
-        removeFilesIfExists(dirToSave, packageInfo)
-
-        val jsonSchema = loadSysMLV2JsonSchema()
+    /**
+     * generate metamodel elements to [dirToSave]
+     */
+    fun generate(
+        dirToSave: String,
+        fileSuffix: String = MODEL_ELEMENT_CLASS_FILE_SUFFIX,
+        genType: WSEGenerationType = WSEGenerationType.GENERATE_SYSMLV2_METAMODEL) {
 
         when(genType){
-            WSEGenerationType.GENERATE_METAMODEL_CLASSES -> generate(jsonSchema, packageInfo, dirToSave, fileSuffix)
-            WSEGenerationType.GENERATE_AST_TO_MODEL_CONVERTOR -> generateConverterHandler(jsonSchema, packageInfo, dirToSave, fileSuffix,WSEModelConfig.ast2SysMLV2ModelConverterName)
+            WSEGenerationType.GENERATE_KERML_METAMODEL -> generateKerML(dirToSave, fileSuffix)
+            WSEGenerationType.GENERATE_SYSMLV2_METAMODEL -> generateSysML(dirToSave, fileSuffix, false)
+            WSEGenerationType.GENERATE_KERML_SYSMLV2_METAMODEL -> generateSysML(dirToSave, fileSuffix, true)
+            WSEGenerationType.GENERATE_AST_TO_MODEL_CONVERTOR -> generateSysMLV2Converter(dirToSave, fileSuffix)
         }
 
     }
 
-    private fun loadSysMLV2JsonSchema() : JsonObject{
-        val jsonSchemaAsString = (this::class.java.classLoader.getResourceAsStream(SYSMLV2_METAMODEL_JSON)
-            ?: throw IllegalStateException("Cannot find SysML V2 schema with the given path $SYSMLV2_METAMODEL_JSON")).bufferedReader()
+    fun generateKerML(dirToSave: String, fileSuffix: String) : Pair<String, List<String>>{
+        return generateMetamodel(dirToSave, fileSuffix, WSEModelConfig.kermlElementsPath, KERML_METAMODEL_JSON, KERML_METAMODEL_COMMENT_PREFIX,null)
+    }
+
+    fun generateSysML(dirToSave: String, fileSuffix: String, needKerML: Boolean){
+        val ancestorModels = if (needKerML) mutableMapOf(generateKerML(dirToSave, fileSuffix)) else null
+        generateMetamodel(dirToSave, fileSuffix, WSEModelConfig.sysmlv2ElementsPath, SYSMLV2_METAMODEL_JSON, SYSMLV2_METAMODEL_COMMENT_PREFIX,ancestorModels)
+    }
+
+    private fun generateMetamodel(dirToSave: String, fileSuffix: String, packageInfo: String, jsonfilePathInfo: String, commentPrefix : String, ancestorModels: MutableMap<String, List<String>>?): Pair<String, List<String>>{
+
+        validatePackageInfo(packageInfo)
+        removeFilesIfExists(dirToSave, packageInfo)
+
+        val jsonSchema = loadModelWithJsonSchema(jsonfilePathInfo)
+        return packageInfo to generate(jsonSchema, packageInfo, dirToSave, fileSuffix, commentPrefix, ancestorModels)
+    }
+
+    fun generateSysMLV2Converter(dirToSave: String, fileSuffix: String){
+        val packageInfo = WSEModelConfig.sysmlv2ConverterPath
+
+        validatePackageInfo(packageInfo)
+        removeFilesIfExists(dirToSave, packageInfo)
+
+        val jsonSchema = loadModelWithJsonSchema(SYSMLV2_METAMODEL_JSON)
+
+        generateConverterHandler(jsonSchema, packageInfo, dirToSave, fileSuffix,WSEModelConfig.ast2SysMLV2ModelConverterName)
+    }
+
+    private fun loadModelWithJsonSchema(path: String) : JsonObject{
+        val jsonSchemaAsString = (this::class.java.classLoader.getResourceAsStream(path)
+            ?: throw IllegalStateException("Cannot find SysML V2 schema with the given path $path")).bufferedReader()
             .use { it.readText() }
 
-        return loadSysMLV2JsonSchema(jsonSchemaAsString)
+        return loadJsonSchema(jsonSchemaAsString)
     }
 
 
@@ -131,7 +165,7 @@ object SysMLV2SchemaHandler {
             val nodeDataType = REQUIRED_AST_NODE_ANTLR4.split(".").last()
 
             schemaObject
-                .get(SYSMLV2_METAMODEL_JSON_DEF_PATH)
+                .get(KERML_METAMODEL_JSON_DEF_PATH)
                 .asJsonObject
                 .entrySet()
                 .forEach { e ->
@@ -158,7 +192,7 @@ object SysMLV2SchemaHandler {
             dir.toFile().deleteRecursively()
     }
 
-    fun loadSysMLV2JsonSchema(jsonSchema: String): JsonObject {
+    fun loadJsonSchema(jsonSchema: String): JsonObject {
         return builder.fromJson(jsonSchema, JsonObject::class.java)
     }
 
@@ -170,31 +204,38 @@ object SysMLV2SchemaHandler {
      * @param packageInfo the package info of the generated model element
      * @param dirToSave where to save
      * @param fileSuffix the suffix of the generated scripts
+     * @return elements have been created in this generation
      */
     fun generate(
         schemaObject: JsonObject,
         packageInfo: String,
         dirToSave: String,
-        fileSuffix: String
-    ) {
+        fileSuffix: String,
+        commentPrefix : String,
+        ancestorModels : MutableMap<String, List<String>>?
+    ) : List<String>{
 
+        val createdElements = mutableListOf<String>()
 
         val mapOfHierarchy = mutableMapOf<String, List<String>>()
         val fieldsMap = mutableMapOf<String, MutableList<String>>()
 
-        extractHierarchyAndFieldsOfSchema(schemaObject, mapOfHierarchy, fieldsMap)
+        extractHierarchyAndFieldsOfSchema(schemaObject, mapOfHierarchy, fieldsMap, commentPrefix, ancestorModels)
 
         schemaObject
-            .get(SYSMLV2_METAMODEL_JSON_DEF_PATH)
+            .get(KERML_METAMODEL_JSON_DEF_PATH)
             .asJsonObject
             .entrySet()
-            .filterNot { skippedModelElements.contains(it.key) }
+            .filterNot { skippedModelElements.contains(it.key) || existsInAncestorModels(it.key, ancestorModels) }
             .forEach { e ->
-                val needImpl = createModelElementClass(e.key, e.value as JsonObject, dirToSave, packageInfo, fileSuffix, mapOfHierarchy, fieldsMap)
+                val needImpl = createModelElementClass(e.key, e.value as JsonObject, dirToSave, packageInfo, fileSuffix, mapOfHierarchy, fieldsMap, commentPrefix, ancestorModels)
                 if (needImpl){
-                    createModelElementClassImpl(e.key, e.value as JsonObject, dirToSave, "${packageInfo}.impl", packageInfo, fileSuffix)
+                    createModelElementClassImpl(e.key, e.value as JsonObject, dirToSave, "${packageInfo}.impl", packageInfo, fileSuffix, commentPrefix, ancestorModels)
                 }
+                createdElements.add(e.key)
             }
+
+        return createdElements
     }
 
 
@@ -221,20 +262,20 @@ object SysMLV2SchemaHandler {
      * we only extract the model elements which have children
      * @return a map from the element and its children
      */
-    private fun extractHierarchyAndFieldsOfSchema(schemaObject: JsonObject, mapOfHierarchy: MutableMap<String, List<String>>, fieldsMap: MutableMap<String, MutableList<String>>){
+    private fun extractHierarchyAndFieldsOfSchema(schemaObject: JsonObject, mapOfHierarchy: MutableMap<String, List<String>>, fieldsMap: MutableMap<String, MutableList<String>>, commentPrefix: String, ancestorModels: MutableMap<String, List<String>>?){
 
         schemaObject
-            .get(SYSMLV2_METAMODEL_JSON_DEF_PATH)
+            .get(KERML_METAMODEL_JSON_DEF_PATH)
             .asJsonObject
             .entrySet()
             .forEach { e ->
-                extractHierarchyOfElementAndOwnFields(e.key, e.value as JsonObject, mapOfHierarchy, fieldsMap)
+                extractHierarchyOfElementAndOwnFields(e.key, e.value as JsonObject, mapOfHierarchy, fieldsMap, commentPrefix, ancestorModels)
             }
 
     }
 
-    private fun extractHierarchyOfElementAndOwnFields(elementName: String, modelElement: JsonObject, mapOfHierarchy: MutableMap<String, List<String>>, fieldsMap: MutableMap<String, MutableList<String>>){
-        val list = extractChildren(modelElement)
+    private fun extractHierarchyOfElementAndOwnFields(elementName: String, modelElement: JsonObject, mapOfHierarchy: MutableMap<String, List<String>>, fieldsMap: MutableMap<String, MutableList<String>>, commentPrefix : String, ancestorModels: MutableMap<String, List<String>>?){
+        val list = extractChildren(modelElement, commentPrefix, ancestorModels)
         if (!list.isNullOrEmpty()) {
             mapOfHierarchy[elementName] = list
         }
@@ -249,11 +290,11 @@ object SysMLV2SchemaHandler {
 
     }
 
-    private fun extractChildren(modelElement: JsonObject) : List<String>?{
-        if (!modelElement.has(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF)) return null
-        return modelElement.getAsJsonArray(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF)
+    private fun extractChildren(modelElement: JsonObject, commentPrefix : String, ancestorModels: MutableMap<String, List<String>>?) : List<String>?{
+        if (!modelElement.has(KERML_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF)) return null
+        return modelElement.getAsJsonArray(KERML_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF)
             .filter { it is JsonObject && isPropertyRefObject(it as JsonObject)  }
-            .map { parseRef(it as JsonObject, null) }.toList()
+            .map { parseRef(it as JsonObject, null, commentPrefix, ancestorModels) }.toList()
     }
 
 
@@ -267,7 +308,9 @@ object SysMLV2SchemaHandler {
         packageInfo: String,
         fileSuffix: String,
         mapOfHierarchy: MutableMap<String, List<String>>,
-        fieldsMap: MutableMap<String, MutableList<String>>
+        fieldsMap: MutableMap<String, MutableList<String>>,
+        commentPrefix: String,
+        ancestorModels : MutableMap<String, List<String>>?
     ) : Boolean{
 
         val dirToSaveClass = getDirToSaveClass(dirToSave, packageInfo)
@@ -306,11 +349,11 @@ object SysMLV2SchemaHandler {
             val fieldsInParents = fieldsMap.filter { getParents(className, mapOfHierarchy).contains(it.key) }
             lines.add(Line(language.declareInterface(className)))
             if (fieldsInParents.isNotEmpty())
-                lines.append(": ${fieldsInParents.keys.joinToString(", ")}")
+                lines.append(": ${fieldsInParents.keys.joinToString(", ") { dataTypeWithPackage(it, determinePackageInfo(it, packageInfo, ancestorModels)) }}")
             val fieldsSchema = getProperties(modelElement)
             lines.block("{", "}", lineSeparatorAtLast = mapOfHierarchy[className].isNullOrEmpty()) {
                 if (fieldsSchema != null) {
-                    createModelElementProperty(fieldsSchema, fieldsInParents, lines, isInConstructor = false, isOverride = false, skipInheritFromParents = true, packageInfo, false)
+                    createModelElementProperty(fieldsSchema, fieldsInParents, lines, isInConstructor = false, isOverride = false, skipInheritFromParents = true, packageInfo, false, commentPrefix, ancestorModels)
                 }
             }
 
@@ -323,6 +366,23 @@ object SysMLV2SchemaHandler {
 
     }
 
+    private fun existsInAncestorModels(elementName: String, ancestorModels: MutableMap<String, List<String>>?) : Boolean{
+        if (ancestorModels == null) return false
+
+        return ancestorModels.any { it.value.contains(elementName) }
+    }
+
+    private fun determinePackageInfo(elementName: String, packageInfo: String?, ancestorModels: MutableMap<String, List<String>>?): String?{
+        if (ancestorModels == null) return packageInfo
+
+        if (packageInfo == null) return null
+
+
+        return ancestorModels.firstNotNullOfOrNull {
+            if (it.value.contains(elementName)) it.key else null
+        }?:packageInfo
+    }
+
 
     /**
      * @return own fields in the constructor of this model element
@@ -333,7 +393,9 @@ object SysMLV2SchemaHandler {
         dirToSave: String,
         packageInfo: String,
         importPackageInfo: String,
-        fileSuffix: String
+        fileSuffix: String,
+        commentPrefix: String,
+        ancestorModels: MutableMap<String, List<String>>?
     ) {
 
         val dirToSaveClass = getDirToSaveClass(dirToSave, packageInfo)
@@ -365,10 +427,10 @@ object SysMLV2SchemaHandler {
         val fieldsSchema = getProperties(modelElement)
         lines.block("(", ")") {
             if (fieldsSchema != null) {
-                createModelElementProperty(fieldsSchema, emptyMap(), lines, isInConstructor = true, isOverride = true, skipInheritFromParents = false, importPackageInfo, true)
+                createModelElementProperty(fieldsSchema, emptyMap(), lines, isInConstructor = true, isOverride = true, skipInheritFromParents = false, importPackageInfo, true, commentPrefix, ancestorModels)
             }
         }
-        lines.append(": ${dataTypeWithPackage(className, importPackageInfo)}")
+        lines.append(": ${dataTypeWithPackage(className, determinePackageInfo(className, importPackageInfo, ancestorModels))}")
 
 
 
@@ -404,7 +466,7 @@ object SysMLV2SchemaHandler {
      * eg, (foo, true) represents a field namely foo inherited from its parents
      */
 
-    private fun createModelElementProperty(fieldsSchema: JsonObject, fieldsInParents: Map<String, List<String>>, lines: Lines, isInConstructor: Boolean, isOverride: Boolean, skipInheritFromParents: Boolean, packageInfo: String?, addDefaultValue: Boolean) {
+    private fun createModelElementProperty(fieldsSchema: JsonObject, fieldsInParents: Map<String, List<String>>, lines: Lines, isInConstructor: Boolean, isOverride: Boolean, skipInheritFromParents: Boolean, packageInfo: String?, addDefaultValue: Boolean, commentPrefix: String, ancestorModels : MutableMap<String, List<String>>?) {
         fieldsSchema
             .entrySet()
             .filter { !skippedProperty(it.key) }
@@ -420,7 +482,7 @@ object SysMLV2SchemaHandler {
                     }else
                         null
                     val inheritFromParent = fieldsInParents.any { it.value.contains(p.key) }
-                    addProperty(p.key, p.value as JsonObject, inheritFromParent,isOverride, lines, appendToken, packageInfo, addDefaultValue)
+                    addProperty(p.key, p.value as JsonObject, inheritFromParent,isOverride, lines, appendToken, packageInfo, addDefaultValue, commentPrefix, ancestorModels)
                 }
             }
     }
@@ -430,11 +492,11 @@ object SysMLV2SchemaHandler {
     }
 
     private fun getProperties(modelElement: JsonObject) : JsonObject?{
-        if (modelElement.has(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH))
-            return modelElement.get(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH).asJsonObject
-        if (modelElement.has(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF)){
-            val ownProperties = modelElement.get(SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF).asJsonArray.firstOrNull { it is JsonObject && it.has(
-                SYSMLV2_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH) }
+        if (modelElement.has(KERML_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH))
+            return modelElement.get(KERML_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH).asJsonObject
+        if (modelElement.has(KERML_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF)){
+            val ownProperties = modelElement.get(KERML_METAMODEL_JSON_MODEL_ELEMENT_ANY_OF).asJsonArray.firstOrNull { it is JsonObject && it.has(
+                KERML_METAMODEL_JSON_MODEL_ELEMENT_PROPERTIES_PATH) }
             if (ownProperties == null) return null
             return getProperties(ownProperties as JsonObject)
         }
@@ -456,8 +518,8 @@ object SysMLV2SchemaHandler {
 
     private fun skippedProperty(propertyName: String): Boolean = propertyName.contains("@")
 
-    private fun addProperty(propertyName: String, property: JsonObject, inheritFromParent: Boolean, isOverride: Boolean, lines: Lines, appendToken: String? = null, packageInfo: String?, haveDefaultValue : Boolean) {
-        val datatypeAndIsNullable = parseType(property, packageInfo, false)!!
+    private fun addProperty(propertyName: String, property: JsonObject, inheritFromParent: Boolean, isOverride: Boolean, lines: Lines, appendToken: String? = null, packageInfo: String?, haveDefaultValue : Boolean, commentPrefix: String, ancestorModels: MutableMap<String, List<String>>?) {
+        val datatypeAndIsNullable = parseType(property, packageInfo, false, commentPrefix, ancestorModels)!!
 
         lines.add(
             Line(
@@ -479,7 +541,7 @@ object SysMLV2SchemaHandler {
 
             ).apply {
                 if (haveDefaultValue){
-                    val default = parseType(property, packageInfo, true)
+                    val default = parseType(property, packageInfo, true, commentPrefix, ancestorModels)
                     if (default != null)
                         append(" = ${default.first}")
                 }
@@ -491,7 +553,7 @@ object SysMLV2SchemaHandler {
     }
 
 
-    private fun parseType(property: JsonObject, packageInfo: String?, showDefaultValue: Boolean): Pair<String, Boolean>? {
+    private fun parseType(property: JsonObject, packageInfo: String?, showDefaultValue: Boolean, commentPrefix : String, ancestorModels: MutableMap<String, List<String>>?): Pair<String, Boolean>? {
 
         var propertyToPerform = property
 
@@ -507,14 +569,14 @@ object SysMLV2SchemaHandler {
 
         if (showDefaultValue){
             return if (isArray(propertyToPerform))
-                parseArray(propertyToPerform, packageInfo, true) to isNullable
+                parseArray(propertyToPerform, packageInfo, true, commentPrefix, ancestorModels) to isNullable
             else
                 null
         }
 
         val dataType = when{
-            isPropertyRefObject(propertyToPerform) -> parseRef(propertyToPerform, packageInfo)
-            isArray(propertyToPerform) -> parseArray(propertyToPerform, packageInfo, false)
+            isPropertyRefObject(propertyToPerform) -> parseRef(propertyToPerform, packageInfo, commentPrefix, ancestorModels)
+            isArray(propertyToPerform) -> parseArray(propertyToPerform, packageInfo, false, commentPrefix, ancestorModels)
             isPrimitiveString(propertyToPerform) -> language.primitiveString()
             isPrimitiveBoolean(propertyToPerform) -> language.primitiveBoolean()
             isPrimitiveInteger(propertyToPerform) -> language.primitiveInt()
@@ -525,9 +587,9 @@ object SysMLV2SchemaHandler {
         return dataType to isNullable
     }
 
-    private fun parseArray(arrayObject: JsonObject, packageInfo: String?, showDefaultValue: Boolean) : String{
+    private fun parseArray(arrayObject: JsonObject, packageInfo: String?, showDefaultValue: Boolean, commentPrefix: String, ancestorModels: MutableMap<String, List<String>>?) : String{
         val genericItem = arrayObject.get(MODEL_ELEMENT_PROPERTY_ARRAY_ITEMS_PATH) as JsonObject
-        val genericTypeAndNullable = parseType(genericItem, packageInfo, false)!!
+        val genericTypeAndNullable = parseType(genericItem, packageInfo, false, commentPrefix, ancestorModels)!!
 
         val genericTypeAsString = if (genericTypeAndNullable.second)
             language.declareNullableType(genericTypeAndNullable.first)
@@ -550,18 +612,24 @@ object SysMLV2SchemaHandler {
         return "${packageInfo?.run { "$packageInfo." }?:""}$type"
     }
 
-    private fun parseRef(propertyRefObject: JsonObject, packageInfo: String?) : String{
+    private fun parseRef(propertyRefObject: JsonObject, packageInfo: String?, commentPrefix : String, ancestorModels: MutableMap<String, List<String>>?) : String{
 
         if (propertyRefObject.has(MODEL_ELEMENT_PROPERTY_COMMENT_PATH)) {
             val commentString = propertyRefObject.get(MODEL_ELEMENT_PROPERTY_COMMENT_PATH).asString
-            if (commentString.startsWith(SYSMLV2_METAMODEL_COMMENT_PREFIX))
-                return dataTypeWithPackage(commentString.removePrefix(SYSMLV2_METAMODEL_COMMENT_PREFIX), packageInfo)
+            if (commentString.startsWith(commentPrefix)){
+                val typeInComment = commentString.removePrefix(commentPrefix)
+                return dataTypeWithPackage(typeInComment, determinePackageInfo(typeInComment, packageInfo, ancestorModels))
+            }
+
         }
 
 
         val refString = propertyRefObject.get(MODEL_ELEMENT_PROPERTY_REF_PATH).asString
-        if (refString.startsWith(SYSMLV2_METAMODEL_REF_PREFIX))
-            return dataTypeWithPackage( refString.removePrefix(SYSMLV2_METAMODEL_REF_PREFIX), packageInfo)
+        if (refString.startsWith(KERML_METAMODEL_REF_PREFIX)){
+            val typeInRef = refString.removePrefix(KERML_METAMODEL_REF_PREFIX)
+            return dataTypeWithPackage( typeInRef, determinePackageInfo(typeInRef, packageInfo, ancestorModels))
+        }
+
 
         throw IllegalArgumentException("Undefined reference")
     }

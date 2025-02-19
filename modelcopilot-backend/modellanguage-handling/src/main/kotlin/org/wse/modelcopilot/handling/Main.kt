@@ -1,6 +1,6 @@
 package org.wse.modelcopilot.handling
 
-import org.wse.modelcopilot.handling.handlers.SysMLV2SchemaHandler
+import org.wse.modelcopilot.handling.handlers.KerMLExSchemaHandler
 
 class Main {
     companion object {
@@ -14,12 +14,12 @@ class Main {
                     null
 
                 if (type != null)
-                    SysMLV2SchemaHandler.generate(
+                    KerMLExSchemaHandler.generate(
                         dirToSave = args[0],
                         genType = type
                     )
                 else
-                    SysMLV2SchemaHandler.generate(
+                    KerMLExSchemaHandler.generate(
                         dirToSave = args[0]
                     )
             }*/

@@ -1,12 +1,12 @@
 package org.wse.modelcopilot.metamodel.generated.sysmlv2.elements
 
 /**
- *  This class namely Definition is automatically generated at 2024-12-12T10:08:45.836575
+ *  This class namely Definition is automatically generated at 2025-02-18T21:49:09.499285
  *  More info can be conducted with https://www.omg.org/spec/SysML/20240201/Definition
  */
 
 
-interface Definition : Classifier {
+interface Definition : org.wse.modelcopilot.metamodel.generated.kerml.elements.Classifier {
     var directedUsage : MutableList<org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Usage>
     var isVariation : Boolean?
     var ownedAction : MutableList<org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ActionUsage>

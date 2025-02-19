@@ -1,7 +1,7 @@
 action def TakePicture {
     then send S() to b;
     then accept when b.f;
-    assign record.names := entries.name;
+    assign record.names := entries.names;
     then decide;
         if true then m;
         else done;
@@ -14,3 +14,6 @@ part record {
 part entries {
     attribute names;
 }
+item S;
+item b;
+item f;

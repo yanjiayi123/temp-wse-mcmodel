@@ -3,16 +3,25 @@ package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Element
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Annotation
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.text2modelparser.SysmlParserBaseVisitor
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.AliasMemberContext
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.ArgumentListContext
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.BodyExpressionContext
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.DefinitionMemberContext
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.ElementFilterMemberContext
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.ExpressionBodyMemberContext
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.FeatureChainMemberContext
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.FunctionReferenceContext
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.FunctionReferenceExpressionContext
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.FunctionReferenceMemberContext
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.ImportRuleContext
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.MetadataBodyUsageMemberContext
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.PackageMemberContext
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.ReferenceTypingContext
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.SequenceExpressionContext
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
+import kotlin.math.exp
 
 class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 
@@ -2580,15 +2589,62 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return featureValue
     }
 
-    //TODO
     override fun visitTargetExpression(ctx: SysmlParserParser.TargetExpressionContext?): Element? {
         if (ctx == null) return null
 
-        val expression = registry.registerExpression()
+        var targetExpression = visitBaseExpression(ctx.baseExpression()) as Expression
+        var index = 1
+        while (index < ctx.children.size) {
+            when (ctx.children[index].text) {
+                "." -> {
+                    when (val tree = ctx.children[index + 1]) {
+                        is FeatureChainMemberContext -> {
+                            val newExpression = registry.registerFeatureChainExpression()
+                            newExpression.argument.add(targetExpression)
+                            newExpression.ownedRelationship.add(visitFeatureChainMember(tree) as Relationship)
+                            targetExpression = newExpression
+                            index += 2
+                        }
+                        is ExpressionBodyMemberContext -> {
+                            val newExpression = registry.registerCollectExpression()
+                            newExpression.argument.add(targetExpression)
+                            newExpression.ownedRelationship.add(visitExpressionBodyMember(tree) as Relationship)
+                            targetExpression = newExpression
+                            index += 2
+                        }
+                    }
+                }
+                "[" -> {
+                    val newExpression = registry.registerOperatorExpression()
+                    newExpression.argument.add(targetExpression)
+                    newExpression.operator = "["
+                    newExpression.argument.add(visitSequenceExpression(ctx.children[index + 2] as SequenceExpressionContext) as Expression)
+                    targetExpression = newExpression
+                    index += 4
+                }
+                "->" -> {
+                    val newExpression = registry.registerInvocationExpression()
+                    newExpression.argument.add(targetExpression)
+                    newExpression.ownedRelationship.add(visitReferenceTyping(ctx.children[index + 1] as ReferenceTypingContext) as Relationship)
+                    when (val tree = ctx.children[index + 2]) {
+                        is ExpressionBodyMemberContext -> newExpression.ownedRelationship.add(visitExpressionBodyMember(tree) as Relationship)
+                        is FunctionReferenceMemberContext -> newExpression.ownedRelationship.add(visitFunctionReferenceMember(tree) as Relationship)
+                        is ArgumentListContext -> visitArgumentList(tree, newExpression)
+                    }
+                    targetExpression = newExpression
+                    index += 3
+                }
+                ".?" -> {
+                    val newExpression = registry.registerSelectExpression()
+                    newExpression.argument.add(targetExpression)
+                    newExpression.ownedRelationship.add(visitExpressionBodyMember(ctx.children[index + 1] as ExpressionBodyMemberContext) as Relationship)
+                    targetExpression = newExpression
+                    index += 2
+                }
+            }
+        }
 
-        visitBaseExpression(ctx.baseExpression(), expression)
-
-        return expression
+        return null
     }
 
     override fun visitExpressionParameterMember(ctx: SysmlParserParser.ExpressionParameterMemberContext?): Element? {
@@ -4125,37 +4181,80 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitExpressionBody(ctx: SysmlParserParser.ExpressionBodyContext?): Element? {
-        return super.visitExpressionBody(ctx)
+        if (ctx == null) return null
+
+        return visitCalculationBody(ctx.calculationBody())
     }
 
     override fun visitOwnedExpressionMember(ctx: SysmlParserParser.OwnedExpressionMemberContext?): Element? {
-        return super.visitOwnedExpressionMember(ctx)
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership()
+        featureMembership.ownedRelatedElement.add(visitOwnedExpression(ctx.ownedExpression()) as Element)
+
+        return featureMembership
     }
 
     override fun visitOwnedExpression(ctx: SysmlParserParser.OwnedExpressionContext?): Element? {
         if (ctx == null) return null
-        val expression = registry.registerExpression()
-        visitConditionalExpression(ctx.conditionalExpression(), expression)
-        return expression
+
+        return visitConditionalExpression(ctx.conditionalExpression())
     }
 
     override fun visitOwnedExpressionReference(ctx: SysmlParserParser.OwnedExpressionReferenceContext?): Element? {
-        return super.visitOwnedExpressionReference(ctx)
+        if (ctx == null) return null
+
+        val featureReferenceExpression = registry.registerFeatureReferenceExpression()
+        featureReferenceExpression.ownedRelationship.add(visitOwnedExpressionMember(ctx.ownedExpressionMember()) as Relationship)
+
+        return featureReferenceExpression
     }
 
-    fun visitConditionalExpression(ctx: SysmlParserParser.ConditionalExpressionContext?, expression: Expression) {
-        if (ctx == null) return
-        //todo
-//        visitNullCoalescingExpression(ctx.nullCoalescingExpression(),expression)
+    override fun visitConditionalExpression(ctx: SysmlParserParser.ConditionalExpressionContext?): Element? {
+        if (ctx == null) return null
 
+        ctx.nullCoalescingExpression()?.let {
+            return visitNullCoalescingExpression(ctx.nullCoalescingExpression())
+        }
+
+        val operatorExpression = registry.registerOperatorExpression()
+        operatorExpression.operator = "if"
+        operatorExpression.argument.add(visitNullCoalescingExpression(ctx.nullCoalescingExpression()) as Expression)
+        operatorExpression.argument.add(visitOwnedExpressionReference(ctx.ownedExpressionReference()[0]) as Expression)
+        operatorExpression.argument.add(visitOwnedExpressionReference(ctx.ownedExpressionReference()[1]) as Expression)
+
+        return operatorExpression
     }
 
     override fun visitConditionalOperator(ctx: SysmlParserParser.ConditionalOperatorContext?): Element? {
         return super.visitConditionalOperator(ctx)
     }
 
+    private fun addBinaryExpression(baseExpression: Expression, operator: String, operands: MutableList<Expression>): Expression {
+        var currentExpression = baseExpression
+        for (operand in operands) {
+            val newExpression = registry.registerOperatorExpression()
+            newExpression.argument.add(currentExpression)
+            newExpression.operator = operator
+            newExpression.argument.add(operand)
+            currentExpression = newExpression
+        }
+
+        return currentExpression
+    }
+
     override fun visitNullCoalescingExpression(ctx: SysmlParserParser.NullCoalescingExpressionContext?): Element? {
-        return super.visitNullCoalescingExpression(ctx)
+        if (ctx == null) return null
+
+        var nullCoalescingExpression = visitImpliesExpression(ctx.impliesExpression())
+        val operands: MutableList<Expression> = mutableListOf()
+        for (reference in ctx.impliesExpressionReference()) {
+            operands.add(visitImpliesExpressionReference(reference) as Expression)
+        }
+
+        nullCoalescingExpression = addBinaryExpression(nullCoalescingExpression as Expression, "??", operands)
+
+        return nullCoalescingExpression
     }
 
     override fun visitNullCoalescingOperator(ctx: SysmlParserParser.NullCoalescingOperatorContext?): Element? {
@@ -4163,15 +4262,35 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitImpliesExpressionReference(ctx: SysmlParserParser.ImpliesExpressionReferenceContext?): Element? {
-        return super.visitImpliesExpressionReference(ctx)
+        if (ctx == null) return null
+
+        val featureReferenceExpression = registry.registerFeatureReferenceExpression()
+        featureReferenceExpression.ownedRelationship.add(visitImpliesExpressionMember(ctx.impliesExpressionMember()) as Relationship)
+
+        return featureReferenceExpression
     }
 
     override fun visitImpliesExpressionMember(ctx: SysmlParserParser.ImpliesExpressionMemberContext?): Element? {
-        return super.visitImpliesExpressionMember(ctx)
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership()
+        featureMembership.ownedRelatedElement.add(visitImpliesExpression(ctx.impliesExpression()) as Element)
+
+        return featureMembership
     }
 
     override fun visitImpliesExpression(ctx: SysmlParserParser.ImpliesExpressionContext?): Element? {
-        return super.visitImpliesExpression(ctx)
+        if (ctx == null) return null
+
+        var impliesExpression = visitOrExpression(ctx.orExpression())
+        val operands: MutableList<Expression> = mutableListOf()
+        for (reference in ctx.orExpressionReference()) {
+            operands.add(visitOrExpressionReference(reference) as Expression)
+        }
+
+        impliesExpression = addBinaryExpression(impliesExpression as Expression, "implies", operands)
+
+        return impliesExpression
     }
 
     override fun visitImpliesOperator(ctx: SysmlParserParser.ImpliesOperatorContext?): Element? {
@@ -4179,15 +4298,39 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitOrExpressionReference(ctx: SysmlParserParser.OrExpressionReferenceContext?): Element? {
-        return super.visitOrExpressionReference(ctx)
+        if (ctx == null) return null
+
+        val featureReferenceExpression = registry.registerFeatureReferenceExpression()
+        featureReferenceExpression.ownedRelationship.add(visitOrExpressionMember(ctx.orExpressionMember()) as Relationship)
+
+        return featureReferenceExpression
     }
 
     override fun visitOrExpressionMember(ctx: SysmlParserParser.OrExpressionMemberContext?): Element? {
-        return super.visitOrExpressionMember(ctx)
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership()
+        featureMembership.ownedRelatedElement.add(visitOrExpression(ctx.orExpression()) as Element)
+
+        return featureMembership
     }
 
     override fun visitOrExpression(ctx: SysmlParserParser.OrExpressionContext?): Element? {
-        return super.visitOrExpression(ctx)
+        if (ctx == null) return null
+
+        var orExpression = visitXorExpression(ctx.xorExpression()[0])
+        val operands: MutableList<Expression> = mutableListOf()
+        for (i in 0 until ctx.orOperator().size) {
+            operands.add(visitXorExpression(ctx.xorExpression()[i + 1]) as Expression)
+        }
+        orExpression = addBinaryExpression(orExpression as Expression, "|", operands)
+        operands.clear()
+        for (reference in ctx.xorExpressionReference()) {
+            operands.add(visitXorExpressionReference(reference) as Expression)
+        }
+        orExpression = addBinaryExpression(orExpression, "or", operands)
+
+        return orExpression
     }
 
     override fun visitOrOperator(ctx: SysmlParserParser.OrOperatorContext?): Element? {
@@ -4199,15 +4342,34 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitXorExpressionReference(ctx: SysmlParserParser.XorExpressionReferenceContext?): Element? {
-        return super.visitXorExpressionReference(ctx)
+        if (ctx == null) return null
+
+        val featureReferenceExpression = registry.registerFeatureReferenceExpression()
+        featureReferenceExpression.ownedRelationship.add(visitXorExpressionMember(ctx.xorExpressionMember()) as Relationship)
+
+        return featureReferenceExpression
     }
 
     override fun visitXorExpressionMember(ctx: SysmlParserParser.XorExpressionMemberContext?): Element? {
-        return super.visitXorExpressionMember(ctx)
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership()
+        featureMembership.ownedRelatedElement.add(visitXorExpression(ctx.xorExpression()) as Element)
+
+        return featureMembership
     }
 
     override fun visitXorExpression(ctx: SysmlParserParser.XorExpressionContext?): Element? {
-        return super.visitXorExpression(ctx)
+        if (ctx == null) return null
+
+        var xorExpression = visitAndExpression(ctx.andExpression()[0])
+        val operands: MutableList<Expression> = mutableListOf()
+        for (i in 0 until ctx.xorOperator().size) {
+            operands.add(visitAndExpression(ctx.andExpression()[i + 1]) as Expression)
+        }
+        xorExpression = addBinaryExpression(xorExpression as Expression, "xor", operands)
+
+        return xorExpression
     }
 
     override fun visitXorOperator(ctx: SysmlParserParser.XorOperatorContext?): Element? {
@@ -4215,7 +4377,21 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitAndExpression(ctx: SysmlParserParser.AndExpressionContext?): Element? {
-        return super.visitAndExpression(ctx)
+        if (ctx == null) return null
+
+        var andExpression = visitEqualityExpression(ctx.equalityExpression()[0])
+        val operands: MutableList<Expression> = mutableListOf()
+        for (i in 0 until ctx.andOperator().size) {
+            operands.add(visitEqualityExpression(ctx.equalityExpression()[i + 1]) as Expression)
+        }
+        andExpression = addBinaryExpression(andExpression as Expression, "&", operands)
+        operands.clear()
+        for (reference in ctx.equalityExpressionReference()) {
+            operands.add(visitEqualityExpressionReference(reference) as Expression)
+        }
+        andExpression = addBinaryExpression(andExpression, "and", operands)
+
+        return andExpression
     }
 
     override fun visitAndOperator(ctx: SysmlParserParser.AndOperatorContext?): Element? {
@@ -4227,15 +4403,36 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitEqualityExpressionReference(ctx: SysmlParserParser.EqualityExpressionReferenceContext?): Element? {
-        return super.visitEqualityExpressionReference(ctx)
+        if (ctx == null) return null
+
+        val featureReferenceExpression = registry.registerFeatureReferenceExpression()
+        featureReferenceExpression.ownedRelationship.add(ctx.equalityExpressionMember() as Relationship)
+
+        return featureReferenceExpression
     }
 
     override fun visitEqualityExpressionMember(ctx: SysmlParserParser.EqualityExpressionMemberContext?): Element? {
-        return super.visitEqualityExpressionMember(ctx)
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership()
+        featureMembership.ownedRelatedElement.add(ctx.equalityExpression() as Element)
+
+        return featureMembership
     }
 
     override fun visitEqualityExpression(ctx: SysmlParserParser.EqualityExpressionContext?): Element? {
-        return super.visitEqualityExpression(ctx)
+        if (ctx == null) return null
+
+        var equalityExpression = visitClassificationExpression(ctx.classificationExpression()[0])
+        for (i in 0 until ctx.equalityOperator().size) {
+            val newExpression = registry.registerOperatorExpression()
+            newExpression.argument.add(equalityExpression as Expression)
+            newExpression.operator = ctx.equalityOperator()[i].text
+            newExpression.argument.add(visitClassificationExpression(ctx.classificationExpression()[i + 1]) as Expression)
+            equalityExpression = newExpression
+        }
+
+        return equalityExpression
     }
 
     override fun visitEqualityOperator(ctx: SysmlParserParser.EqualityOperatorContext?): Element? {
@@ -4243,7 +4440,60 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitClassificationExpression(ctx: SysmlParserParser.ClassificationExpressionContext?): Element? {
-        return super.visitClassificationExpression(ctx)
+        if (ctx == null) return null
+
+        ctx.relationalExpression()?.let {
+            var classificationExpression = visitRelationalExpression(ctx.relationalExpression())
+            ctx.classificationTestOperator()?.let {
+                val newExpression = registry.registerOperatorExpression()
+                newExpression.argument.add(classificationExpression as Expression)
+                newExpression.operator = ctx.classificationTestOperator().text
+                newExpression.ownedRelationship.add(visitTypeReferenceMember(ctx.typeReferenceMember()) as Relationship)
+                classificationExpression = newExpression
+            }
+            ctx.castOperator()?.let {
+                val newExpression = registry.registerOperatorExpression()
+                newExpression.argument.add(classificationExpression as Expression)
+                newExpression.operator = "as"
+                newExpression.ownedRelationship.add(visitTypeResultMember(ctx.typeResultMember()) as Relationship)
+                classificationExpression = newExpression
+            }
+            return classificationExpression
+        }
+
+        ctx.classificationTestOperator()?.let {
+            val classificationExpression = registry.registerOperatorExpression()
+            classificationExpression.argument.add(visitSelfReferenceExpression(ctx.selfReferenceExpression()) as Expression)
+            classificationExpression.operator = ctx.classificationTestOperator().text
+            classificationExpression.ownedRelationship.add(visitTypeReferenceMember(ctx.typeReferenceMember()) as Relationship)
+            return classificationExpression
+        }
+
+        ctx.metaClassificationTestOperator()?.let {
+            val classificationExpression = registry.registerOperatorExpression()
+            classificationExpression.argument.add(visitMetadataReference(ctx.metadataReference()) as Expression)
+            classificationExpression.operator = "@@"
+            classificationExpression.ownedRelationship.add(visitTypeReferenceMember(ctx.typeReferenceMember()) as Relationship)
+            return classificationExpression
+        }
+
+        ctx.castOperator()?.let {
+            val classificationExpression = registry.registerOperatorExpression()
+            classificationExpression.argument.add(visitSelfReferenceExpression(ctx.selfReferenceExpression()) as Expression)
+            classificationExpression.operator = "as"
+            classificationExpression.ownedRelationship.add(visitTypeResultMember(ctx.typeResultMember()) as Relationship)
+            return classificationExpression
+        }
+
+        ctx.metaCastOperator()?.let {
+            val classificationExpression = registry.registerOperatorExpression()
+            classificationExpression.argument.add(visitMetadataReference(ctx.metadataReference()) as Expression)
+            classificationExpression.operator = "meta"
+            classificationExpression.ownedRelationship.add(visitTypeResultMember(ctx.typeResultMember()) as Relationship)
+            return classificationExpression
+        }
+
+        return null
     }
 
     override fun visitClassificationTestOperator(ctx: SysmlParserParser.ClassificationTestOperatorContext?): Element? {
@@ -4263,39 +4513,99 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitMetadataReference(ctx: SysmlParserParser.MetadataReferenceContext?): Element? {
-        return super.visitMetadataReference(ctx)
+        if (ctx == null) return null
+
+        val metadataAccessExpression = registry.registerMetadataAccessExpression()
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                metadataAccessExpression,
+                "referencedElement",
+                ctx.qualifiedName().text,
+                Element::class
+            )
+        )
+
+        return metadataAccessExpression
     }
 
     override fun visitTypeReferenceMember(ctx: SysmlParserParser.TypeReferenceMemberContext?): Element? {
-        return super.visitTypeReferenceMember(ctx)
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership()
+        featureMembership.ownedRelatedElement.add(visitTypeReference(ctx.typeReference()) as Element)
+
+        return featureMembership
     }
 
     override fun visitTypeResultMember(ctx: SysmlParserParser.TypeResultMemberContext?): Element? {
-        return super.visitTypeResultMember(ctx)
+        if (ctx == null) return null
+
+        val returnParameterMemberShip = registry.registerReturnParameterMembership()
+        returnParameterMemberShip.ownedRelatedElement.add(visitTypeReference(ctx.typeReference()) as Element)
+
+        return returnParameterMemberShip
     }
 
     override fun visitTypeReference(ctx: SysmlParserParser.TypeReferenceContext?): Element? {
-        return super.visitTypeReference(ctx)
+        if (ctx == null) return null
+
+        val feature = registry.registerFeature()
+        feature.ownedRelationship.add(visitReferenceTyping(ctx.referenceTyping()) as Relationship)
+
+        return feature
     }
 
     override fun visitReferenceTyping(ctx: SysmlParserParser.ReferenceTypingContext?): Element? {
-        return super.visitReferenceTyping(ctx)
+        if (ctx == null) return null
+
+        val featureTyping = registry.registerFeatureTyping()
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                featureTyping,
+                "type",
+                ctx.qualifiedName().text,
+                Type::class
+            )
+        )
+
+        return featureTyping
     }
 
     override fun visitSelfReferenceExpression(ctx: SysmlParserParser.SelfReferenceExpressionContext?): Element? {
-        return super.visitSelfReferenceExpression(ctx)
+        if (ctx == null) return null
+
+        val featureReferenceExpression = registry.registerFeatureReferenceExpression()
+        featureReferenceExpression.ownedRelationship.add(visitSelfReferenceMember(ctx.selfReferenceMember()) as Relationship)
+
+        return featureReferenceExpression
     }
 
     override fun visitSelfReferenceMember(ctx: SysmlParserParser.SelfReferenceMemberContext?): Element? {
-        return super.visitSelfReferenceMember(ctx)
+        if (ctx == null) return null
+
+        val returnParameterMembership = registry.registerReturnParameterMembership()
+        returnParameterMembership.ownedRelatedElement.add(visitEmptyFeature(ctx.emptyFeature()) as Element)
+
+        return returnParameterMembership
     }
 
     override fun visitEmptyFeature(ctx: SysmlParserParser.EmptyFeatureContext?): Element? {
-        return super.visitEmptyFeature(ctx)
+        return registry.registerFeature()
     }
 
     override fun visitRelationalExpression(ctx: SysmlParserParser.RelationalExpressionContext?): Element? {
-        return super.visitRelationalExpression(ctx)
+        if (ctx == null) return null
+
+        var relationalExpression = visitRangeExpression(ctx.rangeExpression()[0])
+        for (i in 0 until ctx.relationalOperator().size) {
+            val newExpression = registry.registerOperatorExpression()
+            newExpression.argument.add(relationalExpression as Expression)
+            newExpression.operator = ctx.relationalOperator()[i].text
+            newExpression.argument.add(visitRangeExpression(ctx.rangeExpression()[i + 1]) as Expression)
+            relationalExpression = newExpression
+        }
+
+        return relationalExpression
     }
 
     override fun visitRelationalOperator(ctx: SysmlParserParser.RelationalOperatorContext?): Element? {
@@ -4303,11 +4613,31 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitRangeExpression(ctx: SysmlParserParser.RangeExpressionContext?): Element? {
-        return super.visitRangeExpression(ctx)
+        if (ctx == null) return null
+
+        var rangeExpression = visitAdditiveExpression(ctx.additiveExpression()[0])
+        val operands: MutableList<Expression> = mutableListOf()
+        for (i in 1 until ctx.additiveExpression().size) {
+            operands.add(visitAdditiveExpression(ctx.additiveExpression()[i]) as Expression)
+        }
+        rangeExpression = addBinaryExpression(rangeExpression as Expression, "..", operands)
+
+        return rangeExpression
     }
 
     override fun visitAdditiveExpression(ctx: SysmlParserParser.AdditiveExpressionContext?): Element? {
-        return super.visitAdditiveExpression(ctx)
+        if (ctx == null) return null
+
+        var additiveExpression = visitMultiplicativeExpression(ctx.multiplicativeExpression()[0])
+        for (i in 0 until ctx.additiveOperator().size) {
+            val newExpression = registry.registerOperatorExpression()
+            newExpression.argument.add(additiveExpression as Expression)
+            newExpression.operator = ctx.additiveOperator()[i].text
+            newExpression.argument.add(visitMultiplicativeExpression(ctx.multiplicativeExpression()[i + 1]) as Expression)
+            additiveExpression = newExpression
+        }
+
+        return additiveExpression
     }
 
     override fun visitAdditiveOperator(ctx: SysmlParserParser.AdditiveOperatorContext?): Element? {
@@ -4315,7 +4645,18 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitMultiplicativeExpression(ctx: SysmlParserParser.MultiplicativeExpressionContext?): Element? {
-        return super.visitMultiplicativeExpression(ctx)
+        if (ctx == null) return null
+
+        var multiplicativeExpression = visitExponentiationExpression(ctx.exponentiationExpression()[0])
+        for (i in 0 until ctx.multiplicativeOperator().size) {
+            val newExpression = registry.registerOperatorExpression()
+            newExpression.argument.add(multiplicativeExpression as Expression)
+            newExpression.operator = ctx.multiplicativeOperator()[i].text
+            newExpression.argument.add(visitExponentiationExpression(ctx.exponentiationExpression()[i + 1]) as Expression)
+            multiplicativeExpression = newExpression
+        }
+
+        return multiplicativeExpression
     }
 
     override fun visitMultiplicativeOperator(ctx: SysmlParserParser.MultiplicativeOperatorContext?): Element? {
@@ -4323,7 +4664,18 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitExponentiationExpression(ctx: SysmlParserParser.ExponentiationExpressionContext?): Element? {
-        return super.visitExponentiationExpression(ctx)
+        if (ctx == null) return null
+
+        var exponentiationExpression = visitUnaryExpression(ctx.unaryExpression())
+        ctx.exponentiationOperator()?.let {
+            val newExpression = registry.registerOperatorExpression()
+            newExpression.argument.add(exponentiationExpression as Expression)
+            newExpression.operator = ctx.exponentiationOperator().text
+            newExpression.argument.add(visitExponentiationExpression(ctx.exponentiationExpression) as Expression)
+            exponentiationExpression = newExpression
+        }
+
+        return exponentiationExpression
     }
 
     override fun visitExponentiationOperator(ctx: SysmlParserParser.ExponentiationOperatorContext?): Element? {
@@ -4331,7 +4683,17 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitUnaryExpression(ctx: SysmlParserParser.UnaryExpressionContext?): Element? {
-        return super.visitUnaryExpression(ctx)
+        if (ctx == null) return null
+
+        var unaryExpression = visitExtentExpression(ctx.extentExpression())
+        ctx.unaryOperator()?.let {
+            val newExpression = registry.registerOperatorExpression()
+            newExpression.operator = ctx.unaryOperator().text
+            newExpression.argument.add(unaryExpression as Expression)
+            unaryExpression = newExpression
+        }
+
+        return unaryExpression
     }
 
     override fun visitUnaryOperator(ctx: SysmlParserParser.UnaryOperatorContext?): Element? {
@@ -4339,36 +4701,141 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitExtentExpression(ctx: SysmlParserParser.ExtentExpressionContext?): Element? {
-        return super.visitExtentExpression(ctx)
+        if (ctx == null) return null
+
+        ctx.typeResultMember()?.let {
+            val extentExpression = registry.registerOperatorExpression()
+            extentExpression.operator = "all"
+            extentExpression.ownedRelationship.add(visitTypeResultMember(ctx.typeResultMember) as Relationship)
+            return extentExpression
+        }
+
+        return visitPrimaryExpression(ctx.primaryExpression())
     }
 
     override fun visitPrimaryExpression(ctx: SysmlParserParser.PrimaryExpressionContext?): Element? {
-        return super.visitPrimaryExpression(ctx)
+        if (ctx == null) return null
+
+        var primaryExpression = visitBaseExpression(ctx.baseExpression()) as Expression
+        var index = 1
+        while (index < ctx.children.size) {
+            when (ctx.children[index].text) {
+                "." -> {
+                    when (val tree = ctx.children[index + 1]) {
+                        is FeatureChainMemberContext -> {
+                            val newExpression = registry.registerFeatureChainExpression()
+                            newExpression.argument.add(primaryExpression)
+                            newExpression.ownedRelationship.add(visitFeatureChainMember(tree) as Relationship)
+                            primaryExpression = newExpression
+                            index += 2
+                        }
+                        is BodyExpressionContext -> {
+                            val newExpression = registry.registerCollectExpression()
+                            newExpression.argument.add(primaryExpression)
+                            newExpression.argument.add(visitBodyExpression(tree) as Expression)
+                            primaryExpression = newExpression
+                            index += 2
+                        }
+                    }
+                }
+                "#" -> {
+                    val newExpression = registry.registerOperatorExpression()
+                    newExpression.argument.add(primaryExpression)
+                    newExpression.operator = "#"
+                    newExpression.argument.add(visitSequenceExpression(ctx.children[index + 2] as SequenceExpressionContext) as Expression)
+                    primaryExpression = newExpression
+                    index += 4
+                }
+                "[" -> {
+                    val newExpression = registry.registerOperatorExpression()
+                    newExpression.argument.add(primaryExpression)
+                    newExpression.operator = "["
+                    newExpression.argument.add(visitSequenceExpression(ctx.children[index + 2] as SequenceExpressionContext) as Expression)
+                    primaryExpression = newExpression
+                    index += 4
+                }
+                "->" -> {
+                    val newExpression = registry.registerInvocationExpression()
+                    newExpression.argument.add(primaryExpression)
+                    newExpression.ownedRelationship.add(visitReferenceTyping(ctx.children[index + 1] as ReferenceTypingContext) as Relationship)
+                    when (val tree = ctx.children[index + 2]) {
+                        is BodyExpressionContext -> newExpression.argument.add(visitBodyExpression(tree) as Expression)
+                        is FunctionReferenceExpressionContext -> newExpression.argument.add(visitFunctionReferenceExpression(tree) as Expression)
+                        is ArgumentListContext -> visitArgumentList(tree, newExpression)
+                    }
+                    primaryExpression = newExpression
+                    index += 3
+                }
+                ".?" -> {
+                    val newExpression = registry.registerSelectExpression()
+                    newExpression.argument.add(primaryExpression)
+                    newExpression.argument.add(visitBodyExpression(ctx.children[index + 1] as BodyExpressionContext) as Expression)
+                    primaryExpression = newExpression
+                    index += 2
+                }
+            }
+        }
+
+        return primaryExpression
     }
 
     override fun visitFunctionReferenceExpression(ctx: SysmlParserParser.FunctionReferenceExpressionContext?): Element? {
-        return super.visitFunctionReferenceExpression(ctx)
+        if (ctx == null) return null
+
+        val featureReferenceExpression = registry.registerFeatureReferenceExpression()
+        featureReferenceExpression.ownedRelationship.add(visitFunctionReferenceMember(ctx.functionReferenceMember()) as Relationship)
+
+        return featureReferenceExpression
     }
 
     override fun visitFunctionReferenceMember(ctx: SysmlParserParser.FunctionReferenceMemberContext?): Element? {
-        return super.visitFunctionReferenceMember(ctx)
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership()
+        featureMembership.ownedRelatedElement.add(visitFunctionReference(ctx.functionReference()) as Element)
+
+        return featureMembership
     }
 
     override fun visitFunctionReference(ctx: SysmlParserParser.FunctionReferenceContext?): Element? {
-        return super.visitFunctionReference(ctx)
+        if (ctx == null) return null
+
+        val expression = registry.registerExpression()
+        expression.ownedRelationship.add(visitReferenceTyping(ctx.referenceTyping()) as Relationship)
+
+        return expression
     }
 
-    //TODO
-    fun visitBaseExpression(ctx: SysmlParserParser.BaseExpressionContext?, expression: Expression) {
-        if (ctx == null) return
+    override fun visitBaseExpression(ctx: SysmlParserParser.BaseExpressionContext?): Element? {
+        if (ctx == null) return null
+        return when {
+            ctx.nullExpression() != null -> visitNullExpression(ctx.nullExpression())
+            ctx.literalExpression() != null -> visitLiteralExpression(ctx.literalExpression())
+            ctx.featureReferenceExpression() != null -> visitFeatureReferenceExpression(ctx.featureReferenceExpression())
+            ctx.metadataAccessExpression() != null -> visitMetadataAccessExpression(ctx.metadataAccessExpression())
+            ctx.invocationExpression() != null -> visitInvocationExpression(ctx.invocationExpression())
+            ctx.bodyExpression() != null -> visitBodyExpression(ctx.bodyExpression())
+            ctx.sequenceExpression() != null -> visitSequenceExpression(ctx.sequenceExpression())
+            else -> throw ParsingException("visitBaseExpression")
+        }
     }
 
     override fun visitBodyExpression(ctx: SysmlParserParser.BodyExpressionContext?): Element? {
-        return super.visitBodyExpression(ctx)
+        if (ctx == null) return null
+
+        val featureReferenceExpression = registry.registerFeatureReferenceExpression()
+        featureReferenceExpression.ownedRelationship.add(visitExpressionBodyMember(ctx.expressionBodyMember()) as Relationship)
+
+        return featureReferenceExpression
     }
 
     override fun visitExpressionBodyMember(ctx: SysmlParserParser.ExpressionBodyMemberContext?): Element? {
-        return super.visitExpressionBodyMember(ctx)
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership()
+        featureMembership.ownedRelatedElement.add(visitExpressionBody(ctx.expressionBody()) as Element)
+
+        return featureMembership
     }
 
     override fun visitBodyParameterMember(ctx: SysmlParserParser.BodyParameterMemberContext?): Element? {
@@ -4380,23 +4847,69 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitSequenceExpression(ctx: SysmlParserParser.SequenceExpressionContext?): Element? {
-        return super.visitSequenceExpression(ctx)
+        if (ctx == null) return null
+
+        var sequenceExpression = visitOwnedExpression(ctx.ownedExpression())
+        ctx.sequenceExpression?.let {
+            val newExpression = registry.registerOperatorExpression()
+            newExpression.argument.add(sequenceExpression as Expression)
+            newExpression.operator = ","
+            newExpression.argument.add(visitSequenceExpression(ctx.sequenceExpression) as Expression)
+            sequenceExpression = newExpression
+        }
+
+        return sequenceExpression
     }
 
     override fun visitFeatureReferenceExpression(ctx: SysmlParserParser.FeatureReferenceExpressionContext?): Element? {
-        return super.visitFeatureReferenceExpression(ctx)
+        if (ctx == null) return null
+
+        val featureReferenceExpression = registry.registerFeatureReferenceExpression()
+        featureReferenceExpression.ownedRelationship.add(visitFeatureReferenceMember(ctx.featureReferenceMember()) as Relationship)
+
+        return featureReferenceExpression
     }
 
     override fun visitFeatureReferenceMember(ctx: SysmlParserParser.FeatureReferenceMemberContext?): Element? {
-        return super.visitFeatureReferenceMember(ctx)
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership()
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                featureMembership,
+                "memberElement",
+                ctx.qualifiedName().text,
+                Feature::class
+            )
+        )
+
+        return featureMembership
     }
 
     override fun visitMetadataAccessExpression(ctx: SysmlParserParser.MetadataAccessExpressionContext?): Element? {
-        return super.visitMetadataAccessExpression(ctx)
+        if (ctx == null) return null
+
+        val metadataAccessExpression = registry.registerMetadataAccessExpression()
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                metadataAccessExpression,
+                "referencedElement",
+                ctx.qualifiedName().text,
+                Element::class
+            )
+        )
+
+        return metadataAccessExpression
     }
 
     override fun visitInvocationExpression(ctx: SysmlParserParser.InvocationExpressionContext?): Element? {
-        return super.visitInvocationExpression(ctx)
+        if (ctx == null) return null
+
+        val invocationExpression = registry.registerInvocationExpression()
+        invocationExpression.ownedRelationship.add(visitOwnedFeatureTyping(ctx.ownedFeatureTyping) as Relationship)
+        visitArgumentList(ctx.argumentList(), invocationExpression)
+
+        return invocationExpression
     }
 
     override fun visitOwnedFeatureTyping(ctx: SysmlParserParser.OwnedFeatureTypingContext?): Element? {
@@ -4439,44 +4952,93 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         return featureChaining
     }
 
-    override fun visitArgumentList(ctx: SysmlParserParser.ArgumentListContext?): Element? {
-        return super.visitArgumentList(ctx)
+    fun visitArgumentList(ctx: SysmlParserParser.ArgumentListContext?, expression: Expression) {
+        if (ctx == null) return
+
+        visitPositionalArgumentList(ctx.positionalArgumentList(), expression)
+        visitNamedArgumentList(ctx.namedArgumentList(), expression)
     }
 
-    override fun visitPositionalArgumentList(ctx: SysmlParserParser.PositionalArgumentListContext?): Element? {
-        return super.visitPositionalArgumentList(ctx)
+    fun visitPositionalArgumentList(ctx: SysmlParserParser.PositionalArgumentListContext?, expression: Expression) {
+        if (ctx == null) return
+
+        ctx.argumentMember().forEach { argumentMemberContext ->
+            expression.ownedRelationship.add(visitArgumentMember(argumentMemberContext) as Relationship)
+        }
     }
 
     override fun visitArgumentMember(ctx: SysmlParserParser.ArgumentMemberContext?): Element? {
-        return super.visitArgumentMember(ctx)
+        if (ctx == null) return null
+
+        val parameterMembership = registry.registerParameterMembership()
+        parameterMembership.ownedRelatedElement.add(visitArgument(ctx.argument()) as Element)
+
+        return parameterMembership
     }
 
     override fun visitArgument(ctx: SysmlParserParser.ArgumentContext?): Element? {
-        return super.visitArgument(ctx)
+        if (ctx == null) return null
+
+        val feature = registry.registerFeature()
+        feature.ownedRelationship.add(visitArgumentValue(ctx.argumentValue()) as Relationship)
+
+        return feature
     }
 
-    override fun visitNamedArgumentList(ctx: SysmlParserParser.NamedArgumentListContext?): Element? {
-        return super.visitNamedArgumentList(ctx)
+    fun visitNamedArgumentList(ctx: SysmlParserParser.NamedArgumentListContext?, expression: Expression) {
+        if (ctx == null) return
+
+        ctx.namedArgumentMember().forEach { namedArgumentMemberContext ->
+            expression.ownedRelationship.add(visitNamedArgumentMember(namedArgumentMemberContext) as Relationship)
+        }
     }
 
     override fun visitNamedArgumentMember(ctx: SysmlParserParser.NamedArgumentMemberContext?): Element? {
-        return super.visitNamedArgumentMember(ctx)
+        if (ctx == null) return null
+
+        val parameterMembership = registry.registerParameterMembership()
+        parameterMembership.ownedRelatedElement.add(visitNamedArgument(ctx.namedArgument()) as Element)
+
+        return parameterMembership
     }
 
     override fun visitNamedArgument(ctx: SysmlParserParser.NamedArgumentContext?): Element? {
-        return super.visitNamedArgument(ctx)
+        if (ctx == null) return null
+
+        val feature = registry.registerFeature()
+        feature.ownedRelationship.add(visitParameterRedefinition(ctx.parameterRedefinition()) as Relationship)
+        feature.ownedRelationship.add(visitArgumentValue(ctx.argumentValue()) as Relationship)
+
+        return feature
     }
 
     override fun visitParameterRedefinition(ctx: SysmlParserParser.ParameterRedefinitionContext?): Element? {
-        return super.visitParameterRedefinition(ctx)
+        if (ctx == null) return null
+
+        val redefinition = registry.registerRedefinition()
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                redefinition,
+                "redefinedFeature",
+                ctx.qualifiedName().text,
+                Feature::class
+            )
+        )
+
+        return redefinition
     }
 
     override fun visitArgumentValue(ctx: SysmlParserParser.ArgumentValueContext?): Element? {
-        return super.visitArgumentValue(ctx)
+        if (ctx == null) return null
+
+        val featureValue = registry.registerFeatureValue()
+        featureValue.ownedRelatedElement.add(visitOwnedExpression(ctx.ownedExpression()) as Element)
+
+        return featureValue
     }
 
     override fun visitNullExpression(ctx: SysmlParserParser.NullExpressionContext?): Element? {
-        return super.visitNullExpression(ctx)
+        return registry.registerNullExpression()
     }
 
     override fun visitLiteralExpression(ctx: SysmlParserParser.LiteralExpressionContext?): Element? {

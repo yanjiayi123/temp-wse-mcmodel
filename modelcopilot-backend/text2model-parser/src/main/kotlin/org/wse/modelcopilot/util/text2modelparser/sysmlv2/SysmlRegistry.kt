@@ -521,8 +521,8 @@ class SysmlRegistry {
 
     fun registerFeatureChainExpression() : FeatureChainExpression {
         val featureChainExpression: FeatureChainExpression = FeatureChainExpressionImpl(
-            result = TODO(),
-            targetFeature = TODO()
+            result = FeatureImpl(), //TODO
+            targetFeature = FeatureImpl() //TODO
         )
         register(featureChainExpression)
         return featureChainExpression
@@ -562,8 +562,8 @@ class SysmlRegistry {
 
     fun registerFeatureReferenceExpression() : FeatureReferenceExpression {
         val featureReferenceExpression: FeatureReferenceExpression = FeatureReferenceExpressionImpl(
-            referent = TODO(),
-            result = TODO()
+            referent = FeatureImpl(), //TODO
+            result = FeatureImpl() //TODO
         )
         register(featureReferenceExpression)
         return featureReferenceExpression
@@ -741,7 +741,7 @@ class SysmlRegistry {
 
     fun registerInvocationExpression() : InvocationExpression {
         val invocationExpression: InvocationExpression = InvocationExpressionImpl(
-            result = TODO()
+            result = FeatureImpl() //TODO
         )
         register(invocationExpression)
         return invocationExpression
@@ -1013,7 +1013,7 @@ class SysmlRegistry {
 
     fun registerOperatorExpression() : OperatorExpression {
         val operatorExpression: OperatorExpression = OperatorExpressionImpl(
-            result = TODO()
+            result = FeatureImpl() //TODO result
         )
         register(operatorExpression)
         return operatorExpression

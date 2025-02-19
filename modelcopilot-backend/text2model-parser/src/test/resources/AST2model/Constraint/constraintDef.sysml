@@ -5,3 +5,4 @@ constraint def MassAnalysis {
 		totalMass == sum(componentMasses)
 	}
 item def MassValue;
+item sum;

@@ -4559,14 +4559,14 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         if (ctx == null) return null
 
         val featureTyping = registry.registerFeatureTyping()
-        registry.addReferenceAssignment(
-            ReferenceAssignment(
-                featureTyping,
-                "type",
-                ctx.qualifiedName().text,
-                Type::class
-            )
-        )
+//        registry.addReferenceAssignment(
+//            ReferenceAssignment(
+//                featureTyping,
+//                "type",
+//                ctx.qualifiedName().text,
+//                Type::class
+//            )
+//        ) TODO
 
         return featureTyping
     }

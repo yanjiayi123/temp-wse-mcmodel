@@ -27,8 +27,6 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Rectangle
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.Style
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.text.AtomicText
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.CompartmentLineNotation
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.FeatureNotation
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.GraphicalNotation
 import java.awt.Color
 import java.io.OutputStream
@@ -46,26 +44,18 @@ class Figure(fileFormat: FileFormatType = FileFormatType.SVG,
     }
 
     fun draw() {
-        for (graphicalElement in graphicalElements) draw(graphicalElement)
+        for (graphicalElement in graphicalElements) draw(graphicalElement,uGraphic)
     }
 
-    private fun draw(graphicalElement: GraphicalElement) {
-        val newUGraphic = uGraphic.apply(UTranslate(graphicalElement.startingPoint.x, graphicalElement.startingPoint.y))
-
+    private fun draw(graphicalElement: GraphicalElement, tmpUGraphic: UGraphic) {
+        val newUGraphic = tmpUGraphic.apply(UTranslate(graphicalElement.startingPoint.x, graphicalElement.startingPoint.y))
         when (graphicalElement) {
             is AtomicGraphicalElement -> drawAtomic(graphicalElement, newUGraphic)
-//            is FeatureNotation -> drawFeatureNotation(graphicalElement,newUGraphic)
             is GraphicalNotation -> {
                 for(item in graphicalElement.elements) {
-                    draw(item)
+                    draw(item,newUGraphic)
                 }
             }
-        }
-    }
-
-    private fun drawFeatureNotation(featureNotation: FeatureNotation, uGraphic: UGraphic){
-        if(featureNotation.compartmentName != null){
-            val compartmentLineNotation = CompartmentLineNotation(featureNotation.width)
         }
     }
 

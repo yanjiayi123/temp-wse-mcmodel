@@ -1,10 +1,10 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
 import org.antlr.v4.runtime.*
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Element
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Import
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.MembershipImport
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Namespace
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Import
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.MembershipImport
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Namespace
 import org.wse.modelcopilot.text2modelparser.SysmlParserLexer
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser
 import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException

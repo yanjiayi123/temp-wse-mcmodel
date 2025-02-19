@@ -2,9 +2,11 @@ package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
 import org.antlr.v4.runtime.ParserRuleContext
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Annotation
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Function
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Function
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.*
 import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException
 
 /**

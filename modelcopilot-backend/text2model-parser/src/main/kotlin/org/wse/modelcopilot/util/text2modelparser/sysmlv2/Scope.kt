@@ -1,6 +1,6 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Element
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 
 class Scope(val parent: Scope? = null) {
     val symbols = mutableMapOf<Element, Decl>() // 符号表

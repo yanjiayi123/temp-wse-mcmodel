@@ -1,9 +1,9 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Element
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Feature
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.FeatureChaining
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Membership
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureChaining
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Membership
 import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException
 
 class FeatureChainAssignment<T: Element>(

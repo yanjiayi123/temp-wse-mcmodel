@@ -1,6 +1,6 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Element
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException
 import kotlin.reflect.KClass
 import kotlin.reflect.KMutableProperty1

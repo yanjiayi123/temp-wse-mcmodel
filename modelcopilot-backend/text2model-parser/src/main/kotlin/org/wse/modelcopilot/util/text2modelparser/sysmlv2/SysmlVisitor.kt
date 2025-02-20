@@ -1,8 +1,10 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Element
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Annotation
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.text2modelparser.SysmlParserBaseVisitor
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.AliasMemberContext
@@ -21,7 +23,6 @@ import org.wse.modelcopilot.text2modelparser.SysmlParserParser.PackageMemberCont
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.ReferenceTypingContext
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.SequenceExpressionContext
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
-import kotlin.math.exp
 
 class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
 

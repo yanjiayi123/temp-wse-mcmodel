@@ -48,6 +48,7 @@ class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bod
                 this.height += body.height
             }
         }
+        this.width += 8.0
 
         val border = Rectangle(this.width,this.height,25.0)
         border.style = Style(Color.BLACK,Color.WHITE)

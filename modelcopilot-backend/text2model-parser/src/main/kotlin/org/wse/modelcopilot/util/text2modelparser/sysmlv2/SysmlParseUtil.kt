@@ -60,6 +60,16 @@ class SysmlParseUtil private constructor() {
             }
         }
 
+        fun addRelatedElement(relationship: Relationship, element: Element) {
+            relationship.ownedRelatedElement.add(element)
+            element.owningRelationship = relationship
+        }
+
+        fun addRelationship(element: Element, relationship: Relationship) {
+            element.ownedRelationship.add(relationship)
+
+        }
+
         /// 设置派生属性
         fun processElement(element: Element) {
             element.ownedRelationship.forEach {

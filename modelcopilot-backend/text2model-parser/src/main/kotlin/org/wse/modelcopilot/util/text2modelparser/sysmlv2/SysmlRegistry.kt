@@ -13,19 +13,24 @@ import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException
  * 负责Sysml element的创建和管理
  */
 class SysmlRegistry {
-    private var curScope : Scope = Scope()
+    val rootScope : Scope = Scope()
+    var fileName : String = ""
+    private var curScope : Scope = rootScope
     private val globalSymbolTable = mutableMapOf<Element, Decl>()
 
     private val referenceAssignmentList = mutableListOf<ReferenceAssignment<*>>() // 用于设置引用对象
+    val importList = mutableListOf<Import>()
 
-    private var curNamespace: Namespace? = null
+    var curNamespace: Namespace? = null
 
     fun enterNamespace(namespace: Namespace) {
         curNamespace = namespace
+        enterScope(namespace.declaredName)
     }
 
     fun exitNamespace() {
         curNamespace = curNamespace!!.owningNamespace
+        exitingScope()
     }
 
     // 进入新作用域
@@ -61,11 +66,10 @@ class SysmlRegistry {
 
     fun getDecl(element: Element): Decl? = globalSymbolTable[element]
 
-    fun getRootScope(): Scope = curScope
     fun getReferenceAssignments(): List<ReferenceAssignment<*>> = referenceAssignmentList
 
     private fun register(element: Element, ctx: ParserRuleContext? = null) {
-        val decl = Decl(element = element, scope = curScope, lineNumber = ctx?.start?.line)
+        val decl = Decl(element = element, scope = curScope, fileName = fileName, lineNumber = ctx?.start?.line)
         curScope.addSymbol(element, decl)
         globalSymbolTable[element] = decl
 
@@ -887,6 +891,7 @@ class SysmlRegistry {
                 membershipOwningNamespace = NamespaceImpl()
             )
         )
+        importList.add(membershipImport)
         register(membershipImport)
         return membershipImport
     }
@@ -971,6 +976,7 @@ class SysmlRegistry {
             importedElement = ElementImpl(),
             importedNamespace = NamespaceImpl()
         )
+        importList.add(namespaceImport)
         register(namespaceImport)
         return namespaceImport
     }

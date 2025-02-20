@@ -20,3 +20,4 @@ action def structuredControl {
     }
 }
 item i;
+item b;

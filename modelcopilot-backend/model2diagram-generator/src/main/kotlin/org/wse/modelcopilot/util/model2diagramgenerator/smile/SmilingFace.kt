@@ -1,4 +1,4 @@
-package org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation
+package org.wse.modelcopilot.util.model2diagramgenerator.smile
 
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Circle
@@ -6,6 +6,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Rectangle
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.MCStroke
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.Style
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.GraphicalNotation
 import java.awt.Color
 
 class SmilingFace : GraphicalNotation() {

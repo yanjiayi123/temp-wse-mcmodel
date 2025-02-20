@@ -1,11 +1,17 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry
 
 /**
- * Attributes belonging to the graphical notation that contain length, width, and rotation Angle information
+ * Represents dimensions with width and height, and supports addition of dimensions.
+ *
+ * @param width the width of the dimension (default is 0.0).
+ * @param height the height of the dimension (default is 0.0).
  */
+class Dimension(var width: Double = 0.0, var height: Double = 0.0) {
 
-class Dimension(var width: Double = 0.0, var height : Double = 0.0) {
-    fun add(width: Double, height: Double) : Dimension {
+    /**
+     * Adds the specified width and height to the current dimensions and returns a new Dimension.
+     */
+    fun add(width: Double, height: Double): Dimension {
         return Dimension(this.width + width, this.height + height)
     }
 }

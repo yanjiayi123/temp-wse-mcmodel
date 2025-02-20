@@ -4,11 +4,16 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.AtomicGraph
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
 
 /**
- * Straight line
+ * Represents a straight line defined by an ending point.
+ *
+ * @param endingPoint the ending point of the line (default is MCPoint.zero()).
  */
+class Line(var endingPoint: MCPoint = MCPoint.zero()) : AtomicGraphicalElement() {
 
-class Line(var endingPoint : MCPoint = MCPoint.zero()) : AtomicGraphicalElement() {
-    fun getLength() : Double{
+    /**
+     * Calculates the length of the line.
+     */
+    fun getLength(): Double {
         return endingPoint.distanceTo(this.startingPoint)
     }
 }

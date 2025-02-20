@@ -3,12 +3,16 @@ package org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShap
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
 
 /**
- * Polygons, which are drawn in order according to the points given in the coordinate list of points
+ * A polygon shape defined by a list of points.
+ *
+ * @param points the list of points defining the polygon (default is empty).
  */
 open class Polygon(val points: ArrayList<MCPoint> = arrayListOf()) : Shape() {
 
-    fun addPoint(point : MCPoint) {
+    /**
+     * Adds a point to the polygon.
+     */
+    fun addPoint(point: MCPoint) {
         points.add(point)
     }
-
 }

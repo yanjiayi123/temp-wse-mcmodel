@@ -2,7 +2,7 @@ package org.wse.modelcopilot.util.text2modelparser.sysmlv2.AST2model
 
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions.*
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Subclassification
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Subclassification
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException
 import java.nio.file.Files

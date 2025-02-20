@@ -29,7 +29,7 @@ class IncludeUseCaseUsageImpl (
     override var eventOccurrence : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.OccurrenceUsage,
     override var feature : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature> = mutableListOf(),
     override var featureMembership : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureMembership> = mutableListOf(),
-    override var featureTarget : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature,
+    override var featureTarget : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature? = null,
     override var featuringType : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Type> = mutableListOf(),
     override var function : org.wse.modelcopilot.metamodel.generated.kerml.elements.Function? = null,
     override var importedMembership : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Membership> = mutableListOf(),

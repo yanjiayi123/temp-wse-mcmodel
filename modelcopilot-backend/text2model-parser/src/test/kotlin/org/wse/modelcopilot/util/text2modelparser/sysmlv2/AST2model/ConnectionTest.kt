@@ -2,6 +2,8 @@ package org.wse.modelcopilot.util.text2modelparser.sysmlv2.AST2model
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Redefinition
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.ReferenceSubsetting
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import java.nio.file.Files

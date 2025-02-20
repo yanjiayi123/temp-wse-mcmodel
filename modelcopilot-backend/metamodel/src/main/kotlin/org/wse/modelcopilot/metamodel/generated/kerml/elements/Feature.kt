@@ -11,7 +11,7 @@ interface Feature : org.wse.modelcopilot.metamodel.generated.kerml.elements.Type
     var crossFeature : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature?
     var direction : org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureDirectionKind?
     var endOwningType : org.wse.modelcopilot.metamodel.generated.kerml.elements.Type?
-    var featureTarget : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature
+    var featureTarget : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature?
     var featuringType : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Type>
     var isComposite : Boolean?
     var isDerived : Boolean?

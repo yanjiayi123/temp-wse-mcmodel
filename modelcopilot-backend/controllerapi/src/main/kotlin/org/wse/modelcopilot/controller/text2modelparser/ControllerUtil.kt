@@ -2,6 +2,7 @@ package org.wse.modelcopilot.controller.text2modelparser
 
 import org.wse.modelcopilot.controller.text2modelparser.dto.SysMLV2ModelDto
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 
 class ControllerUtil private constructor() {
     companion object {

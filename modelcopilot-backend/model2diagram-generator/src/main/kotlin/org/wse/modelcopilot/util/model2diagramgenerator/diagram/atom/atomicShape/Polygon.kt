@@ -1,6 +1,7 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape
 
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
+import java.awt.geom.AffineTransform
 
 /**
  * A polygon shape defined by a list of points.
@@ -17,9 +18,33 @@ open class Polygon(val points: ArrayList<MCPoint> = arrayListOf()) : Shape() {
     }
 
     /**
-     * Using x and y to add a point.
+     * Adds a point to the polygon using x and y coordinates.
      */
-    fun addPoint(x : Double, y : Double) {
+    fun addPoint(x: Double, y: Double) {
         points.add(MCPoint(x, y))
+    }
+
+    /**
+     * Rotates the polygon by the specified angle around the origin.
+     */
+    fun rotate(theta: Double) {
+        if (theta == 0.0) return
+        affine(AffineTransform.getRotateInstance(theta))
+    }
+
+    /**
+     * Applies an affine transformation to all points of the polygon.
+     */
+    private fun affine(rotate: AffineTransform) {
+        for (i in points.indices) points[i] = points[i].transform(rotate)
+    }
+
+    /**
+     * Translates the polygon by the specified offsets in the x and y directions.
+     */
+    fun translate(dx: Double, dy: Double): Polygon {
+        val result = Polygon()
+        for (pt in points) result.addPoint(pt.x + dx, pt.y + dy)
+        return result
     }
 }

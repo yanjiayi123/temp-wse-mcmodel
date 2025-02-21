@@ -2,20 +2,33 @@ package org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.link.e
 
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Polygon
 
-class DiamondExtremity(angle : Double) : Extremity(angle) {
-    private var polygon = Polygon()
-
+/**
+ * Represents a diamond-shaped extremity for a link.
+ *
+ * @param angle the angle of the extremity.
+ */
+class DiamondExtremity(angle: Double) : Extremity(angle) {
     init {
-        var angle = manageRound()
-        polygon.addPoint(0.0, 0.0)
+        // Round the angle to the nearest cardinal direction
+        val angle = manageRound()
+
+        // Create a diamond shape using a polygon
+        var polygon = Polygon()
+        polygon.addPoint(0.0, 0.0) // Starting point
         val xWing = 6
         val yAperture = 4
-        polygon.addPoint(xWing.toDouble(), -yAperture.toDouble())
-        polygon.addPoint((xWing * 2).toDouble(), 0.0)
-        polygon.addPoint(xWing.toDouble(), yAperture.toDouble())
-        polygon.addPoint(0.0, 0.0)
+        polygon.addPoint(xWing.toDouble(), -yAperture.toDouble()) // Top-right point
+        polygon.addPoint((xWing * 2).toDouble(), 0.0) // Bottom-right point
+        polygon.addPoint(xWing.toDouble(), yAperture.toDouble()) // Bottom-left point
+        polygon.addPoint(0.0, 0.0) // Close the shape
 
+        // Rotate the polygon based on the angle
         polygon.rotate(Math.PI * 2 - angle)
-        polygon = polygon.translate(0.0, 0.0)
+
+        // Translate the polygon to the starting point
+        polygon = polygon.translate(startingPoint.x, startingPoint.y)
+
+        // Add the polygon to the elements list
+        elements.add(polygon)
     }
 }

@@ -1,5 +1,7 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape
 
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
+
 /**
  * An ellipse shape defined by its width, height, and optional arc parameters.
  *
@@ -13,4 +15,12 @@ open class Ellipse(
     var height: Double,
     var start: Double = 0.0,
     var extend: Double = 0.0
-) : Shape()
+) : Shape() {
+    /**
+     * Rotates the ellipse by the specified angle around the origin.
+     */
+    fun rotate(angle: Double) : MCPoint {
+        val point = MCPoint(-0.5, height/2 - 0.5)
+        return point.rotate(angle)
+    }
+}

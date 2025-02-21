@@ -11,7 +11,7 @@ import java.nio.file.Paths
 class ClassifiersTest {
     @Test
     fun superclassTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Classifiers/superclass.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Classifiers/superclass.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -25,7 +25,7 @@ class ClassifiersTest {
 
     @Test
     fun superclassErrorTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Classifiers/superclassError.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Classifiers/superclassError.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 

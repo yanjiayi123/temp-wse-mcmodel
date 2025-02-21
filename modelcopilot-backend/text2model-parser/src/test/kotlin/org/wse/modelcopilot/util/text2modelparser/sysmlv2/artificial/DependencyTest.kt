@@ -7,7 +7,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 class DependencyTest {
     @Test
     fun dependencyTest() {
-        val parser = TestUtil.getParser("artificial/dependency/dependency.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/dependency/dependency.sysml")
         val root = parser!!.root()
 
         val dependencyNode1 = root.rootNamespace().packageBodyElement(0).packageMember().definitionElement().dependency()
@@ -23,7 +23,7 @@ class DependencyTest {
 
     @Test
     fun dependencyDefTest() {
-        val parser = TestUtil.getParser("artificial/dependency/dependencyDef.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/dependency/dependencyDef.sysml")
         val root = parser!!.root()
 
         val dependencyNode1 = root.rootNamespace().packageBodyElement(0).packageMember().definitionElement().dependency()

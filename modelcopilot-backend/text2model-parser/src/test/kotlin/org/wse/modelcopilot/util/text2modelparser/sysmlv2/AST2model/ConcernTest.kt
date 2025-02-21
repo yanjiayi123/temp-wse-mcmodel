@@ -11,7 +11,7 @@ import java.nio.file.Paths
 class ConcernTest {
     @Test
     fun concernDefTest(){
-        val resource = javaClass.classLoader.getResource("AST2model/Concern/concernDef.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Concern/concernDef.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 

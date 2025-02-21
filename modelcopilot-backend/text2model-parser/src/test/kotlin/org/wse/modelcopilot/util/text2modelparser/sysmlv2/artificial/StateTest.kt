@@ -7,7 +7,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 class StateTest {
     @Test
     fun stateDefTest(){
-        val parser = TestUtil.getParser("artificial/state/stateDef.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/state/stateDef.sysml")
 
         val root = parser!!.rootNamespace()
 
@@ -25,7 +25,7 @@ class StateTest {
 
     @Test
     fun stateUsageTest(){
-        val parser = TestUtil.getParser("artificial/state/stateUsage.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/state/stateUsage.sysml")
 
         val root = parser!!.rootNamespace()
 
@@ -44,7 +44,7 @@ class StateTest {
 
     @Test
     fun transitionUsageTest(){
-        val parser = TestUtil.getParser("artificial/state/transitionUsage.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/state/transitionUsage.sysml")
 
         val root = parser!!.rootNamespace()
 
@@ -85,7 +85,7 @@ class StateTest {
 
     @Test
     fun exhibitStateUsageTest(){
-        val parser = TestUtil.getParser("artificial/state/exhibitStateUsage.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/state/exhibitStateUsage.sysml")
 
         val root = parser!!.rootNamespace()
 

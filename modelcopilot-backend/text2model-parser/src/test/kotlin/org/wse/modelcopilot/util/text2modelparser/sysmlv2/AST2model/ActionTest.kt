@@ -12,7 +12,7 @@ import java.nio.file.Paths
 class ActionTest {
     @Test
     fun actionDefTest(){
-        val resource = javaClass.classLoader.getResource("AST2model/Action/actionDef.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Action/actionDef.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -26,7 +26,7 @@ class ActionTest {
 
     @Test
     fun structuredControlTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Action/structuredControl.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Action/structuredControl.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -40,7 +40,7 @@ class ActionTest {
 
     @Test
     fun performActionUsageTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Action/performActionUsage.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Action/performActionUsage.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -52,7 +52,7 @@ class ActionTest {
 
     @Test
     fun controlNodesTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Action/controlNodes.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Action/controlNodes.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 

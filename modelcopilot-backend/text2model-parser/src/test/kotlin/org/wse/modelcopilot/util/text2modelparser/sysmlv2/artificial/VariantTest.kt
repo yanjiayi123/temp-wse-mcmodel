@@ -7,7 +7,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 class VariantTest {
     @Test
     fun variantUsageTest() {
-        val parser = TestUtil.getParser("artificial/variant/variantUsage.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/variant/variantUsage.sysml")
 
         val variantUsageList = parser!!.partDefinition().definition().definitionBody().definitionBodyItem()
         assertEquals(2, variantUsageList.size)
@@ -16,7 +16,7 @@ class VariantTest {
 
     @Test
     fun variantReferenceTest() {
-        val parser = TestUtil.getParser("artificial/variant/variantReference.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/variant/variantReference.sysml")
 
         val root = parser!!.root()
         val partDefNode = root.rootNamespace().packageBodyElement(2).packageMember().definitionElement().partDefinition()

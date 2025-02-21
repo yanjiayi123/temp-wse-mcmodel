@@ -12,7 +12,7 @@ import java.nio.file.Paths
 class AnnotationTest {
     @Test
     fun commentTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Annotation/comment.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Annotation/comment.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -24,7 +24,7 @@ class AnnotationTest {
 
     @Test
     fun documentationTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Annotation/documentation.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Annotation/documentation.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -36,7 +36,7 @@ class AnnotationTest {
 
     @Test
     fun languageTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Annotation/language.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Annotation/language.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 

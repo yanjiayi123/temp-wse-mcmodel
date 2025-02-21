@@ -1,342 +1,510 @@
 grammar KerMLParser;
 
+import KerMlLexer, KerMLExpressions;
+
 /* ROOT NAMESPACE */
 
-root
-    : rootNamespace
-    ;
-
-rootNamespace//TODO
-    : 'rootNamespace'
-    ;
+//root
+//    : rootNamespace
+//    ;
+//
+//rootNamespace
+//    : namespaceBodyElement*
+//    ;
 
 /* ELEMENTS */
 
 /* Elements */
 
-identification//TODO
-    : 'identification'
+identification
+    : LT declaredShortName = name GT ( declaredName = name )?
+    | declaredName = name
+    ;
+
+name
+    : ID | UNRESTRICTED_NAME
+    ;
+
+qualifiedName
+    : qualification? name
+    ;
+
+qualification
+    : ( name '::' )+
     ;
 
 /* Relationships */
 
-relationshipBody//TODO
-    : 'relationshipBody'
+relationshipBody
+    : SEMI | LBRACE relationshipOwnedElement* RBRACE
     ;
 
-relationshipOwnedElement//TODO
-    : 'relationshipOwnedElement'
+relationshipOwnedElement
+    : ownedRelatedElement += ownedRelatedElements
+    | ownedRelationship += ownedAnnotation
     ;
 
-ownedRelatedElement//TODO
-    : 'ownedRelatedElement'
+// rename ownedRelatedElement to ownedRelatedElements to avoid conflict
+ownedRelatedElements
+    : nonFeatureElement | featureElement
     ;
 
 /* DEPENDENCIES */
 
-dependency//TODO
-    : 'dependency'
+dependency
+    :
+    ( ownedRelationship += prefixMetadataAnnotation )*
+    DEPENDENCY ( identification? FROM )?
+    client += qualifiedName ( COMMA client += qualifiedName )* TO
+    supplier += qualifiedName ( COMMA supplier += qualifiedName )*
+    relationshipBody
     ;
 
 /* ANNOTATIONS */
 
-annotation//TODO
-    : 'annotation'
+annotation
+    : annotatedElement = qualifiedName
     ;
 
-ownedAnnotation//TODO
-    : 'ownedAnnotation'
+ownedAnnotation
+    : ownedRelatedElement += annotatingElement
     ;
 
-annotatingElement//TODO
-    : 'annotatingElement'
+annotatingElement
+    : comment
+    | documentation
+    | textualRepresentation
+    | metadataFeature
     ;
 
 /* Comments */
 
-comment//TODO
-    : 'comment'
+comment
+    :
+    ( COMMENT identification?
+      ( ABOUT ownedRelationship += annotation
+         ( COMMA ownedRelationship += annotation )* )?
+    )?
+    ( LOCALE locale = STRING_VALUE )?
+    body = REGULAR_COMMENT
     ;
 
-documentation//TODO
-    : 'documentation'
+documentation
+    :
+    DOC identification?
+    ( LOCALE locale = STRING_VALUE )?
+    body = REGULAR_COMMENT
     ;
 
 /* Textual Representation */
 
-textualRepresentation//TODO
-    : 'textualRepresentation'
+textualRepresentation
+    :
+    ( REP identification? )?
+    LANGUAGE language = STRING_VALUE
+    body = REGULAR_COMMENT
     ;
 
 /* NAMESPACES */
 
-namespace//TODO
-    : 'namespace'
+namespace
+    :
+    ( ownedRelationship += prefixMetadataMember )*
+    namespaceDeclaration namespaceBody
     ;
 
-namespaceDeclaration//TODO
-    : 'namespaceDeclaration'
+namespaceDeclaration
+    : NAMESPACE identification?
     ;
 
-namespaceBody//TODO
-    : 'namespaceBody'
+namespaceBody
+    : SEMI
+    | LBRACE ( namespaceMember
+             | aliasMember
+             | importRule )*
+      RBRACE
     ;
 
 /* Namespace Bodies */
 
-namespaceBodyElement//TODO
-    : 'namespaceBodyElement'
+namespaceBodyElement
+    : ( namespaceMember
+    | aliasMember
+    | importRule )*
     ;
 
-memberPrefix//TODO
-    : 'memberPrefix'
+memberPrefix
+    : ( visibility = visibilityIndicator )?
     ;
 
-namespaceMember//TODO
-    : 'namespaceMember'
+namespaceMember
+    : nonFeatureMember | namespaceFeatureMember
     ;
 
-nonFeatureMember//TODO
-    : 'nonFeatureMember'
+nonFeatureMember
+    : memberPrefix ownedRelatedElement += memberElement
     ;
 
-namespaceFeatureMember//TODO
-    : 'namespaceFeatureMember'
+namespaceFeatureMember
+    : memberPrefix ownedRelatedElement += featureElement
     ;
 
-aliasMember//TODO
-    : 'aliasMember'
+aliasMember
+    :
+    memberPrefix
+    ALIAS ( LT memberShortName = name GT )? ( memberName = name )?
+    FOR qualifiedName
+    relationshipBody
     ;
 
-importPrefix//TODO
-    : 'importPrefix'
+importPrefix
+    : visibility = visibilityIndicator
+      IMPORT ALL?
     ;
 
-importRule//TODO
+importRule
 // name "import" as "importRule" to avoid conflict
-    : 'import'
+    : ( membershipImport | namespaceImport )
+      relationshipBody
     ;
 
-membershipImport//TODO
-    : 'membershipImport'
+membershipImport
+    : importPrefix importedMembership
     ;
 
-importedMembership//TODO
-    : 'importedMembership'
+importedMembership
+    :
+    qualifiedName
+    ( DOUBLE_COLON DOUBLE_STAR )?
     ;
 
-namespaceImport//TODO
-    : 'namespaceImport'
+namespaceImport
+    : importPrefix
+    ( importedNamespace
+    | ownedRelatedElement += filterPackage
+    )
     ;
 
-importedNamespace//TODO
-    : 'importedNamespace'
+importedNamespace
+    :
+    qualifiedName DOUBLE_COLON STAR
+    ( DOUBLE_COLON DOUBLE_STAR )?
     ;
 
-filterPackage//TODO
-    : 'filterPackage'
+filterPackage
+    : filterPackageImport filterPackageMember+
     ;
 
-filterPackageImport//TODO
-    : 'filterPackageImport'
+filterPackageImport
+    : filterPackageMembershipImport | filterPackageNamespaceImport
     ;
 
-filterPackageMembershipImport//TODO
-    : 'filterPackageMembershipImport'
+filterPackageMembershipImport
+    : importedMembership
     ;
 
-filterPackageNamespaceImport//TODO
-    : 'filterPackageNamespaceImport'
+filterPackageNamespaceImport
+    : importedNamespace
     ;
 
-filterPackageMember//TODO
-    : 'filterPackageMember'
+filterPackageMember
+    : LBRACKET ownedRelatedElement += ownedExpression RBRACKET
     ;
 
 filterPackageMemberVisibility//TODO
     : 'filterPackageMemberVisibility'
     ;
 
-visibilityIndicator//TODO
-    : 'visibilityIndicator'
+visibilityIndicator
+    : PUBLIC | PRIVATE | PROTECTED
     ;
 
 /* Namespace Elements */
 
-memberElement//TODO
-    : 'memberElement'
+memberElement
+    : annotatingElement | nonFeatureElement
     ;
 
-nonFeatureElement//TODO
-    : 'nonFeatureElement'
+nonFeatureElement
+    : dependency
+    | namespace
+    | package
+    | libraryPackage
+    | multiplicity
+    | type
+    | classifier
+    | class
+    | structure
+    | metaclass
+    | dataType
+    | association
+    | associationStructure
+    | interaction
+    | behavior
+    | function
+    | predicate
+    | specialization
+    | conjugation
+    | featureTyping
+    | subclassification
+    | disjoining
+    | featureInverting
+    | subsetting
+    | redefinition
+    | typeFeaturing
     ;
 
-featureElement//TODO
-    : 'featureElement'
+featureElement
+    : feature
+    | step
+    | expression
+    | booleanExpression
+    | invariant
+    | connector
+    | bindingConnector
+    | succession
+    | itemFlow
+    | successionItemFlow
     ;
 
 /* PACKAGES */
 
-package//TODO
-    : 'package'
+package
+    :
+    ( ownedRelationship += prefixMetadataMember )*
+    packageDeclaration packageBody
     ;
 
-libraryPackage//TODO
-    : 'libraryPackage'
+libraryPackage
+    :
+    ( isStandard = STANDARD )? LIBRARY
+    ( ownedRelationship += prefixMetadataMember )*
+    packageDeclaration packageBody
     ;
 
-packageDeclaration//TODO
-    : 'packageDeclaration'
+packageDeclaration
+    : PACKAGE identification?
     ;
 
-packageBody//TODO
-    : 'packageBody'
+packageBody
+    : SEMI
+    | LBRACE
+    ( namespaceMember
+    | elementFilterMember
+    | aliasMember
+    | importRule )*
+    RBRACE
     ;
 
 elementFilterMember//TODO
-    : 'elementFilterMember'
+    : memberPrefix
+      FILTER ownedRelatedElement += ownedExpression SEMI
     ;
 
 /* TYPES */
 
 /* Types */
 
-typePrefix//TODO
-    : 'typePrefix'
+typePrefix
+    :
+    ( isAbstract = ABSTRACT )?
+    ( ownedRelationship += prefixMetadataMember )*
     ;
 
-type//TODO
-    : 'type'
+type
+    : typePrefix TYPE
+      typeDeclaration typeBody
     ;
 
-typeDeclaration//TODO
-    : 'typeDeclaration'
+typeDeclaration
+    :
+    ( isSufficient = ALL )? identification?
+    ( ownedRelationship += ownedMultiplicity )?
+    ( specializationPart | conjugationPart )
+    typeRelationshipPart*
     ;
 
-specializationPart//TODO
-    : 'specializationPart'
+specializationPart
+    :
+    ( SPECIALIZE | SPECIALIZES ) ownedRelationship += ownedSpecialization
+    ( COMMA ownedRelationship += ownedSpecialization )*
     ;
 
-conjugationPart//TODO
-    : 'conjugationPart'
+conjugationPart
+    : ( NOT | CONJUGATES ) ownedRelationship += ownedConjugation
     ;
 
-typeRelationshipPart//TODO
-    : 'typeRelationshipPart'
+typeRelationshipPart
+    : disjoiningPart | unioningPart | intersectingPart | differencingPart
     ;
 
-disjoiningPart//TODO
-    : 'disjoiningPart'
+disjoiningPart
+    :
+    DISJOINT FROM ownedRelationship += ownedDisjoining
+    ( COMMA ownedRelationship += ownedDisjoining )*
     ;
 
-unioningPart//TODO
-    : 'unioningPart'
+unioningPart
+    :
+    UNIONS ownedRelationship += unioning
+    ( COMMA ownedRelationship += unioning )*
     ;
 
-intersectingPart//TODO
-    : 'intersectingPart'
+intersectingPart
+    :
+    INTERSECTS ownedRelationship += intersecting
+	( COMMA ownedRelationship += intersecting )*
     ;
 
-differencingPart//TODO
-    : 'differencingPart'
+differencingPart
+    :
+	DIFFERENCES ownedRelationship += differencing
+	( COMMA ownedRelationship += differencing )*
     ;
 
-typeBody//TODO
-    : 'typeBody'
+typeBody
+    : SEMI
+    | LBRACE
+    ( nonFeatureMember
+      featureMember
+      aliasMember
+      importRule )
+      RBRACE
     ;
 
 /* Feature Membership */
 
-featureMember//TODO
-    : 'featureMember'
+featureMember
+    : typeFeatureMember | ownedFeatureMember
     ;
 
-typeFeatureMember//TODO
-    : 'typeFeatureMember'
+typeFeatureMember
+    : memberPrefix MEMBER ownedRelatedElement += featureElement
     ;
 
-ownedFeatureMember//TODO
-    : 'ownedFeatureMember'
+ownedFeatureMember
+    : memberPrefix ownedRelatedElement += featureElement
     ;
 
 /* Specialization */
 
-specialization//TODO
-    : 'specialization'
+specialization
+    :
+    ( SPECIALIZATION Identification? )?
+    SUBTYPE
+	( specific = qualifiedName
+	| ownedRelatedElement += ownedFeatureChain )
+    ( SPECIALIZE | SPECIALIZES)
+	( general = qualifiedName
+	| ownedRelatedElement += ownedFeatureChain )
+	relationshipBody
     ;
 
-ownedSpecialization//TODO
-    : 'ownedSpecialization'
+ownedSpecialization
+    : general = qualifiedName
+    | ownedRelatedElement += ownedFeatureChain
     ;
 
 /* Conjugation */
 
-conjugation//TODO
-    : 'conjugation'
+conjugation
+    :
+	( CONJUGATION identification? )?
+    CONJUGATE
+    ( conjugatedType = qualifiedName
+	| ownedRelatedElement += ownedFeatureChain )
+    ( NOT | CONJUGATES )
+    ( originalType = qualifiedName
+	| ownedRelatedElement += ownedFeatureChain )
+	relationshipBody
     ;
 
-ownedConjugation//TODO
-    : 'ownedConjugation'
+ownedConjugation
+    : originalType = qualifiedName
+    | ownedRelatedElement += ownedFeatureChain
     ;
 
 /* Disjoining */
 
-disjoining//TODO
-    : 'disjoining'
+disjoining
+    :
+	( DISJOINING Identification? )?
+	DISJOINT
+	( typeDisjoined = qualifiedName
+	| ownedRelatedElement += ownedFeatureChain )
+	FROM
+	( disjoiningType = qualifiedName
+	| ownedRelatedElement += ownedFeatureChain )
+	relationshipBody
     ;
 
-ownedDisjoining//TODO
-    : 'ownedDisjoining'
+ownedDisjoining
+    : disjoiningType = qualifiedName
+    | ownedRelatedElement += ownedFeatureChain
     ;
 
 /* Unioning, Intersecting and Differencing */
 
-unioning//TODO
-    : 'unioning'
+unioning
+    : unioningType = qualifiedName
+    | ownedRelatedElement += ownedFeatureChain
     ;
 
-intersecting//TODO
-    : 'intersecting'
+intersecting
+    : intersectingType = qualifiedName
+    | ownedRelatedElement += ownedFeatureChain
     ;
 
-differencing//TODO
-    : 'differencing'
+differencing
+    : differencingType = qualifiedName
+    | ownedRelatedElement += ownedFeatureChain
     ;
 
 /* CLASSIFIERS */
 
 /* Classifiers */
 
-classifier//TODO
-    : 'classifier'
+classifier
+    : typePrefix CLASSFIER
+      classifierDeclaration typeBody
     ;
 
-classifierDeclaration//TODO
-    : 'classifierDeclaration'
+classifierDeclaration
+    :
+    (isSufficient = ALL )? identification?
+	( ownedRelationship += ownedMultiplicity )?
+	( superclassingPart | classifierConjugationPart )?
+	typeRelationshipPart*
     ;
 
-superclassingPart//TODO
-    : 'superclassingPart'
+superclassingPart
+    :
+	( SPECIALIZE | SPECIALIZES ) ownedRelationship += ownedsubclassification
+	( COMMA ownedRelationship += ownedsubclassification )*
     ;
 
-classifierConjugationPart//TODO
-    : 'classifierConjugationPart'
+classifierConjugationPart
+    : ( NOT | CONJUGATES ) ownedRelationship += classifierConjugation
     ;
 
 /* Subclassification */
 
-subclassification//TODO
-    : 'subclassification'
+subclassification
+    :
+	( SPECIALIZATION identification? )?
+    SUBCLASSFIER subclassifier = qualifiedName
+    ( SPECIALIZE | SPECIALIZES ) superclassifier = qualifiedName
+    relationshipBody
     ;
 
-ownedsubclassification//TODO
-    : 'ownedsubclassification'
+ownedsubclassification
+    : superclassifier = qualifiedName
     ;
 
 /* Classifier Conjugation */
 
-classifierConjugation//TODO
-    : 'classifierConjugation'
+classifierConjugation
+    : originalType = qualifiedName
     ;
 
 /* FEATURES */
@@ -780,4 +948,3 @@ metadataBodyFeature//TODO
 expressionBody//TODO
     : 'expressionBody'
     ;
-

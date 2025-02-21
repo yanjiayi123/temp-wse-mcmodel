@@ -7,13 +7,12 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.MembershipImport
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysmlFile
 import java.nio.file.Files
-import java.nio.file.Path
 import java.nio.file.Paths
 
 class ImportTest {
     @Test
     fun importMembershipTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Import/importMembership.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Import/importMembership.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 

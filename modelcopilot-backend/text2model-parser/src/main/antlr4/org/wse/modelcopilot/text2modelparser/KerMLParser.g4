@@ -1,6 +1,6 @@
 grammar KerMLParser;
 
-import KerMlLexer, KerMLExpressions;
+import KerMLLexer, KerMLExpressions;
 
 /* ROOT NAMESPACE */
 

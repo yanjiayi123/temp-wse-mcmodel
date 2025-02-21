@@ -1,13 +1,16 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation
 
-import net.sourceforge.plantuml.klimt.font.StringBounder
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.font.FontConfiguration
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.Dimension
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.text.AtomicText
-import java.awt.Color
-import java.util.ArrayList
 
+/**
+ * Represents a feature notation in a diagram.
+ * This class is responsible for displaying a compartment containing attributes.
+ *
+ * @param compartmentName The name of the compartment.
+ * @param attributes A list of attribute strings contained within the compartment.
+ */
 class FeatureNotation(compartmentName: String, attributes: MutableList<String>)  : ShapeNotation(){
     var compartmentName : AtomicText ?= null
     var compartmentString : String
@@ -36,16 +39,32 @@ class FeatureNotation(compartmentName: String, attributes: MutableList<String>) 
         }
     }
 
+    /**
+     * Sets the width and vertical position (y-position) of the notation.
+     * This method ensures the notation is properly aligned within the diagram.
+     *
+     * @param width The width of the compartment.
+     * @param ypos The vertical position of the compartment.
+     */
     fun setWidthAndYPos(width: Double,ypos:Double) {
         this.width = width
         this.ypos = ypos
         setPosition()
     }
 
+    /**
+     * Adds a new attribute to the feature list.
+     *
+     * @param string The attribute to be added.
+     */
     fun addAttribute(string : String) {
         features.add(AtomicText(string))
     }
 
+    /**
+     * Sets the position of the compartment line and attributes within the notation.
+     * This method ensures all elements are correctly placed.
+     */
     private fun setPosition(){
         this.compartmentLine = CompartmentLineNotation(this.width)
         compartmentLine.setTitle(compartmentString)

@@ -8,6 +8,14 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.HeaderN
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.ShapeNotation
 import java.awt.Color
 
+/**
+ * Represents a general view notation used in diagram generation.
+ * This class defines a structured shape with a header and optional body sections.
+ *
+ * @param stereos A list of stereotypes associated with the notation.
+ * @param name The name of the notation (optional).
+ * @param bodies A list of feature notations representing compartments (optional).
+ */
 class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bodies : MutableList<FeatureNotation>?=null) : ShapeNotation(){
     val stereos : MutableList<String> = mutableListOf()
     val name : String
@@ -68,6 +76,14 @@ class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bod
         }
     }
 
+    /**
+     * Adds a new feature compartment to the body sections.
+     * If a compartment of the given type already exists, it appends attributes to it.
+     * Otherwise, it creates a new feature notation and adds it to the list.
+     *
+     * @param compartmentType The type of the compartment.
+     * @param list A list of attributes to be added to the compartment.
+     */
     fun addBody(compartmentType : String, list : MutableList<String>){
         if (this.bodies == null) {
             this.bodies = arrayListOf(FeatureNotation(compartmentType, list))

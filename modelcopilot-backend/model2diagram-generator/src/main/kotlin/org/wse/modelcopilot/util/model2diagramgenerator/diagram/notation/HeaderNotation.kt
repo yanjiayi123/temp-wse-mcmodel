@@ -6,6 +6,13 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MC
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.text.AtomicText
 import java.lang.Double.max
 
+/**
+ * Represents a header notation for diagram elements.
+ * The header consists of a name and optional stereotype labels displayed above it.
+ *
+ * @param stereos A list of stereotype strings associated with the header.
+ * @param name The name of the header.
+ */
 class HeaderNotation (stereos : MutableList<String>, name : String) : ShapeNotation(){
     private var headerStereos = mutableListOf<AtomicText>()
     private var headerName : AtomicText = AtomicText(name, FontConfiguration.bold(14))
@@ -27,6 +34,10 @@ class HeaderNotation (stereos : MutableList<String>, name : String) : ShapeNotat
         this.height = stereoDim.height + nameDim.height + 20
     }
 
+    /**
+     * Positions the header elements (stereotypes and name) within the header box.
+     * This ensures that all elements are properly centered and aligned.
+     */
     private fun setPosition(){
         val nameDim = this.headerName.calculateDimension()
         val totalWidth = this.width
@@ -43,6 +54,12 @@ class HeaderNotation (stereos : MutableList<String>, name : String) : ShapeNotat
         elements.add(this.headerName)
     }
 
+    /**
+     * Sets the width and height of the header and adjusts the positions accordingly.
+     *
+     * @param width The new width of the header.
+     * @param height The new height of the header.
+     */
     fun setWidthAndHeight(width: Double, height: Double) {
         this.width = width
         this.height = height

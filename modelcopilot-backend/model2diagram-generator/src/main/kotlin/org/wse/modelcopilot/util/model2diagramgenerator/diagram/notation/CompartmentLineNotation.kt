@@ -11,7 +11,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.text.Atomic
  *
  * @param lineLength The length of the compartment line.
  */
-class CompartmentLineNotation(lineLength : Double) : ShapeNotation() {
+class CompartmentLineNotation(lineLength : Double) : CompositeGraphicalElement() {
     var line: Line = Line(MCPoint(lineLength,0.0))
     var text : AtomicText? = null
     var width : Double = lineLength

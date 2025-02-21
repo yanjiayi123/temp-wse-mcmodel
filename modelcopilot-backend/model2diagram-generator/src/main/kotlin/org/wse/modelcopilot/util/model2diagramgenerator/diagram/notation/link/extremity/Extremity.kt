@@ -1,11 +1,11 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.link.extremity
 
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.ShapeNotation
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.CompositeGraphicalElement
 
 /**
  * Represents an abstract extremity of a link
  */
-abstract class Extremity(var angle: Double) : ShapeNotation() {
+abstract class Extremity(var angle: Double) : CompositeGraphicalElement() {
 
     /**
      * Rounds the given angle to the nearest cardinal direction (0, 90, 180, 270 degrees).

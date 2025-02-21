@@ -27,7 +27,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Rectangle
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.Style
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.text.AtomicText
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.GraphicalNotation
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.CompositeGraphicalElement
 import java.awt.Color
 import java.io.OutputStream
 
@@ -51,7 +51,7 @@ class Figure(fileFormat: FileFormatType = FileFormatType.SVG,
         val newUGraphic = tmpUGraphic.apply(UTranslate(graphicalElement.startingPoint.x, graphicalElement.startingPoint.y))
         when (graphicalElement) {
             is AtomicGraphicalElement -> drawAtomic(graphicalElement, newUGraphic)
-            is GraphicalNotation -> {
+            is CompositeGraphicalElement -> {
                 for(item in graphicalElement.elements) {
                     draw(item,newUGraphic)
                 }

@@ -5,7 +5,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.Style
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.text.AtomicText
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.FeatureNotation
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.HeaderNotation
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.ShapeNotation
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.CompositeGraphicalElement
 import java.awt.Color
 
 /**
@@ -16,7 +16,7 @@ import java.awt.Color
  * @param name The name of the notation (optional).
  * @param bodies A list of feature notations representing compartments (optional).
  */
-class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bodies : MutableList<FeatureNotation>?=null) : ShapeNotation(){
+class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bodies : MutableList<FeatureNotation>?=null) : CompositeGraphicalElement(){
     val stereos : MutableList<String> = mutableListOf()
     val name : String
     var header : HeaderNotation

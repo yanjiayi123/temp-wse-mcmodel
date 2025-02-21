@@ -6,10 +6,10 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Rectangle
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.MCStroke
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.Style
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.GraphicalNotation
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.CompositeGraphicalElement
 import java.awt.Color
 
-class SmilingFace : GraphicalNotation() {
+class SmilingFace : CompositeGraphicalElement() {
     val circle = Circle(50.0)
     val rectangle1 = Rectangle(10.0, 10.0)
     val rectangle2 = Rectangle(10.0, 10.0)

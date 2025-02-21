@@ -11,7 +11,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.text.Atomic
  * @param compartmentName The name of the compartment.
  * @param attributes A list of attribute strings contained within the compartment.
  */
-class FeatureNotation(compartmentName: String, attributes: MutableList<String>)  : ShapeNotation(){
+class FeatureNotation(compartmentName: String, attributes: MutableList<String>)  : CompositeGraphicalElement(){
     var compartmentName : AtomicText ?= null
     var compartmentString : String
     var features : MutableList<AtomicText>

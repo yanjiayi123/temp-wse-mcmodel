@@ -13,7 +13,7 @@ import java.lang.Double.max
  * @param stereos A list of stereotype strings associated with the header.
  * @param name The name of the header.
  */
-class HeaderNotation (stereos : MutableList<String>, name : String) : ShapeNotation(){
+class HeaderNotation (stereos : MutableList<String>, name : String) : CompositeGraphicalElement(){
     private var headerStereos = mutableListOf<AtomicText>()
     private var headerName : AtomicText = AtomicText(name, FontConfiguration.bold(14))
 

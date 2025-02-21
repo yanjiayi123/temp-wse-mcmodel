@@ -8,6 +8,9 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape
  * @param angle the angle of the extremity.
  */
 class DiamondExtremity(angle: Double) : Extremity(angle) {
+    private val xWing = 6
+    private val yAperture = 4
+
     init {
         // Round the angle to the nearest cardinal direction
         val angle = manageRound()
@@ -15,8 +18,6 @@ class DiamondExtremity(angle: Double) : Extremity(angle) {
         // Create a diamond shape using a polygon
         var polygon = Polygon()
         polygon.addPoint(0.0, 0.0) // Starting point
-        val xWing = 6
-        val yAperture = 4
         polygon.addPoint(xWing.toDouble(), -yAperture.toDouble()) // Top-right point
         polygon.addPoint((xWing * 2).toDouble(), 0.0) // Bottom-right point
         polygon.addPoint(xWing.toDouble(), yAperture.toDouble()) // Bottom-left point

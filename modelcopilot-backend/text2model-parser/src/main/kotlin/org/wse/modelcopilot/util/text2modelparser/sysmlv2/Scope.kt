@@ -3,6 +3,9 @@ package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException
 
+/**
+ * 作用域
+ */
 class Scope(val parent: Scope? = null) {
     val symbols = mutableMapOf<Element, Decl>() // 符号表
 
@@ -10,13 +13,17 @@ class Scope(val parent: Scope? = null) {
     val children = mutableListOf<Scope>() // 子作用域
     var nameMap = mutableMapOf<String, MutableList<Decl>>()
 
-    // 添加声明
-    // 用于visitor中创建元素时，element的名称还未赋值，因此只添加进symbols，不更新nameMap
+    /**
+     * 添加声明
+     * 用于visitor中创建元素时，element的名称还未赋值，因此只添加进symbols，不更新nameMap
+     */
     fun addSymbol(element: Element, decl: Decl) {
         symbols[element] = decl
     }
 
-    // 建立按名索引的map
+    /**
+     * 建立按名索引的map
+     */
     fun createNameMap() {
         nameMap.clear()
         //nameMap = symbols.keys.filter { it.declaredName != null }.groupBy { it.declaredName!! }
@@ -37,7 +44,9 @@ class Scope(val parent: Scope? = null) {
         return currentResults + parentResults
     }
 
-    // 按qualified name查找
+    /**
+     * 按qualified name查找
+     */
     fun lookupQualified(name: String): Decl? {
         val names = name.split("::")
         if (names.size > 1) {
@@ -48,13 +57,17 @@ class Scope(val parent: Scope? = null) {
         }
     }
 
-    // membershipImport(导入membership关联的单个元素）
+    /**
+     * 导入membership关联的单个元素
+     */
     fun importMembership(decl: Decl) {
         symbols[decl.element] = decl
         nameMap.getOrPut(decl.element.declaredName!!){ mutableListOf() }.add(decl)
     }
 
-    // namespaceImport（导入命名空间中的所有元素）
+    /**
+     * 导入其他命名空间中的所有元素
+     */
     fun importNamespace(decl: Decl) {
         decl.scope.children.find { it.name == decl.element.declaredName }?.let {
             merge(it)
@@ -63,7 +76,9 @@ class Scope(val parent: Scope? = null) {
         }
     }
 
-    // 合并其他作用域
+    /**
+     * 合并其他作用域
+     */
     fun merge(other: Scope) {
         symbols.putAll(other.symbols)
         children.addAll(other.children)

@@ -58,12 +58,6 @@ class SysmlRegistry {
         referenceAssignmentList.add(referenceAssignment)
     }
 
-    fun processReference() {
-        referenceAssignmentList.forEach { referenceAssignment ->
-            referenceAssignment.setProperty()
-        }
-    }
-
     fun getDecl(element: Element): Decl? = globalSymbolTable[element]
 
     fun getReferenceAssignments(): List<ReferenceAssignment<*>> = referenceAssignmentList

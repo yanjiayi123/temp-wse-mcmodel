@@ -3,6 +3,7 @@ package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 import org.antlr.v4.runtime.CharStreams
 import org.antlr.v4.runtime.CommonTokenStream
 import org.antlr.v4.runtime.DefaultErrorStrategy
+import org.antlr.v4.runtime.ParserRuleContext
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
@@ -1756,7 +1757,7 @@ class SysmlVisitor {
         val itemFlowEnd = registry.registerItemFlowEnd()
 
         visitFlowEndSubsetting(ctx.flowEndSubsetting())?.let { SysmlParseUtil.addRelationship(itemFlowEnd, it as Relationship) }
-        visitFlowFeatureMember(ctx.flowFeatureMember())?.let { SysmlParseUtil.addRelationship(itemFlowEnd, it as Relationship) }
+        visitFlowFeatureMember(ctx.flowFeatureMember(), ctx.flowEndSubsetting().qualifiedName())?.let { SysmlParseUtil.addRelationship(itemFlowEnd, it as Relationship) }
 
         return itemFlowEnd
     }
@@ -1797,42 +1798,42 @@ class SysmlVisitor {
         return feature
     }
 
-    fun visitFlowFeatureMember(ctx: SysmlParserParser.FlowFeatureMemberContext?): Element? {
+    fun visitFlowFeatureMember(ctx: SysmlParserParser.FlowFeatureMemberContext?, targetCtx: ParserRuleContext? = null): Element? {
         if (ctx == null) return null
 
         val featureMembership = registry.registerFeatureMembership()
 
-        visitFlowFeature(ctx.flowFeature())?.let { SysmlParseUtil.addRelatedElement(featureMembership, it) }
+        visitFlowFeature(ctx.flowFeature(), targetCtx)?.let { SysmlParseUtil.addRelatedElement(featureMembership, it) }
 
         return featureMembership
     }
 
-    fun visitFlowFeature(ctx: SysmlParserParser.FlowFeatureContext?): Element? {
+    fun visitFlowFeature(ctx: SysmlParserParser.FlowFeatureContext?, targetCtx: ParserRuleContext? = null): Element? {
         if (ctx == null) return null
 
         val referenceUsage = registry.registerReferenceUsage()
 
-        visitFlowRedefinition(ctx.flowRedefinition())?.let { SysmlParseUtil.addRelationship(referenceUsage, it as Relationship) }
+        visitFlowRedefinition(ctx.flowRedefinition(), targetCtx)?.let { SysmlParseUtil.addRelationship(referenceUsage, it as Relationship) }
 
         return referenceUsage
     }
 
-    fun visitFlowRedefinition(ctx: SysmlParserParser.FlowRedefinitionContext?): Element? {
+    fun visitFlowRedefinition(ctx: SysmlParserParser.FlowRedefinitionContext?, targetCtx: ParserRuleContext? = null): Element? {
         if (ctx == null) return null
 
         val redefinition = registry.registerRedefinition()
 
-        //TODO 依赖前面的featureChain
-/*        if (ctx.qualifiedName() != null) {
+        if (ctx.qualifiedName() != null) {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
                     redefinition,
                     "redefinedFeature",
                     ctx.qualifiedName().text,
-                    Feature::class
+                    Feature::class,
+                    targetCtx?.text?.removeSuffix(".")
                 )
             )
-        }*/
+        }
 
         return redefinition
     }
@@ -2468,26 +2469,33 @@ class SysmlVisitor {
     ) {
         if (ctx == null) return
         visitActionNodeUsageDeclaration(ctx.actionNodeUsageDeclaration(), actionUsage)
-        visitAssignmentTargetMember(ctx.assignmentTargetMember())?.let { SysmlParseUtil.addRelationship(actionUsage, it as Relationship) }
-        visitFeatureChainMember(ctx.featureChainMember())?.let { SysmlParseUtil.addRelationship(actionUsage, it as Relationship) }
-        visitNodeParameterMember(ctx.nodeParameterMember())?.let { SysmlParseUtil.addRelationship(actionUsage, it as Relationship) }
+        visitAssignmentTargetMember(ctx.assignmentTargetMember())?.let {
+            SysmlParseUtil.addRelationship(actionUsage, it as Relationship)
+        }
+        visitFeatureChainMember(ctx.featureChainMember(), ctx.assignmentTargetMember())?.let {
+            SysmlParseUtil.addRelationship(actionUsage, it as Relationship)
+        }
+        visitNodeParameterMember(ctx.nodeParameterMember())?.let {
+            SysmlParseUtil.addRelationship(actionUsage, it as Relationship)
+        }
     }
 
-    fun visitFeatureChainMember(ctx: SysmlParserParser.FeatureChainMemberContext?): Element? {
+    fun visitFeatureChainMember(ctx: SysmlParserParser.FeatureChainMemberContext?, targetCtx: ParserRuleContext? = null): Element? {
         if (ctx == null) return null
 
         val membership = registry.registerMembership()
 
         if (ctx.qualifiedName() != null) {
             //TODO 依赖前面的元素组成featureChain
-/*            registry.addReferenceAssignment(
+            registry.addReferenceAssignment(
                 ReferenceAssignment(
                     membership,
                     "memberElement",
                     ctx.qualifiedName().text,
-                    Element::class
+                    Element::class,
+                    targetCtx?.text?.removeSuffix(".")
                 )
-            )*/
+            )
         } else {
             return visitOwnedFeatureChainMember(ctx.ownedFeatureChainMember())
         }
@@ -4614,7 +4622,7 @@ class SysmlVisitor {
                         is FeatureChainMemberContext -> {
                             val newExpression = registry.registerFeatureChainExpression()
                             newExpression.argument.add(primaryExpression)
-                            newExpression.ownedRelationship.add(visitFeatureChainMember(tree) as Relationship)
+                            newExpression.ownedRelationship.add(visitFeatureChainMember(tree, ctx.baseExpression()) as Relationship)
                             primaryExpression = newExpression
                             index += 2
                         }

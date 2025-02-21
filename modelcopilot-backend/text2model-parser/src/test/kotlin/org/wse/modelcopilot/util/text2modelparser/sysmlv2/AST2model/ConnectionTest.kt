@@ -98,7 +98,6 @@ class ConnectionTest {
         val referenceSubsetting = successionFlowConnectionUsage.ownedRelationship[0].ownedRelatedElement[0].ownedRelationship[0] as ReferenceSubsetting
         val redefinition = successionFlowConnectionUsage.ownedRelationship[0].ownedRelatedElement[0].ownedRelationship[1].ownedRelatedElement[0].ownedRelationship[0] as Redefinition
         assertEquals("focus", referenceSubsetting.referencedFeature.declaredName)
-        //assertEquals("image", redefinition.redefinedFeature.declaredName)
-        //TODO 上面这行临时注释
+        assertEquals("image", redefinition.redefinedFeature.declaredName)
     }
 }

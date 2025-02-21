@@ -1,9 +1,14 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape
 
 /**
- * half: radius
+ * A circle shape, defined by its radius and optional arc parameters.
+ *
+ * @param half the radius of the circle.
+ * @param start the starting angle of the arc in degrees (default is 0.0).
+ * @param extend the extent of the arc in degrees (default is 0.0).
  */
-
 class Circle(
-    half : Double, override var start : Double = 0.0,
-    override var extend : Double = 0.0) : Ellipse(half, half)
+    half: Double,
+    start: Double = 0.0,
+    extend: Double = 0.0
+) : Ellipse(half, half, start, extend)

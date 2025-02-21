@@ -1,11 +1,26 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape
 
-/**
- * @param width The width of the ellipse.
- * @param height The height of the ellipse.
- * @param start The starting angle of the ellipse (default value is 0.0).
- * @param extend The angular extension of the ellipse, representing the end position of the arc (default value is 0.0).
- */
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
 
-open class Ellipse(var width: Double, var height: Double,
-                   open var start: Double = 0.0, open var extend: Double = 0.0) : Shape()
+/**
+ * An ellipse shape defined by its width, height, and optional arc parameters.
+ *
+ * @param width the width of the ellipse.
+ * @param height the height of the ellipse.
+ * @param start the starting angle of the arc in degrees (default is 0.0).
+ * @param extend the angular extent of the arc in degrees (default is 0.0).
+ */
+open class Ellipse(
+    var width: Double,
+    var height: Double,
+    var start: Double = 0.0,
+    var extend: Double = 0.0
+) : Shape() {
+    /**
+     * Rotates the ellipse by the specified angle around the origin.
+     */
+    fun rotate(angle: Double) : MCPoint {
+        val point = MCPoint(-0.5, height/2 - 0.5)
+        return point.rotate(angle)
+    }
+}

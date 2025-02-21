@@ -23,10 +23,18 @@ class FeatureChainAssignment<T: Element>(
             throw SemanticException("Feature ${element.declaredName}'s feature chaining must have at least two elements", decl!!.lineNumber)
         }
 
+        // 该featureChain是否是一个featureChainMember
+        if (!targetScopeName.isNullOrEmpty()) {
+            val targetDecl = decl!!.scope.lookup(targetScopeName).firstOrNull()
+                ?: throw SemanticException("Feature chain member can't find target feature: $targetScopeName", decl!!.lineNumber)
+            targetScope = targetDecl.scope.children.firstOrNull{ it.name == targetScopeName }
+        }
+
         //处理第一个元素
         val name = featureChainingList[0].chainingFeature.declaredName
         if (name != null) {
-            val results = decl!!.scope.lookup(name).mapNotNull { it.element as? Feature }
+            if (targetScope == null) targetScope = decl!!.scope
+            val results = targetScope!!.lookup(name).mapNotNull { it.element as? Feature }
             if (results.isNotEmpty()) {
                 featureChainingList[0].chainingFeature = results.first()
             } else {

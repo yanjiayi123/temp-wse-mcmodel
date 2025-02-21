@@ -1,7 +1,7 @@
 package org.wse.modelcopilot.metamodel.generated.kerml.elements
 
 /**
- *  This class namely LiteralInfinity is automatically generated at 2025-02-18T21:49:09.401943
+ *  This class namely LiteralInfinity is automatically generated at 2025-02-21T14:15:47.190653
  *  More info can be conducted with https://www.omg.org/spec/KerML/20240201/LiteralInfinity
  */
 

@@ -1,7 +1,7 @@
 package org.wse.modelcopilot.metamodel.generated.kerml.elements
 
 /**
- *  This class namely Feature is automatically generated at 2025-02-18T21:49:09.385778
+ *  This class namely Feature is automatically generated at 2025-02-21T14:15:47.179211
  *  More info can be conducted with https://www.omg.org/spec/KerML/20240201/Feature
  */
 
@@ -11,7 +11,7 @@ interface Feature : org.wse.modelcopilot.metamodel.generated.kerml.elements.Type
     var crossFeature : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature?
     var direction : org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureDirectionKind?
     var endOwningType : org.wse.modelcopilot.metamodel.generated.kerml.elements.Type?
-    var featureTarget : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature
+    var featureTarget : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature?
     var featuringType : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Type>
     var isComposite : Boolean?
     var isDerived : Boolean?

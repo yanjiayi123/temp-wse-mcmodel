@@ -1,7 +1,7 @@
 package org.wse.modelcopilot.metamodel.generated.kerml.elements.impl
 
 /**
- *  This class namely MultiplicityImpl is automatically generated at 2025-02-18T21:49:09.408439
+ *  This class namely MultiplicityImpl is automatically generated at 2025-02-21T14:15:47.196212
  *  More info can be conducted with https://www.omg.org/spec/KerML/20240201/Multiplicity
  */
 
@@ -21,7 +21,7 @@ class MultiplicityImpl (
     override var endOwningType : org.wse.modelcopilot.metamodel.generated.kerml.elements.Type? = null,
     override var feature : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature> = mutableListOf(),
     override var featureMembership : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureMembership> = mutableListOf(),
-    override var featureTarget : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature,
+    override var featureTarget : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature? = null,
     override var featuringType : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Type> = mutableListOf(),
     override var importedMembership : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Membership> = mutableListOf(),
     override var inheritedFeature : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature> = mutableListOf(),

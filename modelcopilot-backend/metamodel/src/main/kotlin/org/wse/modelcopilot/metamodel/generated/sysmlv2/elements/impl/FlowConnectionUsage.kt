@@ -1,7 +1,7 @@
 package org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl
 
 /**
- *  This class namely FlowConnectionUsageImpl is automatically generated at 2025-02-18T21:49:09.504105
+ *  This class namely FlowConnectionUsageImpl is automatically generated at 2025-02-21T14:15:47.265629
  *  More info can be conducted with https://www.omg.org/spec/SysML/20240201/FlowConnectionUsage
  */
 
@@ -27,7 +27,7 @@ class FlowConnectionUsageImpl (
     override var endOwningType : org.wse.modelcopilot.metamodel.generated.kerml.elements.Type? = null,
     override var feature : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature> = mutableListOf(),
     override var featureMembership : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureMembership> = mutableListOf(),
-    override var featureTarget : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature,
+    override var featureTarget : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature? = null,
     override var featuringType : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Type> = mutableListOf(),
     override var flowConnectionDefinition : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Interaction> = mutableListOf(),
     override var importedMembership : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Membership> = mutableListOf(),

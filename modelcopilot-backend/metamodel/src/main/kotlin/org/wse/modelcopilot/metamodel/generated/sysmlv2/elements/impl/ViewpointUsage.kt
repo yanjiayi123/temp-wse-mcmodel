@@ -1,7 +1,7 @@
 package org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl
 
 /**
- *  This class namely ViewpointUsageImpl is automatically generated at 2025-02-18T21:49:09.546122
+ *  This class namely ViewpointUsageImpl is automatically generated at 2025-02-21T14:15:47.294362
  *  More info can be conducted with https://www.omg.org/spec/SysML/20240201/ViewpointUsage
  */
 
@@ -27,7 +27,7 @@ class ViewpointUsageImpl (
     override var endOwningType : org.wse.modelcopilot.metamodel.generated.kerml.elements.Type? = null,
     override var feature : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature> = mutableListOf(),
     override var featureMembership : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureMembership> = mutableListOf(),
-    override var featureTarget : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature,
+    override var featureTarget : org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature? = null,
     override var featuringType : MutableList<org.wse.modelcopilot.metamodel.generated.kerml.elements.Type> = mutableListOf(),
     override var framedConcern : MutableList<org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ConcernUsage> = mutableListOf(),
     override var function : org.wse.modelcopilot.metamodel.generated.kerml.elements.Function? = null,

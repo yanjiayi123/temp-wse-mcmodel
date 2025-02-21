@@ -1,48 +1,73 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
+import org.antlr.v4.runtime.ParserRuleContext
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Annotation
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Function
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Function
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.*
+import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException
 
+/**
+ * 负责Sysml element的创建和管理
+ */
 class SysmlRegistry {
-    private val elementList = mutableListOf<Element>()
-    private val element2lineNumber = mutableMapOf<Element, Int>()
+    val rootScope : Scope = Scope()
+    var fileName : String = ""
+    private var curScope : Scope = rootScope
+    private val globalSymbolTable = mutableMapOf<Element, Decl>()
 
-    private val featureTypingList = mutableListOf<FeatureTyping>() // 需要将type属性处理为正确的同名元素
+    private val referenceAssignmentList = mutableListOf<ReferenceAssignment<*>>() // 用于设置引用对象
+    val importList = mutableListOf<Import>()
 
-    private val featureWithChainList = mutableListOf<Feature>() // 需要将ownedRelationship中所有的featureChaining的chainingFeature属性处理为正确的同名元素
+    var curNamespace: Namespace? = null
 
-    private val subsettingList = mutableListOf<Subsetting>() // 需要将subsettedFeature属性处理为正确的同名元素
-
-    private val referenceSubsettingList = mutableListOf<ReferenceSubsetting>() // 需要将referencedFeature属性处理为正确的同名元素
-
-    private val redefinitionList = mutableListOf<Redefinition>() // 需要将redefinedFeature属性处理为正确的同名元素
-
-    private val subclassificationList = mutableListOf<Subclassification>() // 需要将superclassifier属性处理为正确的同名元素
-
-    private fun register(element: Element, lineNumber: Int? = null) {
-        elementList.add(element)
-        if (lineNumber != null) {
-            element2lineNumber[element] = lineNumber
-        }
+    fun enterNamespace(namespace: Namespace) {
+        curNamespace = namespace
+        enterScope(namespace.declaredName)
     }
 
-    fun getElementList(): List<Element> = elementList
-    fun getElement2LineNumber(): Map<Element, Int> = element2lineNumber
-    fun getFeatureTypingList(): List<FeatureTyping> = featureTypingList
-    fun getFeatureWithChainList(): List<Feature> = featureWithChainList
-    fun getSubsettingList(): List<Subsetting> = subsettingList
-    fun getReferenceSubsettingList(): List<ReferenceSubsetting> = referenceSubsettingList
-    fun getRedefinitionList(): List<Redefinition> = redefinitionList
-    fun getSubclassificationList(): List<Subclassification> = subclassificationList
+    fun exitNamespace() {
+        curNamespace = curNamespace!!.owningNamespace
+        exitingScope()
+    }
 
-    fun getElementMap(): Map<String, Element> {
-        val map = mutableMapOf<String, Element>()
-        for (element in elementList) {
-            element.declaredName?.let { map[it] = element }
-        }
-        return map;
+    // 进入新作用域
+    fun enterScope(name: String? = null) {
+        val newScope = Scope(curScope)
+        curScope.children.add(newScope)
+        name?.let { newScope.name = name }
+        curScope = newScope
+    }
+
+    // 退出当前作用域
+    fun exitingScope() {
+        createMapForScope() // 离开作用域时为其建立索引
+        curScope.parent?.let {
+            curScope = it
+        } ?: throw SemanticException("Exited to a non-existent scope")
+    }
+
+    fun createMapForScope() {
+        curScope.createNameMap()
+    }
+
+    fun addReferenceAssignment(referenceAssignment: ReferenceAssignment<*>) {
+        referenceAssignment.decl = getDecl(referenceAssignment.element)
+        referenceAssignmentList.add(referenceAssignment)
+    }
+
+    fun getDecl(element: Element): Decl? = globalSymbolTable[element]
+
+    fun getReferenceAssignments(): List<ReferenceAssignment<*>> = referenceAssignmentList
+
+    private fun register(element: Element, ctx: ParserRuleContext? = null) {
+        val decl = Decl(element = element, scope = curScope, fileName = fileName, lineNumber = ctx?.start?.line)
+        curScope.addSymbol(element, decl)
+        globalSymbolTable[element] = decl
+
+        element.owningNamespace = curNamespace
     }
 
     //---------------------------------
@@ -275,14 +300,13 @@ class SysmlRegistry {
     }
 
     fun registerConjugatedPortDefinition() : ConjugatedPortDefinition {
-        val conjugatedPortDefinition: ConjugatedPortDefinition = ConjugatedPortDefinitionImpl(
+        lateinit var conjugatedPortDefinition: ConjugatedPortDefinition 
+        conjugatedPortDefinition.originalPortDefinition=PortDefinitionImpl()
+        conjugatedPortDefinition.ownedPortConjugator=PortConjugationImpl(
+            conjugatedPortDefinition = conjugatedPortDefinition,
+            conjugatedType = TypeImpl(),
             originalPortDefinition = PortDefinitionImpl(),
-            ownedPortConjugator = PortConjugationImpl(
-                conjugatedPortDefinition = TODO(),
-                conjugatedType = TODO(),
-                originalPortDefinition = TODO(),
-                originalType = TODO()
-            )
+            originalType = TypeImpl()
         )
         register(conjugatedPortDefinition)
         return conjugatedPortDefinition
@@ -336,7 +360,7 @@ class SysmlRegistry {
 
     fun registerConstraintDefinition() : ConstraintDefinition {
         val constraintDefinition: ConstraintDefinition = ConstraintDefinitionImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(constraintDefinition)
         return constraintDefinition
@@ -344,7 +368,7 @@ class SysmlRegistry {
 
     fun registerConstraintUsage() : ConstraintUsage {
         val constraintUsage: ConstraintUsage = ConstraintUsageImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(constraintUsage)
         return constraintUsage
@@ -415,10 +439,12 @@ class SysmlRegistry {
 
     fun registerElementFilterMembership() : ElementFilterMembership {
         val elementFilterMembership: ElementFilterMembership = ElementFilterMembershipImpl(
-            condition = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO()
+            condition = ExpressionImpl(
+                result = FeatureImpl()
+            ),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedMemberElement = ElementImpl()
         )
         register(elementFilterMembership)
         return elementFilterMembership
@@ -487,17 +513,16 @@ class SysmlRegistry {
         return expression
     }
 
-    fun registerFeature(needProcessFeatureChain: Boolean = false, lineNumber: Int = 0) : Feature {
+    fun registerFeature(ctx: ParserRuleContext? = null) : Feature {
         val feature: Feature = FeatureImpl()
-        register(feature, lineNumber)
-        if (needProcessFeatureChain) featureWithChainList.add(feature)
+        register(feature, ctx)
         return feature
     }
 
     fun registerFeatureChainExpression() : FeatureChainExpression {
         val featureChainExpression: FeatureChainExpression = FeatureChainExpressionImpl(
-            result = TODO(),
-            targetFeature = TODO()
+            result = FeatureImpl(), //TODO
+            targetFeature = FeatureImpl() //TODO
         )
         register(featureChainExpression)
         return featureChainExpression
@@ -537,22 +562,21 @@ class SysmlRegistry {
 
     fun registerFeatureReferenceExpression() : FeatureReferenceExpression {
         val featureReferenceExpression: FeatureReferenceExpression = FeatureReferenceExpressionImpl(
-            referent = TODO(),
-            result = TODO()
+            referent = FeatureImpl(), //TODO
+            result = FeatureImpl() //TODO
         )
         register(featureReferenceExpression)
         return featureReferenceExpression
     }
 
-    fun registerFeatureTyping(needProcess: Boolean = false, lineNumber: Int? = null) : FeatureTyping {
+    fun registerFeatureTyping(ctx: ParserRuleContext? = null) : FeatureTyping {
         val featureTyping: FeatureTyping = FeatureTypingImpl(
             general = TypeImpl(),
             specific = TypeImpl(),
             type = TypeImpl(),
             typedFeature = FeatureImpl()
         )
-        register(featureTyping, lineNumber)
-        if (needProcess) featureTypingList.add(featureTyping)
+        register(featureTyping, ctx)
         return featureTyping
     }
 
@@ -611,17 +635,27 @@ class SysmlRegistry {
 
     fun registerFramedConcernMembership() : FramedConcernMembership {
         val framedConcernMembership: FramedConcernMembership = FramedConcernMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedConcern = TODO(),
-            ownedConstraint = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            owningType = TODO(),
-            referencedConcern = TODO(),
-            referencedConstraint = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedConcern = ConcernUsageImpl(
+                result = FeatureImpl(),
+                subjectParameter = UsageImpl()
+            ),
+            ownedConstraint = ConstraintUsageImpl(
+                result = FeatureImpl()
+            ),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            owningType = TypeImpl(),
+            referencedConcern = ConcernUsageImpl(
+                result = FeatureImpl(),
+                subjectParameter = UsageImpl()
+            ),
+            referencedConstraint = ConstraintUsageImpl(
+                result = FeatureImpl()
+            ),
+            type = TypeImpl()
         )
         register(framedConcernMembership)
         return framedConcernMembership
@@ -707,7 +741,7 @@ class SysmlRegistry {
 
     fun registerInvocationExpression() : InvocationExpression {
         val invocationExpression: InvocationExpression = InvocationExpressionImpl(
-            result = TODO()
+            result = FeatureImpl() //TODO
         )
         register(invocationExpression)
         return invocationExpression
@@ -840,14 +874,18 @@ class SysmlRegistry {
     }
 
     fun registerMembershipImport() : MembershipImport {
+        if (curNamespace == null) {
+            throw SemanticException("curNamespace is null")
+        }
         val membershipImport: MembershipImport = MembershipImportImpl(
-            importOwningNamespace = NamespaceImpl(),
+            importOwningNamespace = curNamespace!!,
             importedElement = ElementImpl(),
             importedMembership = MembershipImpl(
                 memberElement = ElementImpl(),
                 membershipOwningNamespace = NamespaceImpl()
             )
         )
+        importList.add(membershipImport)
         register(membershipImport)
         return membershipImport
     }
@@ -924,11 +962,15 @@ class SysmlRegistry {
     }
 
     fun registerNamespaceImport() : NamespaceImport {
+        if (curNamespace == null) {
+            throw SemanticException("curNamespace is null")
+        }
         val namespaceImport: NamespaceImport = NamespaceImportImpl(
-            importOwningNamespace = NamespaceImpl(),
+            importOwningNamespace = curNamespace!!,
             importedElement = ElementImpl(),
             importedNamespace = NamespaceImpl()
         )
+        importList.add(namespaceImport)
         register(namespaceImport)
         return namespaceImport
     }
@@ -973,7 +1015,7 @@ class SysmlRegistry {
 
     fun registerOperatorExpression() : OperatorExpression {
         val operatorExpression: OperatorExpression = OperatorExpressionImpl(
-            result = TODO()
+            result = FeatureImpl() //TODO result
         )
         register(operatorExpression)
         return operatorExpression
@@ -1010,9 +1052,9 @@ class SysmlRegistry {
         return parameterMembership
     }
 
-    fun registerPartDefinition() : PartDefinition {
+    fun registerPartDefinition(ctx: ParserRuleContext? = null) : PartDefinition {
         val partDefinition: PartDefinition = PartDefinitionImpl()
-        register(partDefinition)
+        register(partDefinition, ctx)
         return partDefinition
     }
 
@@ -1062,7 +1104,7 @@ class SysmlRegistry {
         return predicate
     }
 
-    fun registerRedefinition(needProcess: Boolean = false, lineNumber: Int? = null) : Redefinition {
+    fun registerRedefinition(ctx: ParserRuleContext? = null) : Redefinition {
         val redefinition: Redefinition = RedefinitionImpl(
             general = TypeImpl(),
             redefinedFeature = FeatureImpl(),
@@ -1071,12 +1113,11 @@ class SysmlRegistry {
             subsettedFeature = FeatureImpl(),
             subsettingFeature = FeatureImpl()
         )
-        register(redefinition, lineNumber)
-        if (needProcess) redefinitionList.add(redefinition)
+        register(redefinition, ctx)
         return redefinition
     }
 
-    fun registerReferenceSubsetting(needProcess: Boolean = false, lineNumber: Int? = null) : ReferenceSubsetting {
+    fun registerReferenceSubsetting(ctx: ParserRuleContext? = null) : ReferenceSubsetting {
         val referenceSubsetting: ReferenceSubsetting = ReferenceSubsettingImpl(
             general = TypeImpl(),
             referencedFeature = FeatureImpl(),
@@ -1085,8 +1126,7 @@ class SysmlRegistry {
             subsettedFeature = FeatureImpl(),
             subsettingFeature = FeatureImpl()
         )
-        register(referenceSubsetting, lineNumber)
-        if (needProcess) referenceSubsettingList.add(referenceSubsetting)
+        register(referenceSubsetting, ctx)
         return referenceSubsetting
     }
 
@@ -1116,15 +1156,19 @@ class SysmlRegistry {
 
     fun registerRequirementConstraintMembership() : RequirementConstraintMembership {
         val requirementConstraintMembership: RequirementConstraintMembership = RequirementConstraintMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedConstraint = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            owningType = TODO(),
-            referencedConstraint = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+            ownedConstraint = ConstraintUsageImpl(
+                result = FeatureImpl()
+            ),
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            owningType = TypeImpl(),
+            referencedConstraint = ConstraintUsageImpl(
+                result = FeatureImpl()
+            ),
+            type = TypeImpl()
         )
         register(requirementConstraintMembership)
         return requirementConstraintMembership
@@ -1210,11 +1254,16 @@ class SysmlRegistry {
 
     fun registerSatisfyRequirementUsage() : SatisfyRequirementUsage {
         val satisfyRequirementUsage: SatisfyRequirementUsage = SatisfyRequirementUsageImpl(
-            assertedConstraint = TODO(),
-            result = TODO(),
-            satisfiedRequirement = TODO(),
-            satisfyingFeature = TODO(),
-            subjectParameter = TODO()
+            assertedConstraint = ConstraintUsageImpl(
+                result = FeatureImpl()
+            ),
+            result = FeatureImpl(),
+            satisfiedRequirement = RequirementUsageImpl(
+                result = FeatureImpl(),
+                subjectParameter = UsageImpl()
+            ),
+            satisfyingFeature = FeatureImpl(),
+            subjectParameter = UsageImpl()
         )
         register(satisfyRequirementUsage)
         return satisfyRequirementUsage
@@ -1249,15 +1298,16 @@ class SysmlRegistry {
 
     fun registerStakeholderMembership() : StakeholderMembership {
         val stakeholderMembership: StakeholderMembership = StakeholderMembershipImpl(
-            feature = TODO(),
-            memberElement = TODO(),
-            membershipOwningNamespace = TODO(),
-            ownedMemberElement = TODO(),
-            ownedMemberFeature = TODO(),
-            ownedMemberParameter = TODO(),
-            ownedStakeholderParameter = TODO(),
-            owningType = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            memberElement = ElementImpl(),
+            membershipOwningNamespace = NamespaceImpl(),
+
+            ownedMemberElement = ElementImpl(),
+            ownedMemberFeature = FeatureImpl(),
+            owningType = TypeImpl(),
+            type = TypeImpl(),
+            ownedMemberParameter = FeatureImpl(),
+            ownedStakeholderParameter = PartUsageImpl()
         )
         register(stakeholderMembership)
         return stakeholderMembership
@@ -1302,15 +1352,14 @@ class SysmlRegistry {
         return structure
     }
 
-    fun registerSubclassification(needProcess: Boolean = false, lineNumber: Int? = null) : Subclassification {
+    fun registerSubclassification(ctx: ParserRuleContext? = null) : Subclassification {
         val subclassification: Subclassification = SubclassificationImpl(
             general = TypeImpl(),
             specific = TypeImpl(),
             subclassifier = ClassifierImpl(),
             superclassifier = ClassifierImpl()
         )
-        register(subclassification, lineNumber)
-        if (needProcess) subclassificationList.add(subclassification)
+        register(subclassification, ctx)
         return subclassification
     }
 
@@ -1330,15 +1379,14 @@ class SysmlRegistry {
         return subjectMembership
     }
 
-    fun registerSubsetting(needProcess: Boolean = false, lineNumber: Int? = null) : Subsetting {
+    fun registerSubsetting(ctx: ParserRuleContext? = null) : Subsetting {
         val subsetting: Subsetting = SubsettingImpl(
             general = TypeImpl(),
             specific = TypeImpl(),
             subsettedFeature = FeatureImpl(),
             subsettingFeature = FeatureImpl()
         )
-        register(subsetting, lineNumber)
-        if (needProcess) subsettingList.add(subsetting)
+        register(subsetting, ctx)
         return subsetting
     }
 

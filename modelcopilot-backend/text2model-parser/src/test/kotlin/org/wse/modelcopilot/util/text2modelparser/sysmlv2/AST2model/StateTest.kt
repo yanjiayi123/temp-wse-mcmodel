@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ExhibitStateUsage
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.PartDefinition
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ReferenceSubsetting
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.ReferenceSubsetting
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.StateDefinition
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import java.nio.file.Files
@@ -20,7 +20,7 @@ class StateTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val stateDefinition = namespace!!.ownedRelationship[0].relatedElement[0]
+        val stateDefinition = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
         assertTrue(stateDefinition is StateDefinition)
         stateDefinition as StateDefinition
         assertEquals("VehicleStates", stateDefinition.declaredName)
@@ -35,7 +35,7 @@ class StateTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val partDefinition = namespace!!.ownedRelationship[0].relatedElement[0] as PartDefinition
+        val partDefinition = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as PartDefinition
         assertEquals("Vehicle", partDefinition.declaredName)
         var exhibitStateUsage = partDefinition.ownedRelationship[0].ownedRelatedElement[0] as ExhibitStateUsage
         assertEquals("operatingState", exhibitStateUsage.declaredName)

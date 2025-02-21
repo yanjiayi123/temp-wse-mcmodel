@@ -2,7 +2,11 @@ package org.wse.modelcopilot.handling
 
 enum class WSEGenerationType {
 
-    GENERATE_METAMODEL_CLASSES,
+    GENERATE_KERML_METAMODEL,
+
+    GENERATE_SYSMLV2_METAMODEL,
+
+    GENERATE_KERML_SYSMLV2_METAMODEL,
 
     GENERATE_AST_TO_MODEL_CONVERTOR
 }

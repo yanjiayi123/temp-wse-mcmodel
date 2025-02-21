@@ -1,6 +1,7 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException
 
 class SysmlParseUtil private constructor() {
@@ -59,125 +60,77 @@ class SysmlParseUtil private constructor() {
             }
         }
 
-        /**
-         * Handling the superclass and subclass relationship in Subclassification
-         * @param elementMap All elements indexed by name
-         * @param list List of elements that need to be modified
-         */
-        fun parseSubclassification(elementMap: Map<String, Element>, list: List<Subclassification>, lineNumMap: Map<Element, Int>) {
-            list.forEach{ subclassification ->
-                subclassification.superclassifier.declaredName?.let { name ->
-                    if (name in elementMap && elementMap[name] is Classifier) {
-                        subclassification.superclassifier = elementMap[name] as Classifier
-                    } else {
-                        throw SemanticException("Use undefined superclass: '$name'", lineNumMap[subclassification])
-                    }
-                }
+        fun addRelatedElement(relationship: Relationship, element: Element) {
+            relationship.ownedRelatedElement.add(element)
+            element.owningRelationship = relationship
+        }
+
+        fun addRelationship(element: Element, relationship: Relationship) {
+            element.ownedRelationship.add(relationship)
+
+        }
+
+        /// 设置派生属性
+        fun processElement(element: Element) {
+            element.ownedRelationship.forEach {
+                it.owningRelatedElement = element
+                processElement(it)
+            }
+            // attribute
+            //TODO isLibraryElement
+            //TODO name
+            //TODO ownedAnnotation
+
+            // ownedElement
+            element.ownedRelationship.forEach {
+                element.ownedElement.addAll(it.ownedRelatedElement)
+            }
+            // owner
+            element.owner = element.owningRelationship?.owningRelatedElement
+            // owningMembership
+            if (element.owningRelationship is Membership) {
+                element.owningMembership = element.owningRelationship as OwningMembership
+            }
+            // owningNamespace
+            element.owningNamespace = element.owningMembership?.membershipOwningNamespace // 未设置
+
+            //TODO qualifiedName
+            //TODO shortName
+            //TODO textualRepresentation
+
+            if (element is Relationship) {
+                processRelationship(element)
+            } else if (element is Namespace) {
+                processNamespace(element)
             }
         }
 
-        /**
-         * Handling the type property in FeatureTyping
-         */
-        fun parseFeatureTyping(elementMap: Map<String, Element>, list: List<FeatureTyping>, lineNumMap: Map<Element, Int>) {
-            list.forEach { featureType ->
-                featureType.type.declaredName?.let { name ->
-                    if (name in elementMap && elementMap[name] is Type) {
-                        featureType.type = elementMap[name] as Type
-                    } else {
-                        // typedBy 的对象不存在
-                        throw SemanticException("Use undefined typed by: '$name'", lineNumMap[featureType])
-                    }
-                }
+        fun processRelationship(relationship: Relationship) {
+            relationship.ownedRelatedElement.forEach {
+                it.owningRelationship = relationship
+                processElement(it)
             }
         }
 
-        /**
-         * Handling feature chain
-         */
-        fun parseFeatureChain(elementMap: Map<String, Element>, list: List<Feature>, lineNumMap: Map<Element, Int>) {
-            list.forEach { feature ->
-                // 按顺序处理ownedRelationship中的FeatureChaining
-                // 先获取所有FeatureChaining
-                val featureChainingList = mutableListOf<FeatureChaining>()
-                feature.ownedRelationship.forEach{
-                    if (it is FeatureChaining) featureChainingList.add(it)
-                }
-                if (featureChainingList.size < 2) { // 数量检查
-                    throw SemanticException("Feature ${feature.declaredName}'s feature chaining must have at least two elements", lineNumMap[feature])
-                }
+        fun processNamespace(namespace: Namespace) {
+            //TODO importedMembership
+            //TODO member
+            //TODO membership
 
-                // 处理第一个元素
-                featureChainingList[0].chainingFeature.declaredName?.let { name ->
-                    if (name in elementMap && elementMap[name] is Feature) {
-                        featureChainingList[0].chainingFeature = elementMap[name] as Feature
-                    } else {
-                        throw SemanticException("Use undefined feature: '$name'", lineNumMap[feature])
-                    }
+            namespace.ownedRelationship.forEach {
+                // ownedImport
+                if (it is Import && it.importOwningNamespace == namespace) {
+                    namespace.ownedImport.add(it)
                 }
-                // 处理后面的元素
-                var parsedFeatureChain : String = featureChainingList[0].chainingFeature.declaredName!!
-                var curFeature = featureChainingList[0].chainingFeature
-                outer@ for (i in 1 until featureChainingList.size) {
-                    parsedFeatureChain = parsedFeatureChain + '.' + featureChainingList[i].chainingFeature.declaredName
-                    // 遍历上一个feature的所有membership
-                    for (membership in curFeature.ownedRelationship) {
-                        if (membership is Membership &&
-                            membership.ownedRelatedElement.isNotEmpty() &&
-                            membership.ownedRelatedElement[0].declaredName == featureChainingList[i].chainingFeature.declaredName) {
-                            featureChainingList[i].chainingFeature = membership.ownedRelatedElement[0] as Feature
-                            curFeature = featureChainingList[i].chainingFeature
-                            continue@outer
-                        }
-                    }
-                    throw SemanticException("Use undefined feature chain: '$parsedFeatureChain'", lineNumMap[feature])
+                // ownedMembership
+                if (it is Membership && it.membershipOwningNamespace == namespace) {
+                    namespace.ownedMembership.add(it)
                 }
             }
+
+            //TODO ownedMember
+
         }
 
-        /**
-         * Handling the subsettedFeature property in Subsetting
-         */
-        fun parseSubsetting(elementMap: Map<String, Element>, list: List<Subsetting>, lineNumMap: Map<Element, Int>) {
-            list.forEach { subsetting ->
-                subsetting.subsettedFeature.declaredName?.let { name ->
-                    if (name in elementMap && elementMap[name] is Feature) {
-                        subsetting.subsettedFeature = elementMap[name] as Feature
-                    } else {
-                        throw SemanticException("Use undefined subsets: '$name'", lineNumMap[subsetting])
-                    }
-                }
-            }
-        }
-
-        /**
-         * Handling the referencedFeature property in ReferenceSubsetting
-         */
-        fun parseReferenceSubsetting(elementMap: Map<String, Element>, list: List<ReferenceSubsetting>, lineNumMap: Map<Element, Int>) {
-            list.forEach { referenceSubsetting ->
-                referenceSubsetting.referencedFeature.declaredName?.let { name ->
-                    if (name in elementMap && elementMap[name] is Feature) {
-                        referenceSubsetting.referencedFeature = elementMap[name] as Feature
-                    } else {
-                        throw SemanticException("Use undefined reference subsetting: '$name'", lineNumMap[referenceSubsetting])
-                    }
-                }
-            }
-        }
-
-        /**
-         * Handling the redefinedFeature property in Redefinition
-         */
-        fun parseRedefinition(elementMap: Map<String, Element>, list: List<Redefinition>, lineNumMap: Map<Element, Int>) {
-            list.forEach { redefinition ->
-                redefinition.redefinedFeature.declaredName?.let { name ->
-                    if (name in elementMap && elementMap[name] is Feature) {
-                        redefinition.redefinedFeature = elementMap[name] as Feature
-                    } else {
-                        throw SemanticException("Use undefined redefinition: '$name'", lineNumMap[redefinition])
-                    }
-                }
-            }
-        }
     }
 }

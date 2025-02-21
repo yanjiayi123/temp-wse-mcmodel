@@ -15,4 +15,11 @@ open class Polygon(val points: ArrayList<MCPoint> = arrayListOf()) : Shape() {
     fun addPoint(point: MCPoint) {
         points.add(point)
     }
+
+    /**
+     * Using x and y to add a point.
+     */
+    fun addPoint(x : Double, y : Double) {
+        points.add(MCPoint(x, y))
+    }
 }

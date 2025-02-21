@@ -108,7 +108,7 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     override fun visitQualification(ctx: SysmlParserParser.QualificationContext?): Element? {
         return super.visitQualification(ctx)
     }
-//todo need check
+
     override fun visitDependency(ctx: SysmlParserParser.DependencyContext?): Element? {
         if(ctx == null) return null
         val dependency = registry.registerDependency()
@@ -124,14 +124,43 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         if(ctx==null) return
         if(ctx.identification() !=null) visitIdentification(ctx.identification(),dependency)
         //todo
+        ctx.client.forEach { qualifiedNameContext ->
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    dependency,
+                    "client",
+                    qualifiedNameContext.text,
+                    Element::class
+                )
+            )
+        }
+        ctx.supplier.forEach { qualifiedNameContext ->
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    dependency,
+                    "supplier",
+                    qualifiedNameContext.text,
+                    Element::class
+                )
+            )
+        }
 //        ctx.qualifiedName().forEach { qualifiedNameContext ->
 //            dependency.client.add()
 //        }
     }
 
     override fun visitAnnotation(ctx: SysmlParserParser.AnnotationContext?): Element? {
+        if(ctx==null) return null
         val annotation = registry.registerAnnotation()
-        annotation.annotatedElement.declaredName = ctx!!.qualifiedName().text // TODO 仅命名未处理
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                annotation,
+                "annotatedElement",
+                ctx.qualifiedName().text,
+                Element::class
+            )
+        )
+        //annotation.annotatedElement.declaredName = ctx!!.qualifiedName().text // TODO 仅命名未处理
         return annotation
     }
 
@@ -204,8 +233,17 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     override fun visitMetadataTyping(ctx: SysmlParserParser.MetadataTypingContext?): Element? {
-        //todo
-        return super.visitMetadataTyping(ctx)
+        if(ctx==null) return null
+        val featureTyping = registry.registerFeatureTyping()
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                featureTyping,
+                "type",
+                ctx.qualifiedName().text,
+                Metadata::class
+            )
+        )
+        return featureTyping
     }
 
     override fun visitMetadataUsage(ctx: SysmlParserParser.MetadataUsageContext?): Element? {
@@ -409,7 +447,15 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     fun visitImportedMembership(ctx: SysmlParserParser.ImportedMembershipContext?, membershipImport: MembershipImport) {
-        membershipImport.importedMembership.declaredName = ctx!!.qualifiedName().text // TODO 仅命名未处理
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                membershipImport,
+                "importedMembership",
+                ctx!!.qualifiedName().text,
+                Membership::class
+            )
+        )
+        //membershipImport.importedMembership.declaredName = ctx!!.qualifiedName().text // TODO 仅命名未处理
         if (ctx.isRecursive != null) membershipImport.isRecursive = true
     }
 
@@ -425,7 +471,15 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
     }
 
     fun visitImportedNamespace(ctx: SysmlParserParser.ImportedNamespaceContext?, namespaceImport: NamespaceImport) {
-        namespaceImport.importedNamespace.declaredName = ctx!!.qualifiedName().text // TODO 仅命名未处理
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                namespaceImport,
+                "importedNamespace",
+                ctx!!.qualifiedName().text,
+                Namespace::class
+            )
+        )
+        //namespaceImport.importedNamespace.declaredName = ctx!!.qualifiedName().text // TODO 仅命名未处理
         if (ctx.isRecursive != null) namespaceImport.isRecursive = true
     }
 
@@ -1413,7 +1467,15 @@ class SysmlVisitor : SysmlParserBaseVisitor<Element?>() {
         if (ctx == null) return null
         // val featureTyping = registry.registerFeatureTyping(needProcess = true, lineNumber = ctx!!.start.line)
         val conjugatedPortTyping = registry.registerConjugatedPortTyping()
-        conjugatedPortTyping.conjugatedPortDefinition.declaredName = ctx.conjugatedQualifiedName().text
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                conjugatedPortTyping,
+                "conjugatedPortDefinition",
+                ctx.conjugatedQualifiedName().text,
+                ConjugatedPortDefinition::class
+            )
+        )
+        //conjugatedPortTyping.conjugatedPortDefinition.declaredName = ctx.conjugatedQualifiedName().text
         return conjugatedPortTyping
         //conjugatedPortDefinition = [SysML::ConjugatedPortDefinition | ConjugatedQualifiedName]
     }

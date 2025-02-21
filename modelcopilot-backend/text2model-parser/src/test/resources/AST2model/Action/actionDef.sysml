@@ -15,5 +15,7 @@ part entries {
     attribute names;
 }
 item S;
-item b;
-item f;
+
+action b {
+    attribute f;
+}

@@ -83,21 +83,27 @@ object KerMLExSchemaHandler {
     }
 
     fun generateKerML(dirToSave: String, fileSuffix: String) : Pair<String, List<String>>{
-        return generateMetamodel(dirToSave, fileSuffix, WSEModelConfig.kermlElementsPath, KERML_METAMODEL_JSON, KERML_METAMODEL_COMMENT_PREFIX,null)
+        val customizedNullableProperties = mutableMapOf("Feature" to mutableListOf("featureTarget"))
+        return generateMetamodel(dirToSave, fileSuffix, WSEModelConfig.kermlElementsPath, KERML_METAMODEL_JSON, KERML_METAMODEL_COMMENT_PREFIX,null, customizedNullableProperties)
     }
 
     fun generateSysML(dirToSave: String, fileSuffix: String, needKerML: Boolean){
         val ancestorModels = if (needKerML) mutableMapOf(generateKerML(dirToSave, fileSuffix)) else null
-        generateMetamodel(dirToSave, fileSuffix, WSEModelConfig.sysmlv2ElementsPath, SYSMLV2_METAMODEL_JSON, SYSMLV2_METAMODEL_COMMENT_PREFIX,ancestorModels)
+
+        val customizedNullableProperties = mutableMapOf(
+            "Feature" to mutableListOf("featureTarget"),
+            "PortConjugation" to mutableListOf("conjugatedPortDefinition")
+        )
+        generateMetamodel(dirToSave, fileSuffix, WSEModelConfig.sysmlv2ElementsPath, SYSMLV2_METAMODEL_JSON, SYSMLV2_METAMODEL_COMMENT_PREFIX,ancestorModels, customizedNullableProperties)
     }
 
-    private fun generateMetamodel(dirToSave: String, fileSuffix: String, packageInfo: String, jsonfilePathInfo: String, commentPrefix : String, ancestorModels: MutableMap<String, List<String>>?): Pair<String, List<String>>{
+    private fun generateMetamodel(dirToSave: String, fileSuffix: String, packageInfo: String, jsonfilePathInfo: String, commentPrefix : String, ancestorModels: MutableMap<String, List<String>>?,customizedNullableProperties: MutableMap<String, MutableList<String>>?): Pair<String, List<String>>{
 
         validatePackageInfo(packageInfo)
         removeFilesIfExists(dirToSave, packageInfo)
 
         val jsonSchema = loadModelWithJsonSchema(jsonfilePathInfo)
-        return packageInfo to generate(jsonSchema, packageInfo, dirToSave, fileSuffix, commentPrefix, ancestorModels)
+        return packageInfo to generate(jsonSchema, packageInfo, dirToSave, fileSuffix, commentPrefix, ancestorModels,customizedNullableProperties)
     }
 
     fun generateSysMLV2Converter(dirToSave: String, fileSuffix: String){
@@ -211,8 +217,9 @@ object KerMLExSchemaHandler {
         packageInfo: String,
         dirToSave: String,
         fileSuffix: String,
-        commentPrefix : String,
-        ancestorModels : MutableMap<String, List<String>>?
+        commentPrefix: String,
+        ancestorModels: MutableMap<String, List<String>>?,
+        customizedNullableProperties: MutableMap<String, MutableList<String>>?
     ) : List<String>{
 
         val createdElements = mutableListOf<String>()
@@ -228,9 +235,32 @@ object KerMLExSchemaHandler {
             .entrySet()
             .filterNot { skippedModelElements.contains(it.key) || existsInAncestorModels(it.key, ancestorModels) }
             .forEach { e ->
-                val needImpl = createModelElementClass(e.key, e.value as JsonObject, dirToSave, packageInfo, fileSuffix, mapOfHierarchy, fieldsMap, commentPrefix, ancestorModels)
+
+                val forceNullableProperties = getForceNullableProperties(e.key, mapOfHierarchy, customizedNullableProperties)
+                val needImpl = createModelElementClass(
+                    e.key,
+                    e.value as JsonObject,
+                    dirToSave,
+                    packageInfo,
+                    fileSuffix,
+                    mapOfHierarchy,
+                    fieldsMap,
+                    forceNullableProperties,
+                    commentPrefix,
+                    ancestorModels,
+                )
                 if (needImpl){
-                    createModelElementClassImpl(e.key, e.value as JsonObject, dirToSave, "${packageInfo}.impl", packageInfo, fileSuffix, commentPrefix, ancestorModels)
+                    createModelElementClassImpl(
+                        e.key,
+                        e.value as JsonObject,
+                        dirToSave,
+                        "${packageInfo}.impl",
+                        packageInfo,
+                        forceNullableProperties,
+                        fileSuffix,
+                        commentPrefix,
+                        ancestorModels
+                    )
                 }
                 createdElements.add(e.key)
             }
@@ -238,7 +268,16 @@ object KerMLExSchemaHandler {
         return createdElements
     }
 
+    private fun getForceNullableProperties(element: String, mapOfHierarchy: MutableMap<String, List<String>>, customizedNullableProperties: MutableMap<String, MutableList<String>>?) : MutableList<String>?{
+        if (customizedNullableProperties == null) return null
 
+        return customizedNullableProperties.firstNotNullOfOrNull {
+            if (element == it.key || isChildOf(element, it.key, mapOfHierarchy))
+                it.value
+            else
+                null
+        }
+    }
 
     fun validatePackageInfo(packageInfo: String): Boolean {
         //TODO need a regex to validate specified packageInfo
@@ -309,8 +348,9 @@ object KerMLExSchemaHandler {
         fileSuffix: String,
         mapOfHierarchy: MutableMap<String, List<String>>,
         fieldsMap: MutableMap<String, MutableList<String>>,
+        forceNullableProperties: MutableList<String>?,
         commentPrefix: String,
-        ancestorModels : MutableMap<String, List<String>>?
+        ancestorModels: MutableMap<String, List<String>>?
     ) : Boolean{
 
         val dirToSaveClass = getDirToSaveClass(dirToSave, packageInfo)
@@ -353,7 +393,19 @@ object KerMLExSchemaHandler {
             val fieldsSchema = getProperties(modelElement)
             lines.block("{", "}", lineSeparatorAtLast = mapOfHierarchy[className].isNullOrEmpty()) {
                 if (fieldsSchema != null) {
-                    createModelElementProperty(fieldsSchema, fieldsInParents, lines, isInConstructor = false, isOverride = false, skipInheritFromParents = true, packageInfo, false, commentPrefix, ancestorModels)
+                    createModelElementProperty(
+                        fieldsSchema,
+                        fieldsInParents,
+                        lines,
+                        isInConstructor = false,
+                        isOverride = false,
+                        skipInheritFromParents = true,
+                        packageInfo,
+                        forceNullableProperties,
+                        false,
+                        commentPrefix,
+                        ancestorModels
+                    )
                 }
             }
 
@@ -393,6 +445,7 @@ object KerMLExSchemaHandler {
         dirToSave: String,
         packageInfo: String,
         importPackageInfo: String,
+        forceNullableProperties: MutableList<String>?,
         fileSuffix: String,
         commentPrefix: String,
         ancestorModels: MutableMap<String, List<String>>?
@@ -427,7 +480,19 @@ object KerMLExSchemaHandler {
         val fieldsSchema = getProperties(modelElement)
         lines.block("(", ")") {
             if (fieldsSchema != null) {
-                createModelElementProperty(fieldsSchema, emptyMap(), lines, isInConstructor = true, isOverride = true, skipInheritFromParents = false, importPackageInfo, true, commentPrefix, ancestorModels)
+                createModelElementProperty(
+                    fieldsSchema,
+                    emptyMap(),
+                    lines,
+                    isInConstructor = true,
+                    isOverride = true,
+                    skipInheritFromParents = false,
+                    importPackageInfo,
+                    forceNullableProperties,
+                    true,
+                    commentPrefix,
+                    ancestorModels
+                )
             }
         }
         lines.append(": ${dataTypeWithPackage(className, determinePackageInfo(className, importPackageInfo, ancestorModels))}")
@@ -461,12 +526,33 @@ object KerMLExSchemaHandler {
         return mapOfHierarchy.filter { it.value.contains(modelElement) }.keys
     }
 
+    private fun isChildOf(child: String, target: String, mapOfHierarchy: MutableMap<String, List<String>>): Boolean{
+        val ps = getParents(child, mapOfHierarchy)
+        if (ps.isNullOrEmpty()) return false
+
+        return ps.contains(target) || ps.any { p->
+            isChildOf(p, target, mapOfHierarchy)
+        }
+    }
+
     /**
      * @return a list of info (field name to whether the field inherits from its parents) of field
      * eg, (foo, true) represents a field namely foo inherited from its parents
      */
 
-    private fun createModelElementProperty(fieldsSchema: JsonObject, fieldsInParents: Map<String, List<String>>, lines: Lines, isInConstructor: Boolean, isOverride: Boolean, skipInheritFromParents: Boolean, packageInfo: String?, addDefaultValue: Boolean, commentPrefix: String, ancestorModels : MutableMap<String, List<String>>?) {
+    private fun createModelElementProperty(
+        fieldsSchema: JsonObject,
+        fieldsInParents: Map<String, List<String>>,
+        lines: Lines,
+        isInConstructor: Boolean,
+        isOverride: Boolean,
+        skipInheritFromParents: Boolean,
+        packageInfo: String?,
+        forceNullableProperties: MutableList<String>?,
+        addDefaultValue: Boolean,
+        commentPrefix: String,
+        ancestorModels: MutableMap<String, List<String>>?
+    ) {
         fieldsSchema
             .entrySet()
             .filter { !skippedProperty(it.key) }
@@ -482,7 +568,20 @@ object KerMLExSchemaHandler {
                     }else
                         null
                     val inheritFromParent = fieldsInParents.any { it.value.contains(p.key) }
-                    addProperty(p.key, p.value as JsonObject, inheritFromParent,isOverride, lines, appendToken, packageInfo, addDefaultValue, commentPrefix, ancestorModels)
+                    val forceNullable = forceNullableProperties?.contains(p.key) == true
+                    addProperty(
+                        p.key,
+                        p.value as JsonObject,
+                        inheritFromParent,
+                        isOverride,
+                        lines,
+                        appendToken,
+                        packageInfo,
+                        forceNullable,
+                        addDefaultValue,
+                        commentPrefix,
+                        ancestorModels
+                    )
                 }
             }
     }
@@ -518,8 +617,20 @@ object KerMLExSchemaHandler {
 
     private fun skippedProperty(propertyName: String): Boolean = propertyName.contains("@")
 
-    private fun addProperty(propertyName: String, property: JsonObject, inheritFromParent: Boolean, isOverride: Boolean, lines: Lines, appendToken: String? = null, packageInfo: String?, haveDefaultValue : Boolean, commentPrefix: String, ancestorModels: MutableMap<String, List<String>>?) {
-        val datatypeAndIsNullable = parseType(property, packageInfo, false, commentPrefix, ancestorModels)!!
+    private fun addProperty(
+        propertyName: String,
+        property: JsonObject,
+        inheritFromParent: Boolean,
+        isOverride: Boolean,
+        lines: Lines,
+        appendToken: String? = null,
+        packageInfo: String?,
+        forceNullable: Boolean,
+        haveDefaultValue: Boolean,
+        commentPrefix: String,
+        ancestorModels: MutableMap<String, List<String>>?
+    ) {
+        val datatypeAndIsNullable = parseType(property, packageInfo,forceNullable, false, commentPrefix, ancestorModels)!!
 
         lines.add(
             Line(
@@ -541,7 +652,7 @@ object KerMLExSchemaHandler {
 
             ).apply {
                 if (haveDefaultValue){
-                    val default = parseType(property, packageInfo, true, commentPrefix, ancestorModels)
+                    val default = parseType(property, packageInfo,forceNullable, true, commentPrefix, ancestorModels)
                     if (default != null)
                         append(" = ${default.first}")
                 }
@@ -553,7 +664,14 @@ object KerMLExSchemaHandler {
     }
 
 
-    private fun parseType(property: JsonObject, packageInfo: String?, showDefaultValue: Boolean, commentPrefix : String, ancestorModels: MutableMap<String, List<String>>?): Pair<String, Boolean>? {
+    private fun parseType(
+        property: JsonObject,
+        packageInfo: String?,
+        forceNullable: Boolean,
+        showDefaultValue: Boolean,
+        commentPrefix: String,
+        ancestorModels: MutableMap<String, List<String>>?
+    ): Pair<String, Boolean>? {
 
         var propertyToPerform = property
 
@@ -562,7 +680,7 @@ object KerMLExSchemaHandler {
             if (candidates.size == 2)
                 propertyToPerform = candidates.first { !isPrimitiveNull(it) }
             getCandidatesOfOneOf(property).any { isPrimitiveNull(it) }
-        }else false
+        }else forceNullable
 
         if (isNullable && showDefaultValue)
             return language.primitiveNull() to isNullable
@@ -589,7 +707,7 @@ object KerMLExSchemaHandler {
 
     private fun parseArray(arrayObject: JsonObject, packageInfo: String?, showDefaultValue: Boolean, commentPrefix: String, ancestorModels: MutableMap<String, List<String>>?) : String{
         val genericItem = arrayObject.get(MODEL_ELEMENT_PROPERTY_ARRAY_ITEMS_PATH) as JsonObject
-        val genericTypeAndNullable = parseType(genericItem, packageInfo, false, commentPrefix, ancestorModels)!!
+        val genericTypeAndNullable = parseType(genericItem, packageInfo,false, false, commentPrefix, ancestorModels)!!
 
         val genericTypeAsString = if (genericTypeAndNullable.second)
             language.declareNullableType(genericTypeAndNullable.first)

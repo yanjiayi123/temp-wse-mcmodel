@@ -1,7 +1,7 @@
 package org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl
 
 /**
- *  This class namely CaseDefinitionImpl is automatically generated at 2025-02-18T21:49:09.474412
+ *  This class namely CaseDefinitionImpl is automatically generated at 2025-02-21T14:15:47.250651
  *  More info can be conducted with https://www.omg.org/spec/SysML/20240201/CaseDefinition
  */
 

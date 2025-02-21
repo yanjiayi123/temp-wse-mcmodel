@@ -1,7 +1,7 @@
 package org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl
 
 /**
- *  This class namely StateSubactionMembershipImpl is automatically generated at 2025-02-18T21:49:09.530005
+ *  This class namely StateSubactionMembershipImpl is automatically generated at 2025-02-21T14:15:47.285063
  *  More info can be conducted with https://www.omg.org/spec/SysML/20240201/StateSubactionMembership
  */
 

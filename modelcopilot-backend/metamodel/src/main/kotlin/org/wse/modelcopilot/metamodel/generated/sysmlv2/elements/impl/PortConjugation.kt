@@ -1,14 +1,14 @@
 package org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl
 
 /**
- *  This class namely PortConjugationImpl is automatically generated at 2025-02-18T21:49:09.520750
+ *  This class namely PortConjugationImpl is automatically generated at 2025-02-21T14:15:47.277170
  *  More info can be conducted with https://www.omg.org/spec/SysML/20240201/PortConjugation
  */
 
 
 class PortConjugationImpl (
     override var aliasIds : MutableList<String> = mutableListOf(),
-    override var conjugatedPortDefinition : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ConjugatedPortDefinition,
+    override var conjugatedPortDefinition : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ConjugatedPortDefinition? = null,
     override var conjugatedType : org.wse.modelcopilot.metamodel.generated.kerml.elements.Type,
     override var declaredName : String? = null,
     override var declaredShortName : String? = null,

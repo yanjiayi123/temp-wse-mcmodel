@@ -1,7 +1,7 @@
 package org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl
 
 /**
- *  This class namely ViewRenderingMembershipImpl is automatically generated at 2025-02-18T21:49:09.544692
+ *  This class namely ViewRenderingMembershipImpl is automatically generated at 2025-02-21T14:15:47.292953
  *  More info can be conducted with https://www.omg.org/spec/SysML/20240201/ViewRenderingMembership
  */
 

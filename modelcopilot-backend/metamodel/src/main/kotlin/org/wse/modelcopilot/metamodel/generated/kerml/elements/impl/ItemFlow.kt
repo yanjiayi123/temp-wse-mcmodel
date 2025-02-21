@@ -1,7 +1,7 @@
 package org.wse.modelcopilot.metamodel.generated.kerml.elements.impl
 
 /**
- *  This class namely ItemFlowImpl is automatically generated at 2025-02-18T21:49:09.399040
+ *  This class namely ItemFlowImpl is automatically generated at 2025-02-21T14:15:47.188542
  *  More info can be conducted with https://www.omg.org/spec/KerML/20240201/ItemFlow
  */
 

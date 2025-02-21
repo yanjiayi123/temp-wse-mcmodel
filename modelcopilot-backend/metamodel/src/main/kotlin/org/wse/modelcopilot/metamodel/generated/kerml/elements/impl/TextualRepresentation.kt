@@ -1,7 +1,7 @@
 package org.wse.modelcopilot.metamodel.generated.kerml.elements.impl
 
 /**
- *  This class namely TextualRepresentationImpl is automatically generated at 2025-02-18T21:49:09.421329
+ *  This class namely TextualRepresentationImpl is automatically generated at 2025-02-21T14:15:47.205524
  *  More info can be conducted with https://www.omg.org/spec/KerML/20240201/TextualRepresentation
  */
 

@@ -4,27 +4,44 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Polygon
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
 
-
-class DefExtremity(angle : Double) : Extremity(angle) {
-    private val dia = 2.5
-    private val xWing = 12
-    private val yAperture = 5
+/**
+ * Represents a default extremity for a link, consisting of a polygon and two circles.
+ *
+ * @param angle the angle of the extremity.
+ */
+class DefExtremity(angle: Double) : Extremity(angle) {
+    private val dia = 2.5 // Diameter of the circles
+    private val xWing = 12 // Horizontal offset for the polygon
+    private val yAperture = 5 // Vertical offset for the polygon
 
     init {
+        // Round the angle to the nearest cardinal direction
         val angle = manageRound()
-        var polygon = Polygon()
-        polygon.addPoint(0.0, 0.0)
-        polygon.addPoint(-xWing.toDouble(), yAperture.toDouble())
-        polygon.addPoint(-xWing.toDouble(), -yAperture.toDouble())
-        polygon.addPoint(0.0, 0.0)
-        polygon.rotate(Math.PI - this.angle)
-        polygon = polygon.translate(startingPoint.x, startingPoint.y)
 
+        // Create a polygon shape for the extremity
+        var polygon = Polygon()
+        polygon.addPoint(0.0, 0.0) // Starting point
+        polygon.addPoint(-xWing.toDouble(), yAperture.toDouble()) // Top-left point
+        polygon.addPoint(-xWing.toDouble(), -yAperture.toDouble()) // Bottom-left point
+        polygon.addPoint(0.0, 0.0) // Close the shape
+        polygon.rotate(Math.PI - angle) // Rotate the polygon
+
+        // Add the polygon to the elements list
         elements.add(polygon)
+
+        // Create and position the first circle
         val circle1 = Circle(dia)
-        circle1.startingPoint = MCPoint(-(dia + 2.0 + xWing.toDouble()), -(4.0)).rotate(Math.PI - this.angle)
+        var circle1Center = MCPoint(-(dia + 2.0 + xWing.toDouble()), -(4.0))
+        circle1Center = circle1Center.rotate(Math.PI - angle)
+        circle1.startingPoint = circle1Center.add(-dia + 1.0, -dia + 1.0)
+
+        // Create and position the second circle
         val circle2 = Circle(dia)
-        circle2.startingPoint = MCPoint(-(dia + 2.0 + xWing.toDouble()), (4.0)).rotate(Math.PI - this.angle)
+        var circle2Center = MCPoint(-(dia + 2.0 + xWing.toDouble()), (4.0))
+        circle2Center = circle2Center.rotate(Math.PI - angle)
+        circle2.startingPoint = circle2Center.add(-dia + 1.0, -dia + 1.0)
+
+        // Add the circles to the elements list
         elements.add(circle1)
         elements.add(circle2)
     }

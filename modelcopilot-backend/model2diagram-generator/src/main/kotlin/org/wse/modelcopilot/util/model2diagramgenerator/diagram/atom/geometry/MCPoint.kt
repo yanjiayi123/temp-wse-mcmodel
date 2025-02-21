@@ -45,4 +45,10 @@ class MCPoint(var x: Double, var y: Double) {
         val dy = other.y - this.y
         return sqrt(dx * dx + dy * dy)
     }
+
+    fun add(x : Double, y : Double) : MCPoint{
+        this.x += x
+        this.y += y
+        return this
+    }
 }

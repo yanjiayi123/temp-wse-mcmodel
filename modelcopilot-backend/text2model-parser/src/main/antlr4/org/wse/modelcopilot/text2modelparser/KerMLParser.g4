@@ -534,23 +534,27 @@ dataType//TODO
 /* Classes */
 
 class//TODO
-    : 'class'
+    : typePrefix CLASS
+    classifierDeclaration typeBody
     ;
 
 /* STRUCTURES */
 
 structure//TODO
-    : 'structure'
+    : typePrefix STRUCT
+    classifierDeclaration typeBody
     ;
 
 /* ASSOCIATIONS */
 
 association//TODO
-    : 'association'
+    : typePrefix ASSOC
+    classifierDeclaration typeBody
     ;
 
 associationStructure//TODO
-    : 'associationStructure'
+    : typePrefix ASSOC STRUCT
+    classifierDeclaration typeBody
     ;
 
 /* CONNECTORS */
@@ -558,47 +562,71 @@ associationStructure//TODO
 /* Connectors */
 
 connector//TODO
-    : 'connector'
+    : featurePrefix CONNECTOR
+    (featureDeclaration? valuePart?
+    | connectorDeclaration
+    )
+    typeBody
     ;
 
 connectorDeclaration//TODO
-    : 'connectorDeclaration'
+    : binaryConnectorDeclaration | naryConnectorDeclaration
     ;
 
 binaryConnectorDeclaration//TODO
-    : 'binaryConnectorDeclaration'
+    : (featureDeclaration? FROM | ALL? FROM?)? //isSufficient ?= 'all'
+    connectorEndMember TO
+    connectorEndMember
     ;
 
 naryConnectorDeclaration//TODO
-    : 'naryConnectorDeclaration'
+    : featureDeclaration?
+    LBRACE connectorEndMember COMMA
+    connectorEndMember
+    (COMMA connectorEndMember)*
+    RBRACE
     ;
 
 connectorEndMember//TODO
-    : 'connectorEndMember'
+    : connectorEnd
     ;
 
 connectorEnd//TODO
-    : 'connectorEnd'
+    : //( declaredName = Name ReferencesKeyword )?
+    ownedReferenceSubsetting
+    ownedMultiplicity?
     ;
 
 /* Binding Connectors */
 
 bindingConnector//TODO
-    : 'bindingConnector'
+    : featurePrefix BINDING
+    bindingConnectorDeclaration typeBody
     ;
 
 bindingConnectorDeclaration//TODO
-    : 'bindingConnectorDeclaration'
+    : featureDeclaration
+    (OF connectorEndMember
+    ASSIGN connectorEndMember)?
+    | ALL?
+    (OF? connectorEndMember
+    ASSIGN connectorEndMember)?
     ;
 
 /* Successions */
 
 succession//TODO
-    : 'succession'
+    : featurePrefix SUCCESSION
+    successionDeclaration typeBody
     ;
 
 successionDeclaration//TODO
-    : 'successionDeclaration'
+    : featureDeclaration
+    (FIRST connectorEndMember
+    THEN connectorEndMember)?
+    | ALL?
+    (FIRST connectorEndMember
+    THEN connectorEndMember)?
     ;
 
 /* BEHAVIORS */
@@ -606,17 +634,19 @@ successionDeclaration//TODO
 /* Behaviors */
 
 behavior//TODO
-    : 'behavior'
+    : typePrefix BEHAVIOR
+    classifierDeclaration typeBody
     ;
 
 /* Steps */
 
 step//TODO
-    : 'step'
+    : featurePrefix STEP
+    stepDeclaration typeBody
     ;
 
 stepDeclaration//TODO
-    : 'stepDeclaration'
+    : featureDeclaration? valuePart?
     ;
 
 /* FUNCTIONS */
@@ -624,51 +654,63 @@ stepDeclaration//TODO
 /* Functions */
 
 function//TODO
-    : 'function'
+    : typePrefix FUNCTION
+    classifierDeclaration functionBody
     ;
 
 functionBody//TODO
-    : 'functionBody'
+    : SEMI | LBRACE functionBodyPart RBRACE
     ;
 
 functionBodyPart//TODO
-    : 'functionBodyPart'
+    : (nonFeatureMember
+    | featureMember
+    | aliasMember
+    | importRule
+    | returnFeatureMember
+    )*
+    resultExpressionMember?
     ;
 
 returnFeatureMember//TODO
-    : 'returnFeatureMember'
+    : memberPrefix RETURN
+    featureElement
     ;
 
 resultExpressionMember//TODO
-    : 'resultExpressionMember'
+    : memberPrefix // OwnedExpression
     ;
 
 /* Expressions */
 
 expression//TODO
-    : 'expression'
+    : featurePrefix EXPR
+    expressionDeclaration functionBody
     ;
 
 expressionDeclaration//TODO
-    : 'expressionDeclaration'
+    : featureDeclaration? valuePart?
     ;
 
 /* Predicates */
 
 predicate//TODO
-    : 'predicate'
+    : typePrefix PREDICATE
+    classifierDeclaration functionBody
     ;
 
 /* Boolean Expressions */
 
 booleanExpression//TODO
-    : 'booleanExpression'
+    : featurePrefix BOOL
+    expressionDeclaration functionBody
     ;
 
 /* Invariants */
 
 invariant//TODO
-    : 'invariant'
+    : typePrefix INTERACTION
+    classifierDeclaration typeBody
     ;
 
 /* INTERACTIONS */
@@ -676,61 +718,76 @@ invariant//TODO
 /* Interactions */
 
 interaction//TODO
-    : 'interaction'
+    : featurePrefix FLOW itemFlowDeclaration typeBody
     ;
 
 /* Item Flows */
 
 itemFlow//TODO
-    : 'itemFlow'
+    : featurePrefix FLOW itemFlowDeclaration typeBody
     ;
 
 successionItemFlow//TODO
-    : 'successionItemFlow'
+    : featurePrefix SUCCESSION FLOW itemFlowDeclaration typeBody
     ;
 
 itemFlowDeclaration//TODO
-    : 'itemFlowDeclaration'
+    : featureDeclaration? valuePart?
+    (OF itemFeatureMember)?
+    (FROM itemFlowEndMember
+    TO itemFlowEndMember)?
+    | ALL? //( isSufficient ?= 'all' )?
+    itemFlowEndMember TO itemFlowEndMember
     ;
 
 itemFeatureMember//TODO
-    : 'itemFeatureMember'
+    : itemFeature
     ;
 
 itemFeature//TODO
-    : 'itemFeature'
+    : identification? itemFeatureSpecializationPart valuePart?
+    | identification? valuePart
+    | ownedFeatureTyping (ownedMultiplicity)?
+    | ownedMultiplicity ownedFeatureTyping
     ;
 
 itemFeatureSpecializationPart//TODO
-    : 'itemFeatureSpecializationPart'
+    : (featureSpecialization)+ multiplicityPart? featureSpecialization*
+          | multiplicityPart featureSpecialization+
     ;
 
 itemFlowEndMember//TODO
-    : 'itemFlowEndMember'
+    : itemFlowEnd
     ;
 
 itemFlowEnd//TODO
-    : 'itemFlowEnd'
+    : ( itemFlowEndSubsetting )?
+    itemFlowFeatureMember
     ;
 
 itemFlowEndSubsetting//TODO
-    : 'itemFlowEndSubsetting'
+    : //referencedFeature = [SysML::Feature | QualifiedName]
+    DOT|
+    featureChainPrefix
     ;
 
 featureChainPrefix//TODO
     : 'featureChainPrefix'
+//    : (ownedFeatureChaining DOT)+
+//    ownedFeatureChaining DOT
     ;
 
 itemFlowFeatureMember//TODO
-    : 'itemFlowFeatureMember'
+    : itemFlowFeature
     ;
 
 itemFlowFeature//TODO
-    : 'itemFlowFeature'
+    : itemFlowRedefinition
     ;
 
 itemFlowRedefinition//TODO
     : 'itemFlowRedefinition'
+    //redefinedFeature = [SysML::Feature|QualifiedName]
     ;
 
 /* METADATA */

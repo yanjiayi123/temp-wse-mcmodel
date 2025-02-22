@@ -5,9 +5,8 @@ import org.junit.jupiter.api.Assertions.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureTyping
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.MembershipImport
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
-import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysmlFile
+import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
 import java.nio.file.Files
-import java.nio.file.Path
 import java.nio.file.Paths
 
 class ImportTest {
@@ -25,9 +24,9 @@ class ImportTest {
 
     @Test
     fun importMembershipFromOtherFile() {
-        val primaryFile = SysmlFile("import p::A;part a : A;", "")
-        val otherFiles = mutableListOf<SysmlFile>()
-        otherFiles.add(SysmlFile("package p{part def A;}", ""))
+        val primaryFile = SysMLV2File("import p::A;part a : A;", "")
+        val otherFiles = mutableListOf<SysMLV2File>()
+        otherFiles.add(SysMLV2File("package p{part def A;}", ""))
         val parser = SysMLV2CodeParser()
         val rootNamespace = parser.loadProject(primaryFile, otherFiles)
         val featureTyping = rootNamespace!!.ownedRelationship[1].ownedRelatedElement[0].ownedRelationship[0] as FeatureTyping
@@ -36,9 +35,9 @@ class ImportTest {
 
     @Test
     fun importNamespaceFromOtherFile() {
-        val primaryFile = SysmlFile("import p::*;part a : A;", "")
-        val otherFiles = mutableListOf<SysmlFile>()
-        otherFiles.add(SysmlFile("package p{part def A;}", ""))
+        val primaryFile = SysMLV2File("import p::*;part a : A;", "")
+        val otherFiles = mutableListOf<SysMLV2File>()
+        otherFiles.add(SysMLV2File("package p{part def A;}", ""))
         val parser = SysMLV2CodeParser()
         val rootNamespace = parser.loadProject(primaryFile, otherFiles)
         val featureTyping = rootNamespace!!.ownedRelationship[1].ownedRelatedElement[0].ownedRelationship[0] as FeatureTyping

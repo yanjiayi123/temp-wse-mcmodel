@@ -36,10 +36,10 @@ class Text2SysMLV2ParserController {
                     // TODO 后端格式对齐
                     textModelsDto.files.forEach {
                         val parser = SysMLV2CodeParser()
-                        val jsonRoot = SysMLV2ModelDto(it.path, "rootNamespace", "Namespace")
-                        val rootNamespace = parser.parse(it.content)
+                        val jsonRoot = SysMLV2ModelDto(it.path!!, "rootNamespace", "Namespace")
+                        val rootNamespace = parser.parse(it.content!!)
                         if (rootNamespace != null) {
-                            ControllerUtil.constructJsonTree(it.path, rootNamespace, jsonRoot)
+                            ControllerUtil.constructJsonTree(it.path!!, rootNamespace, jsonRoot)
                         }
                         children.add(jsonRoot)
                         //children.add(SysMLV2ModelDto(filePath = "ModelCopilot.sysml", name = "ModelCopilot", type = "structure"))
@@ -65,14 +65,14 @@ class Text2SysMLV2ParserController {
                 // TODO 放入的生成图片
                 root = SysMLV2ModelDto(
                     filePath = "",
-                    name = textModelDto.path, // 自动识别目录名(后端不用再解析地址具体内容)
+                    name = textModelDto.path!!, // 自动识别目录名(后端不用再解析地址具体内容)
                     type = "file"
                 ).apply {
                     val parser = SysMLV2CodeParser()
-                    val jsonRoot = SysMLV2ModelDto(textModelDto.path, "rootNamespace", "Namespace")
-                    val rootNamespace = parser.parse(textModelDto.content)
+                    val jsonRoot = SysMLV2ModelDto(textModelDto.path!!, "rootNamespace", "Namespace")
+                    val rootNamespace = parser.parse(textModelDto.content!!)
                     if (rootNamespace != null) {
-                        ControllerUtil.constructJsonTree(textModelDto.path, rootNamespace, jsonRoot)
+                        ControllerUtil.constructJsonTree(textModelDto.path!!, rootNamespace, jsonRoot)
                     }
                     children.add(jsonRoot)
                     //children.add(SysMLV2ModelDto(filePath = "ModelCopilot.sysml", name = "ModelCopilot", type = "structure"))
@@ -104,14 +104,14 @@ class Text2SysMLV2ParserController {
                 // TODO 放入的生成图片
                 root = SysMLV2ModelDto(
                     filePath = "",
-                    name = textModelDto.path, // 自动识别目录名(后端不用再解析地址具体内容)
+                    name = textModelDto.path!!, // 自动识别目录名(后端不用再解析地址具体内容)
                     type = "file"
                 ).apply {
                     val parser = SysMLV2CodeParser()
-                    val jsonRoot = SysMLV2ModelDto(textModelDto.path, "rootNamespace", "Namespace")
-                    val rootNamespace = parser.parse(textModelDto.content)
+                    val jsonRoot = SysMLV2ModelDto(textModelDto.path!!, "rootNamespace", "Namespace")
+                    val rootNamespace = parser.parse(textModelDto.content!!)
                     if (rootNamespace != null) {
-                        ControllerUtil.constructJsonTree(textModelDto.path, rootNamespace, jsonRoot)
+                        ControllerUtil.constructJsonTree(textModelDto.path!!, rootNamespace, jsonRoot)
                     }
                     children.add(jsonRoot)
                     //children.add(SysMLV2ModelDto(filePath = "ModelCopilot.sysml", name = "ModelCopilot", type = "structure"))

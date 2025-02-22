@@ -1,45 +1,21 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
-import org.antlr.v4.runtime.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
-import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException
-
-class SysmlFile(val content: String, val name: String) {
-    var isParsed : Boolean = false
-    var isProcessImport : Boolean = false
-    val importList = mutableListOf<Decl>()
-    val referenceList = mutableListOf<ReferenceAssignment<*>>()
-    var rootScope = Scope()
-}
+import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 
 /**
- * visitor的错误监听器
+ * 提供SysMLV2代码的解析接口
  */
-class MyErrorListener : BaseErrorListener() {
-    val errors = mutableListOf<String>()
-    override fun syntaxError(
-        recognizer: Recognizer<*, *>?,
-        offendingSymbol: Any?,
-        line: Int,
-        charPositionInLine: Int,
-        msg: String?,
-        e: RecognitionException?
-    ) {
-        println("Syntax error detected: Line:${line}, error:${msg}")
-        errors.add("Line:${line},error:${msg}")
-    }
-}
-
 class SysMLV2CodeParser {
-    val errorListener = MyErrorListener()
+    private val errorListener = SysMLV2ErrorListener()
 
     /**
      * 项目解析入口
      * @param primaryFile 用户当前编译的文件
      * @param otherFiles 项目中的所有其他文件
      */
-    fun loadProject(primaryFile: SysmlFile, otherFiles: List<SysmlFile>): Element? {
-        val primaryVisitor = SysmlVisitor()
+    fun loadProject(primaryFile: SysMLV2File, otherFiles: List<SysMLV2File>): Element? {
+        val primaryVisitor = SysMLV2Visitor()
         val rootNamespace = primaryVisitor.parse(primaryFile, errorListener)
 
         val globalScope = Scope()
@@ -49,7 +25,7 @@ class SysMLV2CodeParser {
         processImport(primaryFile, globalScope, otherFiles.toMutableList().apply { add(primaryFile) })
 
         // 设置派生属性
-        if (rootNamespace != null) SysmlParseUtil.processElement(rootNamespace)
+        if (rootNamespace != null) SysMLV2ParseUtil.processElement(rootNamespace)
 
         // 处理引用
         val referenceList = primaryVisitor.getReferenceAssignments()
@@ -66,20 +42,27 @@ class SysMLV2CodeParser {
      * @param globalScope 全局作用域，维护项目中的所有元素
      * @param fileList 项目中的所有文件
      */
-    fun processImport(file: SysmlFile, globalScope: Scope, fileList: MutableList<SysmlFile>) {
+    fun processImport(file: SysMLV2File, globalScope: Scope, fileList: MutableList<SysMLV2File>) {
         file.importList.forEach { importDecl ->
             val importElement = importDecl.element
             // import的qualifiedName
-            val name : String = if (importElement is MembershipImport) {
-                importElement.importedMembership.declaredName!!
-            } else if (importElement is NamespaceImport) {
-                importElement.importedNamespace.declaredName!!
-            } else {throw SemanticException("")}
+            val name : String = when (importElement) {
+                is MembershipImport -> {
+                    importElement.importedMembership.declaredName!!
+                }
+
+                is NamespaceImport -> {
+                    importElement.importedNamespace.declaredName!!
+                }
+
+                else -> {throw ModelConstraintViolationException("Import isn't MembershipImport or NamespaceImport.", importDecl)}
+            }
 
             //TODO 判断是否在系统库中 是则直接导入
 
             // 根据名称从全局scope中找到要import的元素
             val importedDecl: Decl = findImportElement(globalScope, name, fileList)
+                ?: throw ModelConstraintViolationException("Import not found.", importDecl)
             val importedFile = fileList.first { it.name == importedDecl.fileName } // 要import的元素所在的文件
             if (importedFile != file && !importedFile.isProcessImport) { // 若该文件还没有完成import，递归处理
                 processImport(importedFile, globalScope, fileList) //TODO 循环导入判断
@@ -94,7 +77,6 @@ class SysMLV2CodeParser {
                 importElement.importedNamespace = importedDecl.element as Namespace
                 importDecl.scope.importNamespace(importedDecl)
             }
-
 
         }
 
@@ -113,8 +95,8 @@ class SysMLV2CodeParser {
      * @param name 要import的元素的qualifiedName
      * @param fileList 项目中的文件列表
      */
-    private fun findImportElement(globalScope: Scope, name: String, fileList: List<SysmlFile>): Decl {
-        var decl: Decl? = null // 查找结果
+    private fun findImportElement(globalScope: Scope, name: String, fileList: List<SysMLV2File>): Decl? {
+        var decl: Decl?  // 查找结果
         while (true) {
             // 从全局作用域查找
             decl = globalScope.lookupQualified(name)
@@ -123,15 +105,15 @@ class SysMLV2CodeParser {
             // 还未解析 找一个没有解析过的文件解析
             val newFile = fileList.firstOrNull { !it.isParsed }
             if (newFile == null) { // 所有文件都解析过 找不到
-                throw SemanticException("can't find import $name")
+                return null
             }
 
-            val visitor = SysmlVisitor()
+            val visitor = SysMLV2Visitor()
             visitor.parse(newFile, errorListener)
             globalScope.merge(newFile.rootScope)
 
         }
-        return decl!!
+        return decl
     }
 
 
@@ -139,6 +121,6 @@ class SysMLV2CodeParser {
      * 解析单个文件
      */
     fun parse(text: String) : Element? {
-        return loadProject(SysmlFile(text, ""), listOf<SysmlFile>())
+        return loadProject(SysMLV2File(text, ""), listOf<SysMLV2File>())
     }
 }

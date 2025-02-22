@@ -6,8 +6,8 @@ package org.wse.modelcopilot.controller.text2modelparser.dto
  * @property targetPath 目标文件路径
  * @property format 图片格式(svg/png)
  */
-class DrawDto {
-    var files: List<TextModelDto> = listOf()
-    var targetPath: String = ""
-    var format: String = ""
-}
+class DrawDto (
+    var files: List<TextModelDto> = listOf<TextModelDto>(),
+    var targetPath: String? = null,
+    var format: String? = null
+)

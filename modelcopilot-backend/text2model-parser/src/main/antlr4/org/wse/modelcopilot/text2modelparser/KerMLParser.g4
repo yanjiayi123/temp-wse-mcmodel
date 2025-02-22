@@ -1,5 +1,5 @@
 grammar KerMLParser;
-
+import KerMLLexer;
 /* ROOT NAMESPACE */
 
 root
@@ -736,48 +736,63 @@ itemFlowRedefinition//TODO
 /* METADATA */
 
 metaclass//TODO
-    : 'metaclass'
+    : typePrefix METACLASS
+      classifierDeclaration typeBody
     ;
 
 prefixMetadataAnnotation//TODO
-    : 'prefixMetadataAnnotation'
+    : '#' prefixMetadataFeature
     ;
 
 prefixMetadataMember//TODO
-    : 'prefixMetadataMember'
+    : '#' prefixMetadataFeature
     ;
 
 prefixMetadataFeature//TODO
-    : 'prefixMetadataFeature'
+    : metadataTyping
     ;
 
 metadataFeature//TODO
-    : 'metadataFeature'
+    : (prefixMetadataMember)*
+    (AT|METADATA) metadataFeatureDeclaration
+    (ABOUT annotation
+    (COMMA annotation)*
+    )?
+    metadataBody
     ;
 
 metadataFeatureDeclaration//TODO
-    : 'metadataFeatureDeclaration'
+    : (identification (DEFINED_BY |TYPED BY))? metadataTyping
     ;
 
 metadataTyping//TODO
     : 'metadataTyping'
+    //type = qualifiedName //SysML::Metaclass
     ;
 
 metadataBody//TODO
-    : 'metadataBody'
+    : SEMI
+    | LBRACE (
+        nonFeatureMember
+        | metadataBodyFeatureMember
+        | aliasMember
+        | importRule
+        )*
+      RBRACE
     ;
 
 metadataBodyFeatureMember//TODO
-    : 'metadataBodyFeatureMember'
+    : metadataBodyFeature
     ;
 
 metadataBodyFeature//TODO
-    : 'metadataBodyFeature'
+    : FEATURE? (REDEFINE|REDEFINES)? ownedRedefinition
+    featureSpecializationPart? valuePart? metadataBody
     ;
 
 /* EXPRESSIONS */
 
 expressionBody//TODO
-    : 'expressionBody'
+    : LBRACE functionBodyPart RBRACE
     ;
 

@@ -8,7 +8,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 class PartTest {
     @Test
     fun partDefTest() {
-        val parser = TestUtil.getParser("artificial/part/partDef.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/part/partDef.sysml")
 
         val partNode = parser!!.partDefinition()
         assertEquals("testPart", partNode.definition().definitionDeclaration().identification().text)
@@ -16,7 +16,7 @@ class PartTest {
 
     @Test
     fun partUsageTest() {
-        val parser = TestUtil.getParser("artificial/part/partUsage.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/part/partUsage.sysml")
 
         val partUsageNode = parser!!.partUsage()
         assertEquals("", partUsageNode.occurrenceUsagePrefix().text)

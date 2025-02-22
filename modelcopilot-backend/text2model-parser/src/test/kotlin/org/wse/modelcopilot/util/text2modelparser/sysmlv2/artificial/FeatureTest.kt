@@ -7,7 +7,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 class FeatureTest {
     @Test
     fun definedByTest() {
-        val parser = TestUtil.getParser("artificial/feature/definedBy.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/feature/definedBy.sysml")
 
         val partDefNode = parser!!.partDefinition()
         assertEquals("TestPart", partDefNode.definition().definitionDeclaration().identification().text)
@@ -20,7 +20,7 @@ class FeatureTest {
 
     @Test
     fun subclassificationTest() {
-        val parser = TestUtil.getParser("artificial/feature/subclassification.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/feature/subclassification.sysml")
 
         val partDefNode = parser!!.partDefinition()
         assertEquals("PartS", partDefNode.definition().definitionDeclaration().identification().text)
@@ -30,7 +30,7 @@ class FeatureTest {
 
     @Test
     fun subsettingTest() {
-        val parser = TestUtil.getParser("artificial/feature/subsetting.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/feature/subsetting.sysml")
 
         val root = parser!!.root()
         assertEquals(2, root.rootNamespace().packageBodyElement().size)
@@ -53,7 +53,7 @@ class FeatureTest {
 
     @Test
     fun redefinitionTest() {
-        val parser = TestUtil.getParser("artificial/feature/redefinition.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/feature/redefinition.sysml")
 
         val root = parser!!.root()
         assertEquals(2, root.rootNamespace().packageBodyElement().size)
@@ -67,7 +67,7 @@ class FeatureTest {
 
     @Test
     fun featureChainTest() {
-        val parser = TestUtil.getParser("artificial/feature/featureChain.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/feature/featureChain.sysml")
 
         val itemUsageNode = parser!!.itemUsage()
         assertEquals("uncles", itemUsageNode.usage().usageDeclaration().featureDeclaration()
@@ -81,7 +81,7 @@ class FeatureTest {
 
     @Test
     fun multipleFeatureTest() {
-        val parser = TestUtil.getParser("artificial/feature/multipleFeature.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/feature/multipleFeature.sysml")
 
         val root = parser!!.root()
         assertEquals(2, root.rootNamespace().packageBodyElement().size)
@@ -99,7 +99,7 @@ class FeatureTest {
 
     @Test
     fun featureValueTest() {
-        val parser = TestUtil.getParser("artificial/feature/featureValue.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/feature/featureValue.sysml")
         val usageNode = parser!!.attributeUsage()
         assertEquals("cargoMass", usageNode.usage().usageDeclaration().text)
         assertEquals("0[kg]", usageNode.usage().usageCompletion().valuePart().featureValue().ownedExpression().text)

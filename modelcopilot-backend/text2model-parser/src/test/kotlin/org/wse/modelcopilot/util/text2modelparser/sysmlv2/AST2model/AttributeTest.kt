@@ -12,7 +12,7 @@ import java.nio.file.Paths
 class AttributeTest {
     @Test
     fun attributeUsageTest(){
-        val resource = javaClass.classLoader.getResource("AST2model/Attribute/attributeUsage.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Attribute/attributeUsage.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
         val parser = SysMLV2CodeParser()
@@ -24,7 +24,7 @@ class AttributeTest {
         assertEquals("a", attributeUsage.declaredName)
     }
     fun attributeDefTest(){
-        val  resource = javaClass.classLoader.getResource("AST2model/Attribute/attributeDef.sysml")
+        val  resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Attribute/attributeDef.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
         val parser = SysMLV2CodeParser()

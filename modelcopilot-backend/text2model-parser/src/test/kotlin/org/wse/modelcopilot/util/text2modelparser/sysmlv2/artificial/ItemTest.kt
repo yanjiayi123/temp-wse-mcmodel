@@ -7,7 +7,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 class ItemTest {
     @Test
     fun itemDefTest() {
-        val parser = TestUtil.getParser("artificial/item/itemDef.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/item/itemDef.sysml")
 
         val root = parser!!.rootNamespace()
         val itemDefNode = root.packageBodyElement(0).packageMember().definitionElement().itemDefinition()
@@ -18,7 +18,7 @@ class ItemTest {
 
     @Test
     fun itemUsageTest() {
-        val parser = TestUtil.getParser("artificial/item/itemUsage.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/item/itemUsage.sysml")
 
         val itemUsageNode = parser!!.itemUsage()
         assertEquals("test", itemUsageNode.usage().usageDeclaration().featureDeclaration().identification().text)

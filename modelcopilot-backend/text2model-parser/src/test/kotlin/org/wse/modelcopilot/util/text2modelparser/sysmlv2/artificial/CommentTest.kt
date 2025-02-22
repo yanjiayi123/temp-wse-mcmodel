@@ -6,7 +6,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 class CommentTest {
     @Test
     fun commentTest(){
-        val parser = TestUtil.getParser("artificial/comment/comment.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/comment/comment.sysml")
 
         val root = parser!!.rootNamespace()
         

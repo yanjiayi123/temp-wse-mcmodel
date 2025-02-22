@@ -12,7 +12,7 @@ import java.nio.file.Paths
 class ConnectionTest {
     @Test
     fun bindingTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Connection/binding.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Connection/binding.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -24,7 +24,7 @@ class ConnectionTest {
 
     @Test
     fun successionTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Connection/succession.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Connection/succession.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -36,7 +36,7 @@ class ConnectionTest {
 
     @Test
     fun connectionDefTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Connection/connectionDef.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Connection/connectionDef.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -48,7 +48,7 @@ class ConnectionTest {
 
     @Test
     fun connectionUsageTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Connection/connectionUsage.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Connection/connectionUsage.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -60,7 +60,7 @@ class ConnectionTest {
 
     @Test
     fun messageTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Connection/message.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Connection/message.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -72,7 +72,7 @@ class ConnectionTest {
 
     @Test
     fun streamingFlowTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Connection/streamingFlow.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Connection/streamingFlow.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -86,7 +86,7 @@ class ConnectionTest {
 
     @Test
     fun successionFlowTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Connection/successionFlow.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Connection/successionFlow.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 

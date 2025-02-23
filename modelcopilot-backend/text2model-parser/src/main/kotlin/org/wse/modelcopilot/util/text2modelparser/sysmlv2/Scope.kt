@@ -1,7 +1,7 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
-import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException
+import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 
 /**
  * 作用域
@@ -72,7 +72,7 @@ class Scope(val parent: Scope? = null) {
         decl.scope.children.find { it.name == decl.element.declaredName }?.let {
             merge(it)
         } ?: run {
-            throw SemanticException("can't find namespace ${decl.element.declaredName}")
+            throw ModelConstraintViolationException("can't find namespace ${decl.element.declaredName}", decl)
         }
     }
 

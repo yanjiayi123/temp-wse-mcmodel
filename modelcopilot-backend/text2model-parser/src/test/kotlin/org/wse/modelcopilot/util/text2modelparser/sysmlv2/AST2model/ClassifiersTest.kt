@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Subclassification
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
-import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException
+import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 import java.nio.file.Files
 import java.nio.file.Paths
 
@@ -30,7 +30,7 @@ class ClassifiersTest {
         val text = Files.readString(file)
 
         val parser = SysMLV2CodeParser()
-        assertThrows(SemanticException::class.java) {
+        assertThrows(ModelConstraintViolationException::class.java) {
             parser.parse(text)
         }
     }

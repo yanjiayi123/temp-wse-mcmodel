@@ -3,7 +3,7 @@ package org.wse.modelcopilot.util.text2modelparser.sysmlv2.AST2model
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
-import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException
+import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import java.nio.file.Files
 import java.nio.file.Paths
@@ -30,7 +30,7 @@ class FeatureTest {
         val text = Files.readString(file)
 
         val parser = SysMLV2CodeParser()
-        assertThrows(SemanticException::class.java) {
+        assertThrows(ModelConstraintViolationException::class.java) {
             parser.parse(text)
         }
     }
@@ -56,7 +56,7 @@ class FeatureTest {
         val text = Files.readString(file)
 
         val parser = SysMLV2CodeParser()
-        assertThrows(SemanticException::class.java) {
+        assertThrows(ModelConstraintViolationException::class.java) {
             parser.parse(text)
         }
     }
@@ -82,7 +82,7 @@ class FeatureTest {
         val text = Files.readString(file)
 
         val parser = SysMLV2CodeParser()
-        assertThrows(SemanticException::class.java) {
+        assertThrows(ModelConstraintViolationException::class.java) {
             parser.parse(text)
         }
     }
@@ -125,7 +125,7 @@ class FeatureTest {
         val text = Files.readString(file)
 
         val parser = SysMLV2CodeParser()
-        assertThrows(SemanticException::class.java) {
+        assertThrows(ModelConstraintViolationException::class.java) {
             parser.parse(text)
         }
     }

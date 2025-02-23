@@ -1,6 +1,6 @@
 package org.wse.modelcopilot.util.text2modelparser.exceptions
 
-import org.wse.modelcopilot.util.text2modelparser.sysmlv2.Decl
+import org.wse.modelcopilot.util.text2modelparser.base.Decl
 
 /**
  * Exception thrown when parsing encounters an error that does not meet the model constraints

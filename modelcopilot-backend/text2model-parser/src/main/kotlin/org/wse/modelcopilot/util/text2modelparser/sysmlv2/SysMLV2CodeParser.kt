@@ -1,13 +1,16 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
+import org.wse.modelcopilot.util.text2modelparser.base.Decl
+import org.wse.modelcopilot.util.text2modelparser.base.ErrorListener
+import org.wse.modelcopilot.util.text2modelparser.base.Scope
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 
 /**
  * 提供SysMLV2代码的解析接口
  */
 class SysMLV2CodeParser {
-    private val errorListener = SysMLV2ErrorListener()
+    private val errorListener = ErrorListener()
 
     /**
      * 项目解析入口

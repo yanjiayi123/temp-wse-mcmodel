@@ -80,22 +80,6 @@ object SysMLV2ParseUtil {
     }
 
     /**
-     * Establish bidirectional relationship between a Relationship and its ownedRelatedElement
-     */
-    fun addRelatedElement(relationship: Relationship, element: Element) {
-        relationship.ownedRelatedElement.add(element)
-        element.owningRelationship = relationship
-    }
-
-    /**
-     * Establish bidirectional relationship between a Element and its ownedRelationship
-     */
-    fun addRelationship(element: Element, relationship: Relationship) {
-        element.ownedRelationship.add(relationship)
-
-    }
-
-    /**
      * Set derived properties, starting from the topmost Element
      */
     fun processElement(element: Element) {

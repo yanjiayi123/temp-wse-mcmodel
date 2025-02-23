@@ -1,0 +1,1092 @@
+package org.wse.modelcopilot.util.text2modelparser.kerml
+
+import org.antlr.v4.runtime.CharStreams
+import org.antlr.v4.runtime.CommonTokenStream
+import org.antlr.v4.runtime.DefaultErrorStrategy
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.text2modelparser.KerMLParserLexer
+import org.wse.modelcopilot.text2modelparser.KerMLParserParser
+import org.wse.modelcopilot.text2modelparser.KerMLParserParser.*
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser
+import org.wse.modelcopilot.util.text2modelparser.base.BaseVisitor
+import org.wse.modelcopilot.util.text2modelparser.base.CodeFile
+import org.wse.modelcopilot.util.text2modelparser.base.ErrorListener
+
+/**
+ * 将SysMLV2代码文件解析为model instance
+ */
+class KerMLVisitor : BaseVisitor() {
+
+    /**
+     * 入口函数
+     * @param file 要解析的文件
+     * @param errorListener 解析的错误监听器，保存解析遇到的错误
+     */
+    override fun parse(file: CodeFile, errorListener: ErrorListener): Element? {
+        val lexer = KerMLParserLexer(CharStreams.fromString(file.content))
+        val tokens = CommonTokenStream(lexer)
+        val parser = KerMLParserParser(tokens)
+
+        // 错误监听
+        parser.removeErrorListeners()
+        parser.addErrorListener(errorListener)
+        parser.errorHandler= DefaultErrorStrategy()
+
+        val root = parser.root()
+        if (errorListener.errors.isNotEmpty()){
+            throw Exception(errorListener.errors.joinToString("\n"))
+        }
+
+        registry.fileName = file.name
+        val rootNamespace = visitRootNamespace(root.rootNamespace())
+        file.isParsed = true
+        registry.importList.forEach {
+            file.importList.add(registry.getDecl(it)!!)
+        }
+        file.referenceList.addAll(registry.getReferenceAssignments())
+        file.rootScope = registry.rootScope
+
+        return rootNamespace
+    }
+
+
+    private fun visitRoot(ctx: RootContext?): Element {
+        TODO()
+    }
+
+    private fun visitRootNamespace(ctx: RootNamespaceContext?): Element {
+        TODO()
+    }
+
+    private fun visitIdentification(ctx: IdentificationContext?): Element {
+        TODO()
+    }
+
+    private fun visitName(ctx: NameContext?): Element {
+        TODO()
+    }
+
+    private fun visitQualifiedName(ctx: QualifiedNameContext?): Element {
+        TODO()
+    }
+
+    private fun visitQualification(ctx: QualificationContext?): Element {
+        TODO()
+    }
+
+    private fun visitRelationshipBody(ctx: RelationshipBodyContext?): Element {
+        TODO()
+    }
+
+    private fun visitRelationshipOwnedElement(ctx: RelationshipOwnedElementContext?): Element {
+        TODO()
+    }
+
+    private fun visitOwnedRelatedElements(ctx: OwnedRelatedElementsContext?): Element {
+        TODO()
+    }
+
+    private fun visitDependency(ctx: DependencyContext?): Element {
+        TODO()
+    }
+
+    private fun visitAnnotation(ctx: AnnotationContext?): Element {
+        TODO()
+    }
+
+    private fun visitOwnedAnnotation(ctx: OwnedAnnotationContext?): Element {
+        TODO()
+    }
+
+    private fun visitAnnotatingElement(ctx: AnnotatingElementContext?): Element {
+        TODO()
+    }
+
+    private fun visitComment(ctx: CommentContext?): Element {
+        TODO()
+    }
+
+    private fun visitDocumentation(ctx: DocumentationContext?): Element {
+        TODO()
+    }
+
+    private fun visitTextualRepresentation(ctx: TextualRepresentationContext?): Element {
+        TODO()
+    }
+
+    private fun visitNamespace(ctx: NamespaceContext?): Element {
+        TODO()
+    }
+
+    private fun visitNamespaceDeclaration(ctx: NamespaceDeclarationContext?): Element {
+        TODO()
+    }
+
+    private fun visitNamespaceBody(ctx: NamespaceBodyContext?): Element {
+        TODO()
+    }
+
+    private fun visitNamespaceBodyElement(ctx: NamespaceBodyElementContext?): Element {
+        TODO()
+    }
+
+    private fun visitMemberPrefix(ctx: MemberPrefixContext?): Element {
+        TODO()
+    }
+
+    private fun visitNamespaceMember(ctx: NamespaceMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitNonFeatureMember(ctx: NonFeatureMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitNamespaceFeatureMember(ctx: NamespaceFeatureMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitAliasMember(ctx: AliasMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitImportPrefix(ctx: ImportPrefixContext?): Element {
+        TODO()
+    }
+
+    private fun visitImportRule(ctx: ImportRuleContext?): Element {
+        TODO()
+    }
+
+    private fun visitMembershipImport(ctx: MembershipImportContext?): Element {
+        TODO()
+    }
+
+    private fun visitImportedMembership(ctx: ImportedMembershipContext?): Element {
+        TODO()
+    }
+
+    private fun visitNamespaceImport(ctx: NamespaceImportContext?): Element {
+        TODO()
+    }
+
+    private fun visitImportedNamespace(ctx: ImportedNamespaceContext?): Element {
+        TODO()
+    }
+
+    private fun visitFilterPackage(ctx: FilterPackageContext?): Element {
+        TODO()
+    }
+
+    private fun visitFilterPackageImport(ctx: FilterPackageImportContext?): Element {
+        TODO()
+    }
+
+    private fun visitFilterPackageMembershipImport(ctx: FilterPackageMembershipImportContext?): Element {
+        TODO()
+    }
+
+    private fun visitFilterPackageNamespaceImport(ctx: FilterPackageNamespaceImportContext?): Element {
+        TODO()
+    }
+
+    private fun visitFilterPackageMember(ctx: FilterPackageMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitFilterPackageMemberVisibility(ctx: FilterPackageMemberVisibilityContext?): Element {
+        TODO()
+    }
+
+    private fun visitVisibilityIndicator(ctx: VisibilityIndicatorContext?): Element {
+        TODO()
+    }
+
+    private fun visitMemberElement(ctx: MemberElementContext?): Element {
+        TODO()
+    }
+
+    private fun visitNonFeatureElement(ctx: NonFeatureElementContext?): Element {
+        TODO()
+    }
+
+    private fun visitFeatureElement(ctx: FeatureElementContext?): Element {
+        TODO()
+    }
+
+    private fun visitPackage(ctx: PackageContext?): Element {
+        TODO()
+    }
+
+    private fun visitLibraryPackage(ctx: LibraryPackageContext?): Element {
+        TODO()
+    }
+
+    private fun visitPackageDeclaration(ctx: PackageDeclarationContext?): Element {
+        TODO()
+    }
+
+    private fun visitPackageBody(ctx: PackageBodyContext?): Element {
+        TODO()
+    }
+
+    private fun visitElementFilterMember(ctx: ElementFilterMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitTypePrefix(ctx: TypePrefixContext?): Element {
+        TODO()
+    }
+
+    private fun visitType(ctx: TypeContext?): Element {
+        TODO()
+    }
+
+    private fun visitTypeDeclaration(ctx: TypeDeclarationContext?): Element {
+        TODO()
+    }
+
+    private fun visitSpecializationPart(ctx: SpecializationPartContext?): Element {
+        TODO()
+    }
+
+    private fun visitConjugationPart(ctx: ConjugationPartContext?): Element {
+        TODO()
+    }
+
+    private fun visitTypeRelationshipPart(ctx: TypeRelationshipPartContext?): Element {
+        TODO()
+    }
+
+    private fun visitDisjoiningPart(ctx: DisjoiningPartContext?): Element {
+        TODO()
+    }
+
+    private fun visitUnioningPart(ctx: UnioningPartContext?): Element {
+        TODO()
+    }
+
+    private fun visitIntersectingPart(ctx: IntersectingPartContext?): Element {
+        TODO()
+    }
+
+    private fun visitDifferencingPart(ctx: DifferencingPartContext?): Element {
+        TODO()
+    }
+
+    private fun visitTypeBody(ctx: TypeBodyContext?): Element {
+        TODO()
+    }
+
+    private fun visitFeatureMember(ctx: FeatureMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitTypeFeatureMember(ctx: TypeFeatureMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitOwnedFeatureMember(ctx: OwnedFeatureMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitSpecialization(ctx: SpecializationContext?): Element {
+        TODO()
+    }
+
+    private fun visitOwnedSpecialization(ctx: OwnedSpecializationContext?): Element {
+        TODO()
+    }
+
+    private fun visitConjugation(ctx: ConjugationContext?): Element {
+        TODO()
+    }
+
+    private fun visitOwnedConjugation(ctx: OwnedConjugationContext?): Element {
+        TODO()
+    }
+
+    private fun visitDisjoining(ctx: DisjoiningContext?): Element {
+        TODO()
+    }
+
+    private fun visitOwnedDisjoining(ctx: OwnedDisjoiningContext?): Element {
+        TODO()
+    }
+
+    private fun visitUnioning(ctx: UnioningContext?): Element {
+        TODO()
+    }
+
+    private fun visitIntersecting(ctx: IntersectingContext?): Element {
+        TODO()
+    }
+
+    private fun visitDifferencing(ctx: DifferencingContext?): Element {
+        TODO()
+    }
+
+    private fun visitClassifier(ctx: ClassifierContext?): Element {
+        TODO()
+    }
+
+    private fun visitClassifierDeclaration(ctx: ClassifierDeclarationContext?): Element {
+        TODO()
+    }
+
+    private fun visitSuperclassingPart(ctx: SuperclassingPartContext?): Element {
+        TODO()
+    }
+
+    private fun visitClassifierConjugationPart(ctx: ClassifierConjugationPartContext?): Element {
+        TODO()
+    }
+
+    private fun visitSubclassification(ctx: SubclassificationContext?): Element {
+        TODO()
+    }
+
+    private fun visitOwnedsubclassification(ctx: OwnedsubclassificationContext?): Element {
+        TODO()
+    }
+
+    private fun visitClassifierConjugation(ctx: ClassifierConjugationContext?): Element {
+        TODO()
+    }
+
+    private fun visitFeatureDirection(ctx: FeatureDirectionContext?): Element {
+        TODO()
+    }
+
+    private fun visitFeaturePrefix(ctx: FeaturePrefixContext?): Element {
+        TODO()
+    }
+
+    private fun visitFeature(ctx: FeatureContext?): Element {
+        TODO()
+    }
+
+    private fun visitFeatureDeclaration(ctx: FeatureDeclarationContext?): Element {
+        TODO()
+    }
+
+    private fun visitFeatureRelationshipPart(ctx: FeatureRelationshipPartContext?): Element {
+        TODO()
+    }
+
+    private fun visitChainingPart(ctx: ChainingPartContext?): Element {
+        TODO()
+    }
+
+    private fun visitInvertingPart(ctx: InvertingPartContext?): Element {
+        TODO()
+    }
+
+    private fun visitTypeFeaturingPart(ctx: TypeFeaturingPartContext?): Element {
+        TODO()
+    }
+
+    private fun visitFeatureSpecializationPart(ctx: FeatureSpecializationPartContext?): Element {
+        TODO()
+    }
+
+    private fun visitMultiplicityPart(ctx: MultiplicityPartContext?): Element {
+        TODO()
+    }
+
+    private fun visitFeatureSpecialization(ctx: FeatureSpecializationContext?): Element {
+        TODO()
+    }
+
+    private fun visitTypings(ctx: TypingsContext?): Element {
+        TODO()
+    }
+
+    private fun visitTypedBy(ctx: TypedByContext?): Element {
+        TODO()
+    }
+
+    private fun visitSubsettings(ctx: SubsettingsContext?): Element {
+        TODO()
+    }
+
+    private fun visitSubsets(ctx: SubsetsContext?): Element {
+        TODO()
+    }
+
+    private fun visitReferences(ctx: ReferencesContext?): Element {
+        TODO()
+    }
+
+    private fun visitReferencesKeyword(ctx: ReferencesKeywordContext?): Element {
+        TODO()
+    }
+
+    private fun visitRedefinitions(ctx: RedefinitionsContext?): Element {
+        TODO()
+    }
+
+    private fun visitRedefines(ctx: RedefinesContext?): Element {
+        TODO()
+    }
+
+    private fun visitFeatureInverting(ctx: FeatureInvertingContext?): Element {
+        TODO()
+    }
+
+    private fun visitOwnedFeatureInverting(ctx: OwnedFeatureInvertingContext?): Element {
+        TODO()
+    }
+
+    private fun visitTypeFeaturing(ctx: TypeFeaturingContext?): Element {
+        TODO()
+    }
+
+    private fun visitOwnedTypeFeaturing(ctx: OwnedTypeFeaturingContext?): Element {
+        TODO()
+    }
+
+    private fun visitFeatureTyping(ctx: FeatureTypingContext?): Element {
+        TODO()
+    }
+
+    private fun visitOwnedFeatureTyping(ctx: OwnedFeatureTypingContext?): Element {
+        TODO()
+    }
+
+    private fun visitFeatureType(ctx: FeatureTypeContext?): Element {
+        TODO()
+    }
+
+    private fun visitSubsetting(ctx: SubsettingContext?): Element {
+        TODO()
+    }
+
+    private fun visitOwnedSubsetting(ctx: OwnedSubsettingContext?): Element {
+        TODO()
+    }
+
+    private fun visitOwnedReferenceSubsetting(ctx: OwnedReferenceSubsettingContext?): Element {
+        TODO()
+    }
+
+    private fun visitRedefinition(ctx: RedefinitionContext?): Element {
+        TODO()
+    }
+
+    private fun visitOwnedRedefinition(ctx: OwnedRedefinitionContext?): Element {
+        TODO()
+    }
+
+    private fun visitFeatureConjugationPart(ctx: FeatureConjugationPartContext?): Element {
+        TODO()
+    }
+
+    private fun visitFeatureConjugation(ctx: FeatureConjugationContext?): Element {
+        TODO()
+    }
+
+    private fun visitValuePart(ctx: ValuePartContext?): Element {
+        TODO()
+    }
+
+    private fun visitFeatureValue(ctx: FeatureValueContext?): Element {
+        TODO()
+    }
+
+    private fun visitMultiplicity(ctx: MultiplicityContext?): Element {
+        TODO()
+    }
+
+    private fun visitMultiplicitySubset(ctx: MultiplicitySubsetContext?): Element {
+        TODO()
+    }
+
+    private fun visitMultiplicityRange(ctx: MultiplicityRangeContext?): Element {
+        TODO()
+    }
+
+    private fun visitOwnedMultiplicity(ctx: OwnedMultiplicityContext?): Element {
+        TODO()
+    }
+
+    private fun visitOwnedMultiplicityRange(ctx: OwnedMultiplicityRangeContext?): Element {
+        TODO()
+    }
+
+    private fun visitMultiplicityBounds(ctx: MultiplicityBoundsContext?): Element {
+        TODO()
+    }
+
+    private fun visitMultiplicityExpressionMember(ctx: MultiplicityExpressionMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitDataType(ctx: DataTypeContext?): Element {
+        TODO()
+    }
+
+    private fun visitClass(ctx: ClassContext?): Element {
+        TODO()
+    }
+
+    private fun visitStructure(ctx: StructureContext?): Element {
+        TODO()
+    }
+
+    private fun visitAssociation(ctx: AssociationContext?): Element {
+        TODO()
+    }
+
+    private fun visitAssociationStructure(ctx: AssociationStructureContext?): Element {
+        TODO()
+    }
+
+    private fun visitConnector(ctx: ConnectorContext?): Element {
+        TODO()
+    }
+
+    private fun visitConnectorDeclaration(ctx: ConnectorDeclarationContext?): Element {
+        TODO()
+    }
+
+    private fun visitBinaryConnectorDeclaration(ctx: BinaryConnectorDeclarationContext?): Element {
+        TODO()
+    }
+
+    private fun visitNaryConnectorDeclaration(ctx: NaryConnectorDeclarationContext?): Element {
+        TODO()
+    }
+
+    private fun visitConnectorEndMember(ctx: ConnectorEndMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitConnectorEnd(ctx: ConnectorEndContext?): Element {
+        TODO()
+    }
+
+    private fun visitBindingConnector(ctx: BindingConnectorContext?): Element {
+        TODO()
+    }
+
+    private fun visitBindingConnectorDeclaration(ctx: BindingConnectorDeclarationContext?): Element {
+        TODO()
+    }
+
+    private fun visitSuccession(ctx: SuccessionContext?): Element {
+        TODO()
+    }
+
+    private fun visitSuccessionDeclaration(ctx: SuccessionDeclarationContext?): Element {
+        TODO()
+    }
+
+    private fun visitBehavior(ctx: BehaviorContext?): Element {
+        TODO()
+    }
+
+    private fun visitStep(ctx: StepContext?): Element {
+        TODO()
+    }
+
+    private fun visitStepDeclaration(ctx: StepDeclarationContext?): Element {
+        TODO()
+    }
+
+    private fun visitFunction(ctx: FunctionContext?): Element {
+        TODO()
+    }
+
+    private fun visitFunctionBody(ctx: FunctionBodyContext?): Element {
+        TODO()
+    }
+
+    private fun visitFunctionBodyPart(ctx: FunctionBodyPartContext?): Element {
+        TODO()
+    }
+
+    private fun visitReturnFeatureMember(ctx: ReturnFeatureMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitResultExpressionMember(ctx: ResultExpressionMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitExpression(ctx: ExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitExpressionDeclaration(ctx: ExpressionDeclarationContext?): Element {
+        TODO()
+    }
+
+    private fun visitPredicate(ctx: PredicateContext?): Element {
+        TODO()
+    }
+
+    private fun visitBooleanExpression(ctx: BooleanExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitInvariant(ctx: InvariantContext?): Element {
+        TODO()
+    }
+
+    private fun visitInteraction(ctx: InteractionContext?): Element {
+        TODO()
+    }
+
+    private fun visitItemFlow(ctx: ItemFlowContext?): Element {
+        TODO()
+    }
+
+    private fun visitSuccessionItemFlow(ctx: SuccessionItemFlowContext?): Element {
+        TODO()
+    }
+
+    private fun visitItemFlowDeclaration(ctx: ItemFlowDeclarationContext?): Element {
+        TODO()
+    }
+
+    private fun visitItemFeatureMember(ctx: ItemFeatureMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitItemFeature(ctx: ItemFeatureContext?): Element {
+        TODO()
+    }
+
+    private fun visitItemFeatureSpecializationPart(ctx: ItemFeatureSpecializationPartContext?): Element {
+        TODO()
+    }
+
+    private fun visitItemFlowEndMember(ctx: ItemFlowEndMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitItemFlowEnd(ctx: ItemFlowEndContext?): Element {
+        TODO()
+    }
+
+    private fun visitItemFlowEndSubsetting(ctx: ItemFlowEndSubsettingContext?): Element {
+        TODO()
+    }
+
+    private fun visitFeatureChainPrefix(ctx: FeatureChainPrefixContext?): Element {
+        TODO()
+    }
+
+    private fun visitItemFlowFeatureMember(ctx: ItemFlowFeatureMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitItemFlowFeature(ctx: ItemFlowFeatureContext?): Element {
+        TODO()
+    }
+
+    private fun visitItemFlowRedefinition(ctx: ItemFlowRedefinitionContext?): Element {
+        TODO()
+    }
+
+    private fun visitMetaclass(ctx: MetaclassContext?): Element {
+        TODO()
+    }
+
+    private fun visitPrefixMetadataAnnotation(ctx: PrefixMetadataAnnotationContext?): Element {
+        TODO()
+    }
+
+    private fun visitPrefixMetadataMember(ctx: PrefixMetadataMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitPrefixMetadataFeature(ctx: PrefixMetadataFeatureContext?): Element {
+        TODO()
+    }
+
+    private fun visitMetadataFeature(ctx: MetadataFeatureContext?): Element {
+        TODO()
+    }
+
+    private fun visitMetadataFeatureDeclaration(ctx: MetadataFeatureDeclarationContext?): Element {
+        TODO()
+    }
+
+    private fun visitMetadataTyping(ctx: MetadataTypingContext?): Element {
+        TODO()
+    }
+
+    private fun visitMetadataBody(ctx: MetadataBodyContext?): Element {
+        TODO()
+    }
+
+    private fun visitMetadataBodyFeatureMember(ctx: MetadataBodyFeatureMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitMetadataBodyFeature(ctx: MetadataBodyFeatureContext?): Element {
+        TODO()
+    }
+
+    private fun visitExpressionBody(ctx: ExpressionBodyContext?): Element {
+        TODO()
+    }
+
+    private fun visitOwnedExpressionMember(ctx: OwnedExpressionMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitOwnedExpression(ctx: OwnedExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitOwnedExpressionReference(ctx: OwnedExpressionReferenceContext?): Element {
+        TODO()
+    }
+
+    private fun visitConditionalExpression(ctx: ConditionalExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitConditionalOperator(ctx: ConditionalOperatorContext?): Element {
+        TODO()
+    }
+
+    private fun visitNullCoalescingExpression(ctx: NullCoalescingExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitNullCoalescingOperator(ctx: NullCoalescingOperatorContext?): Element {
+        TODO()
+    }
+
+    private fun visitImpliesExpressionReference(ctx: ImpliesExpressionReferenceContext?): Element {
+        TODO()
+    }
+
+    private fun visitImpliesExpressionMember(ctx: ImpliesExpressionMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitImpliesExpression(ctx: ImpliesExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitImpliesOperator(ctx: ImpliesOperatorContext?): Element {
+        TODO()
+    }
+
+    private fun visitOrExpressionReference(ctx: OrExpressionReferenceContext?): Element {
+        TODO()
+    }
+
+    private fun visitOrExpressionMember(ctx: OrExpressionMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitOrExpression(ctx: OrExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitOrOperator(ctx: OrOperatorContext?): Element {
+        TODO()
+    }
+
+    private fun visitConditionalOrOperator(ctx: ConditionalOrOperatorContext?): Element {
+        TODO()
+    }
+
+    private fun visitXorExpressionReference(ctx: XorExpressionReferenceContext?): Element {
+        TODO()
+    }
+
+    private fun visitXorExpressionMember(ctx: XorExpressionMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitXorExpression(ctx: XorExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitXorOperator(ctx: XorOperatorContext?): Element {
+        TODO()
+    }
+
+    private fun visitAndExpression(ctx: AndExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitAndOperator(ctx: AndOperatorContext?): Element {
+        TODO()
+    }
+
+    private fun visitConditionalAndOperator(ctx: ConditionalAndOperatorContext?): Element {
+        TODO()
+    }
+
+    private fun visitEqualityExpressionReference(ctx: EqualityExpressionReferenceContext?): Element {
+        TODO()
+    }
+
+    private fun visitEqualityExpressionMember(ctx: EqualityExpressionMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitEqualityExpression(ctx: EqualityExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitEqualityOperator(ctx: EqualityOperatorContext?): Element {
+        TODO()
+    }
+
+    private fun visitClassificationExpression(ctx: ClassificationExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitClassificationTestOperator(ctx: ClassificationTestOperatorContext?): Element {
+        TODO()
+    }
+
+    private fun visitMetaClassificationTestOperator(ctx: MetaClassificationTestOperatorContext?): Element {
+        TODO()
+    }
+
+    private fun visitCastOperator(ctx: CastOperatorContext?): Element {
+        TODO()
+    }
+
+    private fun visitMetaCastOperator(ctx: MetaCastOperatorContext?): Element {
+        TODO()
+    }
+
+    private fun visitMetadataReference(ctx: MetadataReferenceContext?): Element {
+        TODO()
+    }
+
+    private fun visitTypeReferenceMember(ctx: TypeReferenceMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitTypeResultMember(ctx: TypeResultMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitTypeReference(ctx: TypeReferenceContext?): Element {
+        TODO()
+    }
+
+    private fun visitReferenceTyping(ctx: ReferenceTypingContext?): Element {
+        TODO()
+    }
+
+    private fun visitSelfReferenceExpression(ctx: SelfReferenceExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitSelfReferenceMember(ctx: SelfReferenceMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitEmptyFeature(ctx: EmptyFeatureContext?): Element {
+        TODO()
+    }
+
+    private fun visitRelationalExpression(ctx: RelationalExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitRelationalOperator(ctx: RelationalOperatorContext?): Element {
+        TODO()
+    }
+
+    private fun visitRangeExpression(ctx: RangeExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitAdditiveExpression(ctx: AdditiveExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitAdditiveOperator(ctx: AdditiveOperatorContext?): Element {
+        TODO()
+    }
+
+    private fun visitMultiplicativeExpression(ctx: MultiplicativeExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitMultiplicativeOperator(ctx: MultiplicativeOperatorContext?): Element {
+        TODO()
+    }
+
+    private fun visitExponentiationExpression(ctx: ExponentiationExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitExponentiationOperator(ctx: ExponentiationOperatorContext?): Element {
+        TODO()
+    }
+
+    private fun visitUnaryExpression(ctx: UnaryExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitUnaryOperator(ctx: UnaryOperatorContext?): Element {
+        TODO()
+    }
+
+    private fun visitExtentExpression(ctx: ExtentExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitPrimaryExpression(ctx: PrimaryExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitFunctionReferenceExpression(ctx: FunctionReferenceExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitFunctionReferenceMember(ctx: FunctionReferenceMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitFunctionReference(ctx: FunctionReferenceContext?): Element {
+        TODO()
+    }
+
+    private fun visitFeatureChainMember(ctx: FeatureChainMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitBaseExpression(ctx: BaseExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitBodyExpression(ctx: BodyExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitExpressionBodyMember(ctx: ExpressionBodyMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitBodyParameterMember(ctx: BodyParameterMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitBodyParameter(ctx: BodyParameterContext?): Element {
+        TODO()
+    }
+
+    private fun visitSequenceExpression(ctx: SequenceExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitFeatureReferenceExpression(ctx: FeatureReferenceExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitFeatureReferenceMember(ctx: FeatureReferenceMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitMetadataAccessExpression(ctx: MetadataAccessExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitInvocationExpression(ctx: InvocationExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitOwnedFeatureChain(ctx: OwnedFeatureChainContext?): Element {
+        TODO()
+    }
+
+    private fun visitFeatureChain(ctx: FeatureChainContext?): Element {
+        TODO()
+    }
+
+    private fun visitOwnedFeatureChaining(ctx: OwnedFeatureChainingContext?): Element {
+        TODO()
+    }
+
+    private fun visitArgumentList(ctx: ArgumentListContext?): Element {
+        TODO()
+    }
+
+    private fun visitPositionalArgumentList(ctx: PositionalArgumentListContext?): Element {
+        TODO()
+    }
+
+    private fun visitArgumentMember(ctx: ArgumentMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitArgument(ctx: ArgumentContext?): Element {
+        TODO()
+    }
+
+    private fun visitNamedArgumentList(ctx: NamedArgumentListContext?): Element {
+        TODO()
+    }
+
+    private fun visitNamedArgumentMember(ctx: NamedArgumentMemberContext?): Element {
+        TODO()
+    }
+
+    private fun visitNamedArgument(ctx: NamedArgumentContext?): Element {
+        TODO()
+    }
+
+    private fun visitParameterRedefinition(ctx: ParameterRedefinitionContext?): Element {
+        TODO()
+    }
+
+    private fun visitArgumentValue(ctx: ArgumentValueContext?): Element {
+        TODO()
+    }
+
+    private fun visitNullExpression(ctx: NullExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitLiteralExpression(ctx: LiteralExpressionContext?): Element {
+        TODO()
+    }
+
+    private fun visitLiteralBoolean(ctx: LiteralBooleanContext?): Element {
+        TODO()
+    }
+
+    private fun visitBooleanValue(ctx: BooleanValueContext?): Element {
+        TODO()
+    }
+
+    private fun visitLiteralString(ctx: LiteralStringContext?): Element {
+        TODO()
+    }
+
+    private fun visitLiteralInteger(ctx: LiteralIntegerContext?): Element {
+        TODO()
+    }
+
+    private fun visitLiteralReal(ctx: LiteralRealContext?): Element {
+        TODO()
+    }
+
+    private fun visitRealValue(ctx: RealValueContext?): Element {
+        TODO()
+    }
+
+    private fun visitLiteralInfinity(ctx: LiteralInfinityContext?): Element {
+        TODO()
+    }
+
+    override fun visitExpressionBody(ctx: SysmlParserParser.ExpressionBodyContext?): Element? {
+        TODO()
+    }
+}

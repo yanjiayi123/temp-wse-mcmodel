@@ -1,0 +1,967 @@
+package org.wse.modelcopilot.util.text2modelparser.base
+
+import org.antlr.v4.runtime.ParserRuleContext
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
+import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
+
+/**
+ * visitor基类，定义接口和KermlExpression的解析
+ */
+abstract class BaseVisitor {
+
+    /// Element的创建和管理
+    val registry = ElementRegistry()
+
+    /**
+     * 入口函数，实现对单个文件的解析
+     * @param file 要解析的文件
+     * @param errorListener 解析的错误监听器，保存解析遇到的错误
+     */
+    abstract fun parse(file: CodeFile, errorListener: ErrorListener): Element?
+
+
+    /// 以下是KermlExpression的解析
+    protected fun visitOwnedExpressionMember(ctx: OwnedExpressionMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership(ctx)
+        featureMembership.ownedRelatedElement.add(visitOwnedExpression(ctx.ownedExpression()) as Element)
+
+        return featureMembership
+    }
+
+    protected fun visitOwnedExpression(ctx: OwnedExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        return visitConditionalExpression(ctx.conditionalExpression())
+    }
+
+    protected fun visitOwnedExpressionReference(ctx: OwnedExpressionReferenceContext?): Element? {
+        if (ctx == null) return null
+
+        val featureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
+        featureReferenceExpression.ownedRelationship.add(visitOwnedExpressionMember(ctx.ownedExpressionMember()) as Relationship)
+
+        return featureReferenceExpression
+    }
+
+    protected fun visitConditionalExpression(ctx: ConditionalExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        ctx.nullCoalescingExpression()?.let {
+            return visitNullCoalescingExpression(ctx.nullCoalescingExpression())
+        }
+
+        val operatorExpression = registry.registerOperatorExpression(ctx)
+        operatorExpression.operator = "if"
+        operatorExpression.argument.add(visitNullCoalescingExpression(ctx.nullCoalescingExpression()) as Expression)
+        operatorExpression.argument.add(visitOwnedExpressionReference(ctx.ownedExpressionReference()[0]) as Expression)
+        operatorExpression.argument.add(visitOwnedExpressionReference(ctx.ownedExpressionReference()[1]) as Expression)
+
+        return operatorExpression
+    }
+
+    protected fun visitConditionalOperator(ctx: ConditionalOperatorContext?): Element? {
+        TODO()
+    }
+
+    //TODO 函数中的参数ctx是为了添加行号信息添加的 可能需要修改
+    protected fun addBinaryExpression(ctx: ParserRuleContext, baseExpression: Expression, operator: String, operands: MutableList<Expression>): Expression {
+        var currentExpression = baseExpression
+        for (operand in operands) {
+            val newExpression = registry.registerOperatorExpression(ctx)
+            newExpression.argument.add(currentExpression)
+            newExpression.operator = operator
+            newExpression.argument.add(operand)
+            currentExpression = newExpression
+        }
+
+        return currentExpression
+    }
+
+    protected fun visitNullCoalescingExpression(ctx: NullCoalescingExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        var nullCoalescingExpression = visitImpliesExpression(ctx.impliesExpression())
+        val operands: MutableList<Expression> = mutableListOf()
+        for (reference in ctx.impliesExpressionReference()) {
+            operands.add(visitImpliesExpressionReference(reference) as Expression)
+        }
+
+        nullCoalescingExpression = addBinaryExpression(ctx, nullCoalescingExpression as Expression, "??", operands)
+
+        return nullCoalescingExpression
+    }
+
+    protected fun visitNullCoalescingOperator(ctx: NullCoalescingOperatorContext?): Element? {
+        TODO()
+    }
+
+    protected fun visitImpliesExpressionReference(ctx: ImpliesExpressionReferenceContext?): Element? {
+        if (ctx == null) return null
+
+        val featureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
+        featureReferenceExpression.ownedRelationship.add(visitImpliesExpressionMember(ctx.impliesExpressionMember()) as Relationship)
+
+        return featureReferenceExpression
+    }
+
+    protected fun visitImpliesExpressionMember(ctx: ImpliesExpressionMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership(ctx)
+        featureMembership.ownedRelatedElement.add(visitImpliesExpression(ctx.impliesExpression()) as Element)
+
+        return featureMembership
+    }
+
+    protected fun visitImpliesExpression(ctx: ImpliesExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        var impliesExpression = visitOrExpression(ctx.orExpression())
+        val operands: MutableList<Expression> = mutableListOf()
+        for (reference in ctx.orExpressionReference()) {
+            operands.add(visitOrExpressionReference(reference) as Expression)
+        }
+
+        impliesExpression = addBinaryExpression(ctx, impliesExpression as Expression, "implies", operands)
+
+        return impliesExpression
+    }
+
+    protected fun visitImpliesOperator(ctx: ImpliesOperatorContext?): Element? {
+        TODO()
+    }
+
+    protected fun visitOrExpressionReference(ctx: OrExpressionReferenceContext?): Element? {
+        if (ctx == null) return null
+
+        val featureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
+        featureReferenceExpression.ownedRelationship.add(visitOrExpressionMember(ctx.orExpressionMember()) as Relationship)
+
+        return featureReferenceExpression
+    }
+
+    protected fun visitOrExpressionMember(ctx: OrExpressionMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership(ctx)
+        featureMembership.ownedRelatedElement.add(visitOrExpression(ctx.orExpression()) as Element)
+
+        return featureMembership
+    }
+
+    protected fun visitOrExpression(ctx: OrExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        var orExpression = visitXorExpression(ctx.xorExpression()[0])
+        val operands: MutableList<Expression> = mutableListOf()
+        for (i in 0 until ctx.orOperator().size) {
+            operands.add(visitXorExpression(ctx.xorExpression()[i + 1]) as Expression)
+        }
+        orExpression = addBinaryExpression(ctx, orExpression as Expression, "|", operands)
+        operands.clear()
+        for (reference in ctx.xorExpressionReference()) {
+            operands.add(visitXorExpressionReference(reference) as Expression)
+        }
+        orExpression = addBinaryExpression(ctx, orExpression, "or", operands)
+
+        return orExpression
+    }
+
+    protected fun visitOrOperator(ctx: OrOperatorContext?): Element? {
+        TODO()
+    }
+
+    protected fun visitConditionalOrOperator(ctx: ConditionalOrOperatorContext?): Element? {
+        TODO()
+    }
+
+    protected fun visitXorExpressionReference(ctx: XorExpressionReferenceContext?): Element? {
+        if (ctx == null) return null
+
+        val featureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
+        featureReferenceExpression.ownedRelationship.add(visitXorExpressionMember(ctx.xorExpressionMember()) as Relationship)
+
+        return featureReferenceExpression
+    }
+
+    protected fun visitXorExpressionMember(ctx: XorExpressionMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership(ctx)
+        featureMembership.ownedRelatedElement.add(visitXorExpression(ctx.xorExpression()) as Element)
+
+        return featureMembership
+    }
+
+    protected fun visitXorExpression(ctx: XorExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        var xorExpression = visitAndExpression(ctx.andExpression()[0])
+        val operands: MutableList<Expression> = mutableListOf()
+        for (i in 0 until ctx.xorOperator().size) {
+            operands.add(visitAndExpression(ctx.andExpression()[i + 1]) as Expression)
+        }
+        xorExpression = addBinaryExpression(ctx, xorExpression as Expression, "xor", operands)
+
+        return xorExpression
+    }
+
+    protected fun visitXorOperator(ctx: XorOperatorContext?): Element? {
+        TODO()
+    }
+
+    protected fun visitAndExpression(ctx: AndExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        var andExpression = visitEqualityExpression(ctx.equalityExpression()[0])
+        val operands: MutableList<Expression> = mutableListOf()
+        for (i in 0 until ctx.andOperator().size) {
+            operands.add(visitEqualityExpression(ctx.equalityExpression()[i + 1]) as Expression)
+        }
+        andExpression = addBinaryExpression(ctx, andExpression as Expression, "&", operands)
+        operands.clear()
+        for (reference in ctx.equalityExpressionReference()) {
+            operands.add(visitEqualityExpressionReference(reference) as Expression)
+        }
+        andExpression = addBinaryExpression(ctx, andExpression, "and", operands)
+
+        return andExpression
+    }
+
+    protected fun visitAndOperator(ctx: AndOperatorContext?): Element? {
+        TODO()
+    }
+
+    protected fun visitConditionalAndOperator(ctx: ConditionalAndOperatorContext?): Element? {
+        TODO()
+    }
+
+    protected fun visitEqualityExpressionReference(ctx: EqualityExpressionReferenceContext?): Element? {
+        if (ctx == null) return null
+
+        val featureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
+        featureReferenceExpression.ownedRelationship.add(ctx.equalityExpressionMember() as Relationship)
+
+        return featureReferenceExpression
+    }
+
+    protected fun visitEqualityExpressionMember(ctx: EqualityExpressionMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership(ctx)
+        featureMembership.ownedRelatedElement.add(ctx.equalityExpression() as Element)
+
+        return featureMembership
+    }
+
+    protected fun visitEqualityExpression(ctx: EqualityExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        var equalityExpression = visitClassificationExpression(ctx.classificationExpression()[0])
+        for (i in 0 until ctx.equalityOperator().size) {
+            val newExpression = registry.registerOperatorExpression(ctx)
+            newExpression.argument.add(equalityExpression as Expression)
+            newExpression.operator = ctx.equalityOperator()[i].text
+            newExpression.argument.add(visitClassificationExpression(ctx.classificationExpression()[i + 1]) as Expression)
+            equalityExpression = newExpression
+        }
+
+        return equalityExpression
+    }
+
+    protected fun visitEqualityOperator(ctx: EqualityOperatorContext?): Element? {
+        TODO()
+    }
+
+    protected fun visitClassificationExpression(ctx: ClassificationExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        ctx.relationalExpression()?.let {
+            var classificationExpression = visitRelationalExpression(ctx.relationalExpression())
+            ctx.classificationTestOperator()?.let {
+                val newExpression = registry.registerOperatorExpression(ctx)
+                newExpression.argument.add(classificationExpression as Expression)
+                newExpression.operator = ctx.classificationTestOperator().text
+                newExpression.ownedRelationship.add(visitTypeReferenceMember(ctx.typeReferenceMember()) as Relationship)
+                classificationExpression = newExpression
+            }
+            ctx.castOperator()?.let {
+                val newExpression = registry.registerOperatorExpression(ctx)
+                newExpression.argument.add(classificationExpression as Expression)
+                newExpression.operator = "as"
+                newExpression.ownedRelationship.add(visitTypeResultMember(ctx.typeResultMember()) as Relationship)
+                classificationExpression = newExpression
+            }
+            return classificationExpression
+        }
+
+        ctx.classificationTestOperator()?.let {
+            val classificationExpression = registry.registerOperatorExpression(ctx)
+            classificationExpression.argument.add(visitSelfReferenceExpression(ctx.selfReferenceExpression()) as Expression)
+            classificationExpression.operator = ctx.classificationTestOperator().text
+            classificationExpression.ownedRelationship.add(visitTypeReferenceMember(ctx.typeReferenceMember()) as Relationship)
+            return classificationExpression
+        }
+
+        ctx.metaClassificationTestOperator()?.let {
+            val classificationExpression = registry.registerOperatorExpression(ctx)
+            classificationExpression.argument.add(visitMetadataReference(ctx.metadataReference()) as Expression)
+            classificationExpression.operator = "@@"
+            classificationExpression.ownedRelationship.add(visitTypeReferenceMember(ctx.typeReferenceMember()) as Relationship)
+            return classificationExpression
+        }
+
+        ctx.castOperator()?.let {
+            val classificationExpression = registry.registerOperatorExpression(ctx)
+            classificationExpression.argument.add(visitSelfReferenceExpression(ctx.selfReferenceExpression()) as Expression)
+            classificationExpression.operator = "as"
+            classificationExpression.ownedRelationship.add(visitTypeResultMember(ctx.typeResultMember()) as Relationship)
+            return classificationExpression
+        }
+
+        ctx.metaCastOperator()?.let {
+            val classificationExpression = registry.registerOperatorExpression(ctx)
+            classificationExpression.argument.add(visitMetadataReference(ctx.metadataReference()) as Expression)
+            classificationExpression.operator = "meta"
+            classificationExpression.ownedRelationship.add(visitTypeResultMember(ctx.typeResultMember()) as Relationship)
+            return classificationExpression
+        }
+
+        return null
+    }
+
+    protected fun visitClassificationTestOperator(ctx: ClassificationTestOperatorContext?): Element? {
+        TODO()
+    }
+
+    protected fun visitMetaClassificationTestOperator(ctx: MetaClassificationTestOperatorContext?): Element? {
+        TODO()
+    }
+
+    protected fun visitCastOperator(ctx: CastOperatorContext?): Element? {
+        TODO()
+    }
+
+    protected fun visitMetaCastOperator(ctx: MetaCastOperatorContext?): Element? {
+        TODO()
+    }
+
+    protected fun visitMetadataReference(ctx: MetadataReferenceContext?): Element? {
+        if (ctx == null) return null
+
+        val metadataAccessExpression = registry.registerMetadataAccessExpression(ctx)
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                metadataAccessExpression,
+                "referencedElement",
+                ctx.qualifiedName().text,
+                Element::class
+            ), ctx
+        )
+
+        return metadataAccessExpression
+    }
+
+    protected fun visitTypeReferenceMember(ctx: TypeReferenceMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership(ctx)
+        featureMembership.ownedRelatedElement.add(visitTypeReference(ctx.typeReference()) as Element)
+
+        return featureMembership
+    }
+
+    protected fun visitTypeResultMember(ctx: TypeResultMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val returnParameterMemberShip = registry.registerReturnParameterMembership(ctx)
+        returnParameterMemberShip.ownedRelatedElement.add(visitTypeReference(ctx.typeReference()) as Element)
+
+        return returnParameterMemberShip
+    }
+
+    protected fun visitTypeReference(ctx: TypeReferenceContext?): Element? {
+        if (ctx == null) return null
+
+        val feature = registry.registerFeature(ctx)
+        feature.ownedRelationship.add(visitReferenceTyping(ctx.referenceTyping()) as Relationship)
+
+        return feature
+    }
+
+    protected fun visitReferenceTyping(ctx: ReferenceTypingContext?): Element? {
+        if (ctx == null) return null
+
+        val featureTyping = registry.registerFeatureTyping(ctx)
+//        registry.addReferenceAssignment(
+//            ReferenceAssignment(
+//                featureTyping,
+//                "type",
+//                ctx.qualifiedName().text,
+//                Type::class
+//            )
+//        ) TODO
+
+        return featureTyping
+    }
+
+    protected fun visitSelfReferenceExpression(ctx: SelfReferenceExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        val featureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
+        featureReferenceExpression.ownedRelationship.add(visitSelfReferenceMember(ctx.selfReferenceMember()) as Relationship)
+
+        return featureReferenceExpression
+    }
+
+    protected fun visitSelfReferenceMember(ctx: SelfReferenceMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val returnParameterMembership = registry.registerReturnParameterMembership(ctx)
+        returnParameterMembership.ownedRelatedElement.add(visitEmptyFeature(ctx.emptyFeature()) as Element)
+
+        return returnParameterMembership
+    }
+
+    protected fun visitEmptyFeature(ctx: EmptyFeatureContext?): Element? {
+        if (ctx == null) return null
+        return registry.registerFeature(ctx)
+    }
+
+    protected fun visitRelationalExpression(ctx: RelationalExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        var relationalExpression = visitRangeExpression(ctx.rangeExpression()[0])
+        for (i in 0 until ctx.relationalOperator().size) {
+            val newExpression = registry.registerOperatorExpression(ctx)
+            newExpression.argument.add(relationalExpression as Expression)
+            newExpression.operator = ctx.relationalOperator()[i].text
+            newExpression.argument.add(visitRangeExpression(ctx.rangeExpression()[i + 1]) as Expression)
+            relationalExpression = newExpression
+        }
+
+        return relationalExpression
+    }
+
+    protected fun visitRelationalOperator(ctx: RelationalOperatorContext?): Element? {
+        TODO()
+    }
+
+    protected fun visitRangeExpression(ctx: RangeExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        var rangeExpression = visitAdditiveExpression(ctx.additiveExpression()[0])
+        val operands: MutableList<Expression> = mutableListOf()
+        for (i in 1 until ctx.additiveExpression().size) {
+            operands.add(visitAdditiveExpression(ctx.additiveExpression()[i]) as Expression)
+        }
+        rangeExpression = addBinaryExpression(ctx, rangeExpression as Expression, "..", operands)
+
+        return rangeExpression
+    }
+
+    protected fun visitAdditiveExpression(ctx: AdditiveExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        var additiveExpression = visitMultiplicativeExpression(ctx.multiplicativeExpression()[0])
+        for (i in 0 until ctx.additiveOperator().size) {
+            val newExpression = registry.registerOperatorExpression(ctx)
+            newExpression.argument.add(additiveExpression as Expression)
+            newExpression.operator = ctx.additiveOperator()[i].text
+            newExpression.argument.add(visitMultiplicativeExpression(ctx.multiplicativeExpression()[i + 1]) as Expression)
+            additiveExpression = newExpression
+        }
+
+        return additiveExpression
+    }
+
+    protected fun visitAdditiveOperator(ctx: AdditiveOperatorContext?): Element? {
+        TODO()
+    }
+
+    protected fun visitMultiplicativeExpression(ctx: MultiplicativeExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        var multiplicativeExpression = visitExponentiationExpression(ctx.exponentiationExpression()[0])
+        for (i in 0 until ctx.multiplicativeOperator().size) {
+            val newExpression = registry.registerOperatorExpression(ctx)
+            newExpression.argument.add(multiplicativeExpression as Expression)
+            newExpression.operator = ctx.multiplicativeOperator()[i].text
+            newExpression.argument.add(visitExponentiationExpression(ctx.exponentiationExpression()[i + 1]) as Expression)
+            multiplicativeExpression = newExpression
+        }
+
+        return multiplicativeExpression
+    }
+
+    protected fun visitMultiplicativeOperator(ctx: MultiplicativeOperatorContext?): Element? {
+        TODO()
+    }
+
+    protected fun visitExponentiationExpression(ctx: ExponentiationExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        var exponentiationExpression = visitUnaryExpression(ctx.unaryExpression())
+        ctx.exponentiationOperator()?.let {
+            val newExpression = registry.registerOperatorExpression(ctx)
+            newExpression.argument.add(exponentiationExpression as Expression)
+            newExpression.operator = ctx.exponentiationOperator().text
+            newExpression.argument.add(visitExponentiationExpression(ctx.exponentiationExpression) as Expression)
+            exponentiationExpression = newExpression
+        }
+
+        return exponentiationExpression
+    }
+
+    protected fun visitExponentiationOperator(ctx: ExponentiationOperatorContext?): Element? {
+        TODO()
+    }
+
+    protected fun visitUnaryExpression(ctx: UnaryExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        var unaryExpression = visitExtentExpression(ctx.extentExpression())
+        ctx.unaryOperator()?.let {
+            val newExpression = registry.registerOperatorExpression(ctx)
+            newExpression.operator = ctx.unaryOperator().text
+            newExpression.argument.add(unaryExpression as Expression)
+            unaryExpression = newExpression
+        }
+
+        return unaryExpression
+    }
+
+    protected fun visitUnaryOperator(ctx: UnaryOperatorContext?): Element? {
+        TODO()
+    }
+
+    protected fun visitExtentExpression(ctx: ExtentExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        ctx.typeResultMember()?.let {
+            val extentExpression = registry.registerOperatorExpression(ctx)
+            extentExpression.operator = "all"
+            extentExpression.ownedRelationship.add(visitTypeResultMember(ctx.typeResultMember) as Relationship)
+            return extentExpression
+        }
+
+        return visitPrimaryExpression(ctx.primaryExpression())
+    }
+
+    protected fun visitPrimaryExpression(ctx: PrimaryExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        var primaryExpression = visitBaseExpression(ctx.baseExpression()) as Expression
+        var index = 1
+        while (index < ctx.children.size) {
+            when (ctx.children[index].text) {
+                "." -> {
+                    when (val tree = ctx.children[index + 1]) {
+                        is FeatureChainMemberContext -> {
+                            val newExpression = registry.registerFeatureChainExpression(ctx)
+                            newExpression.argument.add(primaryExpression)
+                            newExpression.ownedRelationship.add(visitFeatureChainMember(tree, ctx.baseExpression()) as Relationship)
+                            primaryExpression = newExpression
+                            index += 2
+                        }
+                        is BodyExpressionContext -> {
+                            val newExpression = registry.registerCollectExpression(ctx)
+                            newExpression.argument.add(primaryExpression)
+                            newExpression.argument.add(visitBodyExpression(tree) as Expression)
+                            primaryExpression = newExpression
+                            index += 2
+                        }
+                    }
+                }
+                "#" -> {
+                    val newExpression = registry.registerOperatorExpression(ctx)
+                    newExpression.argument.add(primaryExpression)
+                    newExpression.operator = "#"
+                    newExpression.argument.add(visitSequenceExpression(ctx.children[index + 2] as SequenceExpressionContext) as Expression)
+                    primaryExpression = newExpression
+                    index += 4
+                }
+                "[" -> {
+                    val newExpression = registry.registerOperatorExpression(ctx)
+                    newExpression.argument.add(primaryExpression)
+                    newExpression.operator = "["
+                    newExpression.argument.add(visitSequenceExpression(ctx.children[index + 2] as SequenceExpressionContext) as Expression)
+                    primaryExpression = newExpression
+                    index += 4
+                }
+                "->" -> {
+                    val newExpression = registry.registerInvocationExpression(ctx)
+                    newExpression.argument.add(primaryExpression)
+                    newExpression.ownedRelationship.add(visitReferenceTyping(ctx.children[index + 1] as ReferenceTypingContext) as Relationship)
+                    when (val tree = ctx.children[index + 2]) {
+                        is BodyExpressionContext -> newExpression.argument.add(visitBodyExpression(tree) as Expression)
+                        is FunctionReferenceExpressionContext -> newExpression.argument.add(visitFunctionReferenceExpression(tree) as Expression)
+                        is ArgumentListContext -> visitArgumentList(tree, newExpression)
+                    }
+                    primaryExpression = newExpression
+                    index += 3
+                }
+                ".?" -> {
+                    val newExpression = registry.registerSelectExpression(ctx)
+                    newExpression.argument.add(primaryExpression)
+                    newExpression.argument.add(visitBodyExpression(ctx.children[index + 1] as BodyExpressionContext) as Expression)
+                    primaryExpression = newExpression
+                    index += 2
+                }
+            }
+        }
+
+        return primaryExpression
+    }
+
+    protected fun visitFunctionReferenceExpression(ctx: FunctionReferenceExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        val featureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
+        featureReferenceExpression.ownedRelationship.add(visitFunctionReferenceMember(ctx.functionReferenceMember()) as Relationship)
+
+        return featureReferenceExpression
+    }
+
+    protected fun visitFunctionReferenceMember(ctx: FunctionReferenceMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership(ctx)
+        featureMembership.ownedRelatedElement.add(visitFunctionReference(ctx.functionReference()) as Element)
+
+        return featureMembership
+    }
+
+    protected fun visitFunctionReference(ctx: FunctionReferenceContext?): Element? {
+        if (ctx == null) return null
+
+        val expression = registry.registerExpression(ctx)
+        expression.ownedRelationship.add(visitReferenceTyping(ctx.referenceTyping()) as Relationship)
+
+        return expression
+    }
+
+    protected fun visitFeatureChainMember(ctx: FeatureChainMemberContext?, targetCtx: ParserRuleContext? = null): Element? {
+        if (ctx == null) return null
+
+        val membership = registry.registerMembership(ctx)
+
+        if (ctx.qualifiedName() != null) {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    membership,
+                    "memberElement",
+                    ctx.qualifiedName().text,
+                    Element::class,
+                    targetCtx?.text?.removeSuffix(".")
+                ), ctx
+            )
+        } else {
+            return visitOwnedFeatureChainMember(ctx.ownedFeatureChainMember())
+        }
+
+        return membership
+    }
+
+    protected fun visitOwnedFeatureChainMember(ctx: OwnedFeatureChainMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val owningMembership = registry.registerOwningMembership(ctx)
+
+        visitOwnedFeatureChain(ctx.ownedFeatureChain())?.let { ParseUtil.addRelatedElement(owningMembership, it) }
+
+        return owningMembership
+    }
+
+    protected fun visitBaseExpression(ctx: BaseExpressionContext?): Element? {
+        if (ctx == null) return null
+        return when {
+            ctx.nullExpression() != null -> visitNullExpression(ctx.nullExpression())
+            ctx.literalExpression() != null -> visitLiteralExpression(ctx.literalExpression())
+            ctx.featureReferenceExpression() != null -> visitFeatureReferenceExpression(ctx.featureReferenceExpression())
+            ctx.metadataAccessExpression() != null -> visitMetadataAccessExpression(ctx.metadataAccessExpression())
+            ctx.invocationExpression() != null -> visitInvocationExpression(ctx.invocationExpression())
+            ctx.bodyExpression() != null -> visitBodyExpression(ctx.bodyExpression())
+            ctx.sequenceExpression() != null -> visitSequenceExpression(ctx.sequenceExpression())
+            else -> throw ParsingException("visitBaseExpression", ctx, registry.fileName)
+        }
+    }
+
+    protected fun visitBodyExpression(ctx: BodyExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        val featureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
+        featureReferenceExpression.ownedRelationship.add(visitExpressionBodyMember(ctx.expressionBodyMember()) as Relationship)
+
+        return featureReferenceExpression
+    }
+
+    protected fun visitExpressionBodyMember(ctx: ExpressionBodyMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership(ctx)
+        featureMembership.ownedRelatedElement.add(visitExpressionBody(ctx.expressionBody()) as Element)
+
+        return featureMembership
+    }
+
+    protected abstract fun visitExpressionBody(ctx: ExpressionBodyContext?): Element?
+
+    protected fun visitBodyParameterMember(ctx: BodyParameterMemberContext?): Element? {
+        TODO()
+    }
+
+    protected fun visitBodyParameter(ctx: BodyParameterContext?): Element? {
+        TODO()
+    }
+
+    protected fun visitSequenceExpression(ctx: SequenceExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        var sequenceExpression = visitOwnedExpression(ctx.ownedExpression())
+        ctx.sequenceExpression?.let {
+            val newExpression = registry.registerOperatorExpression(ctx)
+            newExpression.argument.add(sequenceExpression as Expression)
+            newExpression.operator = ","
+            newExpression.argument.add(visitSequenceExpression(ctx.sequenceExpression) as Expression)
+            sequenceExpression = newExpression
+        }
+
+        return sequenceExpression
+    }
+
+    protected fun visitFeatureReferenceExpression(ctx: FeatureReferenceExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        val featureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
+        featureReferenceExpression.ownedRelationship.add(visitFeatureReferenceMember(ctx.featureReferenceMember()) as Relationship)
+
+        return featureReferenceExpression
+    }
+
+    protected fun visitFeatureReferenceMember(ctx: FeatureReferenceMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val featureMembership = registry.registerFeatureMembership(ctx)
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                featureMembership,
+                "memberElement",
+                ctx.qualifiedName().text,
+                Feature::class
+            ), ctx
+        )
+
+        return featureMembership
+    }
+
+    protected fun visitMetadataAccessExpression(ctx: MetadataAccessExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        val metadataAccessExpression = registry.registerMetadataAccessExpression(ctx)
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                metadataAccessExpression,
+                "referencedElement",
+                ctx.qualifiedName().text,
+                Element::class
+            ), ctx
+        )
+
+        return metadataAccessExpression
+    }
+
+    protected fun visitInvocationExpression(ctx: InvocationExpressionContext?): Element? {
+        if (ctx == null) return null
+
+        val invocationExpression = registry.registerInvocationExpression(ctx)
+        invocationExpression.ownedRelationship.add(visitOwnedFeatureTyping(ctx.ownedFeatureTyping) as Relationship)
+        visitArgumentList(ctx.argumentList(), invocationExpression)
+
+        return invocationExpression
+    }
+
+    protected fun visitOwnedFeatureTyping(ctx: OwnedFeatureTypingContext?): Element? {
+        if (ctx == null) return null
+
+        val featureTyping = registry.registerFeatureTyping(ctx)
+
+        if (ctx.qualifiedName() != null) {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    featureTyping,
+                    "type",
+                    ctx.qualifiedName().text,
+                    Type::class
+                ), ctx
+            )
+        } else {
+            ParseUtil.addRelatedElement(featureTyping, visitOwnedFeatureChain(ctx.ownedFeatureChain())!!)
+        }
+
+        return featureTyping
+    }
+
+    protected fun visitOwnedFeatureChain(ctx: OwnedFeatureChainContext?): Element? {
+        if (ctx == null) return null
+        val feature = registry.registerFeature(ctx)
+        registry.addReferenceAssignment(FeatureChainAssignment(feature), ctx)
+        visitFeatureChain(ctx.featureChain(), feature)
+        return feature
+    }
+
+    protected fun visitFeatureChain(ctx: FeatureChainContext?, feature: Feature) {
+        ctx!!.ownedRelationship.forEach {
+            ParseUtil.addRelationship(feature, visitOwnedFeatureChaining(it) as Relationship)
+        }
+    }
+
+    protected fun visitOwnedFeatureChaining(ctx: OwnedFeatureChainingContext?): Element? {
+        if (ctx == null) return null
+        val featureChaining = registry.registerFeatureChaining(ctx)
+        featureChaining.chainingFeature.declaredName = ctx.qualifiedName().text //TODO 需要验证是否实现
+        return featureChaining
+    }
+
+    protected fun visitArgumentList(ctx: ArgumentListContext?, expression: Expression) {
+        if (ctx == null) return
+
+        visitPositionalArgumentList(ctx.positionalArgumentList(), expression)
+        visitNamedArgumentList(ctx.namedArgumentList(), expression)
+    }
+
+    protected fun visitPositionalArgumentList(ctx: PositionalArgumentListContext?, expression: Expression) {
+        if (ctx == null) return
+
+        ctx.argumentMember().forEach { argumentMemberContext ->
+            expression.ownedRelationship.add(visitArgumentMember(argumentMemberContext) as Relationship)
+        }
+    }
+
+    protected fun visitArgumentMember(ctx: ArgumentMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val parameterMembership = registry.registerParameterMembership(ctx)
+        parameterMembership.ownedRelatedElement.add(visitArgument(ctx.argument()) as Element)
+
+        return parameterMembership
+    }
+
+    protected fun visitArgument(ctx: ArgumentContext?): Element? {
+        if (ctx == null) return null
+
+        val feature = registry.registerFeature(ctx)
+        feature.ownedRelationship.add(visitArgumentValue(ctx.argumentValue()) as Relationship)
+
+        return feature
+    }
+
+    protected fun visitNamedArgumentList(ctx: NamedArgumentListContext?, expression: Expression) {
+        if (ctx == null) return
+
+        ctx.namedArgumentMember().forEach { namedArgumentMemberContext ->
+            expression.ownedRelationship.add(visitNamedArgumentMember(namedArgumentMemberContext) as Relationship)
+        }
+    }
+
+    protected fun visitNamedArgumentMember(ctx: NamedArgumentMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val parameterMembership = registry.registerParameterMembership(ctx)
+        parameterMembership.ownedRelatedElement.add(visitNamedArgument(ctx.namedArgument()) as Element)
+
+        return parameterMembership
+    }
+
+    protected fun visitNamedArgument(ctx: NamedArgumentContext?): Element? {
+        if (ctx == null) return null
+
+        val feature = registry.registerFeature(ctx)
+        feature.ownedRelationship.add(visitParameterRedefinition(ctx.parameterRedefinition()) as Relationship)
+        feature.ownedRelationship.add(visitArgumentValue(ctx.argumentValue()) as Relationship)
+
+        return feature
+    }
+
+    protected fun visitParameterRedefinition(ctx: ParameterRedefinitionContext?): Element? {
+        if (ctx == null) return null
+
+        val redefinition = registry.registerRedefinition(ctx)
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                redefinition,
+                "redefinedFeature",
+                ctx.qualifiedName().text,
+                Feature::class
+            ), ctx
+        )
+
+        return redefinition
+    }
+
+    protected fun visitArgumentValue(ctx: ArgumentValueContext?): Element? {
+        if (ctx == null) return null
+
+        val featureValue = registry.registerFeatureValue(ctx)
+        featureValue.ownedRelatedElement.add(visitOwnedExpression(ctx.ownedExpression()) as Element)
+
+        return featureValue
+    }
+
+    protected fun visitNullExpression(ctx: NullExpressionContext?): Element? {
+        if (ctx == null) return null
+        return registry.registerNullExpression(ctx)
+    }
+
+    protected fun visitLiteralExpression(ctx: LiteralExpressionContext?): Element? {
+        if (ctx == null) return null
+        return when {
+            ctx.literalBoolean() != null -> visitLiteralBoolean(ctx.literalBoolean())
+            ctx.literalString() != null -> visitLiteralString(ctx.literalString())
+            ctx.literalInteger() != null -> visitLiteralInteger(ctx.literalInteger())
+            ctx.literalReal() != null -> visitLiteralReal(ctx.literalReal())
+            ctx.literalInfinity() != null -> visitLiteralInfinity(ctx.literalInfinity())
+            else -> throw ParsingException("visitLiteralExpression", ctx, registry.fileName)
+        }
+    }
+
+    protected fun visitLiteralBoolean(ctx: LiteralBooleanContext?): Element? {
+        if (ctx == null) return null
+        val literalBoolean = registry.registerLiteralBoolean(ctx)
+        if (ctx.booleanValue().TRUE() != null)
+            literalBoolean.value = true
+        else
+            literalBoolean.value = false
+        return literalBoolean
+    }
+
+    protected fun visitLiteralString(ctx: LiteralStringContext?): Element? {
+        if (ctx == null) return null
+        val literalString = registry.registerLiteralString(ctx)
+        literalString.value = ctx.STRING_VALUE().text
+        return literalString
+    }
+
+    protected fun visitLiteralInteger(ctx: LiteralIntegerContext?): Element? {
+        if (ctx == null) return null
+        val literalInteger = registry.registerLiteralInteger(ctx)
+        literalInteger.value = ctx.DECIMAL_VALUE().text.toInt()
+        return literalInteger
+    }
+
+    protected fun visitLiteralReal(ctx: LiteralRealContext?): Element? {
+        if (ctx == null) return null
+        val literalRational = registry.registerLiteralRational(ctx)
+        literalRational.value = ctx.realValue().text.toDouble()
+        return literalRational
+    }
+
+    protected fun visitLiteralInfinity(ctx: LiteralInfinityContext?): Element? {
+        if (ctx == null) return null
+        val literalInfinity = registry.registerLiteralInfinity(ctx)
+        return literalInfinity
+    }
+}

@@ -1,4 +1,4 @@
-package org.wse.modelcopilot.util.text2modelparser.sysmlv2
+package org.wse.modelcopilot.util.text2modelparser.base
 
 import org.antlr.v4.runtime.ParserRuleContext
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
@@ -13,7 +13,7 @@ import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViol
  * 负责Sysml element的创建和管理
  */
 //TODO this class can be optimized
-class SysMLV2Registry {
+class ElementRegistry {
     val rootScope : Scope = Scope()
     var fileName : String = ""
     private var curScope : Scope = rootScope

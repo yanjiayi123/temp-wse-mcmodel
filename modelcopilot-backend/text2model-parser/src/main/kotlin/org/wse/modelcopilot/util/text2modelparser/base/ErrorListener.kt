@@ -1,11 +1,11 @@
-package org.wse.modelcopilot.util.text2modelparser.sysmlv2
+package org.wse.modelcopilot.util.text2modelparser.base
 
 import org.antlr.v4.runtime.*
 
 /**
  * 自定义的错误监听器
  */
-class SysMLV2ErrorListener : BaseErrorListener() {
+class ErrorListener : BaseErrorListener() {
     val errors = mutableListOf<String>()
     override fun syntaxError(
         recognizer: Recognizer<*, *>?,

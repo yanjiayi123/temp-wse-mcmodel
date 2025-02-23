@@ -4,13 +4,13 @@ import KerMLLexer, KerMLExpressions;
 
 /* ROOT NAMESPACE */
 
-//root
-//    : rootNamespace
-//    ;
-//
-//rootNamespace
-//    : namespaceBodyElement*
-//    ;
+root
+    : rootNamespace
+    ;
+
+rootNamespace
+    : namespaceBodyElement*
+    ;
 
 /* ELEMENTS */
 
@@ -130,7 +130,7 @@ namespaceBody
 namespaceBodyElement
     : ( namespaceMember
     | aliasMember
-    | importRule )*
+    | importRule )
     ;
 
 memberPrefix
@@ -366,9 +366,9 @@ typeBody
     : SEMI
     | LBRACE
     ( nonFeatureMember
-      featureMember
-      aliasMember
-      importRule )
+     | featureMember
+     | aliasMember
+     | importRule )*
       RBRACE
     ;
 
@@ -817,7 +817,7 @@ connectorDeclaration
     ;
 
 binaryConnectorDeclaration
-    : (featureDeclaration? FROM | ALL? FROM?)? //isSufficient ?= 'all'
+    : (featureDeclaration? FROM | isSufficient = ALL  FROM?)? //( FeatureDeclaration? 'from' | isSufficient ?= 'all' 'from'? )?
     connectorEndMember TO
     connectorEndMember
     ;
@@ -851,7 +851,7 @@ bindingConnectorDeclaration
     : featureDeclaration
     (OF connectorEndMember
     ASSIGN connectorEndMember)?
-    | ALL?
+    | isSufficient = ALL?
     (OF? connectorEndMember
     ASSIGN connectorEndMember)?
     ;
@@ -867,7 +867,7 @@ successionDeclaration
     : featureDeclaration
     (FIRST connectorEndMember
     THEN connectorEndMember)?
-    | ALL?
+    | isSufficient = ALL
     (FIRST connectorEndMember
     THEN connectorEndMember)?
     ;

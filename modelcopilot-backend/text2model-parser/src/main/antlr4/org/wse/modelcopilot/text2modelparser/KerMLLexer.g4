@@ -134,3 +134,7 @@ ARROW: '->';
 NOT: '~';
 
 
+WS: [ \t\r\n\u000C]+ -> channel(HIDDEN);
+LINE_COMMENT: '//' ~[\r\n]*    -> channel(HIDDEN);
+
+

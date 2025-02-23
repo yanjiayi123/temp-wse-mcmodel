@@ -4,13 +4,13 @@ import KerMLLexer, KerMLExpressions;
 
 /* ROOT NAMESPACE */
 
-//root
-//    : rootNamespace
-//    ;
-//
-//rootNamespace
-//    : namespaceBodyElement*
-//    ;
+root
+    : rootNamespace
+    ;
+
+rootNamespace
+    : namespaceBodyElement*
+    ;
 
 /* ELEMENTS */
 
@@ -128,9 +128,9 @@ namespaceBody
 /* Namespace Bodies */
 
 namespaceBodyElement
-    : ( namespaceMember
+    : namespaceMember
     | aliasMember
-    | importRule )*
+    | importRule
     ;
 
 memberPrefix
@@ -817,7 +817,7 @@ connectorDeclaration
     ;
 
 binaryConnectorDeclaration
-    : (featureDeclaration? FROM | ALL? FROM?)? //isSufficient ?= 'all'
+    : (featureDeclaration? FROM | ALL FROM?)? //isSufficient ?= 'all'
     connectorEndMember TO
     connectorEndMember
     ;

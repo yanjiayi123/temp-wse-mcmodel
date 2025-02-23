@@ -390,7 +390,7 @@ ownedFeatureMember
 
 specialization
     :
-    ( SPECIALIZATION Identification? )?
+    ( SPECIALIZATION identification? )?
     SUBTYPE
 	( specific = qualifiedName
 	| ownedRelatedElement += ownedFeatureChain )
@@ -428,7 +428,7 @@ ownedConjugation
 
 disjoining
     :
-	( DISJOINING Identification? )?
+	( DISJOINING identification? )?
 	DISJOINT
 	( typeDisjoined = qualifiedName
 	| ownedRelatedElement += ownedFeatureChain )
@@ -511,192 +511,267 @@ classifierConjugation
 
 /* Features */
 
-featureDirection//TODO
-    : 'featureDirection'
+featureDirection
+    : in = IN | out = OUT | inout = INOUT
     ;
 
-featurePrefix//TODO
-    : 'featurePrefix'
+featurePrefix
+    :
+	( direction = featureDirection )?
+	( isAbstract = ABSTRACT )?
+	( isComposite = COMPOSITE | isPortion = PORTION )?
+	( isReadOnly = READONLY )?
+	( isDerived = DERIVED )?
+	( isEnd = END )?
+	( ownedRelationship += prefixMetadataMember )*
     ;
 
-feature//TODO
-    : 'feature'
+feature
+    :
+	featurePrefix
+	( FEATURE? featureDeclaration
+	| ownedRelationship += prefixMetadataMember
+	| FEATURE
+	)
+	valuePart? typeBody
     ;
 
-featureDeclaration//TODO
-    : 'featureDeclaration'
+featureDeclaration
+    :
+	( isSufficient = ALL )?
+	( identification ( featureSpecializationPart | featureConjugationPart )?
+	| featureSpecializationPart
+	| featureConjugationPart
+	)
+	featureRelationshipPart*
     ;
 
-featureRelationshipPart//TODO
-    : 'featureRelationshipPart'
+featureRelationshipPart
+    : typeRelationshipPart | chainingPart | invertingPart | typeFeaturingPart
     ;
 
-chainingPart//TODO
-    : 'chainingPart'
+chainingPart
+    : CHAINS ( ownedRelationship += ownedFeatureChaining | featureChain )
     ;
 
-invertingPart//TODO
-    : 'invertingPart'
+invertingPart
+    : INVERSE OF ownedRelationship += ownedFeatureInverting
     ;
 
-typeFeaturingPart//TODO
-    : 'typeFeaturingPart'
+typeFeaturingPart
+    :
+	FEATURED BY ownedRelationship += ownedTypeFeaturing
+	( COMMA ownedRelationship += ownedTypeFeaturing )*
     ;
 
-featureSpecializationPart//TODO
-    : 'featureSpecializationPart'
+featureSpecializationPart
+    : featureSpecialization+ multiplicityPart? featureSpecialization*
+	| multiplicityPart featureSpecialization*
     ;
 
-multiplicityPart//TODO
-    : 'multiplicityPart'
+multiplicityPart
+    :
+	  ownedRelationship += ownedMultiplicity
+	| ( ownedRelationship += ownedMultiplicity )?
+	  ( isOrdered = ORDERED isNonunique = NONUNIQUE?
+	  | isNonunique = NONUNIQUE isOrdered = ORDERED?
+	  )
     ;
 
-featureSpecialization//TODO
-    : 'featureSpecialization'
+featureSpecialization
+    : typings | subsettings | references | redefinitions
     ;
 
-typings//TODO
-    : 'typings'
+typings
+    : typedBy ( COMMA ownedRelationship += ownedFeatureTyping )*
     ;
 
-typedBy//TODO
-    : 'typedBy'
+typedBy
+    : ( DEFINED_BY | TYPED BY ) ownedRelationship += ownedFeatureTyping
     ;
 
-subsettings//TODO
-    : 'subsettings'
+subsettings
+    : subsets ( COMMA ownedRelationship += ownedSubsetting )*
     ;
 
-subsets//TODO
-    : 'subsets'
+subsets
+    : ( SPECIALIZE | SUBSETS ) ownedRelationship += ownedSubsetting
     ;
 
-references//TODO
-    : 'references'
+references
+    : referencesKeyword ownedRelationship += ownedReferenceSubsetting
     ;
 
-redefinitions//TODO
-    : 'redefinitions'
+referencesKeyword
+    : REFERENCE | REFERENCES
     ;
 
-redefines//TODO
-    : 'redefines'
+redefinitions
+    : redefines ( COMMA ownedRelationship += ownedRedefinition )*
+    ;
+
+redefines
+    : ( REDEFINE | REDEFINES ) ownedRelationship += ownedRedefinition
     ;
 
 /* Feature Inverting */
 
-featureInverting//TODO
-    : 'featureInverting'
+featureInverting
+    :
+	( INVERTING identification? )?
+	INVERSE
+	( featureInverted = qualifiedName
+	| ownedRelatedElement += ownedFeatureChain )
+	OF
+	( invertingFeature = qualifiedName
+	| ownedRelatedElement += ownedFeatureChain )
+	relationshipBody
     ;
 
-ownedFeatureInverting//TODO
-    : 'ownedFeatureInverting'
+ownedFeatureInverting
+    : invertingFeature = qualifiedName
+	| ownedRelatedElement += ownedFeatureChain
     ;
 
 /* Type Featuring */
 
-typeFeaturing//TODO
-    : 'typeFeaturing'
+typeFeaturing
+    :
+	FEATURING ( identification? OF)?
+	featureOfType = qualifiedName
+	BY featuringType = qualifiedName
+	relationshipBody
     ;
 
-ownedTypeFeaturing//TODO
-    : 'ownedTypeFeaturing'
+ownedTypeFeaturing
+    : featuringType = qualifiedName
     ;
 
 /* Feature Typing */
 
-featureTyping//TODO
-    : 'featureTyping'
+featureTyping
+    :
+	( SPECIALIZATION identification? )?
+    TYPING typedFeature = qualifiedName
+    ( COMMA | TYPED BY ) featureType
+    relationshipBody
     ;
 
-ownedFeatureTyping//TODO
-    : 'ownedFeatureTyping'
+ownedFeatureTyping
+    : featureType
     ;
 
-featureType//TODO
-    : 'featureType'
+featureType
+    : qualifiedName
+	| ownedRelatedElement += ownedFeatureChain
     ;
 
 /* Subsetting */
 
-subsetting//TODO
-    : 'subsetting'
+subsetting
+    :
+	( SPECIALIZATION identification? )?
+    SUBSET
+    ( subsettingFeature = qualifiedName
+	| ownedRelatedElement += ownedFeatureChain )
+    ( SPECIALIZE | SUBSETS )
+    ( subsettedFeature = qualifiedName
+	| ownedRelatedElement += ownedFeatureChain )
+	relationshipBody
     ;
 
-ownedSubsetting//TODO
-    : 'ownedSubsetting'
+ownedSubsetting
+    : subsettedFeature = qualifiedName
+	| ownedRelatedElement += ownedFeatureChain
     ;
 
-ownedReferenceSubsetting//TODO
-    : 'ownedReferenceSubsetting'
+ownedReferenceSubsetting
+    : referencedFeature = qualifiedName
+	| ownedRelatedElement += ownedFeatureChain
     ;
 
 /* Redefinition */
 
-redefinition//TODO
-    : 'redefinition'
+redefinition
+    :
+	( SPECIALIZATION identification? )?
+    REDEFINITION
+    ( redefiningFeature = qualifiedName
+	| ownedRelatedElement += ownedFeatureChain )
+    ( REDEFINE | REDEFINES )
+    ( redefinedFeature = qualifiedName
+	| ownedRelatedElement += ownedFeatureChain )
+	relationshipBody
     ;
 
-ownedRedefinition//TODO
-    : 'ownedRedefinition'
+ownedRedefinition
+    : redefinedFeature = qualifiedName
+	| ownedRelatedElement += ownedFeatureChain
     ;
 
 /* Feature Conjugation */
 
-featureConjugationPart//TODO
-    : 'featureConjugationPart'
+featureConjugationPart
+    : 	( NOT | CONJUGATES ) ownedRelationship += featureConjugation
     ;
 
-featureConjugation//TODO
-    : 'featureConjugation'
+featureConjugation
+    : originalType = qualifiedName
     ;
 
 /* FEATURE VALUES */
 
-valuePart//TODO
-    : 'valuePart'
+valuePart
+    : ownedRelationship += featureValue
     ;
 
-featureValue//TODO
-    : 'featureValue'
+featureValue
+    :
+	( ASSIGN
+	| isInitial = DEFINE
+	| isDefault = DEFAULT ( ASSIGN | isInitial = DEFINE )?
+	)
+	ownedRelatedElement += ownedExpression
     ;
 
 /* MULTIPLICITIES */
 
-multiplicity//TODO
-    : 'multiplicity'
+multiplicity
+    : multiplicitySubset | multiplicityRange
     ;
 
-multiplicitySubset//TODO
-    : 'multiplicitySubset'
+multiplicitySubset
+    : MULTIPLICITY identification? subsets typeBody
     ;
 
-multiplicityRange//TODO
-    : 'multiplicityRange'
+multiplicityRange
+    : MULTIPLICITY identification? multiplicityBounds typeBody
     ;
 
-ownedMultiplicity//TODO
-    : 'ownedMultiplicity'
+ownedMultiplicity
+    : ownedRelatedElement += ownedMultiplicityRange
     ;
 
-ownedMultiplicityRange//TODO
-    : 'ownedMultiplicityRange'
+ownedMultiplicityRange
+    : multiplicityBounds
     ;
 
-multiplicityBounds//TODO
-    : 'multiplicityBounds'
+multiplicityBounds
+    : LBRACKET ownedRelationship += multiplicityExpressionMember
+    ( DOTDOT ownedRelationship += multiplicityExpressionMember )? RBRACKET
     ;
 
-multiplicityExpressionMember//TODO
-    : 'multiplicityExpressionMember'
+multiplicityExpressionMember
+    : ( literalExpression | featureReferenceExpression )
     ;
 
 /* CLASSIFICATION */
 
 /* Data Types */
 
-dataType//TODO
-    : 'dataType'
+dataType
+    : typePrefix DATATYPE
+      classifierDeclaration typeBody
     ;
 
 /* Classes */

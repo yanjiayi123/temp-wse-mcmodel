@@ -43,9 +43,13 @@ TRUE: 'true';
 FALSE: 'false';
 NULL: 'null';
 FEATURE: 'feature';
+FEATURED: 'featured';
+FEATURING: 'featuring';
 REDEFINES: 'redefines';
+REDEFINITION: 'redefinition';
 BY: 'by';
 TYPED: 'typed';
+TYPING: 'typing';
 METACLASS: 'metaclass';
 OF: 'of';
 FLOW: 'flow';
@@ -66,6 +70,24 @@ STEP: 'step';
 BEHAVIOR: 'behavior';
 FUNCTION: 'function';
 REFERENCES: 'references';
+IN: 'in';
+OUT: 'out';
+INOUT: 'inout';
+COMPOSITE: 'composite';
+PORTION: 'portion';
+READONLY: 'readonly';
+DERIVED: 'derived';
+END: 'end';
+CHAINS: 'chains';
+INVERSE: 'inverse';
+ORDERED: 'ordered';
+NONUNIQUE: 'nonunique';
+SUBSET: 'subset';
+SUBSETS: 'subsets';
+INVERTING: 'inverting';
+DEFAULT: 'default';
+MULTIPLICITY: 'multiplicity';
+DATATYPE: 'datatype';
 
 // Names
 UNRESTRICTED_NAME // 匹配单引号中任意字符

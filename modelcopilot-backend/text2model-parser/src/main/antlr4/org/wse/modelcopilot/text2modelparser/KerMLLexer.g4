@@ -35,8 +35,8 @@ UNIONS: 'unions';
 INTERSECTS: 'intersects';
 DIFFERENCES: 'differences';
 MEMBER: 'member';
-CLASSFIER: 'classfier';
-SUBCLASSFIER: 'subclassfier';
+CLASSIFIER: 'classifier';
+SUBCLASSIFIER: 'subclassifier';
 SUBTYPE: 'subtype';
 METADATA: 'metadata';
 TRUE: 'true';
@@ -88,6 +88,7 @@ INVERTING: 'inverting';
 DEFAULT: 'default';
 MULTIPLICITY: 'multiplicity';
 DATATYPE: 'datatype';
+INV: 'inv';
 
 // Names
 UNRESTRICTED_NAME // 匹配单引号中任意字符

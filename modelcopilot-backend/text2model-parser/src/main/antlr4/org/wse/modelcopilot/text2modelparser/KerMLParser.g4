@@ -128,9 +128,9 @@ namespaceBody
 /* Namespace Bodies */
 
 namespaceBodyElement
-    : ( namespaceMember
+    : namespaceMember
     | aliasMember
-    | importRule )
+    | importRule
     ;
 
 memberPrefix
@@ -465,7 +465,7 @@ differencing
 /* Classifiers */
 
 classifier
-    : typePrefix CLASSFIER
+    : typePrefix CLASSIFIER
       classifierDeclaration typeBody
     ;
 
@@ -492,7 +492,7 @@ classifierConjugationPart
 subclassification
     :
 	( SPECIALIZATION identification? )?
-    SUBCLASSFIER subclassifier = qualifiedName
+    SUBCLASSIFIER subclassifier = qualifiedName
     ( SPECIALIZE | SPECIALIZES ) superclassifier = qualifiedName
     relationshipBody
     ;
@@ -824,10 +824,10 @@ binaryConnectorDeclaration
 
 naryConnectorDeclaration
     : featureDeclaration?
-    LBRACE connectorEndMember COMMA
+    LPARENT connectorEndMember COMMA
     connectorEndMember
     (COMMA connectorEndMember)*
-    RBRACE
+    RPARENT
     ;
 
 connectorEndMember
@@ -835,7 +835,7 @@ connectorEndMember
     ;
 
 connectorEnd
-    :  declaredName = name REFERENCES?
+    :  (declaredName = name referencesKeyword)?
     ownedReferenceSubsetting
     ownedMultiplicity?
     ;
@@ -867,8 +867,8 @@ successionDeclaration
     : featureDeclaration
     (FIRST connectorEndMember
     THEN connectorEndMember)?
-    | isSufficient = ALL
-    (FIRST connectorEndMember
+    | (isSufficient = ALL)?
+    (FIRST? connectorEndMember
     THEN connectorEndMember)?
     ;
 
@@ -952,8 +952,8 @@ booleanExpression
 /* Invariants */
 
 invariant
-    : typePrefix INTERACTION
-    classifierDeclaration typeBody
+    : featurePrefix INV (TRUE | isNagated = FALSE )?
+    expressionDeclaration functionBody
     ;
 
 /* INTERACTIONS */
@@ -961,7 +961,7 @@ invariant
 /* Interactions */
 
 interaction
-    : featurePrefix FLOW itemFlowDeclaration typeBody
+    : typePrefix INTERACTION classifierDeclaration typeBody
     ;
 
 /* Item Flows */

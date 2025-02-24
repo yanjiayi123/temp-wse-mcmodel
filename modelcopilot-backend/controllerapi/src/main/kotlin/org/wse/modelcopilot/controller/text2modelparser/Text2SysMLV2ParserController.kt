@@ -3,7 +3,6 @@ package org.wse.modelcopilot.controller.text2modelparser
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.wse.modelcopilot.controller.text2modelparser.dto.*
-//import org.wse.modelcopilot.util.model2diagramgenerator.Instance2Diagram
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 
 @RestController
@@ -25,12 +24,11 @@ class Text2SysMLV2ParserController {
                 })
             }
             val result = TreeDto().apply {
-//                message = CatchError().parseFiles(textModelsDto).flatten().joinToString("\n")
                 images = mutableListOf()
                 // TODO 放入的生成图片
                 root = SysMLV2ModelDto(
                     filePath = "",
-                    name = textModelsDto.root, // 自动识别目录名(后端不用再解析地址具体内容)
+                    name = textModelsDto.root,
                     type = "directory"
                 ).apply {
                     // TODO 后端格式对齐
@@ -42,9 +40,6 @@ class Text2SysMLV2ParserController {
                             ControllerUtil.constructJsonTree(it.path!!, rootNamespace, jsonRoot)
                         }
                         children.add(jsonRoot)
-                        //children.add(SysMLV2ModelDto(filePath = "ModelCopilot.sysml", name = "ModelCopilot", type = "structure"))
-//                        Instance2Diagram.trans(it.content)
-//                        images.add(ImageDto(Instance2Diagram.svg2Base64()).apply { imageFilePath = it.path })
                     }
                 }
             }
@@ -60,12 +55,11 @@ class Text2SysMLV2ParserController {
     fun fetchFileModels(@RequestBody textModelDto: TextModelDto): ResponseEntity<TreeDto>{
         return try {
             val result = TreeDto().apply {
-//                message = CatchError().parseFile(textModelDto).joinToString("\n")
                 images = mutableListOf()
                 // TODO 放入的生成图片
                 root = SysMLV2ModelDto(
                     filePath = "",
-                    name = textModelDto.path!!, // 自动识别目录名(后端不用再解析地址具体内容)
+                    name = textModelDto.path!!,
                     type = "file"
                 ).apply {
                     val parser = SysMLV2CodeParser()
@@ -75,9 +69,6 @@ class Text2SysMLV2ParserController {
                         ControllerUtil.constructJsonTree(textModelDto.path!!, rootNamespace, jsonRoot)
                     }
                     children.add(jsonRoot)
-                    //children.add(SysMLV2ModelDto(filePath = "ModelCopilot.sysml", name = "ModelCopilot", type = "structure"))
-//                    Instance2Diagram.trans(textModelDto.content)
-//                    images.add(ImageDto(Instance2Diagram.svg2Base64()).apply { imageFilePath = textModelDto.path })
                 }
             }
             println(result.root.children.size)
@@ -99,12 +90,10 @@ class Text2SysMLV2ParserController {
     fun fetchImage(@RequestBody textModelDto: TextModelDto): ResponseEntity<TreeDto> {
         return try {
             val result = TreeDto().apply {
-//                message = CatchError().parseFile(textModelDto).joinToString("\n")
                 images = mutableListOf()
-                // TODO 放入的生成图片
                 root = SysMLV2ModelDto(
                     filePath = "",
-                    name = textModelDto.path!!, // 自动识别目录名(后端不用再解析地址具体内容)
+                    name = textModelDto.path!!,
                     type = "file"
                 ).apply {
                     val parser = SysMLV2CodeParser()
@@ -114,9 +103,6 @@ class Text2SysMLV2ParserController {
                         ControllerUtil.constructJsonTree(textModelDto.path!!, rootNamespace, jsonRoot)
                     }
                     children.add(jsonRoot)
-                    //children.add(SysMLV2ModelDto(filePath = "ModelCopilot.sysml", name = "ModelCopilot", type = "structure"))
-//                    Instance2Diagram.trans(textModelDto.content)
-//                    images.add(ImageDto(Instance2Diagram.svg2Base64()).apply { imageFilePath = textModelDto.path })
                 }
             }
             println(result.root.children.size)
@@ -128,8 +114,4 @@ class Text2SysMLV2ParserController {
         }
     }
 
-    @GetMapping(path = ["/test/{x}"])
-    fun test(@PathVariable("x") x: String): ResponseEntity<String> {
-        return ResponseEntity.ok("Welcome ModelCopilot $x")
-    }
 }

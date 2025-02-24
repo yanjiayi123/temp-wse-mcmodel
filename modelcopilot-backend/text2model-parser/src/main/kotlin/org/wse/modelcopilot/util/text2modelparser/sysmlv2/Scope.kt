@@ -1,6 +1,7 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Import
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 
 /**
@@ -60,17 +61,26 @@ class Scope(val parent: Scope? = null) {
     /**
      * 导入membership关联的单个元素
      */
-    fun importMembership(decl: Decl) {
+    fun importMembership(decl: Decl, isRecursive: Boolean? = false) {
         symbols[decl.element] = decl
         nameMap.getOrPut(decl.element.declaredName!!){ mutableListOf() }.add(decl)
+        if (isRecursive == true) {
+            decl.scope.children.find { it.name == decl.element.declaredName }?.let { importedScope ->
+                recursiveMerge(importedScope)
+            }
+        }
     }
 
     /**
      * 导入其他命名空间中的所有元素
      */
-    fun importNamespace(decl: Decl) {
-        decl.scope.children.find { it.name == decl.element.declaredName }?.let {
-            merge(it)
+    fun importNamespace(decl: Decl, isRecursive: Boolean? = false) {
+        decl.scope.children.find { it.name == decl.element.declaredName }?.let { importedScope ->
+            if (isRecursive == true) {
+                recursiveMerge(importedScope)
+            } else {
+                merge(importedScope)
+            }
         } ?: run {
             throw ModelConstraintViolationException("can't find namespace ${decl.element.declaredName}", decl)
         }
@@ -81,7 +91,31 @@ class Scope(val parent: Scope? = null) {
      */
     fun merge(other: Scope) {
         symbols.putAll(other.symbols)
-        children.addAll(other.children)
         createNameMap()
+        //合并子作用域并去重
+        val set = children.toHashSet()
+        for (child in other.children) {
+            if (child !in set) {
+                children.add(child)
+            }
+        }
+    }
+
+    /**
+     * 递归合并其他作用域
+     */
+    private fun recursiveMerge(other: Scope) {
+        symbols.putAll(other.symbols)
+        other.children.forEach { recursiveMerge(it) }
+        createNameMap()
+    }
+
+    override fun equals(other: Any?): Boolean {
+        if (other !is Scope) return false
+        return symbols == other.symbols
+    }
+
+    override fun hashCode(): Int {
+        return symbols.hashCode()
     }
 }

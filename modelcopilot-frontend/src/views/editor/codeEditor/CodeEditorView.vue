@@ -10,7 +10,7 @@ import * as monaco from 'monaco-editor';
 import { registerSysMLLanguage } from './languages/sysml-v2/syntax';
 import { registerFormattingProvider } from './languages/sysml-v2/formatter';
 import {registerTheme} from '@/views/editor/codeEditor/languages/sysml-v2/theme'
-import { registerCompletionProvider, registerIntelliSenseProvider } from '@/views/editor/codeEditor/languages/sysml-v2/autoComplete'
+import { registerCompletionProvider } from '@/views/editor/codeEditor/languages/sysml-v2/autoComplete'
 import { registerLanguageConfiguration } from '@/views/editor/codeEditor/languages/sysml-v2/config'
 
 
@@ -37,7 +37,6 @@ onMounted(() => {
   registerSysMLLanguage();
   registerFormattingProvider()
   registerCompletionProvider();
-  registerIntelliSenseProvider();
   registerLanguageConfiguration();
 
   // 初始化编辑器

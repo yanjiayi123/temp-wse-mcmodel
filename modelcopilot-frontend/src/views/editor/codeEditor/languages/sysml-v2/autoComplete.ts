@@ -9,7 +9,6 @@ export function isInComment(model: monaco.editor.ITextModel, position: monaco.Po
   const languageId = model.getLanguageId();
   // 对整个文本进行语法分析
   const tokens = monaco.editor.tokenize(text, languageId);
-  //console.log(tokens);
 
   // 根据Token判断光标是否在注释中
   const lineTokens = tokens[position.lineNumber - 1];
@@ -35,7 +34,6 @@ export function isInComment(model: monaco.editor.ITextModel, position: monaco.Po
           }
         }
       }
-
     }
   }
   return false; // 光标不在注释中
@@ -49,8 +47,6 @@ export function registerCompletionProvider() {
 
       // 排除注释区域的补全
       if (isInComment(model, position)) {
-        // console.log('In comment, skipping suggestions');
-        // console.log(position);
         return { suggestions: [] };
       }
 
@@ -94,24 +90,6 @@ export function registerCompletionProvider() {
       }
 
       return { suggestions };
-    }
-  });
-}
-
-// 注册代码智能感知提供程序
-export function registerIntelliSenseProvider() {
-  monaco.languages.registerSignatureHelpProvider('sysml', {
-    signatureHelpTriggerCharacters: ['(', ','],
-    provideSignatureHelp: (model, position) => {
-      // 实现参数提示逻辑...
-      return {
-        value: {
-          signatures: [],
-          activeSignature: 0,
-          activeParameter: 0
-        },
-        dispose: () => {}
-      };
     }
   });
 }

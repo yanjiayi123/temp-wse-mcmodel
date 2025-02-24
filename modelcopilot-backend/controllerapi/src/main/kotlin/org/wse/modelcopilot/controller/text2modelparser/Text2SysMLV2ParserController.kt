@@ -7,6 +7,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 
 @RestController
 @RequestMapping(path = ["/api/text2model"])
+//todo:需要重构的部分
 class Text2SysMLV2ParserController {
     /**
      * 获取模型数据的接口

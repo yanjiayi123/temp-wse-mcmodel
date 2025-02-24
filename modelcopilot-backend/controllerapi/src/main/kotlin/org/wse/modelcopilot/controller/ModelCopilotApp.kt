@@ -17,8 +17,8 @@ open class ModelCopilotApp{
                 registry.addMapping("/**")
                     .allowedOrigins(
                         "http://localhost:5173",
-                        "http://127.0.0.1:5173",// 开发环境
-                        "http://localhost:4173"   // 生产环境预览
+                        "http://127.0.0.1:5173",
+                        "http://localhost:4173"
                     )
                     .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                     .allowedHeaders("*")

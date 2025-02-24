@@ -1,16 +1,148 @@
 <script setup lang="ts">
-// 此处用于编写仅与当前界面强相关的简单函数(例如标签切换)，
-// 复杂函数与需要与外部进行数据交换的函数均在此处调用***Solve文件中的函数，
-// 界面绑定的具体数据建议在此处定义一个镜像数据，使用watch通过***Solve中的数据本体触发同步改变
-// (使用镜像数据是因为在script中的变量/函数无法直接使用export-import方便的导出，
-// 而使用宏导出会增加模块间交互的复杂度，可以探索是否存在更好的实现方案)
+import { ref } from 'vue'
+import CodeEditorView from '@/views/editor/codeEditor/CodeEditorView.vue'
+import DiagramEditorView from '@/views/editor/diagramEditor/DiagramEditorView.vue'
+
+// 当前选中的编辑器类型
+const activeEditor = ref<'code' | 'diagram'>('code')
+
+// 标签切换处理
+const switchEditor = (type: 'code' | 'diagram') => {
+  activeEditor.value = type
+}
+
+const codeEditorRef = ref<InstanceType<typeof CodeEditorView>>();
+
+const handleFormat = () => {
+  codeEditorRef.value?.formatDocument();
+};
 </script>
 
 <template>
-  <div> editor </div>
-  <!-- 此处使用标签切换codeEditor与diagramEditor(后者不用实现具体内容) -->
+  <div class="editor-container">
+    <!-- 顶部栏 -->
+    <div class="top-bar">
+      <div class="tabs">
+        <button
+          class="tab-button"
+          :class="{ active: activeEditor === 'code' }"
+          @click="switchEditor('code')"
+        >
+          Code Editor
+        </button>
+        <button
+          class="tab-button"
+          :class="{ active: activeEditor === 'diagram' }"
+          @click="switchEditor('diagram')"
+        >
+          Diagram Editor
+        </button>
+      </div>
+
+      <!-- 右侧不同按钮 -->
+      <div class="right-controls">
+        <button
+          v-if="activeEditor === 'code'"
+          class="format-button"
+          @click="handleFormat"
+        >
+          Format
+        </button>
+      </div>
+    </div>
+
+    <!-- 编辑器内容区域 -->
+    <div class="editor-content">
+      <CodeEditorView
+        v-show="activeEditor === 'code'"
+        ref="codeEditorRef"
+      />
+      <DiagramEditorView v-show="activeEditor === 'diagram'" />
+    </div>
+  </div>
 </template>
 
 <style scoped>
+.editor-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.top-bar {
+  width: 100%;
+  height: 32px;
+  padding: 0 12px;
+  background-color: var(--topbar-background-grey-1);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.tab-button {
+  height: 28px;
+  padding: 0 16px;
+  border: none;
+  background: none;
+  color: var(--topbar-text-white);
+  cursor: pointer;
+  position: relative;
+  font-weight: bold;
+  transition: all 0.2s ease;
+}
+
+.tab-button:hover {
+  color: var(--button-background-green-1);
+}
+
+.tab-button.active {
+  color: var(--button-background-green-1);
+}
+
+.tab-button.active::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--button-background-green-1);
+}
+
+.right-controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.format-button {
+  height: 28px;
+  padding: 0 16px;
+  border: none;
+  font-weight: bold;
+  font-size: 12px;
+  border-radius: 4px;
+  background-color: var(--button-background-green-1);
+  color: white;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.format-button:hover {
+  background-color: var(--button-background-green-2);
+}
+
+.editor-content {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
 
 </style>

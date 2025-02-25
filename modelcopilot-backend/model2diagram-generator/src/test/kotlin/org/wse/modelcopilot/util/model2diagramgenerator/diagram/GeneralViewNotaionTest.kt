@@ -5,19 +5,20 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MC
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.FeatureNotation
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.GeneralViewNotation
 
-class GeneralViewTest {
+class GeneralViewNotaionTest {
     @Test
     fun test() {
         val filePath = "nativeTest.svg"
-//        val stereoList: MutableList<String> = mutableListOf("aaaaaaaaaaaaa", "bana", "cccccc")
-//        val headerNotation = HeaderNotation(stereoList,"test")
-//        headerNotation.setPosition()
         val figure = Figure()
-//        figure.addGraphicalElement(headerNotation)
 
-        val generalViewNotationTest = GeneralViewNotation(mutableListOf("Part"),"model:Model", mutableListOf(
-            FeatureNotation("attributes", mutableListOf("attr:A","attribute:B"))
-        ))
+        val generalViewNotationTest = GeneralViewNotation(
+            mutableListOf("Part"),
+            "model:Model",
+            mutableListOf(
+                FeatureNotation("attributes", mutableListOf("attr:A","attribute:B")),
+                FeatureNotation("functions", mutableListOf("fun A()","fun B(int c)"))
+
+            ))
         generalViewNotationTest.startingPoint = MCPoint(100.0,100.0)
         figure.addGraphicalElement(generalViewNotationTest)
 

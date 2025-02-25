@@ -63,7 +63,7 @@ class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bod
         }
         this.width += 8.0
 
-        val border = Rectangle(this.width,this.height,25.0)
+        val border = Rectangle(this.width,this.height,0.0)
         border.style = Style(Color.BLACK,Color.WHITE)
         elements.add(border)
 

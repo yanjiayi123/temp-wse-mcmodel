@@ -10,20 +10,13 @@ export interface ProjectInfo {
   openTime: number // 项目打开时间戳
 }
 
-// 目录项结构接口
-export interface DirectoryItem {
-  name: string  // 显示名称
-  path: string  // 相对根目录的完整路径
-  type: 'directory' | 'file' // 类型标识
-  children?: DirectoryItem[] // 子项（仅目录有效）
-}
-
-// 结构节点接口
-export interface StructureNode {
+// 目录/结构节点接口
+export interface TreeNode {
+  struPath?: string, // 结构路径
   name: string, // 显示名称
   type: string, // SysML元素类型
   path: string, // 关联文件路径（空字符串表示项目级）
-  children?: StructureNode[]
+  children?: TreeNode[]
 }
 
 // 文件解析图片接口
@@ -50,25 +43,25 @@ export interface FilePermission {
 // 历史快照接口
 export interface HistorySnapshot {
   project: ProjectInfo
-  directoryTree: DirectoryItem[]
+  directoryTree: TreeNode[]
   fileCache: Map<string, string>
   fileImages: FileImage[]
   structureImages: StructureImage[]
   permission: FilePermission
-  projectStructure: StructureNode
-  fileStructures: Map<string, StructureNode>
+  projectStructure: TreeNode
+  fileStructures: Map<string, TreeNode>
 }
 
 export const fileSolve = defineStore('file', {
   state: () => ({
     currentProject: null as ProjectInfo | null, // 当前打开的项目
     currentFilePath: null as string | null, // 当前打开的文件
-    directoryTree: [] as DirectoryItem[], // 目录树结构
+    directoryTree: [] as TreeNode[], // 目录树结构
     fileCache: new Map<string, string>(), // 文件内容缓存
     fileImages: [] as FileImage[], // 文件解析图片集合
     structureImages: [] as StructureImage[], // 结构解析图片集合
-    projectStructure: {} as StructureNode, // 项目结构
-    fileStructures: new Map<string, StructureNode>(), // 文件结构集合
+    projectStructure: {} as TreeNode, // 项目结构
+    fileStructures: new Map<string, TreeNode>(), // 文件结构集合
     fileHandle: null as FileSystemFileHandle | null, // 文件句柄(单文件项目)
     directoryHandle: null as FileSystemDirectoryHandle | null, // 目录句柄(文件夹项目)
     permission: { // 当前权限状态
@@ -88,6 +81,7 @@ export const fileSolve = defineStore('file', {
           const [handle] = await window.showOpenFilePicker()
           this.fileHandle = handle
           this.currentProject = {
+            name: handle.name.replace(/\.[^/.]+$/, ""),
             path: handle.name,
             type: 'file',
             openTime: Date.now()
@@ -97,6 +91,7 @@ export const fileSolve = defineStore('file', {
         } else {
           this.directoryHandle = await window.showDirectoryPicker()
           this.currentProject = {
+            name: this.directoryHandle.name.replace(/\.[^/.]+$/, ""),
             path: this.directoryHandle.name,
             type: 'directory',
             openTime: Date.now()
@@ -134,11 +129,11 @@ export const fileSolve = defineStore('file', {
     async traverseDirectory(
         dirHandle: FileSystemDirectoryHandle,
         path = ''
-    ): Promise<DirectoryItem[]> {
-      const items: DirectoryItem[] = []
+    ): Promise<TreeNode[]> {
+      const items: TreeNode[] = []
       for await (const entry of dirHandle.values()) {
         const itemPath = `${path}/${entry.name}`
-        const item: DirectoryItem = {
+        const item: TreeNode = {
           name: entry.name,
           path: itemPath,
           type: entry.kind === 'directory' ? 'directory' : 'file'
@@ -148,14 +143,6 @@ export const fileSolve = defineStore('file', {
               entry as FileSystemDirectoryHandle,
               itemPath
           )
-          // 自动处理空目录显示问题
-          if (item.children.length === 0) {
-            item.children.push({
-              name: 'model.sysml',
-              path: `${itemPath}/model.sysml`,
-              type: 'file'
-            })
-          }
         }
         items.push(item)
       }
@@ -163,14 +150,15 @@ export const fileSolve = defineStore('file', {
     },
 
     /* 获取Element UI兼容格式的目录树 */
-    getFormattedTree(): Array<Record<string, any>> {
-      const format = (items: DirectoryItem[]): Array<Record<string, any>> => {
-        return items.map(item => ({
-          label: item.name,
-          path: item.path,
-          isDir: item.type === 'directory',
-          children: item.children ? format(item.children) : []
-        }))
+    getFormattedTree(): TreeNode {
+      // 将多个树合并于一个项目树下
+      const format = (items: TreeNode[]): TreeNode => {
+        return {
+          name: this.currentProject?.name? this.currentProject?.name: 'Project',
+          path: "",
+          type: "directory",
+          children: items,
+        }
       }
       return format(this.directoryTree)
     },
@@ -296,7 +284,7 @@ export const fileSolve = defineStore('file', {
     },
 
     /* 设置项目结构数据 */
-    setProjectStructure(structure: StructureNode) {
+    setProjectStructure(structure: TreeNode) {
       this.projectStructure = structure
     },
 
@@ -305,7 +293,7 @@ export const fileSolve = defineStore('file', {
      * @param filePath - 文件路径
      * @param structure - 文件结构数据
      */
-    setFileStructure(filePath: string, structure: StructureNode) {
+    setFileStructure(filePath: string, structure: TreeNode) {
       this.fileStructures.set(filePath, structure)
     },
 
@@ -313,7 +301,7 @@ export const fileSolve = defineStore('file', {
      * 获取指定文件的文件结构
      * @param filePath - 文件路径
      */
-    getFileStructure(filePath: string): StructureNode | undefined {
+    getFileStructure(filePath: string): TreeNode | undefined {
       return this.fileStructures.get(filePath)
     },
 
@@ -410,7 +398,7 @@ export const fileSolve = defineStore('file', {
     /* 获取所有文件(区分当前文件与其他文件)，用于import检查 */
     async getImportFiles() {
       // 获取目录树中所有文件路径
-      const getAllFilePaths = (items: DirectoryItem[]): string[] => {
+      const getAllFilePaths = (items: TreeNode[]): string[] => {
         return items.flatMap(item => {
           if (item.type === 'file') return [item.path]
           if (item.children) return getAllFilePaths(item.children)
@@ -511,7 +499,7 @@ export const fileSolve = defineStore('file', {
       // 递归写入目录结构（修改内容获取方式）
       async function writeDirectory(
         dirHandle: FileSystemDirectoryHandle,
-        items: DirectoryItem[]
+        items: TreeNode[]
       ) {
         for (const item of items) {
           if (item.type === 'directory') {

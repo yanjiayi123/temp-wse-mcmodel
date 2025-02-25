@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import CryptoJS from 'crypto-js'
-import type {ProjectInfo, DirectoryItem, FileImage, StructureImage, FilePermission, StructureNode} from '@/components/file/FileSolve'
+import type {ProjectInfo, TreeNode, FileImage, StructureImage, FilePermission } from '@/components/file/FileSolve'
 
 export interface HistoryProject {
   id: string;                   // 唯一标识（时间戳+项目名哈希）
@@ -8,13 +8,13 @@ export interface HistoryProject {
   projectName: string;          // 项目名称
   snapshot: {
     project: ProjectInfo
-    directoryTree: DirectoryItem[]
+    directoryTree: TreeNode[]
     fileCache: Array<[string, string]> 
     fileImages: FileImage[]
     structureImages: StructureImage[]
     permission: FilePermission
-    projectStructure: StructureNode
-    fileStructures: Array<[string, StructureNode]>
+    projectStructure: TreeNode
+    fileStructures: Array<[string, TreeNode]>
   };
 }
 
@@ -191,7 +191,7 @@ export const historySolve = defineStore('history', {
     },
 
     // 特殊处理目录树结构
-    sanitizeTree(items: DirectoryItem[]): DirectoryItem[] {
+    sanitizeTree(items: TreeNode[]): TreeNode[] {
       return items.map(item => ({
         ...this.sanitizeObject(item),
         children: item.children ? this.sanitizeTree(item.children) : []
@@ -199,7 +199,7 @@ export const historySolve = defineStore('history', {
     },
 
     // 特殊处理结构节点
-    sanitizeStructure(node: StructureNode): StructureNode {
+    sanitizeStructure(node: TreeNode): TreeNode {
       return {
         ...this.sanitizeObject(node),
         children: node.children?.map(c => this.sanitizeStructure(c)) || []

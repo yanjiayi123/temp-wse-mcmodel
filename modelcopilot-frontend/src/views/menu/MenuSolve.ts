@@ -1,7 +1,8 @@
 import { defineStore } from 'pinia'
-import {type DirectoryItem, fileSolve, type StructureNode} from '@/components/file/FileSolve'
+import {type TreeNode, fileSolve} from '@/components/file/FileSolve'
 import { historySolve } from '@/components/history/HistorySolve'
 import type { HistorySnapshot } from '@/components/file/FileSolve'
+import {treeSolve} from "@/views/tree/TreeSolve";
 
 export const menuSolve = defineStore('menu', {
   state: () => ({
@@ -12,11 +13,10 @@ export const menuSolve = defineStore('menu', {
     // 也可以从其他模块引用该函数，用过其他模块的按钮触发测试，可以自由添加传递参数
     async menuTest(/* 此处用于传递需要的参数 */) {
       console.log("begin test")
-      // 此处可以调用其他ts文件内的函数来实现调试，
-      // 对于需要未实现模块中的数据传递的，可以参考原项目代码的数据形式，写一个固定的数据类型
       //await this.openFileTest()
       //await this.openDireTest()
-      await this.storeProTest()
+      //await this.storeProTest()
+      await this.setTreeTest()
       console.log("end test")
     },
 
@@ -175,6 +175,24 @@ export const menuSolve = defineStore('menu', {
       tree = fileStore.getFormattedTree()
       console.log("删除文件夹后目录树如下：")
       console.log(tree)
+    },
+
+    // 树图赋值测试
+    async setTreeTest() {
+      const fileStore = fileSolve()
+      const treeStore = treeSolve()
+      // 打开目录
+      await fileStore.openFileOrDirectory('directory')
+      // 获取目录树
+      const tree = fileStore.getFormattedTree()
+      console.log("目录树如下：")
+      console.log(tree)
+      const emptyTrees:TreeNode[] = []
+      if (tree.children) {
+        treeStore.updateDirectoryTree(tree.children)
+      } else {
+        treeStore.updateDirectoryTree(emptyTrees)
+      }
     },
   }
 })

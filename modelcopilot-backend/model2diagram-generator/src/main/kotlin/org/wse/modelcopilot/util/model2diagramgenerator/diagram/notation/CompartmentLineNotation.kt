@@ -38,6 +38,7 @@ class CompartmentLineNotation(lineLength : Double) : CompositeGraphicalElement()
      * @param ypos The vertical position where the compartment line should be placed.
      */
     fun setPosition(ypos : Double){
+        elements.clear()
         line.startingPoint = MCPoint(0.0,ypos - 5.0)
         elements.add(line)
         if(text!=null){

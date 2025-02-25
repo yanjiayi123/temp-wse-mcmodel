@@ -3,7 +3,10 @@ package org.wse.modelcopilot.util.text2modelparser.kerml
 import org.antlr.v4.runtime.CharStreams
 import org.antlr.v4.runtime.CommonTokenStream
 import org.antlr.v4.runtime.DefaultErrorStrategy
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Classifier
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Type
 import org.wse.modelcopilot.text2modelparser.KerMLParserLexer
 import org.wse.modelcopilot.text2modelparser.KerMLParserParser
 import org.wse.modelcopilot.text2modelparser.KerMLParserParser.*
@@ -11,6 +14,8 @@ import org.wse.modelcopilot.text2modelparser.SysmlParserParser
 import org.wse.modelcopilot.util.text2modelparser.base.BaseVisitor
 import org.wse.modelcopilot.util.text2modelparser.base.CodeFile
 import org.wse.modelcopilot.util.text2modelparser.base.ErrorListener
+import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
+import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 
 /**
  * 将SysMLV2代码文件解析为model instance
@@ -30,10 +35,10 @@ class KerMLVisitor : BaseVisitor() {
         // 错误监听
         parser.removeErrorListeners()
         parser.addErrorListener(errorListener)
-        parser.errorHandler= DefaultErrorStrategy()
+        parser.errorHandler = DefaultErrorStrategy()
 
         val root = parser.root()
-        if (errorListener.errors.isNotEmpty()){
+        if (errorListener.errors.isNotEmpty()) {
             throw Exception(errorListener.errors.joinToString("\n"))
         }
 
@@ -58,7 +63,7 @@ class KerMLVisitor : BaseVisitor() {
         TODO()
     }
 
-    private fun visitIdentification(ctx: IdentificationContext?): Element {
+    private fun visitIdentification(ctx: IdentificationContext?, element: Element) {
         TODO()
     }
 
@@ -234,8 +239,12 @@ class KerMLVisitor : BaseVisitor() {
         TODO()
     }
 
-    private fun visitTypePrefix(ctx: TypePrefixContext?): Element {
-        TODO()
+    private fun visitTypePrefix(ctx: TypePrefixContext?, type: Type) {
+        if (ctx == null) return
+        if (ctx.isAbstract != null) type.isAbstract = true
+        ctx.prefixMetadataMember().forEach { prefixMetadataMemberContext ->
+            ParseUtil.addRelationship(type, visitPrefixMetadataMember(prefixMetadataMemberContext) as Relationship)
+        }
     }
 
     private fun visitType(ctx: TypeContext?): Element {
@@ -254,7 +263,8 @@ class KerMLVisitor : BaseVisitor() {
         TODO()
     }
 
-    private fun visitTypeRelationshipPart(ctx: TypeRelationshipPartContext?): Element {
+    private fun visitTypeRelationshipPart(ctx: TypeRelationshipPartContext?, type: Type) {
+
         TODO()
     }
 
@@ -274,8 +284,21 @@ class KerMLVisitor : BaseVisitor() {
         TODO()
     }
 
-    private fun visitTypeBody(ctx: TypeBodyContext?): Element {
-        TODO()
+    private fun visitTypeBody(ctx: TypeBodyContext?, type: Type) {
+        if (ctx != null && ctx.children.size > 0) {
+            //todo :registry.enterNamespace(usage)
+            ctx.children.forEach {
+                ParseUtil.addRelationship(
+                    type, when (it) {
+                        is NonFeatureMemberContext -> visitNonFeatureMember(it)
+                        is FeatureMemberContext -> visitFeatureMember(it)
+                        is AliasMemberContext -> visitAliasMember(it)
+                        is ImportRuleContext -> visitImportRule(it)
+                        else -> throw ParsingException("TypeBody", ctx, registry.fileName)
+                    } as Relationship
+                )
+            }
+        }
     }
 
     private fun visitFeatureMember(ctx: FeatureMemberContext?): Element {
@@ -330,16 +353,34 @@ class KerMLVisitor : BaseVisitor() {
         TODO()
     }
 
-    private fun visitClassifierDeclaration(ctx: ClassifierDeclarationContext?): Element {
-        TODO()
+    private fun visitClassifierDeclaration(ctx: ClassifierDeclarationContext?, classifier: Classifier) {
+        if (ctx == null) return
+        if (ctx.isSufficient != null) classifier.isSufficient = true
+        if (ctx.identification() != null) visitIdentification(ctx.identification(), classifier)
+        if (ctx.ownedMultiplicity() != null) ParseUtil.addRelationship(
+            classifier,
+            visitOwnedMultiplicity(ctx.ownedMultiplicity()) as Relationship
+        )
+        if (ctx.superclassingPart() != null) {
+            visitSuperclassingPart(ctx.superclassingPart(), classifier)
+        } else if (ctx.classifierConjugationPart() != null) {
+            visitClassifierConjugationPart(ctx.classifierConjugationPart(), classifier)
+        }
+        ctx.typeRelationshipPart().forEach {
+            visitTypeRelationshipPart(it, classifier)
+        }
     }
 
-    private fun visitSuperclassingPart(ctx: SuperclassingPartContext?): Element {
-        TODO()
+    private fun visitSuperclassingPart(ctx: SuperclassingPartContext?, classifier: Classifier) {
+        if (ctx == null) return
+        ctx.ownedsubclassification().forEach {
+            ParseUtil.addRelationship(classifier, visitOwnedsubclassification(it) as Relationship)
+        }
     }
 
-    private fun visitClassifierConjugationPart(ctx: ClassifierConjugationPartContext?): Element {
-        TODO()
+    private fun visitClassifierConjugationPart(ctx: ClassifierConjugationPartContext?, classifier: Classifier) {
+        if (ctx == null) return
+        ParseUtil.addRelationship(classifier, visitClassifierConjugation(ctx.classifierConjugation()) as Relationship)
     }
 
     private fun visitSubclassification(ctx: SubclassificationContext?): Element {
@@ -526,20 +567,40 @@ class KerMLVisitor : BaseVisitor() {
         TODO()
     }
 
-    private fun visitClass(ctx: ClassContext?): Element {
-        TODO()
+    private fun visitClass(ctx: ClassContext?): Element? {
+        if (ctx == null) return null
+        val classType = registry.registerClass(ctx)
+        visitTypePrefix(ctx.typePrefix(), classType)
+        visitClassifierDeclaration(ctx.classifierDeclaration(), classType)
+        visitTypeBody(ctx.typeBody(), classType)
+        return classType
     }
 
-    private fun visitStructure(ctx: StructureContext?): Element {
-        TODO()
+    private fun visitStructure(ctx: StructureContext?): Element? {
+        if (ctx == null) return null
+        val structure = registry.registerStructure(ctx)
+        visitTypePrefix(ctx.typePrefix(), structure)
+        visitClassifierDeclaration(ctx.classifierDeclaration(), structure)
+        visitTypeBody(ctx.typeBody(), structure)
+        return structure
     }
 
-    private fun visitAssociation(ctx: AssociationContext?): Element {
-        TODO()
+    private fun visitAssociation(ctx: AssociationContext?): Element? {
+        if (ctx == null) return null
+        val association = registry.registerAssociation(ctx)
+        visitTypePrefix(ctx.typePrefix(), association)
+        visitClassifierDeclaration(ctx.classifierDeclaration(), association)
+        visitTypeBody(ctx.typeBody(), association)
+        return association
     }
 
-    private fun visitAssociationStructure(ctx: AssociationStructureContext?): Element {
-        TODO()
+    private fun visitAssociationStructure(ctx: AssociationStructureContext?): Element? {
+        if (ctx == null) return null
+        val associationStructure = registry.registerAssociationStructure(ctx)
+        visitTypePrefix(ctx.typePrefix(), associationStructure)
+        visitClassifierDeclaration(ctx.classifierDeclaration(), associationStructure)
+        visitTypeBody(ctx.typeBody(), associationStructure)
+        return associationStructure
     }
 
     private fun visitConnector(ctx: ConnectorContext?): Element {

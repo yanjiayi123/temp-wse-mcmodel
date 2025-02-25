@@ -21,23 +21,26 @@
             <button @click="zoomOut">-</button>
             <button @click="zoomIn">+</button>
             <div class="dropdown">
-              <button class="dropdown-toggle" @click="toggleDropdown">
-                {{ zoomLevel }}% <span class="arrow">▼</span>
+              <button class="dropdown-toggle" @click="diagramStore.toggleDropdown">
+                {{ diagramStore.zoomLevel }}% <span class="arrow">▼</span>
               </button>
-              <ul v-if="isDropdownOpen" class="dropdown-menu">
+              <ul v-if="diagramStore.isDropdownOpen" class="dropdown-menu">
                 <li>
                   <input
                     type="number"
-                    v-model="customZoomInput"
+                    v-model="diagramStore.customZoomInput"
                     @keydown.enter="setCustomZoomLevel"
                     min="10"
-                    max="500"
+                    max="600"
                     step="10"
                     class="no-arrow"
                   />
                   <span>%</span>
                 </li>
-                <li v-for="option in zoomOptions" :key="option" @click="setZoomLevel(option)">
+                <li v-for="option in diagramStore.zoomOptions"
+                    :key="option"
+                    @click="handlePresetZoom(option)"
+                >
                   {{ option }}%
                 </li>
               </ul>
@@ -58,16 +61,16 @@
         ref="imageDisplay"
         @mousedown="startDrag"
         @mousemove="onDrag"
-        @mouseup="stopDrag"
-        @mouseleave="stopDrag"
+        @mouseup="diagramStore.stopDrag"
+        @mouseleave="diagramStore.stopDrag"
       >
         <img
           :src="imageUrl"
           :style="{
-            width: `${scaledWidth}px`,
-            height: `${scaledHeight}px`,
-            left: `${imageOffset.x}px`,
-            top: `${imageOffset.y}px`,
+            width: `${diagramStore.scaledWidth}px`,
+            height: `${diagramStore.scaledHeight}px`,
+            left: `${diagramStore.imageOffset.x}px`,
+            top: `${diagramStore.imageOffset.y}px`,
           }"
           alt="本地图片"
           ref="image"
@@ -80,170 +83,87 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue';
+import {diagramSolve} from '@/views/diagram/DiagramSolve'
 
-// 图片路径
-const imageUrl = ref(new URL('@/assets/logo.svg', import.meta.url).href);
+const diagramStore = diagramSolve();
 
-// 图片原始尺寸
-const originalWidth = ref(0);
-const originalHeight = ref(0);
+// Refs
+const imageUrl = ref(new URL('@/assets/logo.svg', import.meta.url).href)
+const imageDisplay = ref<HTMLElement | null>(null)
+const image = ref<HTMLImageElement | null>(null)
 
-// 缩放级别
-const zoomLevel = ref(100);
-
-// 输入框绑定的值
-const customZoomInput = ref('');
-
-// 计算缩放后的尺寸
-const scaledWidth = computed(() => originalWidth.value * (zoomLevel.value / 100));
-const scaledHeight = computed(() => originalHeight.value * (zoomLevel.value / 100));
-
-// 下拉菜单状态
-const isDropdownOpen = ref(false);
-
-// 预设的缩放比例
-const zoomOptions = [50, 75, 100, 150, 200, 400];
-
-// 图片偏移量
-const imageOffset = ref({ x: 0, y: 0 });
-
-// 拖动状态
-const isDragging = ref(false);
-const dragStart = ref({ x: 0, y: 0 });
-
-// 图片和容器的引用
-const imageDisplay = ref<HTMLElement | null>(null);
-const image = ref<HTMLImageElement | null>(null);
-
-const downloadImage = () => {
-  const img = image.value;
-  if (img) {
-    const url = img.src;
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'downloaded-image.svg'; // 设置下载的文件名
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+// 确保imageDisplay有效，防止引用空值
+const handlePresetZoom = (option: number) => {
+  console.log('Preset zoom clicked:', option)
+  if (imageDisplay.value) {
+    diagramStore.setZoomLevel(option, imageDisplay.value)
+    diagramStore.toggleDropdown() // 关闭下拉菜单
   }
-};
+}
 
-// 图片加载完成时获取尺寸
-const onImageLoad = (event: Event) => {
-  const img = event.target as HTMLImageElement;
-  originalWidth.value = img.naturalWidth;
-  originalHeight.value = img.naturalHeight;
-  centerImage();
-};
-
-// 优化后的缩放逻辑
-const zoomTo = (newZoom: number, clientX?: number, clientY?: number) => {
-  if (!imageDisplay.value) return;
-
-  // 保存缩放前可视区域中心
-  const container = imageDisplay.value;
-  const prevCenterX = container.scrollLeft + container.clientWidth/2;
-  const prevCenterY = container.scrollTop + container.clientHeight/2;
-
-  // 应用新缩放比例
-  zoomLevel.value = Math.min(Math.max(newZoom, 10), 500);
-
-  // 计算缩放后的新中心位置
-  const scaleFactor = zoomLevel.value / 100;
-  const newCenterX = (prevCenterX / (scaleFactor / (originalWidth.value / container.clientWidth)));
-  const newCenterY = (prevCenterY / (scaleFactor / (originalHeight.value / container.clientHeight)));
-
-  // 请求动画帧保证同步
-  requestAnimationFrame(() => {
-    container.scrollLeft = newCenterX - container.clientWidth/2;
-    container.scrollTop = newCenterY - container.clientHeight/2;
-  });
-  centerImage();
-};
-
-// 修改后的缩放方法
-const zoomIn = () => zoomTo(zoomLevel.value + 10);
-const zoomOut = () => zoomTo(zoomLevel.value - 10);
-const setZoomLevel = (level: number) => zoomTo(level);
-
-// 从输入框设置缩放比例
-const setCustomZoomLevel = () => {
-  const newZoom = parseInt(customZoomInput.value, 10);
-  if (!isNaN(newZoom)) {
-    zoomTo(newZoom);
-    customZoomInput.value = ''; // Clear input after setting zoom level
-  }
-};
-
-// 切换下拉菜单
-const toggleDropdown = () => {
-  isDropdownOpen.value = !isDropdownOpen.value;
-};
-
-// 开始拖动
-const startDrag = (e: MouseEvent) => {
-  if (isImageOverflowing.value) {
-    isDragging.value = true;
-    dragStart.value = { x: e.clientX - imageOffset.value.x, y: e.clientY - imageOffset.value.y };
-  }
-};
-
-// 拖动中
-const onDrag = (e: MouseEvent) => {
-  if (!isDragging.value || !imageDisplay.value) return;
-
-  const deltaX = e.clientX - dragStart.value.x;
-  const deltaY = e.clientY - dragStart.value.y;
-
-  // 直接修改滚动位置
-  imageDisplay.value.scrollLeft -= deltaX;
-  imageDisplay.value.scrollTop -= deltaY;
-
-  // 更新拖动起点
-  dragStart.value = { x: e.clientX, y: e.clientY };
-};
-
-// 停止拖动
-const stopDrag = () => {
-  isDragging.value = false;
-};
-
-// 计算图片是否超出容器
+// 计算属性
 const isImageOverflowing = computed(() => {
   if (imageDisplay.value && image.value) {
-    const containerWidth = imageDisplay.value.clientWidth;
-    const containerHeight = imageDisplay.value.clientHeight;
-    const imageWidth = scaledWidth.value;
-    const imageHeight = scaledHeight.value;
-    return imageWidth > containerWidth || imageHeight > containerHeight;
+    const containerWidth = imageDisplay.value.clientWidth
+    const containerHeight = imageDisplay.value.clientHeight
+    return diagramStore.scaledWidth > containerWidth || diagramStore.scaledHeight > containerHeight
   }
-  return false;
-});
+  return false
+})
 
-// 图片居中函数
-const centerImage = () => {
-  if (!imageDisplay.value || !image.value) return;
+// 方法
+const downloadImage = () => {
+  const img = image.value
+  if (img) {
+    const url = img.src
+    const a = document.createElement('a')
+    a.href = url
+    a.download = 'downloaded-image.svg'
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+  }
+}
 
-  const containerWidth = imageDisplay.value.clientWidth;
-  const containerHeight = imageDisplay.value.clientHeight;
+const onImageLoad = (event: Event) => {
+  const img = event.target as HTMLImageElement
+  diagramStore.setOriginalSize(img.naturalWidth, img.naturalHeight)
+  if (imageDisplay.value) {
+    diagramStore.centerImage(imageDisplay.value.clientWidth, imageDisplay.value.clientHeight)
+    // 初始化时设置正确滚动位置
+    requestAnimationFrame(() => {
+      if (imageDisplay.value) {
+        imageDisplay.value.scrollLeft = diagramStore.scaledWidth/2 - imageDisplay.value.clientWidth/2
+        imageDisplay.value.scrollTop = diagramStore.scaledHeight/2 - imageDisplay.value.clientHeight/2
+      }
+    })
+  }
+}
 
-  // 计算居中偏移量
-  const offsetX = Math.max((containerWidth - scaledWidth.value) / 2, 0);
-  const offsetY = Math.max((containerHeight - scaledHeight.value) / 2, 0);
+const setCustomZoomLevel = () => {
+  console.log('Custom zoom input:', diagramStore.customZoomInput)
+  const newZoom = parseInt(diagramStore.customZoomInput, 10)
+  if (!isNaN(newZoom)) {
+    diagramStore.zoomTo(newZoom, imageDisplay.value)
+    diagramStore.customZoomInput = ''
+  }
+}
 
-  imageOffset.value = { x: offsetX, y: offsetY };
+// 缩放方法
+const zoomIn = () => diagramStore.zoomTo(diagramStore.zoomLevel + 10, imageDisplay.value)
+const zoomOut = () => diagramStore.zoomTo(diagramStore.zoomLevel - 10, imageDisplay.value)
 
-  // 计算滚动位置
-  const targetScrollLeft = (scaledWidth.value - containerWidth) / 2;
-  const targetScrollTop = (scaledHeight.value - containerHeight) / 2;
+// 拖动处理
+const startDrag = (e: MouseEvent) => {
+  if (isImageOverflowing.value) {
+    diagramStore.startDrag(e, diagramStore.imageOffset)
+  }
+}
 
-  // 使用平滑滚动
-  imageDisplay.value.scrollTo({
-    left: targetScrollLeft,
-    top: targetScrollTop,
-    behavior: 'auto'
-  });
-};
+const onDrag = (e: MouseEvent) => {
+  if (!diagramStore.isDragging || !imageDisplay.value) return
+  diagramStore.updateDragPosition(e, imageDisplay.value)
+}
 
 // 监听容器大小变化
 onMounted(() => {
@@ -260,25 +180,23 @@ onMounted(() => {
 
 .diagram-view {
   position: relative;
-  /* 根据内容扩展宽度 */
-  min-width: max-content;
-  width: 100%;
+  display: inline-flex; /* 行内弹性布局 */
+  min-width: 100%;     /* 保持最小宽度 */
   height: 100%;
 }
 
 .image-container {
   position: relative;
-  /* 根据内容扩展宽度 */
-  min-width: max-content;
-  width: 100%;
-  height: 100%;
-  display: flex;
+  display: inline-flex;
+  min-width: 100%;
   flex-direction: column;
 }
 
 .top-bar {
-  /* 根据内容扩展宽度 */
-  min-width: max-content;
+  position: sticky;    /* 保持可见 */
+  left: 0;
+  width: max-content;  /* 宽度跟随内容 */
+  min-width: 100%;     /* 最小宽度铺满容器 */
   background-color: var(--topbar-background-grey-1);
   color: var(--topbar-text-white);
   height: 32px;
@@ -288,7 +206,6 @@ onMounted(() => {
   justify-content: space-between;
   align-items: center;
   z-index: 1000;
-  position: relative;
 }
 
 /* 统一top bar的图标颜色，以下svg与circle定义了下载与menu图标的填充色 */
@@ -422,7 +339,7 @@ onMounted(() => {
 /* 隐藏输入框内的上下箭头 */
 .no-arrow {
   -moz-appearance: textfield; /* Firefox */
-  appearance: none; /* Safari、Chrome 和其他现代浏览器 */
+  appearance: none; /* Safari、Chrome 和其他浏览器 */
 }
 
 .no-arrow::-webkit-outer-spin-button,
@@ -486,6 +403,8 @@ onMounted(() => {
 
 .image-display {
   flex: 1;
+  overflow: auto;      /* 允许滚动 */
+  min-width: fit-content; /* 宽度随内容扩展 */
   position: relative;
   cursor: grab; /* 拖动时显示抓取光标 */
   background-color: var(--diagram-background-white-1); /* 纸张背景色 */

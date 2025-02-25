@@ -2,6 +2,10 @@
 import { ref } from 'vue'
 import CodeEditorView from '@/views/editor/codeEditor/CodeEditorView.vue'
 import DiagramEditorView from '@/views/editor/diagramEditor/DiagramEditorView.vue'
+import { codeEditorSolve } from '@/views/editor/codeEditor/CodeEditorSolve'
+
+// 调用codeEditor中实现的formatter功能
+const codeEditorStore = codeEditorSolve();
 
 // 当前选中的编辑器类型
 const activeEditor = ref<'code' | 'diagram'>('code')
@@ -10,12 +14,6 @@ const activeEditor = ref<'code' | 'diagram'>('code')
 const switchEditor = (type: 'code' | 'diagram') => {
   activeEditor.value = type
 }
-
-const codeEditorRef = ref<InstanceType<typeof CodeEditorView>>();
-
-const handleFormat = () => {
-  codeEditorRef.value?.formatDocument();
-};
 </script>
 
 <template>
@@ -44,19 +42,16 @@ const handleFormat = () => {
         <button
           v-if="activeEditor === 'code'"
           class="format-button"
-          @click="handleFormat"
+          @click="codeEditorStore.formatDocument"
         >
           Format
-        </button>
+        </button> tore
       </div>
     </div>
 
     <!-- 编辑器内容区域 -->
     <div class="editor-content">
-      <CodeEditorView
-        v-show="activeEditor === 'code'"
-        ref="codeEditorRef"
-      />
+      <CodeEditorView v-show="activeEditor === 'code'" />
       <DiagramEditorView v-show="activeEditor === 'diagram'" />
     </div>
   </div>

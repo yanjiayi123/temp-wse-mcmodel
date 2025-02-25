@@ -64,6 +64,8 @@ const handleFormat = () => {
 
 <style scoped>
 .editor-container {
+  /* 根据内容扩展宽度 */
+  min-width: max-content;
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -71,6 +73,8 @@ const handleFormat = () => {
 
 .top-bar {
   width: 100%;
+  /* 根据内容扩展宽度 */
+  min-width: max-content;
   height: 32px;
   padding: 0 12px;
   background-color: var(--topbar-background-grey-1);

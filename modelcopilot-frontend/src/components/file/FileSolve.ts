@@ -407,7 +407,7 @@ export const fileSolve = defineStore('file', {
       if (strucImage) return strucImage
     },
 
-    /* 获取所有文件路径(区分当前文件与其他文件)，用于import检查 */
+    /* 获取所有文件(区分当前文件与其他文件)，用于import检查 */
     async getImportFiles() {
       // 获取目录树中所有文件路径
       const getAllFilePaths = (items: DirectoryItem[]): string[] => {

@@ -260,12 +260,16 @@ onMounted(() => {
 
 .diagram-view {
   position: relative;
+  /* 根据内容扩展宽度 */
+  min-width: max-content;
   width: 100%;
   height: 100%;
 }
 
 .image-container {
   position: relative;
+  /* 根据内容扩展宽度 */
+  min-width: max-content;
   width: 100%;
   height: 100%;
   display: flex;
@@ -273,7 +277,8 @@ onMounted(() => {
 }
 
 .top-bar {
-  width: 100%;
+  /* 根据内容扩展宽度 */
+  min-width: max-content;
   background-color: var(--topbar-background-grey-1);
   color: var(--topbar-text-white);
   height: 32px;
@@ -482,7 +487,6 @@ onMounted(() => {
 .image-display {
   flex: 1;
   position: relative;
-  overflow: auto; /* 显示滚动条 */
   cursor: grab; /* 拖动时显示抓取光标 */
   background-color: var(--diagram-background-white-1); /* 纸张背景色 */
   padding: 20px; /* 增加内边距 */

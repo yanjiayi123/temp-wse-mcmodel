@@ -45,6 +45,11 @@ class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bod
         }
         this.isSimple = false
 
+        setPosition()
+    }
+
+    private fun setPosition(){
+        elements.clear()
         this.width = this.header.width
         this.height = this.header.height
         if (!isSimple){
@@ -87,15 +92,18 @@ class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bod
     fun addBody(compartmentType : String, list : MutableList<String>){
         if (this.bodies == null) {
             this.bodies = arrayListOf(FeatureNotation(compartmentType, list))
+            setPosition()
         }
         else{
             val existingBody = this.bodies!!.find { it.compartmentString == compartmentType }
             if (existingBody != null) {
                 // 如果找到对应的 Feature，向其添加属性
                 list.forEach { attribute -> existingBody.addAttribute(attribute) }
+                setPosition()
             } else {
                 // 如果没有找到对应的 Feature，创建新的 Feature 并插入到 bodies 中
                 bodies!!.add(FeatureNotation(compartmentType, list))
+                setPosition()
             }
         }
     }

@@ -66,6 +66,7 @@ class FeatureNotation(compartmentName: String, attributes: MutableList<String>) 
      * This method ensures all elements are correctly placed.
      */
     private fun setPosition(){
+        elements.clear()
         this.compartmentLine = CompartmentLineNotation(this.width)
         compartmentLine.setTitle(compartmentString)
         compartmentLine.setPosition(ypos)

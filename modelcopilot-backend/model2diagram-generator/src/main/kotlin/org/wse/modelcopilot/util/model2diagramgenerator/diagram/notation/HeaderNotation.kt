@@ -39,6 +39,7 @@ class HeaderNotation (stereos : MutableList<String>, name : String) : CompositeG
      * This ensures that all elements are properly centered and aligned.
      */
     private fun setPosition(){
+        elements.clear()
         val nameDim = this.headerName.calculateDimension()
         val totalWidth = this.width
         var nowHeight = 10.0

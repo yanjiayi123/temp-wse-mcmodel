@@ -7,6 +7,7 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.Classifier
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Type
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.text2modelparser.KerMLParserLexer
 import org.wse.modelcopilot.text2modelparser.KerMLParserParser
 import org.wse.modelcopilot.text2modelparser.KerMLParserParser.*
@@ -16,6 +17,7 @@ import org.wse.modelcopilot.util.text2modelparser.base.CodeFile
 import org.wse.modelcopilot.util.text2modelparser.base.ErrorListener
 import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
+import org.wse.modelcopilot.util.text2modelparser.base.*
 
 /**
  * 将SysMLV2代码文件解析为model instance
@@ -79,7 +81,7 @@ class KerMLVisitor : BaseVisitor() {
         TODO()
     }
 
-    private fun visitRelationshipBody(ctx: RelationshipBodyContext?): Element {
+    private fun visitRelationshipBody(ctx: RelationshipBodyContext?, relationship: Relationship) {
         TODO()
     }
 
@@ -135,7 +137,7 @@ class KerMLVisitor : BaseVisitor() {
         TODO()
     }
 
-    private fun visitMemberPrefix(ctx: MemberPrefixContext?): Element {
+    private fun visitMemberPrefix(ctx: MemberPrefixContext?, membership: Membership): Element {
         TODO()
     }
 
@@ -302,55 +304,243 @@ class KerMLVisitor : BaseVisitor() {
     }
 
     private fun visitFeatureMember(ctx: FeatureMemberContext?): Element {
-        TODO()
+        return if (ctx!!.typeFeatureMember() != null) {
+            visitTypeFeatureMember(ctx.typeFeatureMember())
+        } else {
+            visitOwnedFeatureMember(ctx.ownedFeatureMember())
+        }
     }
 
     private fun visitTypeFeatureMember(ctx: TypeFeatureMemberContext?): Element {
-        TODO()
+        val typeFeatureMember = registry.registerOwningMembership(ctx!!)
+        visitMemberPrefix(ctx.memberPrefix(), typeFeatureMember)
+        ParseUtil.addRelatedElement(typeFeatureMember, visitFeatureElement(ctx.featureElement))
+        return typeFeatureMember
     }
 
     private fun visitOwnedFeatureMember(ctx: OwnedFeatureMemberContext?): Element {
-        TODO()
+        val ownedFeatureMember = registry.registerFeatureMembership(ctx!!)
+        visitMemberPrefix(ctx.memberPrefix(), ownedFeatureMember)
+        ParseUtil.addRelatedElement(ownedFeatureMember, visitFeatureElement(ctx.featureElement))
+        return ownedFeatureMember
     }
 
     private fun visitSpecialization(ctx: SpecializationContext?): Element {
-        TODO()
+        val specialization = registry.registerSpecialization(ctx!!)
+        ctx.identification()?.let { visitIdentification(it, specialization) }
+
+        val chidren = ctx.children
+        var specIndex = 0
+        while (":>" != chidren[specIndex].text && "specializes" != chidren[specIndex].text) { ++specIndex }
+        if (chidren[specIndex - 1] is OwnedFeatureChainContext) {
+            ParseUtil.addRelatedElement(specialization, visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    specialization,
+                    "specific",
+                    chidren[specIndex - 1].text,
+                    Type::class
+                ), ctx
+            )
+        }
+        if (chidren[specIndex + 1] is OwnedFeatureChainContext) {
+            ParseUtil.addRelatedElement(specialization, visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    specialization,
+                    "general",
+                    chidren[specIndex + 1].text,
+                    Type::class
+                ), ctx
+            )
+        }
+
+        visitRelationshipBody(ctx.relationshipBody(), specialization)
+        return specialization
     }
 
     private fun visitOwnedSpecialization(ctx: OwnedSpecializationContext?): Element {
-        TODO()
+        val ownedSpecialization = registry.registerSpecialization(ctx!!)
+        if (ctx.ownedFeatureChain != null) {
+            ParseUtil.addRelatedElement(ownedSpecialization, visitOwnedFeatureChain(ctx.ownedFeatureChain))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    ownedSpecialization,
+                    "general",
+                    ctx.qualifiedName().text,
+                    Type::class
+                ), ctx
+            )
+        }
+        return ownedSpecialization
     }
 
     private fun visitConjugation(ctx: ConjugationContext?): Element {
-        TODO()
+        val conjugation = registry.registerConjugation(ctx!!)
+        ctx.identification()?.let { visitIdentification(it, conjugation) }
+
+        val chidren = ctx.children
+        var specIndex = 0
+        while ("~" != chidren[specIndex].text && "conjugates" != chidren[specIndex].text) { ++specIndex }
+        if (chidren[specIndex - 1] is OwnedFeatureChainContext) {
+            ParseUtil.addRelatedElement(conjugation, visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    conjugation,
+                    "conjugatedType",
+                    chidren[specIndex - 1].text,
+                    Type::class
+                ), ctx
+            )
+        }
+        if (chidren[specIndex + 1] is OwnedFeatureChainContext) {
+            ParseUtil.addRelatedElement(conjugation, visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    conjugation,
+                    "originalType",
+                    chidren[specIndex + 1].text,
+                    Type::class
+                ), ctx
+            )
+        }
+
+        visitRelationshipBody(ctx.relationshipBody(), conjugation)
+        return conjugation
     }
 
     private fun visitOwnedConjugation(ctx: OwnedConjugationContext?): Element {
-        TODO()
+        val ownedConjugation = registry.registerConjugation(ctx!!)
+        if (ctx.ownedFeatureChain != null) {
+            ParseUtil.addRelatedElement(ownedConjugation, visitOwnedFeatureChain(ctx.ownedFeatureChain))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    ownedConjugation,
+                    "originalType",
+                    ctx.qualifiedName().text,
+                    Type::class
+                ), ctx
+            )
+        }
+        return ownedConjugation
     }
 
     private fun visitDisjoining(ctx: DisjoiningContext?): Element {
-        TODO()
+        val disjoining = registry.registerDisjoining(ctx!!)
+        ctx.identification()?.let { visitIdentification(it, disjoining) }
+
+        val chidren = ctx.children
+        var specIndex = 0
+        while ("from" != chidren[specIndex].text) { ++specIndex }
+        if (chidren[specIndex - 1] is OwnedFeatureChainContext) {
+            ParseUtil.addRelatedElement(disjoining, visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    disjoining,
+                    "typeDisjoined",
+                    chidren[specIndex - 1].text,
+                    Type::class
+                ), ctx
+            )
+        }
+        if (chidren[specIndex + 1] is OwnedFeatureChainContext) {
+            ParseUtil.addRelatedElement(disjoining, visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    disjoining,
+                    "disjoiningType",
+                    chidren[specIndex + 1].text,
+                    Type::class
+                ), ctx
+            )
+        }
+
+        visitRelationshipBody(ctx.relationshipBody(), disjoining)
+        return disjoining
     }
 
     private fun visitOwnedDisjoining(ctx: OwnedDisjoiningContext?): Element {
-        TODO()
+        val ownedDisjoining = registry.registerDisjoining(ctx!!)
+        if (ctx.ownedFeatureChain != null) {
+            ParseUtil.addRelatedElement(ownedDisjoining, visitOwnedFeatureChain(ctx.ownedFeatureChain))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    ownedDisjoining,
+                    "disjoiningType",
+                    ctx.qualifiedName().text,
+                    Type::class
+                ), ctx
+            )
+        }
+        return ownedDisjoining
     }
 
     private fun visitUnioning(ctx: UnioningContext?): Element {
-        TODO()
+        val unioning = registry.registerUnioning(ctx!!)
+        if (ctx.ownedFeatureChain != null) {
+            ParseUtil.addRelatedElement(unioning, visitOwnedFeatureChain(ctx.ownedFeatureChain))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    unioning,
+                    "unioningType",
+                    ctx.qualifiedName().text,
+                    Type::class
+                ), ctx
+            )
+        }
+        return unioning
     }
 
     private fun visitIntersecting(ctx: IntersectingContext?): Element {
-        TODO()
+        val intersecting = registry.registerIntersecting(ctx!!)
+        if (ctx.ownedFeatureChain != null) {
+            ParseUtil.addRelatedElement(intersecting, visitOwnedFeatureChain(ctx.ownedFeatureChain))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    intersecting,
+                    "intersectingType",
+                    ctx.qualifiedName().text,
+                    Type::class
+                ), ctx
+            )
+        }
+        return intersecting
     }
 
     private fun visitDifferencing(ctx: DifferencingContext?): Element {
-        TODO()
+        val differencing = registry.registerDifferencing(ctx!!)
+        if (ctx.ownedFeatureChain != null) {
+            ParseUtil.addRelatedElement(differencing, visitOwnedFeatureChain(ctx.ownedFeatureChain))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    differencing,
+                    "differencingType",
+                    ctx.qualifiedName().text,
+                    Type::class
+                ), ctx
+            )
+        }
+        return differencing
     }
 
     private fun visitClassifier(ctx: ClassifierContext?): Element {
-        TODO()
+        val classifier = registry.registerClassifier(ctx!!)
+        visitTypePrefix(ctx.typePrefix(), classifier)
+        visitClassifierDeclaration(ctx.classifierDeclaration(), classifier)
+        visitTypeBody(ctx.typeBody(), classifier)
+        return classifier
     }
 
     private fun visitClassifierDeclaration(ctx: ClassifierDeclarationContext?, classifier: Classifier) {
@@ -384,155 +574,460 @@ class KerMLVisitor : BaseVisitor() {
     }
 
     private fun visitSubclassification(ctx: SubclassificationContext?): Element {
-        TODO()
+        val subclassification = registry.registerSubclassification(ctx!!)
+        ctx.identification()?.let { visitIdentification(it, subclassification) }
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                subclassification,
+                "subclassifier",
+                ctx.qualifiedName()[0].text,
+                Classifier::class
+            ), ctx
+        )
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                subclassification,
+                "superclassifier",
+                ctx.qualifiedName()[1].text,
+                Classifier::class
+            ), ctx
+        )
+        visitRelationshipBody(ctx.relationshipBody(), subclassification)
+        return subclassification
     }
 
     private fun visitOwnedsubclassification(ctx: OwnedsubclassificationContext?): Element {
-        TODO()
+        val ownedSubclassification = registry.registerSubclassification(ctx!!)
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                ownedSubclassification,
+                "superclassifier",
+                ctx.qualifiedName().text,
+                Classifier::class
+            ), ctx
+        )
+        return ownedSubclassification
     }
 
     private fun visitClassifierConjugation(ctx: ClassifierConjugationContext?): Element {
-        TODO()
+        val classifierConjugation = registry.registerConjugation(ctx!!)
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                classifierConjugation,
+                "originalType",
+                ctx.qualifiedName().text,
+                Classifier::class
+            ), ctx
+        )
+        return classifierConjugation
     }
 
-    private fun visitFeatureDirection(ctx: FeatureDirectionContext?): Element {
-        TODO()
+    private fun visitFeatureDirection(ctx: FeatureDirectionContext?): FeatureDirectionKind {
+        return when {
+            ctx!!.IN() != null -> FeatureDirectionKind.IN
+            ctx.OUT() != null -> FeatureDirectionKind.OUT
+            ctx.INOUT() != null -> FeatureDirectionKind.INOUT
+            else -> {throw ParsingException("featureDirection", ctx, registry.fileName)}
+        }
     }
 
-    private fun visitFeaturePrefix(ctx: FeaturePrefixContext?): Element {
-        TODO()
+    private fun visitFeaturePrefix(ctx: FeaturePrefixContext?, feature: Feature) {
+        ctx!!.featureDirection()?.let { feature.direction = visitFeatureDirection(it) }
+        feature.isAbstract = ctx.ABSTRACT() != null
+        feature.isComposite = ctx.COMPOSITE() != null
+        feature.isPortion = ctx.PORTION() != null
+        feature.isReadOnly = ctx.READONLY() != null
+        feature.isDerived = ctx.DERIVED() != null
+        feature.isEnd = ctx.END() != null
+        ctx.prefixMetadataMember().forEach { ParseUtil.addRelationship(feature, visitPrefixMetadataMember(it) as Relationship) }
     }
 
     private fun visitFeature(ctx: FeatureContext?): Element {
-        TODO()
+        val feature = registry.registerFeature(ctx!!)
+        visitFeaturePrefix(ctx.featurePrefix(), feature)
+        ctx.featureDeclaration()?.let { visitFeatureDeclaration(it, feature) }
+        ctx.prefixMetadataMember()?.let {
+            ParseUtil.addRelationship(feature, visitPrefixMetadataMember(it) as Relationship)
+        }
+        ctx.valuePart()?.let { visitValuePart(it, feature) }
+        visitTypeBody(ctx.typeBody(), feature)
+        return feature
     }
 
-    private fun visitFeatureDeclaration(ctx: FeatureDeclarationContext?): Element {
-        TODO()
+    private fun visitFeatureDeclaration(ctx: FeatureDeclarationContext?, feature: Feature) {
+        feature.isSufficient = ctx!!.ALL() != null
+        ctx.identification()?.let { visitIdentification(it, feature) }
+        ctx.featureSpecializationPart()?.let { visitFeatureSpecializationPart(it, feature) }
+        ctx.featureConjugationPart()?.let { visitFeatureConjugationPart(it, feature) }
+        ctx.featureRelationshipPart().forEach { visitFeatureRelationshipPart(it, feature) }
     }
 
-    private fun visitFeatureRelationshipPart(ctx: FeatureRelationshipPartContext?): Element {
-        TODO()
+    private fun visitFeatureRelationshipPart(ctx: FeatureRelationshipPartContext?, feature: Feature) {
+        ctx!!.typeRelationshipPart()?.let { visitTypeRelationshipPart(it, feature) }
+        ctx.chainingPart()?.let { visitChainingPart(it, feature) }
+        ctx.invertingPart()?.let { visitInvertingPart(it, feature) }
+        ctx.typeFeaturingPart()?.let { visitTypeFeaturingPart(it, feature) }
     }
 
-    private fun visitChainingPart(ctx: ChainingPartContext?): Element {
-        TODO()
+    private fun visitChainingPart(ctx: ChainingPartContext?, feature: Feature) {
+        if (ctx!!.featureChain() != null) {
+//            visitFeatureChain(ctx.featureChain(), feature) todo featureChain
+        } else {
+            ParseUtil.addRelationship(feature, visitOwnedFeatureChaining(ctx.ownedFeatureChaining()) as Relationship)
+        }
     }
 
-    private fun visitInvertingPart(ctx: InvertingPartContext?): Element {
-        TODO()
+    private fun visitInvertingPart(ctx: InvertingPartContext?, feature: Feature) {
+        ParseUtil.addRelationship(feature, visitOwnedFeatureInverting(ctx!!.ownedFeatureInverting()) as Relationship)
     }
 
-    private fun visitTypeFeaturingPart(ctx: TypeFeaturingPartContext?): Element {
-        TODO()
+    private fun visitTypeFeaturingPart(ctx: TypeFeaturingPartContext?, feature: Feature) {
+        ctx!!.ownedTypeFeaturing().forEach {
+            ParseUtil.addRelationship(feature, visitOwnedTypeFeaturing(it) as Relationship)
+        }
     }
 
-    private fun visitFeatureSpecializationPart(ctx: FeatureSpecializationPartContext?): Element {
-        TODO()
+    private fun visitFeatureSpecializationPart(ctx: FeatureSpecializationPartContext?, feature: Feature) {
+        ctx!!.featureSpecialization().forEach { visitFeatureSpecialization(it, feature) }
+        ctx.multiplicityPart()?.let { visitMultiplicityPart(it, feature) }
+        ctx.featureSpecialization().forEach { visitFeatureSpecialization(it, feature) }
     }
 
-    private fun visitMultiplicityPart(ctx: MultiplicityPartContext?): Element {
-        TODO()
+    private fun visitMultiplicityPart(ctx: MultiplicityPartContext?, feature: Feature) {
+        ctx!!.ownedMultiplicity()?.let {
+            ParseUtil.addRelationship(feature, visitOwnedMultiplicity(it) as Relationship)
+        }
+        feature.isOrdered = ctx.ORDERED() != null
+//        feature.isNonunique = ctx.NONUNIQUE() != null todo feature.isNonunique
     }
 
-    private fun visitFeatureSpecialization(ctx: FeatureSpecializationContext?): Element {
-        TODO()
+    private fun visitFeatureSpecialization(ctx: FeatureSpecializationContext?, feature: Feature) {
+        ctx!!.typings()?.let { visitTypings(it, feature) }
+        ctx.subsettings()?.let { visitSubsettings(it, feature) }
+        ctx.references()?.let { visitReferences(it, feature) }
+        ctx.redefinitions()?.let { visitRedefinitions(it, feature) }
     }
 
-    private fun visitTypings(ctx: TypingsContext?): Element {
-        TODO()
+    private fun visitTypings(ctx: TypingsContext?, feature: Feature) {
+        visitTypedBy(ctx!!.typedBy(), feature)
+        ctx.ownedFeatureTyping().forEach {
+            ParseUtil.addRelationship(feature, visitOwnedFeatureTyping(it) as Relationship)
+        }
     }
 
-    private fun visitTypedBy(ctx: TypedByContext?): Element {
-        TODO()
+    private fun visitTypedBy(ctx: TypedByContext?, feature: Feature) {
+        ParseUtil.addRelationship(feature, visitOwnedFeatureTyping(ctx!!.ownedFeatureTyping()) as Relationship)
     }
 
-    private fun visitSubsettings(ctx: SubsettingsContext?): Element {
-        TODO()
+    private fun visitSubsettings(ctx: SubsettingsContext?, feature: Feature) {
+        visitSubsets(ctx!!.subsets(), feature)
+        ctx.ownedSubsetting().forEach {
+            ParseUtil.addRelationship(feature, visitOwnedSubsetting(it) as Relationship)
+        }
     }
 
-    private fun visitSubsets(ctx: SubsetsContext?): Element {
-        TODO()
+    private fun visitSubsets(ctx: SubsetsContext?, feature: Feature) {
+        ParseUtil.addRelationship(feature, visitOwnedSubsetting(ctx!!.ownedSubsetting()) as Relationship)
     }
 
-    private fun visitReferences(ctx: ReferencesContext?): Element {
-        TODO()
+    private fun visitReferences(ctx: ReferencesContext?, feature: Feature) {
+        ParseUtil.addRelationship(feature, visitOwnedReferenceSubsetting(ctx!!.ownedReferenceSubsetting()) as Relationship)
     }
 
-    private fun visitReferencesKeyword(ctx: ReferencesKeywordContext?): Element {
-        TODO()
+    private fun visitReferencesKeyword(ctx: ReferencesKeywordContext?) {
     }
 
-    private fun visitRedefinitions(ctx: RedefinitionsContext?): Element {
-        TODO()
+    private fun visitRedefinitions(ctx: RedefinitionsContext?, feature: Feature) {
+        visitRedefines(ctx!!.redefines(), feature)
+        ctx.ownedRedefinition().forEach {
+            ParseUtil.addRelationship(feature, visitOwnedRedefinition(it) as Relationship)
+        }
     }
 
-    private fun visitRedefines(ctx: RedefinesContext?): Element {
-        TODO()
+    private fun visitRedefines(ctx: RedefinesContext?, feature: Feature) {
+        ParseUtil.addRelationship(feature, visitOwnedRedefinition(ctx!!.ownedRedefinition()) as Relationship)
     }
 
     private fun visitFeatureInverting(ctx: FeatureInvertingContext?): Element {
-        TODO()
+        val featureInverting = registry.registerFeatureInverting(ctx!!)
+        ctx.identification()?.let { visitIdentification(it, featureInverting) }
+
+        val chidren = ctx.children
+        var specIndex = 0
+        while ("of" != chidren[specIndex].text) { ++specIndex }
+        if (chidren[specIndex - 1] is OwnedFeatureChainContext) {
+            ParseUtil.addRelatedElement(featureInverting, visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    featureInverting,
+                    "featureInverted",
+                    chidren[specIndex - 1].text,
+                    Feature::class
+                ), ctx
+            )
+        }
+        if (chidren[specIndex + 1] is OwnedFeatureChainContext) {
+            ParseUtil.addRelatedElement(featureInverting, visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    featureInverting,
+                    "invertingFeature",
+                    chidren[specIndex + 1].text,
+                    Feature::class
+                ), ctx
+            )
+        }
+
+        visitRelationshipBody(ctx.relationshipBody(), featureInverting)
+        return featureInverting
     }
 
     private fun visitOwnedFeatureInverting(ctx: OwnedFeatureInvertingContext?): Element {
-        TODO()
+        val ownedFeatureInverting = registry.registerFeatureInverting(ctx!!)
+        if (ctx.ownedFeatureChain() != null) {
+            ParseUtil.addRelatedElement(ownedFeatureInverting, visitOwnedFeatureChain(ctx.ownedFeatureChain))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    ownedFeatureInverting,
+                    "invertingFeature",
+                    ctx.qualifiedName().text,
+                    Feature::class
+                ), ctx
+            )
+        }
+        return ownedFeatureInverting
     }
 
     private fun visitTypeFeaturing(ctx: TypeFeaturingContext?): Element {
-        TODO()
+        val typeFeaturing = registry.registerTypeFeaturing(ctx!!)
+        ctx.identification()?.let { visitIdentification(it, typeFeaturing) }
+
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                typeFeaturing,
+                "featureOfType",
+                ctx.qualifiedName()[0].text,
+                Feature::class
+            ), ctx
+        )
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                typeFeaturing,
+                "featuringType",
+                ctx.qualifiedName()[1].text,
+                Feature::class
+            ), ctx
+        )
+        visitRelationshipBody(ctx.relationshipBody(), typeFeaturing)
+
+        return typeFeaturing
     }
 
     private fun visitOwnedTypeFeaturing(ctx: OwnedTypeFeaturingContext?): Element {
-        TODO()
+        val ownedTypeFeaturing = registry.registerTypeFeaturing(ctx!!)
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                ownedTypeFeaturing,
+                "featuringType",
+                ctx.qualifiedName().text,
+                Type::class
+            ), ctx
+        )
+        return ownedTypeFeaturing
     }
 
     private fun visitFeatureTyping(ctx: FeatureTypingContext?): Element {
-        TODO()
+        val featureTyping = registry.registerFeatureTyping(ctx!!)
+        ctx.identification()?.let { visitIdentification(it, featureTyping) }
+
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                featureTyping,
+                "typedFeature",
+                ctx.qualifiedName().text,
+                Feature::class
+            ), ctx
+        )
+
+        visitFeatureType(ctx.featureType(), featureTyping)
+        visitRelationshipBody(ctx.relationshipBody(), featureTyping)
+        return featureTyping
     }
 
     private fun visitOwnedFeatureTyping(ctx: OwnedFeatureTypingContext?): Element {
-        TODO()
+        val ownedFeatureTyping = registry.registerFeatureTyping(ctx!!)
+        visitFeatureType(ctx.featureType(), ownedFeatureTyping)
+        return ownedFeatureTyping
     }
 
-    private fun visitFeatureType(ctx: FeatureTypeContext?): Element {
-        TODO()
+    private fun visitFeatureType(ctx: FeatureTypeContext?, featureTyping: FeatureTyping) {
+        if (ctx!!.ownedFeatureChain() != null) {
+            ParseUtil.addRelatedElement(featureTyping, visitOwnedFeatureChain(ctx.ownedFeatureChain()) as Relationship)
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    featureTyping,
+                    "type",
+                    ctx.qualifiedName().text,
+                    Type::class
+                ), ctx
+            )
+        }
     }
 
     private fun visitSubsetting(ctx: SubsettingContext?): Element {
-        TODO()
+        val subsetting = registry.registerSubsetting(ctx!!)
+        ctx.identification()?.let { visitIdentification(it, subsetting) }
+
+        val chidren = ctx.children
+        var specIndex = 0
+        while (":>" != chidren[specIndex].text && "subsets" != chidren[specIndex].text) { ++specIndex }
+        if (chidren[specIndex - 1] is OwnedFeatureChainContext) {
+            ParseUtil.addRelatedElement(subsetting, visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    subsetting,
+                    "subsettingFeature",
+                    chidren[specIndex - 1].text,
+                    Feature::class
+                ), ctx
+            )
+        }
+        if (chidren[specIndex + 1] is OwnedFeatureChainContext) {
+            ParseUtil.addRelatedElement(subsetting, visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    subsetting,
+                    "subsettedFeature",
+                    chidren[specIndex + 1].text,
+                    Feature::class
+                ), ctx
+            )
+        }
+
+        visitRelationshipBody(ctx.relationshipBody(), subsetting)
+        return subsetting
     }
 
     private fun visitOwnedSubsetting(ctx: OwnedSubsettingContext?): Element {
-        TODO()
+        val ownedSubsetting = registry.registerSubsetting(ctx!!)
+        if (ctx.ownedFeatureChain() != null) {
+            ParseUtil.addRelatedElement(ownedSubsetting, visitOwnedFeatureChain(ctx.ownedFeatureChain()))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    ownedSubsetting,
+                    "subsettedFeature",
+                    ctx.qualifiedName().text,
+                    Feature::class
+                ), ctx
+            )
+        }
+        return ownedSubsetting
     }
 
     private fun visitOwnedReferenceSubsetting(ctx: OwnedReferenceSubsettingContext?): Element {
-        TODO()
+        val ownedReferenceSubsetting = registry.registerSubsetting(ctx!!)
+        if (ctx.ownedFeatureChain() != null) {
+            ParseUtil.addRelatedElement(ownedReferenceSubsetting, visitOwnedFeatureChain(ctx.ownedFeatureChain()))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    ownedReferenceSubsetting,
+                    "referencedFeature",
+                    ctx.qualifiedName().text,
+                    Feature::class
+                ), ctx
+            )
+        }
+        return ownedReferenceSubsetting
     }
 
     private fun visitRedefinition(ctx: RedefinitionContext?): Element {
-        TODO()
+        val redefinition = registry.registerRedefinition(ctx!!)
+        ctx.identification()?.let { visitIdentification(it, redefinition) }
+
+        val chidren = ctx.children
+        var specIndex = 0
+        while ("::>" != chidren[specIndex].text && "redefines" != chidren[specIndex].text) { ++specIndex }
+        if (chidren[specIndex - 1] is OwnedFeatureChainContext) {
+            ParseUtil.addRelatedElement(redefinition, visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    redefinition,
+                    "redefiningFeature",
+                    chidren[specIndex - 1].text,
+                    Feature::class
+                ), ctx
+            )
+        }
+        if (chidren[specIndex + 1] is OwnedFeatureChainContext) {
+            ParseUtil.addRelatedElement(redefinition, visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    redefinition,
+                    "redefinedFeature",
+                    chidren[specIndex + 1].text,
+                    Feature::class
+                ), ctx
+            )
+        }
+
+        visitRelationshipBody(ctx.relationshipBody(), redefinition)
+        return redefinition
     }
 
     private fun visitOwnedRedefinition(ctx: OwnedRedefinitionContext?): Element {
-        TODO()
+        val ownedRedefinition = registry.registerRedefinition(ctx!!)
+        if (ctx.ownedFeatureChain() != null) {
+            ParseUtil.addRelatedElement(ownedRedefinition, visitOwnedFeatureChain(ctx.ownedFeatureChain()))
+        } else {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    ownedRedefinition,
+                    "redefinedFeature",
+                    ctx.qualifiedName().text,
+                    Feature::class
+                ), ctx
+            )
+        }
+        return ownedRedefinition
     }
 
-    private fun visitFeatureConjugationPart(ctx: FeatureConjugationPartContext?): Element {
-        TODO()
+    private fun visitFeatureConjugationPart(ctx: FeatureConjugationPartContext?, feature: Feature) {
+        ParseUtil.addRelationship(feature, visitFeatureConjugation(ctx!!.featureConjugation()) as Relationship)
     }
 
     private fun visitFeatureConjugation(ctx: FeatureConjugationContext?): Element {
-        TODO()
+        val featureConjugation = registry.registerConjugation(ctx!!)
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                featureConjugation,
+                "originalType",
+                ctx.qualifiedName().text,
+                Feature::class
+            ), ctx
+        )
+        return featureConjugation
     }
 
-    private fun visitValuePart(ctx: ValuePartContext?): Element {
-        TODO()
+    private fun visitValuePart(ctx: ValuePartContext?, feature: Feature) {
+        ParseUtil.addRelationship(feature, visitFeatureValue(ctx!!.featureValue()) as Relationship)
     }
 
     private fun visitFeatureValue(ctx: FeatureValueContext?): Element {
-        TODO()
+        val featureValue = registry.registerFeatureValue(ctx!!)
+        featureValue.isInitial = ctx.DEFINE() != null
+        featureValue.isDefault = ctx.DEFAULT() != null
+        ParseUtil.addRelatedElement(featureValue, visitOwnedExpression(ctx.ownedExpression()))
+        return featureValue
     }
 
     private fun visitMultiplicity(ctx: MultiplicityContext?): Element {

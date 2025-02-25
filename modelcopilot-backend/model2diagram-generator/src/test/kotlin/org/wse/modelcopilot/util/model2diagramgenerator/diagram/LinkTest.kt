@@ -1,11 +1,10 @@
-package org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.link.extremity
+package org.wse.modelcopilot.util.model2diagramgenerator.diagram
 
 import org.junit.Test
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.Figure
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.TestUtil
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.line.Line
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.link.Link
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.link.extremity.*
 
 class LinkTest {
     @Test

@@ -96,6 +96,7 @@
         <plantuml.version>1.2024.8</plantuml.version>
         <gson.version>2.11.0</gson.version>
         <springdoc-openapi.version>2.3.0</springdoc-openapi.version>
+        <jsoup.version>1.10.2</jsoup.version>
     </properties>
 
 
@@ -191,6 +192,13 @@
                 <groupId>net.sourceforge.plantuml</groupId>
                 <artifactId>plantuml</artifactId>
                 <version>${plantuml.version}</version>
+            </dependency>
+
+            <!-- Used for model2diagramgenerator for manipulating svg-->
+            <dependency>
+                <groupId>org.jsoup</groupId>
+                <artifactId>jsoup</artifactId>
+                <version>${jsoup.version}</version>
             </dependency>
 
 

@@ -10,10 +10,12 @@ import java.util.*
 
 class Instance2Diagram {
     companion object {
-        private fun trans(text : String,) {
+        private const val OUTPUT_PATH = "target/pic"
+        private fun trans(text : String,filePath : String) {
+            val targetDir = File(OUTPUT_PATH)
+            targetDir.mkdirs()
             try {
-                val resourcePath = Paths.get(Config.getOutputPath())
-
+                val resourcePath = Paths.get("$OUTPUT_PATH/$filePath")
                 // 创建文件
                 if (!Files.exists(resourcePath)) {
                     Files.createFile(resourcePath)
@@ -38,37 +40,31 @@ class Instance2Diagram {
         /**
          * svg转换成Base64字符串
          */
-        fun svg2Base64(svgFilePath: String): String {
-            val inputStream = FileInputStream(svgFilePath)
-            val byteArray = inputStream.readBytes()
-            inputStream.close()
-            return Base64.getEncoder().encodeToString(byteArray)
-        }
-
-        private fun svg2Base64(): String {
-            val svgFilePath = Config.getOutputPath()
-            val inputStream = FileInputStream(svgFilePath)
-            val byteArray = inputStream.readBytes()
-            inputStream.close()
-            return Base64.getEncoder().encodeToString(byteArray)
-        }
+//        fun svg2Base64(svgFilePath: String): String {
+//            val inputStream = FileInputStream(svgFilePath)
+//            val byteArray = inputStream.readBytes()
+//            inputStream.close()
+//            return Base64.getEncoder().encodeToString(byteArray)
+//        }
+//
+//        private fun svg2Base64(): String {
+//            val svgFilePath = Config.getOutputPath()
+//            val inputStream = FileInputStream(svgFilePath)
+//            val byteArray = inputStream.readBytes()
+//            inputStream.close()
+//            return Base64.getEncoder().encodeToString(byteArray)
+//        }
 
         @JvmStatic
         fun main(args: Array<String>) {
             val text = "package PictureTaking {\n" +
                     "\tpart def A {\n" +
                     "        attribute a;\n" +
-                    "        part def B {\n" +
-                    "            attribute b;\n" +
-                    "            part def C {\n" +
-                    "                attribute c;\n" +
-                    "            }\n" +
-                    "        }\n" +
                     "    }\n" +
                     "}"
 
-            trans(text)
-            println(svg2Base64())
+            trans(text,"transTest.svg")
+            //println(svg2Base64())
         }
     }
 }

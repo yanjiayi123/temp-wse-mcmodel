@@ -5,7 +5,9 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureMembership
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.OwningMembership
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.PackageImpl
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Usage
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.CompositeGraphicalElement
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.PackageNotation
 
 class InstanceParse {
     companion object {
@@ -27,11 +29,12 @@ class InstanceParse {
 
         private fun parseElement(element: Element, defaultPackageDiagram: PackageNotation, father: CompositeGraphicalElement? = null) {
             var type = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
+            val stereo = transImpl2Stereo(element)
             if (type.contains("Usage")) {
-                type = type.replace("Usage", "")
+                type = stereo + type.replace("Usage", "")
             }
             if (type.contains("Definition")) {
-                type = type.replace("Definition", " def")
+                type = stereo + type.replace("Definition", " def")
             }
 
             if (element is FeatureMembership
@@ -43,7 +46,7 @@ class InstanceParse {
                 )
             }
 
-            if (element.declaredName != null && !(element is Usage)) {
+            if (element.declaredName != null && element !is Usage) {
                 val cur = GeneralViewNotation(mutableListOf(type) , element.declaredName)
                 defaultPackageDiagram.elements.add(cur)
                 if (father != null) {
@@ -80,6 +83,18 @@ class InstanceParse {
         private fun parsePackageImpl(element: PackageImpl): PackageNotation {
             val tmpPackageDiagram = PackageNotation(element.declaredName!!)
             return parseRoot(element, tmpPackageDiagram) as PackageNotation
+        }
+
+        private fun transImpl2Stereo(element: Element) : String{
+            return when(element) {
+                is ActionUsageImpl -> "action"
+                is PartUsageImpl -> "part"
+                is PartDefinitionImpl -> "part"
+                is StateUsageImpl -> "states"
+                is TransitionUsageImpl -> "state transition"
+                is AttributeUsageImpl -> "attributes"
+                else -> ""
+            }
         }
     }
 }

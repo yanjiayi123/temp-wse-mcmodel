@@ -5,11 +5,7 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureMembership
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.OwningMembership
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.PackageImpl
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Usage
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.AttributeUsageImpl
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.StateUsageImpl
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.TransitionUsageImpl
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.CompositeGraphicalElement
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.PackageNotation
 
 class InstanceParse {
     companion object {

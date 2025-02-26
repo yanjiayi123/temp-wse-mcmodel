@@ -90,14 +90,14 @@ class Figure(fileFormat: FileFormatType = FileFormatType.SVG,
             is Curve -> {
                 newUGraphic.draw(DotPath.fromBeziers(atomicGraphicalElement.cubicList.stream().map { o ->
                     XCubicCurve2D(
-                        o.p1.x,
-                        o.p1.y,
-                        o.ctrl1.x,
-                        o.ctrl1.y,
-                        o.ctrl2.x,
-                        o.ctrl2.y,
-                        o.p2.x,
-                        o.p2.y
+                        o.list[0].x,
+                        o.list[0].y,
+                        o.list[1].x,
+                        o.list[1].y,
+                        o.list[2].x,
+                        o.list[2].y,
+                        o.list[3].x,
+                        o.list[3].y
                     )
                 }.toList()))
             }

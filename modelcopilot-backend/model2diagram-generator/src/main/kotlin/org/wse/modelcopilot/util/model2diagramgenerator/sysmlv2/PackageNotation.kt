@@ -1,7 +1,8 @@
-package org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation
+package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Polygon
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.text.AtomicText
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.CompositeGraphicalElement
 import kotlin.math.max
 
 class PackageNotation(packageName : String) : CompositeGraphicalElement() {
@@ -41,5 +42,9 @@ class PackageNotation(packageName : String) : CompositeGraphicalElement() {
         body.addPoint(bodyWidth, bodyHeight)
         body.addPoint(0.0, bodyHeight)
         body.addPoint(0.0, 0.0)
+
+        elements.add(packageName)
+        elements.add(header)
+        elements.add(body)
     }
 }

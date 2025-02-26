@@ -12,6 +12,8 @@ import kotlin.math.sqrt
  */
 class MCPoint(var x: Double, var y: Double) {
     companion object {
+        val ZERO: MCPoint = MCPoint(0.0, 0.0)
+
         /**
          * Returns a point with coordinates (0.0, 0.0).
          */

@@ -45,7 +45,7 @@ const switchEditor = (type: 'code' | 'diagram') => {
           @click="codeEditorStore.formatDocument"
         >
           Format
-        </button> tore
+        </button>
       </div>
     </div>
 
@@ -59,17 +59,14 @@ const switchEditor = (type: 'code' | 'diagram') => {
 
 <style scoped>
 .editor-container {
-  /* 根据内容扩展宽度 */
-  min-width: max-content;
+  width: 100%; /* 确保容器宽度随父元素变化 */
   height: 100%;
   display: flex;
   flex-direction: column;
 }
 
 .top-bar {
-  width: 100%;
-  /* 根据内容扩展宽度 */
-  min-width: max-content;
+  width: 100%; /* 宽度随容器变化 */
   height: 32px;
   padding: 0 12px;
   background-color: var(--topbar-background-grey-1);
@@ -77,6 +74,7 @@ const switchEditor = (type: 'code' | 'diagram') => {
   justify-content: space-between;
   align-items: center;
   gap: 20px;
+  overflow: hidden; /* 防止内容溢出 */
 }
 
 .tabs {

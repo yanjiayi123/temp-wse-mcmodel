@@ -404,12 +404,20 @@ onMounted(() => {
 .image-display {
   flex: 1;
   overflow: auto;      /* 允许滚动 */
+  /* 隐藏滚动条 */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+
   min-width: fit-content; /* 宽度随内容扩展 */
   position: relative;
   cursor: grab; /* 拖动时显示抓取光标 */
   background-color: var(--diagram-background-white-1); /* 纸张背景色 */
   padding: 20px; /* 增加内边距 */
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* 纸张阴影 */
+}
+
+.image-display::-webkit-scrollbar {
+  display: none; /* Chrome/Safari/Opera */
 }
 
 .image-display img {

@@ -18,6 +18,8 @@ import org.wse.modelcopilot.util.text2modelparser.base.ErrorListener
 import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 import org.wse.modelcopilot.util.text2modelparser.base.*
+import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2ParseUtil
+import java.lang.reflect.Member
 
 /**
  * 将SysMLV2代码文件解析为model instance
@@ -62,11 +64,23 @@ class KerMLVisitor : BaseVisitor() {
     }
 
     private fun visitRootNamespace(ctx: RootNamespaceContext?): Element {
-        TODO()
+        val namespace = registry.curNamespace ?: registry.registerNamespace(ctx!!).also {
+            registry.curNamespace = it
+        }
+
+        ctx!!.namespaceBodyElement()?.forEach { namespaceBodyElementContext ->
+            visitNamespaceBodyElement(namespaceBodyElementContext, namespace)
+        }
+
+        registry.createMapForScope()
+        return namespace
     }
 
     private fun visitIdentification(ctx: IdentificationContext?, element: Element) {
-        TODO()
+        if (ctx == null) return
+
+        ctx.declaredShortName?.let { element.declaredShortName = ctx.declaredShortName.text }
+        ctx.declaredName?.let { element.declaredName = ctx.declaredName.text }
     }
 
     private fun visitName(ctx: NameContext?): Element {
@@ -82,123 +96,403 @@ class KerMLVisitor : BaseVisitor() {
     }
 
     private fun visitRelationshipBody(ctx: RelationshipBodyContext?, relationship: Relationship) {
-        TODO()
+        if (ctx == null) return
+
+        if (ctx.SEMI() != null) return
+        else {
+            val relationship = registry.registerRelationship(ctx)
+            ctx.relationshipOwnedElement()?.forEach { relationshipOwnedElementContext ->
+                visitRelationshipOwnedElement(relationshipOwnedElementContext, relationship)
+            }
+        }
     }
 
-    private fun visitRelationshipOwnedElement(ctx: RelationshipOwnedElementContext?): Element {
-        TODO()
+    private fun visitRelationshipOwnedElement(ctx: RelationshipOwnedElementContext?, relationship: Relationship): Element {
+        ctx!!.ownedRelatedElements?.let {
+            visitOwnedRelatedElements(ctx.ownedRelatedElements)?.let { ParseUtil.addRelatedElement(relationship, it) }
+        }
+        ctx.ownedAnnotation?.let {
+            visitOwnedAnnotation(ctx.ownedAnnotation)?.let { ParseUtil.addRelationship(relationship, it as Relationship) }
+        }
+
+        return relationship
     }
 
-    private fun visitOwnedRelatedElements(ctx: OwnedRelatedElementsContext?): Element {
-        TODO()
+    private fun visitOwnedRelatedElements(ctx: OwnedRelatedElementsContext?): Element? {
+        if (ctx == null) return null
+        return when {
+            ctx.nonFeatureElement() != null -> visitNonFeatureElement(ctx.nonFeatureElement())
+            ctx.featureElement() != null -> visitFeatureElement(ctx.featureElement())
+            else -> throw ParsingException("OwnedRelatedElements", ctx, registry.fileName)
+        }
     }
 
     private fun visitDependency(ctx: DependencyContext?): Element {
-        TODO()
+        val dependency = registry.registerDependency(ctx!!)
+
+        ctx.prefixMetadataAnnotation()?.forEach { prefixMetadataAnnotationContext ->
+            visitPrefixMetadataAnnotation(prefixMetadataAnnotationContext)?.let {
+                ParseUtil.addRelationship(dependency, it as Relationship) }
+        }
+        visitIdentification(ctx.identification(), dependency)
+        ctx.client.forEach { qualifiedNameContext ->
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    dependency,
+                    "client",
+                    qualifiedNameContext.text,
+                    Element::class
+                ), ctx
+            )
+        }
+        ctx.supplier.forEach { qualifiedNameContext ->
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    dependency,
+                    "supplier",
+                    qualifiedNameContext.text,
+                    Element::class
+                ), ctx
+            )
+        }
+        visitRelationshipBody(ctx.relationshipBody(), dependency)
+
+        return dependency
     }
 
     private fun visitAnnotation(ctx: AnnotationContext?): Element {
-        TODO()
+        val annotation = registry.registerAnnotation(ctx!!)
+
+        ctx.qualifiedName()?.let {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    annotation,
+                    "annotatedElement",
+                    it.text,
+                    Element::class
+                ), ctx
+            )
+        }
+
+        return annotation
     }
 
     private fun visitOwnedAnnotation(ctx: OwnedAnnotationContext?): Element {
-        TODO()
+        val annotation = registry.registerAnnotation(ctx!!)
+
+        visitAnnotatingElement(ctx.annotatingElement)?.let {
+            ParseUtil.addRelatedElement(annotation, it)
+        }
+
+        return annotation
     }
 
-    private fun visitAnnotatingElement(ctx: AnnotatingElementContext?): Element {
-        TODO()
+    private fun visitAnnotatingElement(ctx: AnnotatingElementContext?): Element? {
+        if (ctx == null) return null
+
+        return when {
+            ctx.comment() != null -> visitComment(ctx.comment())
+            ctx.documentation() != null -> visitDocumentation(ctx.documentation())
+            ctx.textualRepresentation() != null -> visitTextualRepresentation(ctx.textualRepresentation())
+            ctx.metadataFeature() != null -> visitMetadataFeature(ctx.metadataFeature())
+            else -> throw ParsingException("AnnotatingElement", ctx, registry.fileName)
+        }
     }
 
     private fun visitComment(ctx: CommentContext?): Element {
-        TODO()
+        val comment = registry.registerComment(ctx!!)
+
+        ctx.identification()?.let { visitIdentification(it, comment) }
+        ctx.ownedRelationship?.forEach {
+            ParseUtil.addRelationship(comment, visitAnnotation(it) as Relationship)
+        }
+        ctx.locale?.let { comment.locale = it.text }
+        comment.body = ctx.body.text
+
+        return comment
     }
 
     private fun visitDocumentation(ctx: DocumentationContext?): Element {
-        TODO()
+        val documentation = registry.registerDocumentation(ctx!!)
+
+        ctx.identification()?.let { visitIdentification(it, documentation) }
+        ctx.locale?.let { documentation.locale = it.text }
+        documentation.body = ctx.body.text
+
+        return documentation
     }
 
     private fun visitTextualRepresentation(ctx: TextualRepresentationContext?): Element {
-        TODO()
+        val textualRepresentation = registry.registerTextualRepresentation(ctx!!)
+
+        ctx.identification()?.let { visitIdentification(it, textualRepresentation) }
+        textualRepresentation.language = ctx.language.text
+        textualRepresentation.body = ctx.body.text
+
+        return textualRepresentation
     }
 
     private fun visitNamespace(ctx: NamespaceContext?): Element {
-        TODO()
+        val namespace = registry.registerNamespace(ctx!!)
+
+        ctx.prefixMetadataMember()?.forEach { prefixMetadataMemberContext ->
+            visitPrefixMetadataMember(prefixMetadataMemberContext).let {
+                ParseUtil.addRelationship(namespace, it as Relationship)
+            }
+        }
+        visitNamespaceDeclaration(ctx.namespaceDeclaration(), namespace)
+        visitNamespaceBody(ctx.namespaceBody(), namespace)
+
+        return namespace
     }
 
-    private fun visitNamespaceDeclaration(ctx: NamespaceDeclarationContext?): Element {
-        TODO()
+    private fun visitNamespaceDeclaration(ctx: NamespaceDeclarationContext?, namespace: Namespace) {
+        if (ctx == null) return
+
+        visitIdentification(ctx.identification(), namespace)
     }
 
-    private fun visitNamespaceBody(ctx: NamespaceBodyContext?): Element {
-        TODO()
+    private fun visitNamespaceBody(ctx: NamespaceBodyContext?, namespace: Namespace) {
+        if (ctx == null) return
+
+        if (ctx.SEMI() != null) return
+        else {
+            registry.enterNamespace(namespace)
+            ctx.namespaceMember()?.forEach { namespaceMemberContext ->
+                visitNamespaceMember(namespaceMemberContext).let {
+                    ParseUtil.addRelationship(namespace, it as Relationship)
+                }
+            }
+            ctx.aliasMember()?.forEach { aliasMemberContext ->
+                visitAliasMember(aliasMemberContext).let {
+                    ParseUtil.addRelationship(namespace, it as Relationship)
+                }
+            }
+            ctx.importRule()?.forEach { importRuleContext ->
+                visitImportRule(importRuleContext).let {
+                    ParseUtil.addRelationship(namespace, it as Relationship)
+                }
+            }
+            registry.exitNamespace(ctx)
+        }
     }
 
-    private fun visitNamespaceBodyElement(ctx: NamespaceBodyElementContext?): Element {
-        TODO()
+    private fun visitNamespaceBodyElement(ctx: NamespaceBodyElementContext?, namespace: Namespace){
+        if (ctx == null) return
+
+        when {
+            ctx.namespaceMember() != null -> {
+                visitNamespaceMember(ctx.namespaceMember()).let {
+                    ParseUtil.addRelationship(namespace, it as Relationship)
+                }
+            }
+            ctx.aliasMember() != null -> {
+                visitAliasMember(ctx.aliasMember()).let {
+                    ParseUtil.addRelationship(namespace, it as Relationship)
+                }
+            }
+            ctx.importRule() != null -> {
+                visitImportRule(ctx.importRule()).let {
+                    ParseUtil.addRelationship(namespace, it as Relationship)
+                }
+            }
+
+        }
     }
 
-    private fun visitMemberPrefix(ctx: MemberPrefixContext?, membership: Membership): Element {
-        TODO()
+    private fun visitMemberPrefix(ctx: MemberPrefixContext?, membership: Membership){
+        if (ctx?.visibilityIndicator() != null) {
+            membership.visibility = SysMLV2ParseUtil.visibilityFromStr(ctx.visibilityIndicator().text)
+        } else {
+            membership.visibility = VisibilityKind.PUBLIC
+        }
     }
 
-    private fun visitNamespaceMember(ctx: NamespaceMemberContext?): Element {
-        TODO()
+    private fun visitNamespaceMember(ctx: NamespaceMemberContext?): Element? {
+        if (ctx == null) return null
+
+        return when {
+            ctx.nonFeatureMember() != null -> visitNonFeatureMember(ctx.nonFeatureMember())
+            ctx.namespaceFeatureMember() != null -> visitNamespaceFeatureMember(ctx.namespaceFeatureMember())
+            else -> throw ParsingException("NamespaceMember", ctx, registry.fileName)
+        }
     }
 
-    private fun visitNonFeatureMember(ctx: NonFeatureMemberContext?): Element {
-        TODO()
+    private fun visitNonFeatureMember(ctx: NonFeatureMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val owningMembership = registry.registerOwningMembership(ctx)
+
+        visitMemberPrefix(ctx.memberPrefix(), owningMembership)
+        visitMemberElement(ctx.memberElement)?.let {
+            ParseUtil.addRelatedElement(owningMembership, it)
+        }
+
+        return owningMembership
     }
 
-    private fun visitNamespaceFeatureMember(ctx: NamespaceFeatureMemberContext?): Element {
-        TODO()
+    private fun visitNamespaceFeatureMember(ctx: NamespaceFeatureMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val owningMembership = registry.registerOwningMembership(ctx)
+
+        visitMemberPrefix(ctx.memberPrefix(), owningMembership)
+        visitFeatureElement(ctx.featureElement)?.let {
+            ParseUtil.addRelatedElement(owningMembership, it)
+        }
+
+        return owningMembership
     }
 
-    private fun visitAliasMember(ctx: AliasMemberContext?): Element {
-        TODO()
+    private fun visitAliasMember(ctx: AliasMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val membership = registry.registerMembership(ctx)
+
+        visitMemberPrefix(ctx.memberPrefix(), membership)
+        ctx.memberShortName?.let { membership.memberShortName = ctx.memberShortName.text }
+        ctx.memberName?.let { membership.memberName = ctx.memberName.text }
+        ctx.qualifiedName()?.let {
+            registry.addReferenceAssignment(
+                ReferenceAssignment(
+                    membership,
+                    "memberElement",
+                    it.text,
+                    Element::class
+                ), ctx
+            )
+        }
+        visitRelationshipBody(ctx.relationshipBody(), membership)
+
+        return membership
     }
 
-    private fun visitImportPrefix(ctx: ImportPrefixContext?): Element {
-        TODO()
+    private fun visitImportPrefix(ctx: ImportPrefixContext?, import: Import) {
+        if (ctx == null) return
+
+        import.visibility = SysMLV2ParseUtil.visibilityFromStr(ctx.visibilityIndicator().text)
+        if (ctx.ALL() != null) {
+            import.isImportAll = true
+        } else {
+            import.isImportAll = false
+        }
     }
 
-    private fun visitImportRule(ctx: ImportRuleContext?): Element {
-        TODO()
+    private fun visitImportRule(ctx: ImportRuleContext?): Element? {
+        if (ctx == null) return null
+
+        val import = registry.registerImport(ctx)
+
+        visitMembershipImport(ctx.membershipImport(), import)
+        visitNamespaceImport(ctx.namespaceImport(), import)
+        visitRelationshipBody(ctx.relationshipBody(), import)
+
+        return import
     }
 
-    private fun visitMembershipImport(ctx: MembershipImportContext?): Element {
-        TODO()
+    private fun visitMembershipImport(ctx: MembershipImportContext?, import: Import) {
+        if (ctx == null) return
+
+        visitImportPrefix(ctx.importPrefix(), import)
+        visitImportedMembership(ctx.importedMembership(), import)
     }
 
-    private fun visitImportedMembership(ctx: ImportedMembershipContext?): Element {
-        TODO()
+    private fun visitImportedMembership(ctx: ImportedMembershipContext?, import: Import) {
+        if (ctx == null) return
+
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                import,
+                "importedMembership",
+                ctx.qualifiedName().text,
+                Membership::class
+            ), ctx
+        )
+        import.isRecursive = ctx.DOUBLE_STAR() != null
     }
 
-    private fun visitNamespaceImport(ctx: NamespaceImportContext?): Element {
-        TODO()
+    private fun visitNamespaceImport(ctx: NamespaceImportContext?, import: Import) {
+        if (ctx == null) return
+
+        visitImportPrefix(ctx.importPrefix(), import)
+        visitImportedNamespace(ctx.importedNamespace(), import)
+        visitFilterPackage(ctx.filterPackage)?.let {
+            ParseUtil.addRelatedElement(import, it)
+        }
     }
 
-    private fun visitImportedNamespace(ctx: ImportedNamespaceContext?): Element {
-        TODO()
+    private fun visitImportedNamespace(ctx: ImportedNamespaceContext?, import: Import) {
+        if (ctx == null) return
+
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                import,
+                "importedNamespace",
+                ctx.qualifiedName().text,
+                Namespace::class
+            ), ctx
+        )
+        import.isRecursive = ctx.DOUBLE_STAR() != null
     }
 
-    private fun visitFilterPackage(ctx: FilterPackageContext?): Element {
-        TODO()
+    private fun visitFilterPackage(ctx: FilterPackageContext?): Element? {
+        if (ctx == null) return null
+
+        val package_ = registry.registerPackage(ctx)
+
+        visitFilterPackageImport(ctx.filterPackageImport())?.let {
+            ParseUtil.addRelationship(package_, it as Relationship)
+        }
+        ctx.filterPackageMember()?.forEach { filterPackageMemberContext ->
+            visitFilterPackageMember(filterPackageMemberContext)?.let {
+                ParseUtil.addRelationship(package_, it as Relationship)
+            }
+        }
+
+        return package_
     }
 
-    private fun visitFilterPackageImport(ctx: FilterPackageImportContext?): Element {
-        TODO()
+    private fun visitFilterPackageImport(ctx: FilterPackageImportContext?): Element? {
+        if (ctx == null) return null
+
+        return when {
+            ctx.filterPackageMembershipImport() != null -> visitFilterPackageMembershipImport(ctx.filterPackageMembershipImport())
+            ctx.filterPackageNamespaceImport() != null -> visitFilterPackageNamespaceImport(ctx.filterPackageNamespaceImport())
+            else -> throw ParsingException("FilterPackageImport", ctx, registry.fileName)
+        }
     }
 
-    private fun visitFilterPackageMembershipImport(ctx: FilterPackageMembershipImportContext?): Element {
-        TODO()
+    private fun visitFilterPackageMembershipImport(ctx: FilterPackageMembershipImportContext?): Element? {
+        if (ctx == null) return null
+
+        val membershipImport = registry.registerMembershipImport(ctx)
+
+        visitImportedMembership(ctx.importedMembership(), membershipImport)
+
+        return membershipImport
     }
 
-    private fun visitFilterPackageNamespaceImport(ctx: FilterPackageNamespaceImportContext?): Element {
-        TODO()
+    private fun visitFilterPackageNamespaceImport(ctx: FilterPackageNamespaceImportContext?): Element? {
+        if (ctx == null) return null
+
+        val namespaceImport = registry.registerNamespaceImport(ctx)
+
+        visitImportedNamespace(ctx.importedNamespace(), namespaceImport)
+
+        return namespaceImport
     }
 
-    private fun visitFilterPackageMember(ctx: FilterPackageMemberContext?): Element {
-        TODO()
+    private fun visitFilterPackageMember(ctx: FilterPackageMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val elementFilterMembership = registry.registerElementFilterMembership(ctx)
+
+        elementFilterMembership.visibility = SysMLV2ParseUtil.visibilityFromStr("private")
+        visitOwnedExpression(ctx.ownedExpression)?.let {
+            ParseUtil.addRelatedElement(elementFilterMembership, it)
+        }
+
+        return elementFilterMembership
     }
 
     private fun visitFilterPackageMemberVisibility(ctx: FilterPackageMemberVisibilityContext?): Element {

@@ -116,7 +116,6 @@ class SysMLV2Visitor {
     private fun visitDependencyDeclaration(ctx: DependencyDeclarationContext?,dependency:Dependency) {
         if(ctx==null) return
         if(ctx.identification() !=null) visitIdentification(ctx.identification(),dependency)
-        //todo
         ctx.client.forEach { qualifiedNameContext ->
             registry.addReferenceAssignment(
                 ReferenceAssignment(
@@ -137,9 +136,6 @@ class SysMLV2Visitor {
                 ), ctx
             )
         }
-//        ctx.qualifiedName().forEach { qualifiedNameContext ->
-//            dependency.client.add()
-//        }
     }
 
     private fun visitAnnotation(ctx: AnnotationContext?): Element? {
@@ -722,7 +718,6 @@ class SysMLV2Visitor {
         return redefinition
     }
 
-    //TODO
     private fun visitOwnedMultiplicity(ctx: OwnedMultiplicityContext?): Element? {
         if (ctx == null) return null
 
@@ -1395,11 +1390,11 @@ class SysMLV2Visitor {
         val portDefinition = registry.registerPortDefinition(ctx)
         visitDefinitionPrefix(ctx.definitionPrefix(), portDefinition)
         visitDefinition(ctx.definition(), portDefinition)
-//        visitConjugatedPortDefinitionMember(ctx.conjugatedPortDefinitionMember())?.let {
-//            portDefinition.ownedRelationship.add(
-//                it as Relationship
-//            )
-//        }
+        visitConjugatedPortDefinitionMember(ctx.conjugatedPortDefinitionMember())?.let {
+            portDefinition.ownedRelationship.add(
+                it as Relationship
+            )
+        }
         return portDefinition
     }
 
@@ -1427,7 +1422,6 @@ class SysMLV2Visitor {
 
     private fun visitConjugatedPortTyping(ctx: ConjugatedPortTypingContext?): Element? {
         if (ctx == null) return null
-        // val featureTyping = registry.registerFeatureTyping(needProcess = true, lineNumber = ctx!!.start.line)
         val conjugatedPortTyping = registry.registerConjugatedPortTyping(ctx)
         registry.addReferenceAssignment(
             ReferenceAssignment(
@@ -1437,9 +1431,7 @@ class SysMLV2Visitor {
                 ConjugatedPortDefinition::class
             ), ctx
         )
-        //conjugatedPortTyping.conjugatedPortDefinition.declaredName = ctx.conjugatedQualifiedName().text
         return conjugatedPortTyping
-        //conjugatedPortDefinition = [SysML::ConjugatedPortDefinition | ConjugatedQualifiedName]
     }
 
     private fun visitConjugatedQualifiedName(ctx: ConjugatedQualifiedNameContext?): Element? {
@@ -1726,8 +1718,6 @@ class SysMLV2Visitor {
         ctx: PayloadFeatureSpecializationPartContext?,
         feature: Feature
     ) {
-        //( -> FeatureSpecialization )+ MultiplicityPart? FeatureSpecialization*
-        //	| MultiplicityPart FeatureSpecialization+
         if (ctx == null) return
         ctx.featureSpecialization().forEach { featureSpecializationContext ->
             visitFeatureSpecialization(featureSpecializationContext, feature)
@@ -2480,7 +2470,6 @@ class SysMLV2Visitor {
         val membership = registry.registerMembership(ctx)
 
         if (ctx.qualifiedName() != null) {
-            //TODO 依赖前面的元素组成featureChain
             registry.addReferenceAssignment(
                 ReferenceAssignment(
                     membership,
@@ -3836,7 +3825,7 @@ class SysMLV2Visitor {
         if (ctx == null) return null
         val requirementVerificationMemberShip = registry.registerRequirementVerificationMembership(ctx)
         visitMemberPrefix(ctx.memberPrefix(), requirementVerificationMemberShip)
-        requirementVerificationMemberShip.kind = RequirementConstraintKind.REQUIREMENT//need check
+        requirementVerificationMemberShip.kind = RequirementConstraintKind.REQUIREMENT //TODO need check
         visitRequirementVerificationUsage(ctx.requirementVerificationUsage())?.let {
             requirementVerificationMemberShip.ownedRelatedElement.add(
                 it
@@ -3877,7 +3866,6 @@ class SysMLV2Visitor {
         if (ctx == null) return null
         val useCaseUsage = registry.registerUseCaseUsage(ctx)
         visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), useCaseUsage)
-        // ActionUsageDeclaration?ConstraintUsageDeclaration
         visitActionUsageDeclaration(ctx.actionUsageDeclaration(), useCaseUsage)
         visitCaseBody(ctx.caseBody(), useCaseUsage)
         return useCaseUsage
@@ -3943,7 +3931,6 @@ class SysMLV2Visitor {
         ctx.featureSpecialization().forEach { featureSpecializationCtx ->
             visitFeatureSpecialization(featureSpecializationCtx, renderingUsage)
         }
-        //( UsageExtensionKeyword* 'rendering' | UsageExtensionKeyword+ )?
         when {
             ctx.usageExtensionKeyword() != null -> ctx.usageExtensionKeyword().forEach { usageExtensionKetwordCtx ->
                 visitUsageExtensionKeyword(usageExtensionKetwordCtx, renderingUsage)
@@ -3994,7 +3981,6 @@ class SysMLV2Visitor {
     }
 
     private fun visitExpose(ctx: ExposeContext?): Element? {
-        //Todo
         if (ctx == null) return null
         when {
             ctx.membershipExpose() != null -> {
@@ -4453,14 +4439,16 @@ class SysMLV2Visitor {
         if (ctx == null) return null
 
         val featureTyping = registry.registerFeatureTyping(ctx)
-//        registry.addReferenceAssignment(
-//            ReferenceAssignment(
-//                featureTyping,
-//                "type",
-//                ctx.qualifiedName().text,
-//                Type::class
-//            )
-//        ) TODO
+        //TODO filter未实现
+        /*
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                featureTyping,
+                "type",
+                ctx.qualifiedName().text,
+                Type::class
+            ), ctx
+        )*/
 
         return featureTyping
     }

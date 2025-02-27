@@ -25,6 +25,10 @@
             <artifactId>kotlin-compiler-embeddable</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>org.wse.modelcopilot</groupId>
+            <artifactId>modelcopilot-diagram-base</artifactId>
+        </dependency>
 
 
     </dependencies>

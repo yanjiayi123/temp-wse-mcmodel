@@ -17,6 +17,7 @@
         <module>metamodel</module>
         <module>modellanguage-handling</module>
         <module>text2model-parser</module>
+        <module>diagram-base</module>
         <module>model2diagram-generator</module>
         <module>controllerapi</module>
     </modules>

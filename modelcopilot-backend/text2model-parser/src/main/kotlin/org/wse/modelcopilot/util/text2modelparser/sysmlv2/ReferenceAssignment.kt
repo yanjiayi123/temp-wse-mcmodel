@@ -27,7 +27,6 @@ open class ReferenceAssignment<T : Element>(
     /**
      * 在element的作用域内查找对应名称和类型的元素，并赋值给指定的属性
      */
-    @Suppress("UNCHECKED_CAST")
     open fun setProperty() {
         // 如果指定了feature chain的前一个元素，以这个元素作为目标作用域查找
         if (!targetScopeName.isNullOrEmpty()) {

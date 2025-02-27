@@ -16,7 +16,7 @@ object ControllerUtil {
     fun constructJsonTree(path: String, element: Element, father: SysMLV2ModelDto) {
         val type = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
 
-        if (JSON_TYPES.contains(type) && element.declaredName != null) {
+        if (VISABLE_ELEMENTS_IN_EXPLORER.contains(type) && element.declaredName != null) {
             val curNode = SysMLV2ModelDto(path, element.declaredName!!, type)
             father.children.add(curNode)
             element.ownedRelationship.forEach {
@@ -40,7 +40,7 @@ object ControllerUtil {
     }
 
     // The type of nodes displayed in the json tree
-    private val JSON_TYPES = hashSetOf(
+    private val VISABLE_ELEMENTS_IN_EXPLORER = hashSetOf( //todo:the configuration might be generated automatically later
         "Namespace",
         "PartDefinition",
         "PartUsage",

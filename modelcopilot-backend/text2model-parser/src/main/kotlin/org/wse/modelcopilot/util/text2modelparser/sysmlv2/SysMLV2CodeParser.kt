@@ -5,12 +5,19 @@ import org.wse.modelcopilot.util.text2modelparser.base.Decl
 import org.wse.modelcopilot.util.text2modelparser.base.ErrorListener
 import org.wse.modelcopilot.util.text2modelparser.base.Scope
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
+import com.google.gson.JsonParser
+import org.wse.modelcopilot.util.text2modelparser.base.CodeFile
+import java.io.File
 
 /**
  * 提供SysMLV2代码的解析接口
  */
 class SysMLV2CodeParser {
-    private val errorListener = ErrorListener()
+    private val BASE_RESOURCES_PATH = "sysmlv2" // SysMLV2库根目录 对应src/main/resources/sysmlv2
+    private val JSON_FILE_NAME = ".meta.json" // 保存index的json文件的名称
+    internal val libraryFileMap = mutableMapOf<String, CodeFile>() // 保存系统库的索引，在解析前构建完成。key是库名，value是库的代码文件
+
+    private val errorListener = ErrorListener() // antlr解析的错误监听器
 
     /**
      * 项目解析入口
@@ -18,6 +25,10 @@ class SysMLV2CodeParser {
      * @param otherFiles 项目中的所有其他文件
      */
     fun loadProject(primaryFile: SysMLV2File, otherFiles: List<SysMLV2File>): Element? {
+        // 加载系统库
+        buildLibraryFileMap()
+
+        // 解析primary file
         val primaryVisitor = SysMLV2Visitor()
         val rootNamespace = primaryVisitor.parse(primaryFile, errorListener)
 
@@ -45,7 +56,7 @@ class SysMLV2CodeParser {
      * @param globalScope 全局作用域，维护项目中的所有元素
      * @param fileList 项目中的所有文件
      */
-    fun processImport(file: SysMLV2File, globalScope: Scope, fileList: MutableList<SysMLV2File>) {
+    private fun processImport(file: SysMLV2File, globalScope: Scope, fileList: MutableList<SysMLV2File>) {
         file.importList.forEach { importDecl ->
             val importElement = importDecl.element
             // import的qualifiedName
@@ -119,6 +130,55 @@ class SysMLV2CodeParser {
         return decl
     }
 
+    /**
+     * 构造系统库的索引，方便后续import时直接获取库文件
+     */
+    //TODO 待改进为直接加载系统库的model instance
+    internal fun buildLibraryFileMap() {
+        libraryFileMap.clear()
+        val classLoader = Thread.currentThread().contextClassLoader
+        // 遍历所有json文件获取索引
+        findJsonPaths(classLoader).forEach { jsonPath ->
+            val jsonContent = classLoader.getResourceAsStream(jsonPath)?.use { it.bufferedReader().readText()}
+            val jsonObject = JsonParser.parseString(jsonContent).asJsonObject
+            val indexObject = jsonObject.getAsJsonObject("index")
+
+            val parentDir = jsonPath.substringBeforeLast('/') // 当前json文件所在目录
+            indexObject.entrySet().forEach { entry ->
+                val libraryFileName = entry.value.asString
+                val libraryFilePath = "$parentDir/$libraryFileName"
+                // 读取文件内容
+                val codeContent = classLoader.getResourceAsStream(libraryFilePath)?.use {it.bufferedReader().readText()}
+                if (codeContent != null) {
+                    libraryFileMap[entry.key]=SysMLV2File(codeContent, libraryFileName.split('/').last())
+                }
+            }
+        }
+    }
+
+    /**
+     * 找到所有的.meta.json文件
+     */
+    private fun findJsonPaths(classLoader: ClassLoader) : List<String> {
+        val jsonPaths = mutableListOf<String>()
+        val resource = classLoader.getResource(BASE_RESOURCES_PATH) ?: return jsonPaths
+
+        when (resource.protocol) {
+            "file" -> {
+                val rootDir = File(resource.toURI())
+                rootDir.walk().filter { it.isFile && it.name.endsWith(JSON_FILE_NAME)}.forEach { file -> // 找到所有目录下的json文件
+                    // 转换为Resources的相对路径
+                    val path = rootDir.toPath().relativize(file.toPath()).toString()
+                        .replace(File.separatorChar, '/') // 统一使用 / 分隔
+                    jsonPaths.add("$BASE_RESOURCES_PATH/$path")
+                }
+            }
+            "jar" -> {
+                //TODO 是否需要处理jar包情况
+            }
+        }
+        return jsonPaths
+    }
 
     /**
      * 解析单个文件

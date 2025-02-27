@@ -23,7 +23,7 @@ class ImportTest {
     }
 
     @Test
-    fun importMembershipFromOtherFile() {
+    fun importMembershipFromOtherFileTest() {
         val primaryFile = SysMLV2File("import p::A;part a : A;", "")
         val otherFiles = mutableListOf<SysMLV2File>()
         otherFiles.add(SysMLV2File("package p{part def A;}", ""))
@@ -34,7 +34,7 @@ class ImportTest {
     }
 
     @Test
-    fun importNamespaceFromOtherFile() {
+    fun importNamespaceFromOtherFileTest() {
         val primaryFile = SysMLV2File("import p::*;part a : A;", "")
         val otherFiles = mutableListOf<SysMLV2File>()
         otherFiles.add(SysMLV2File("package p{part def A;}", ""))
@@ -42,5 +42,12 @@ class ImportTest {
         val rootNamespace = parser.loadProject(primaryFile, otherFiles)
         val featureTyping = rootNamespace!!.ownedRelationship[1].ownedRelatedElement[0].ownedRelationship[0] as FeatureTyping
         assertEquals("A", featureTyping.type.declaredName)
+    }
+
+    @Test
+    fun readLibraryIndexJsonFileTest() {
+        val parser = SysMLV2CodeParser()
+        parser.buildLibraryFileMap()
+        assertEquals(92, parser.libraryFileMap.size)
     }
 }

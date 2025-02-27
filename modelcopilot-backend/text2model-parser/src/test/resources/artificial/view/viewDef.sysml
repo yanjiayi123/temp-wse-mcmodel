@@ -1,0 +1,1 @@
+abstract view def viewTest;

@@ -1,0 +1,9 @@
+{
+    assert a[true];
+    assert b[false];
+    assert c["thisIsString"];
+    assert d[0101];
+    assert e[1.1];
+    assert f[1.2E+03];
+    assert g[3e-10];
+}

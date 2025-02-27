@@ -127,6 +127,12 @@
 
             <dependency>
                 <groupId>org.wse.modelcopilot</groupId>
+                <artifactId>modelcopilot-diagram-base</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.wse.modelcopilot</groupId>
                 <artifactId>modelcopilot-controllerapi</artifactId>
                 <version>1.0-SNAPSHOT</version>
             </dependency>

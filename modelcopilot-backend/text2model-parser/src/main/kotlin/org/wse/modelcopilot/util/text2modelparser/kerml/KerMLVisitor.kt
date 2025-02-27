@@ -107,12 +107,20 @@ class KerMLVisitor : BaseVisitor() {
         }
     }
 
-    private fun visitRelationshipOwnedElement(ctx: RelationshipOwnedElementContext?, relationship: Relationship): Element {
+    private fun visitRelationshipOwnedElement(
+        ctx: RelationshipOwnedElementContext?,
+        relationship: Relationship
+    ): Element {
         ctx!!.ownedRelatedElements?.let {
             visitOwnedRelatedElements(ctx.ownedRelatedElements)?.let { ParseUtil.addRelatedElement(relationship, it) }
         }
         ctx.ownedAnnotation?.let {
-            visitOwnedAnnotation(ctx.ownedAnnotation)?.let { ParseUtil.addRelationship(relationship, it as Relationship) }
+            visitOwnedAnnotation(ctx.ownedAnnotation)?.let {
+                ParseUtil.addRelationship(
+                    relationship,
+                    it as Relationship
+                )
+            }
         }
 
         return relationship
@@ -132,7 +140,8 @@ class KerMLVisitor : BaseVisitor() {
 
         ctx.prefixMetadataAnnotation()?.forEach { prefixMetadataAnnotationContext ->
             visitPrefixMetadataAnnotation(prefixMetadataAnnotationContext)?.let {
-                ParseUtil.addRelationship(dependency, it as Relationship) }
+                ParseUtil.addRelationship(dependency, it as Relationship)
+            }
         }
         visitIdentification(ctx.identification(), dependency)
         ctx.client.forEach { qualifiedNameContext ->
@@ -277,7 +286,7 @@ class KerMLVisitor : BaseVisitor() {
         }
     }
 
-    private fun visitNamespaceBodyElement(ctx: NamespaceBodyElementContext?, namespace: Namespace){
+    private fun visitNamespaceBodyElement(ctx: NamespaceBodyElementContext?, namespace: Namespace) {
         if (ctx == null) return
 
         when {
@@ -286,11 +295,13 @@ class KerMLVisitor : BaseVisitor() {
                     ParseUtil.addRelationship(namespace, it as Relationship)
                 }
             }
+
             ctx.aliasMember() != null -> {
                 visitAliasMember(ctx.aliasMember()).let {
                     ParseUtil.addRelationship(namespace, it as Relationship)
                 }
             }
+
             ctx.importRule() != null -> {
                 visitImportRule(ctx.importRule()).let {
                     ParseUtil.addRelationship(namespace, it as Relationship)
@@ -300,7 +311,7 @@ class KerMLVisitor : BaseVisitor() {
         }
     }
 
-    private fun visitMemberPrefix(ctx: MemberPrefixContext?, membership: Membership){
+    private fun visitMemberPrefix(ctx: MemberPrefixContext?, membership: Membership) {
         if (ctx?.visibilityIndicator() != null) {
             membership.visibility = SysMLV2ParseUtil.visibilityFromStr(ctx.visibilityIndicator().text)
         } else {
@@ -625,9 +636,14 @@ class KerMLVisitor : BaseVisitor() {
 
         val chidren = ctx.children
         var specIndex = 0
-        while (":>" != chidren[specIndex].text && "specializes" != chidren[specIndex].text) { ++specIndex }
+        while (":>" != chidren[specIndex].text && "specializes" != chidren[specIndex].text) {
+            ++specIndex
+        }
         if (chidren[specIndex - 1] is OwnedFeatureChainContext) {
-            ParseUtil.addRelatedElement(specialization, visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext))
+            ParseUtil.addRelatedElement(
+                specialization,
+                visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext)
+            )
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
@@ -639,7 +655,10 @@ class KerMLVisitor : BaseVisitor() {
             )
         }
         if (chidren[specIndex + 1] is OwnedFeatureChainContext) {
-            ParseUtil.addRelatedElement(specialization, visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext))
+            ParseUtil.addRelatedElement(
+                specialization,
+                visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext)
+            )
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
@@ -678,9 +697,14 @@ class KerMLVisitor : BaseVisitor() {
 
         val chidren = ctx.children
         var specIndex = 0
-        while ("~" != chidren[specIndex].text && "conjugates" != chidren[specIndex].text) { ++specIndex }
+        while ("~" != chidren[specIndex].text && "conjugates" != chidren[specIndex].text) {
+            ++specIndex
+        }
         if (chidren[specIndex - 1] is OwnedFeatureChainContext) {
-            ParseUtil.addRelatedElement(conjugation, visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext))
+            ParseUtil.addRelatedElement(
+                conjugation,
+                visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext)
+            )
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
@@ -692,7 +716,10 @@ class KerMLVisitor : BaseVisitor() {
             )
         }
         if (chidren[specIndex + 1] is OwnedFeatureChainContext) {
-            ParseUtil.addRelatedElement(conjugation, visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext))
+            ParseUtil.addRelatedElement(
+                conjugation,
+                visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext)
+            )
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
@@ -731,9 +758,14 @@ class KerMLVisitor : BaseVisitor() {
 
         val chidren = ctx.children
         var specIndex = 0
-        while ("from" != chidren[specIndex].text) { ++specIndex }
+        while ("from" != chidren[specIndex].text) {
+            ++specIndex
+        }
         if (chidren[specIndex - 1] is OwnedFeatureChainContext) {
-            ParseUtil.addRelatedElement(disjoining, visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext))
+            ParseUtil.addRelatedElement(
+                disjoining,
+                visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext)
+            )
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
@@ -745,7 +777,10 @@ class KerMLVisitor : BaseVisitor() {
             )
         }
         if (chidren[specIndex + 1] is OwnedFeatureChainContext) {
-            ParseUtil.addRelatedElement(disjoining, visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext))
+            ParseUtil.addRelatedElement(
+                disjoining,
+                visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext)
+            )
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
@@ -921,7 +956,9 @@ class KerMLVisitor : BaseVisitor() {
             ctx!!.IN() != null -> FeatureDirectionKind.IN
             ctx.OUT() != null -> FeatureDirectionKind.OUT
             ctx.INOUT() != null -> FeatureDirectionKind.INOUT
-            else -> {throw ParsingException("featureDirection", ctx, registry.fileName)}
+            else -> {
+                throw ParsingException("featureDirection", ctx, registry.fileName)
+            }
         }
     }
 
@@ -933,7 +970,8 @@ class KerMLVisitor : BaseVisitor() {
         feature.isReadOnly = ctx.READONLY() != null
         feature.isDerived = ctx.DERIVED() != null
         feature.isEnd = ctx.END() != null
-        ctx.prefixMetadataMember().forEach { ParseUtil.addRelationship(feature, visitPrefixMetadataMember(it) as Relationship) }
+        ctx.prefixMetadataMember()
+            .forEach { ParseUtil.addRelationship(feature, visitPrefixMetadataMember(it) as Relationship) }
     }
 
     private fun visitFeature(ctx: FeatureContext?): Element {
@@ -1025,7 +1063,10 @@ class KerMLVisitor : BaseVisitor() {
     }
 
     private fun visitReferences(ctx: ReferencesContext?, feature: Feature) {
-        ParseUtil.addRelationship(feature, visitOwnedReferenceSubsetting(ctx!!.ownedReferenceSubsetting()) as Relationship)
+        ParseUtil.addRelationship(
+            feature,
+            visitOwnedReferenceSubsetting(ctx!!.ownedReferenceSubsetting()) as Relationship
+        )
     }
 
     private fun visitReferencesKeyword(ctx: ReferencesKeywordContext?) {
@@ -1048,9 +1089,14 @@ class KerMLVisitor : BaseVisitor() {
 
         val chidren = ctx.children
         var specIndex = 0
-        while ("of" != chidren[specIndex].text) { ++specIndex }
+        while ("of" != chidren[specIndex].text) {
+            ++specIndex
+        }
         if (chidren[specIndex - 1] is OwnedFeatureChainContext) {
-            ParseUtil.addRelatedElement(featureInverting, visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext))
+            ParseUtil.addRelatedElement(
+                featureInverting,
+                visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext)
+            )
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
@@ -1062,7 +1108,10 @@ class KerMLVisitor : BaseVisitor() {
             )
         }
         if (chidren[specIndex + 1] is OwnedFeatureChainContext) {
-            ParseUtil.addRelatedElement(featureInverting, visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext))
+            ParseUtil.addRelatedElement(
+                featureInverting,
+                visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext)
+            )
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
@@ -1178,9 +1227,14 @@ class KerMLVisitor : BaseVisitor() {
 
         val chidren = ctx.children
         var specIndex = 0
-        while (":>" != chidren[specIndex].text && "subsets" != chidren[specIndex].text) { ++specIndex }
+        while (":>" != chidren[specIndex].text && "subsets" != chidren[specIndex].text) {
+            ++specIndex
+        }
         if (chidren[specIndex - 1] is OwnedFeatureChainContext) {
-            ParseUtil.addRelatedElement(subsetting, visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext))
+            ParseUtil.addRelatedElement(
+                subsetting,
+                visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext)
+            )
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
@@ -1192,7 +1246,10 @@ class KerMLVisitor : BaseVisitor() {
             )
         }
         if (chidren[specIndex + 1] is OwnedFeatureChainContext) {
-            ParseUtil.addRelatedElement(subsetting, visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext))
+            ParseUtil.addRelatedElement(
+                subsetting,
+                visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext)
+            )
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
@@ -1248,9 +1305,14 @@ class KerMLVisitor : BaseVisitor() {
 
         val chidren = ctx.children
         var specIndex = 0
-        while ("::>" != chidren[specIndex].text && "redefines" != chidren[specIndex].text) { ++specIndex }
+        while ("::>" != chidren[specIndex].text && "redefines" != chidren[specIndex].text) {
+            ++specIndex
+        }
         if (chidren[specIndex - 1] is OwnedFeatureChainContext) {
-            ParseUtil.addRelatedElement(redefinition, visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext))
+            ParseUtil.addRelatedElement(
+                redefinition,
+                visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext)
+            )
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
@@ -1262,7 +1324,10 @@ class KerMLVisitor : BaseVisitor() {
             )
         }
         if (chidren[specIndex + 1] is OwnedFeatureChainContext) {
-            ParseUtil.addRelatedElement(redefinition, visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext))
+            ParseUtil.addRelatedElement(
+                redefinition,
+                visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext)
+            )
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
@@ -1325,35 +1390,58 @@ class KerMLVisitor : BaseVisitor() {
     }
 
     private fun visitMultiplicity(ctx: MultiplicityContext?): Element {
-        TODO()
+        val multiplicity = registry.registerMultiplicity(ctx!!)
+        if (ctx.multiplicitySubset() != null) visitMultiplicitySubset(ctx.multiplicitySubset(), multiplicity)
+        if (ctx.multiplicityRange() != null) visitMultiplicityRange(ctx.multiplicityRange(), multiplicity)
+        return multiplicity
     }
 
-    private fun visitMultiplicitySubset(ctx: MultiplicitySubsetContext?): Element {
-        TODO()
+    private fun visitMultiplicitySubset(ctx: MultiplicitySubsetContext?, multiplicity: Multiplicity) {
+        ctx!!.identification()?.let { visitIdentification(it, multiplicity) }
+        visitSubsets(ctx.subsets(), multiplicity)
+        visitTypeBody(ctx.typeBody(), multiplicity)
     }
 
-    private fun visitMultiplicityRange(ctx: MultiplicityRangeContext?): Element {
-        TODO()
+    private fun visitMultiplicityRange(ctx: MultiplicityRangeContext?, multiplicity: Multiplicity) {
+        ctx!!.identification()?.let { visitIdentification(it, multiplicity) }
+       //todo visitMultiplicityBounds(ctx.multiplicityBounds(), multiplicity)
+        visitTypeBody(ctx.typeBody(), multiplicity)
     }
 
     private fun visitOwnedMultiplicity(ctx: OwnedMultiplicityContext?): Element {
-        TODO()
+        val owningMembership = registry.registerOwningMembership(ctx!!)
+        ParseUtil.addRelatedElement(
+            owningMembership, visitOwnedMultiplicityRange(ctx.ownedMultiplicityRange())
+        )
+        return owningMembership
     }
 
     private fun visitOwnedMultiplicityRange(ctx: OwnedMultiplicityRangeContext?): Element {
-        TODO()
+        val multiplicityRange = registry.registerMultiplicityRange(ctx!!)
+        visitMultiplicityBounds(ctx.multiplicityBounds(),multiplicityRange)
+        return multiplicityRange
     }
 
-    private fun visitMultiplicityBounds(ctx: MultiplicityBoundsContext?): Element {
-        TODO()
+    private fun visitMultiplicityBounds(ctx: MultiplicityBoundsContext?,multiplicityRange: MultiplicityRange) {
+        // TODO: Allow general expressions for bounds. (Causes LL parsing issues.)
+        ctx?.multiplicityExpressionMember()?.forEach { multiplicityExpressionMemberContext ->
+            ParseUtil.addRelationship(multiplicityRange,visitMultiplicityExpressionMember(multiplicityExpressionMemberContext) as Relationship)
+        }
     }
 
     private fun visitMultiplicityExpressionMember(ctx: MultiplicityExpressionMemberContext?): Element {
-        TODO()
+        val owningMembership = registry.registerOwningMembership(ctx!!)
+        if(ctx.literalExpression()!=null) ParseUtil.addRelatedElement(owningMembership,visitLiteralExpression(ctx.literalExpression()))
+        if(ctx.featureReferenceExpression()!=null) ParseUtil.addRelatedElement(owningMembership,visitFeatureReferenceExpression(ctx.featureReferenceExpression()))
+        return owningMembership
     }
 
     private fun visitDataType(ctx: DataTypeContext?): Element {
-        TODO()
+        val dataType = registry.registerDataType(ctx!!)
+        visitTypePrefix(ctx.typePrefix(),dataType)
+        visitClassifierDeclaration(ctx.classifierDeclaration(),dataType)
+        visitTypeBody(ctx.typeBody(),dataType)
+        return dataType
     }
 
     private fun visitClass(ctx: ClassContext?): Element? {
@@ -1393,27 +1481,49 @@ class KerMLVisitor : BaseVisitor() {
     }
 
     private fun visitConnector(ctx: ConnectorContext?): Element {
-        TODO()
+        val connector = registry.registerConnector(ctx!!)
+        visitFeaturePrefix(ctx.featurePrefix(),connector)
+        if(ctx.connectorDeclaration()!=null){
+            visitConnectorDeclaration(ctx.connectorDeclaration(),connector)
+        } else{
+            ctx.featureDeclaration()?.let { visitFeatureDeclaration(it,connector) }
+            ctx.valuePart()?.let { visitValuePart(it,connector) }
+        }
+        return connector
     }
 
-    private fun visitConnectorDeclaration(ctx: ConnectorDeclarationContext?): Element {
-        TODO()
+    private fun visitConnectorDeclaration(ctx: ConnectorDeclarationContext?,connector:Connector) {
+        ctx?.binaryConnectorDeclaration()?.let { visitBinaryConnectorDeclaration(it,connector) }
+        ctx?.naryConnectorDeclaration()?.let { visitNaryConnectorDeclaration(it,connector) }
     }
 
-    private fun visitBinaryConnectorDeclaration(ctx: BinaryConnectorDeclarationContext?): Element {
-        TODO()
+    private fun visitBinaryConnectorDeclaration(ctx: BinaryConnectorDeclarationContext?,connector:Connector) {
+        if(ctx?.featureDeclaration()!=null) visitFeatureDeclaration(ctx.featureDeclaration(),connector)
+        if(ctx?.isSufficient!=null) connector.isSufficient = true
+        ctx?.connectorEndMember()?.forEach { connectorEndMemberContext ->
+            ParseUtil.addRelationship(connector,visitConnectorEndMember(connectorEndMemberContext) as Relationship)
+        }
     }
 
-    private fun visitNaryConnectorDeclaration(ctx: NaryConnectorDeclarationContext?): Element {
-        TODO()
+    private fun visitNaryConnectorDeclaration(ctx: NaryConnectorDeclarationContext?,connector:Connector) {
+        ctx!!.featureDeclaration()?.let { visitFeatureDeclaration(it,connector) }
+        ctx.connectorEndMember().forEach {
+            ParseUtil.addRelationship(connector,visitConnectorEndMember(it) as Relationship)
+        }
     }
 
     private fun visitConnectorEndMember(ctx: ConnectorEndMemberContext?): Element {
-        TODO()
+        val endFeatureMembership = registry.registerEndFeatureMembership(ctx!!)
+        ParseUtil.addRelatedElement(endFeatureMembership,visitConnectorEnd(ctx.connectorEnd()))
+        return endFeatureMembership
     }
 
     private fun visitConnectorEnd(ctx: ConnectorEndContext?): Element {
-        TODO()
+        val feature = registry.registerFeature(ctx!!)
+        ctx.declaredName?.let { feature.declaredName=it.text }
+        ParseUtil.addRelationship(feature,visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship)
+        ctx.ownedMultiplicity()?.let { ParseUtil.addRelationship(feature,visitOwnedMultiplicity(it) as Relationship)  }
+        return feature
     }
 
     private fun visitBindingConnector(ctx: BindingConnectorContext?): Element {
@@ -1541,47 +1651,95 @@ class KerMLVisitor : BaseVisitor() {
     }
 
     private fun visitMetaclass(ctx: MetaclassContext?): Element {
-        TODO()
+        val metaclass = registry.registerMetaclass(ctx!!)
+        visitTypePrefix(ctx.typePrefix(),metaclass)
+        visitClassifierDeclaration(ctx.classifierDeclaration(),metaclass)
+        visitTypeBody(ctx.typeBody(),metaclass)
+        return metaclass
     }
 
     private fun visitPrefixMetadataAnnotation(ctx: PrefixMetadataAnnotationContext?): Element {
-        TODO()
+        val annotation = registry.registerAnnotation(ctx!!)
+        ParseUtil.addRelatedElement(annotation,visitPrefixMetadataFeature(ctx.prefixMetadataFeature()))
+        return annotation
     }
 
     private fun visitPrefixMetadataMember(ctx: PrefixMetadataMemberContext?): Element {
-        TODO()
+        val owningMembership = registry.registerOwningMembership(ctx!!)
+        ParseUtil.addRelatedElement(owningMembership,visitPrefixMetadataFeature(ctx.prefixMetadataFeature()))
+        return owningMembership
     }
 
     private fun visitPrefixMetadataFeature(ctx: PrefixMetadataFeatureContext?): Element {
-        TODO()
+        val metadataFeature = registry.registerMetadataFeature(ctx!!)
+        ParseUtil.addRelationship(metadataFeature,visitMetadataTyping(ctx.metadataTyping()) as Relationship)
+        return metadataFeature
     }
 
     private fun visitMetadataFeature(ctx: MetadataFeatureContext?): Element {
-        TODO()
+        val metadataFeature = registry.registerMetadataFeature(ctx!!)
+        ctx.prefixMetadataMember().forEach {
+            ParseUtil.addRelationship(metadataFeature,visitPrefixMetadataMember(it) as Relationship)
+        }
+        visitMetadataFeatureDeclaration(ctx.metadataFeatureDeclaration(),metadataFeature)
+        ctx.annotation().forEach {
+            ParseUtil.addRelationship(metadataFeature,visitAnnotation(it) as Relationship)
+        }
+        visitMetadataBody(ctx.metadataBody(),metadataFeature)
+        return metadataFeature
     }
 
-    private fun visitMetadataFeatureDeclaration(ctx: MetadataFeatureDeclarationContext?): Element {
-        TODO()
+    private fun visitMetadataFeatureDeclaration(ctx: MetadataFeatureDeclarationContext?,metadataFeature: MetadataFeature) {
+        ctx!!.identification()?.let { visitIdentification(it,metadataFeature) }
+        ParseUtil.addRelationship(metadataFeature,visitMetadataTyping(ctx.metadataTyping()) as Relationship)
     }
 
     private fun visitMetadataTyping(ctx: MetadataTypingContext?): Element {
-        TODO()
+        val featureTyping = registry.registerFeatureTyping(ctx!!)
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+              featureTyping,
+                "type",
+                ctx.qualifiedName().text,
+                Metadata::class
+            ),ctx
+        )
+        return featureTyping
     }
 
-    private fun visitMetadataBody(ctx: MetadataBodyContext?): Element {
-        TODO()
+    private fun visitMetadataBody(ctx: MetadataBodyContext?,feature: Feature) {
+        ctx?.children?.forEach {
+            ParseUtil.addRelationship(feature,when(it){
+                is NonFeatureMemberContext -> visitNonFeatureMember(it)
+                is MetadataBodyFeatureMemberContext -> visitMetadataBodyFeatureMember(it)
+                is AliasMemberContext -> visitAliasMember(it)
+                is ImportRuleContext -> visitImportRule(it)
+                else -> {
+                    throw ParsingException("metadataBody", ctx, registry.fileName)
+                }
+            } as Relationship)
+        }
     }
 
     private fun visitMetadataBodyFeatureMember(ctx: MetadataBodyFeatureMemberContext?): Element {
-        TODO()
+        val featureMembership = registry.registerFeatureMembership(ctx!!)
+        ParseUtil.addRelatedElement(featureMembership,visitMetadataBodyFeature(ctx.metadataBodyFeature()))
+        return featureMembership
     }
 
     private fun visitMetadataBodyFeature(ctx: MetadataBodyFeatureContext?): Element {
-        TODO()
+        val feature = registry.registerFeature(ctx!!)
+        ParseUtil.addRelationship(feature,visitOwnedRedefinition(ctx.ownedRedefinition()) as Relationship)
+        ctx.featureSpecializationPart()?.let { visitFeatureSpecializationPart(it,feature) }
+        ctx.valuePart()?.let { visitValuePart(it,feature) }
+        visitMetadataBody(ctx.metadataBody(),feature)
+        return feature
     }
 
     private fun visitExpressionBody(ctx: ExpressionBodyContext?): Element {
-        TODO()
+        val expression = registry.registerExpression(ctx!!)
+        visitFunctionBodyPart(ctx.functionBodyPart()) //todo
+        return expression
     }
 
     private fun visitOwnedExpressionMember(ctx: OwnedExpressionMemberContext?): Element {
@@ -1933,10 +2091,13 @@ class KerMLVisitor : BaseVisitor() {
     }
 
     private fun visitLiteralInfinity(ctx: LiteralInfinityContext?): Element {
+
         TODO()
     }
 
+    //todo: ctx: SysmlParserParser.ExpressionBodyContext?
     override fun visitExpressionBody(ctx: SysmlParserParser.ExpressionBodyContext?): Element? {
+        val expression = registry.registerExpression(ctx!!)
         TODO()
     }
 }

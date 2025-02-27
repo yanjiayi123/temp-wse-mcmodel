@@ -1,16 +1,16 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.Import
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 
 /**
  * 作用域
  */
+//TODO 实现namespace相关的派生属性和约束后需要重构
 class Scope(val parent: Scope? = null) {
     val symbols = mutableMapOf<Element, Decl>() // 符号表
 
-    var name : String? = null // 作用域的名称
+    var name: String? = null // 作用域的名称
     val children = mutableListOf<Scope>() // 子作用域
     var nameMap = mutableMapOf<String, MutableList<Decl>>()
 
@@ -27,11 +27,10 @@ class Scope(val parent: Scope? = null) {
      */
     fun createNameMap() {
         nameMap.clear()
-        //nameMap = symbols.keys.filter { it.declaredName != null }.groupBy { it.declaredName!! }
-        symbols.forEach{
+        symbols.forEach {
             if (it.key.declaredName != null) {
                 //TODO 有多个元素时warning
-                nameMap.getOrPut(it.key.declaredName!!){ mutableListOf() }.add(it.value)
+                nameMap.getOrPut(it.key.declaredName!!) { mutableListOf() }.add(it.value)
             }
         }
     }
@@ -51,7 +50,7 @@ class Scope(val parent: Scope? = null) {
     fun lookupQualified(name: String): Decl? {
         val names = name.split("::")
         if (names.size > 1) {
-            val childScope = children.find {it.name == names[0]} ?: return parent?.lookupQualified(name)
+            val childScope = children.find { it.name == names[0] } ?: return parent?.lookupQualified(name)
             return childScope.lookupQualified(names.drop(1).joinToString("::"))
         } else {
             return nameMap[name]?.first() ?: parent?.lookupQualified(name)
@@ -63,7 +62,7 @@ class Scope(val parent: Scope? = null) {
      */
     fun importMembership(decl: Decl, isRecursive: Boolean? = false) {
         symbols[decl.element] = decl
-        nameMap.getOrPut(decl.element.declaredName!!){ mutableListOf() }.add(decl)
+        nameMap.getOrPut(decl.element.declaredName!!) { mutableListOf() }.add(decl)
         if (isRecursive == true) {
             decl.scope.children.find { it.name == decl.element.declaredName }?.let { importedScope ->
                 recursiveMerge(importedScope)

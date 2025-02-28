@@ -4,26 +4,16 @@ import org.antlr.v4.runtime.CharStreams
 import org.antlr.v4.runtime.CommonTokenStream
 import org.antlr.v4.runtime.DefaultErrorStrategy
 import org.antlr.v4.runtime.ParserRuleContext
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.Classifier
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.Type
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.text2modelparser.KerMLParserLexer
 import org.wse.modelcopilot.text2modelparser.KerMLParserParser
 import org.wse.modelcopilot.text2modelparser.KerMLParserParser.*
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser
-import org.wse.modelcopilot.util.text2modelparser.base.BaseVisitor
-import org.wse.modelcopilot.util.text2modelparser.base.CodeFile
-import org.wse.modelcopilot.util.text2modelparser.base.ErrorListener
-import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
-import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 import org.wse.modelcopilot.util.text2modelparser.base.*
-import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2ParseUtil
-import java.lang.reflect.Member
+import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 
 /**
- * 将SysMLV2代码文件解析为model instance
+ * 将KerML代码文件解析为model instance
  */
 class KerMLVisitor : BaseVisitor() {
 
@@ -314,7 +304,7 @@ class KerMLVisitor : BaseVisitor() {
 
     private fun visitMemberPrefix(ctx: MemberPrefixContext?, membership: Membership) {
         if (ctx?.visibilityIndicator() != null) {
-            membership.visibility = SysMLV2ParseUtil.visibilityFromStr(ctx.visibilityIndicator().text)
+            membership.visibility = KerMLParseUtil.visibilityFromStr(ctx.visibilityIndicator().text)
         } else {
             membership.visibility = VisibilityKind.PUBLIC
         }
@@ -382,7 +372,7 @@ class KerMLVisitor : BaseVisitor() {
     private fun visitImportPrefix(ctx: ImportPrefixContext?, import: Import) {
         if (ctx == null) return
 
-        import.visibility = SysMLV2ParseUtil.visibilityFromStr(ctx.visibilityIndicator().text)
+        import.visibility = KerMLParseUtil.visibilityFromStr(ctx.visibilityIndicator().text)
         if (ctx.ALL() != null) {
             import.isImportAll = true
         } else {
@@ -499,7 +489,7 @@ class KerMLVisitor : BaseVisitor() {
 
         val elementFilterMembership = registry.registerElementFilterMembership(ctx)
 
-        elementFilterMembership.visibility = SysMLV2ParseUtil.visibilityFromStr("private")
+        elementFilterMembership.visibility = KerMLParseUtil.visibilityFromStr("private")
         visitOwnedExpression(ctx.ownedExpression)?.let {
             ParseUtil.addRelatedElement(elementFilterMembership, it)
         }

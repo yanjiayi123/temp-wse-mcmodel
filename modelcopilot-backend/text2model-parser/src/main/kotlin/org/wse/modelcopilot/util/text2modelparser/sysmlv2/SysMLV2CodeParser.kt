@@ -1,20 +1,17 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
-import org.wse.modelcopilot.util.text2modelparser.base.Decl
-import org.wse.modelcopilot.util.text2modelparser.base.ErrorListener
-import org.wse.modelcopilot.util.text2modelparser.base.Scope
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 import com.google.gson.JsonParser
-import org.wse.modelcopilot.util.text2modelparser.base.CodeFile
+import org.wse.modelcopilot.util.text2modelparser.base.*
+import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLFile
+import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLVisitor
 import java.io.File
 
 /**
  * 提供SysMLV2代码的解析接口
  */
 class SysMLV2CodeParser {
-    private val BASE_RESOURCES_PATH = "sysmlv2" // SysMLV2库根目录 对应src/main/resources/sysmlv2
-    private val JSON_FILE_NAME = ".meta.json" // 保存index的json文件的名称
     internal val libraryFileMap = mutableMapOf<String, CodeFile>() // 保存系统库的索引，在解析前构建完成。key是库名，value是库的代码文件
 
     private val errorListener = ErrorListener() // antlr解析的错误监听器
@@ -72,12 +69,10 @@ class SysMLV2CodeParser {
                 else -> {throw ModelConstraintViolationException("Import isn't MembershipImport or NamespaceImport.", importDecl)}
             }
 
-            //TODO 判断是否在系统库中 是则直接导入
-
             // 根据名称从全局scope中找到要import的元素
             val importedDecl: Decl = findImportElement(globalScope, name, fileList)
                 ?: throw ModelConstraintViolationException("Import not found.", importDecl)
-            val importedFile = fileList.first { it.name == importedDecl.fileName } // 要import的元素所在的文件
+            val importedFile = fileList.first { it.name == importedDecl.fileName } // 要import的元素所在的文件 //TODO 这样无法获取系统库文件
             if (importedFile != file && !importedFile.isProcessImport) { // 若该文件还没有完成import，递归处理
                 processImport(importedFile, globalScope, fileList) //TODO 循环导入判断
             }
@@ -91,7 +86,6 @@ class SysMLV2CodeParser {
                 importElement.importedNamespace = importedDecl.element as Namespace
                 importDecl.scope.importNamespace(importedDecl)
             }
-
         }
 
         //TODO 是否需要设置好派生属性
@@ -110,13 +104,23 @@ class SysMLV2CodeParser {
      * @param fileList 项目中的文件列表
      */
     private fun findImportElement(globalScope: Scope, name: String, fileList: List<SysMLV2File>): Decl? {
-        var decl: Decl?  // 查找结果
-        while (true) {
-            // 从全局作用域查找
-            decl = globalScope.lookupQualified(name)
-            if (decl != null) break // 已解析到 直接返回
+        var decl: Decl? = globalScope.lookupQualified(name)  // 查找结果
+        if (decl != null) return decl // 已解析到 直接返回
 
-            // 还未解析 找一个没有解析过的文件解析
+        // 还未解析到 先从系统库中查找
+        libraryFileMap[name.split(NAMESPACE_OPERATOR).first()]?.let { libraryCodeFile ->
+            val visitor = when (libraryCodeFile.type) {
+                CodeFileType.KERML -> KerMLVisitor()
+                CodeFileType.SYSMLV2 -> SysMLV2Visitor()
+            }
+            visitor.parse(libraryCodeFile, errorListener)
+            globalScope.merge(libraryCodeFile.rootScope)
+            return globalScope.lookupQualified(name)
+        }
+
+        // 不在系统库中 逐个文件查找
+        while (true) {
+            // 找一个没有解析过的文件解析
             val newFile = fileList.firstOrNull { !it.isParsed }
             if (newFile == null) { // 所有文件都解析过 找不到
                 return null
@@ -125,7 +129,8 @@ class SysMLV2CodeParser {
             val visitor = SysMLV2Visitor()
             visitor.parse(newFile, errorListener)
             globalScope.merge(newFile.rootScope)
-
+            decl = globalScope.lookupQualified(name)
+            if (decl != null) break
         }
         return decl
     }
@@ -141,7 +146,7 @@ class SysMLV2CodeParser {
         findJsonPaths(classLoader).forEach { jsonPath ->
             val jsonContent = classLoader.getResourceAsStream(jsonPath)?.use { it.bufferedReader().readText()}
             val jsonObject = JsonParser.parseString(jsonContent).asJsonObject
-            val indexObject = jsonObject.getAsJsonObject("index")
+            val indexObject = jsonObject.getAsJsonObject(LIBRARY_JSON_INDEX_PROPERTY)
 
             val parentDir = jsonPath.substringBeforeLast('/') // 当前json文件所在目录
             indexObject.entrySet().forEach { entry ->
@@ -150,7 +155,11 @@ class SysMLV2CodeParser {
                 // 读取文件内容
                 val codeContent = classLoader.getResourceAsStream(libraryFilePath)?.use {it.bufferedReader().readText()}
                 if (codeContent != null) {
-                    libraryFileMap[entry.key]=SysMLV2File(codeContent, libraryFileName.split('/').last())
+                    if (libraryFileName.endsWith("sysml")) {
+                        libraryFileMap[entry.key]=SysMLV2File(codeContent, libraryFileName.split('/').last())
+                    } else if (libraryFileName.endsWith("kerml")) {
+                        libraryFileMap[entry.key]=KerMLFile(codeContent, libraryFileName.split('/').last())
+                    }
                 }
             }
         }
@@ -161,16 +170,16 @@ class SysMLV2CodeParser {
      */
     private fun findJsonPaths(classLoader: ClassLoader) : List<String> {
         val jsonPaths = mutableListOf<String>()
-        val resource = classLoader.getResource(BASE_RESOURCES_PATH) ?: return jsonPaths
+        val resource = classLoader.getResource(SYSMLV2_LIBRARY_RESOURCES_PATH) ?: return jsonPaths
 
         when (resource.protocol) {
             "file" -> {
                 val rootDir = File(resource.toURI())
-                rootDir.walk().filter { it.isFile && it.name.endsWith(JSON_FILE_NAME)}.forEach { file -> // 找到所有目录下的json文件
+                rootDir.walk().filter { it.isFile && it.name.endsWith(LIBRARY_JSON_FILE_NAME)}.forEach { file -> // 找到所有目录下的json文件
                     // 转换为Resources的相对路径
                     val path = rootDir.toPath().relativize(file.toPath()).toString()
                         .replace(File.separatorChar, '/') // 统一使用 / 分隔
-                    jsonPaths.add("$BASE_RESOURCES_PATH/$path")
+                    jsonPaths.add("$SYSMLV2_LIBRARY_RESOURCES_PATH/$path")
                 }
             }
             "jar" -> {

@@ -515,86 +515,257 @@ class KerMLVisitor : BaseVisitor() {
         TODO()
     }
 
-    private fun visitMemberElement(ctx: MemberElementContext?): Element {
-        TODO()
+    private fun visitMemberElement(ctx: MemberElementContext?): Element? {
+        if (ctx == null) return null
+
+        return when {
+            ctx.annotatingElement() != null -> visitAnnotatingElement(ctx.annotatingElement())
+            ctx.nonFeatureElement() != null -> visitNonFeatureElement(ctx.nonFeatureElement())
+            else -> throw ParsingException("MemberElement", ctx, registry.fileName)
+        }
     }
 
-    private fun visitNonFeatureElement(ctx: NonFeatureElementContext?): Element {
-        TODO()
+    private fun visitNonFeatureElement(ctx: NonFeatureElementContext?): Element? {
+        if (ctx == null) return null
+
+        return when {
+            ctx.dependency() != null -> visitDependency(ctx.dependency())
+            ctx.namespace() != null -> visitNamespace(ctx.namespace())
+            ctx.package_() != null -> visitPackage(ctx.package_())
+            ctx.libraryPackage() != null -> visitLibraryPackage(ctx.libraryPackage())
+            ctx.multiplicity() != null -> visitMultiplicity(ctx.multiplicity())
+            ctx.type() != null -> visitType(ctx.type())
+            ctx.classifier() != null -> visitClassifier(ctx.classifier())
+            ctx.class_() != null -> visitClass(ctx.class_())
+            ctx.structure() != null -> visitStructure(ctx.structure())
+            ctx.metaclass() != null -> visitMetaclass(ctx.metaclass())
+            ctx.dataType() != null -> visitDataType(ctx.dataType())
+            ctx.association() != null -> visitAssociation(ctx.association())
+            ctx.associationStructure() != null -> visitAssociationStructure(ctx.associationStructure())
+            ctx.interaction() != null -> visitInteraction(ctx.interaction())
+            ctx.behavior() != null -> visitBehavior(ctx.behavior())
+            ctx.function() != null -> visitFunction(ctx.function())
+            ctx.predicate() != null -> visitPredicate(ctx.predicate())
+            ctx.specialization() != null -> visitSpecialization(ctx.specialization())
+            ctx.conjugation() != null -> visitConjugation(ctx.conjugation())
+            ctx.featureTyping() != null -> visitFeatureTyping(ctx.featureTyping())
+            ctx.subclassification() != null -> visitSubclassification(ctx.subclassification())
+            ctx.disjoining() != null -> visitDisjoining(ctx.disjoining())
+            ctx.featureInverting() != null -> visitFeatureInverting(ctx.featureInverting())
+            ctx.subsetting() != null -> visitSubsetting(ctx.subsetting())
+            ctx.redefinition() != null -> visitRedefinition(ctx.redefinition())
+            ctx.typeFeaturing() != null -> visitTypeFeaturing(ctx.typeFeaturing())
+            else -> throw ParsingException("NonFeatureElement", ctx, registry.fileName)
+        }
     }
 
-    private fun visitFeatureElement(ctx: FeatureElementContext?): Element {
-        TODO()
+    private fun visitFeatureElement(ctx: FeatureElementContext?): Element? {
+        if (ctx == null) return null
+
+        return when {
+            ctx.feature() != null -> visitFeature(ctx.feature())
+            ctx.step() != null -> visitStep(ctx.step())
+            ctx.expression() != null -> visitExpression(ctx.expression())
+            ctx.booleanExpression() != null -> visitBooleanExpression(ctx.booleanExpression())
+            ctx.invariant() != null -> visitInvariant(ctx.invariant())
+            ctx.connector() != null -> visitConnector(ctx.connector())
+            ctx.bindingConnector() != null -> visitBindingConnector(ctx.bindingConnector())
+            ctx.succession() != null -> visitSuccession(ctx.succession())
+            ctx.itemFlow() != null -> visitItemFlow(ctx.itemFlow())
+            ctx.successionItemFlow() != null -> visitSuccessionItemFlow(ctx.successionItemFlow())
+            else -> throw ParsingException("FeatureElement", ctx, registry.fileName)
+        }
     }
 
-    private fun visitPackage(ctx: PackageContext?): Element {
-        TODO()
+    private fun visitPackage(ctx: PackageContext?): Element? {
+        if (ctx == null) return null
+
+        val package_ = registry.registerPackage(ctx)
+
+        ctx.prefixMetadataMember()?.forEach { prefixMetadataMemberContext ->
+            visitPrefixMetadataMember(prefixMetadataMemberContext)?.let {
+                ParseUtil.addRelationship(package_, it as Relationship)
+            }
+        }
+        visitPackageDeclaration(ctx.packageDeclaration(), package_)
+        visitPackageBody(ctx.packageBody(), package_)
+
+        return package_
     }
 
-    private fun visitLibraryPackage(ctx: LibraryPackageContext?): Element {
-        TODO()
+    private fun visitLibraryPackage(ctx: LibraryPackageContext?): Element? {
+        if (ctx == null) return null
+
+        val libraryPackage = registry.registerLibraryPackage(ctx)
+
+        libraryPackage.isStandard = ctx.STANDARD() != null
+        ctx.prefixMetadataMember()?.forEach { prefixMetadataMemberContext ->
+            visitPrefixMetadataMember(prefixMetadataMemberContext)?.let {
+                ParseUtil.addRelationship(libraryPackage, it as Relationship)
+            }
+        }
+        visitPackageDeclaration(ctx.packageDeclaration(), libraryPackage)
+        visitPackageBody(ctx.packageBody(), libraryPackage)
+
+        return libraryPackage
     }
 
-    private fun visitPackageDeclaration(ctx: PackageDeclarationContext?): Element {
-        TODO()
+    private fun visitPackageDeclaration(ctx: PackageDeclarationContext?, package_: Package){
+        if (ctx == null) return
+
+        visitIdentification(ctx.identification(), package_)
     }
 
-    private fun visitPackageBody(ctx: PackageBodyContext?): Element {
-        TODO()
+    private fun visitPackageBody(ctx: PackageBodyContext?, namespace: Namespace){
+        if (ctx == null) return
+
+        if (ctx.SEMI() != null) return
+        else {
+            registry.enterNamespace(namespace)
+            ctx.namespaceMember()?.forEach { namespaceMemberContext ->
+                visitNamespaceMember(namespaceMemberContext).let {
+                    ParseUtil.addRelationship(namespace, it as Relationship)
+                }
+            }
+            ctx.elementFilterMember()?.forEach { elementFilterMemberContext ->
+                visitElementFilterMember(elementFilterMemberContext).let {
+                    ParseUtil.addRelationship(namespace, it as Relationship)
+                }
+            }
+            ctx.aliasMember()?.forEach { aliasMemberContext ->
+                visitAliasMember(aliasMemberContext).let {
+                    ParseUtil.addRelationship(namespace, it as Relationship)
+                }
+            }
+            ctx.importRule()?.forEach { importRuleContext ->
+                visitImportRule(importRuleContext).let {
+                    ParseUtil.addRelationship(namespace, it as Relationship)
+                }
+            }
+            registry.exitNamespace(ctx)
+        }
     }
 
     private fun visitElementFilterMember(ctx: ElementFilterMemberContext?): Element {
-        TODO()
+        val elementFilterMembership = registry.registerElementFilterMembership(ctx!!)
+
+        visitMemberPrefix(ctx.memberPrefix(), elementFilterMembership)
+        visitOwnedExpression(ctx.ownedExpression)?.let {
+            ParseUtil.addRelatedElement(elementFilterMembership, it)
+        }
+
+        return elementFilterMembership
     }
 
     private fun visitTypePrefix(ctx: TypePrefixContext?, type: Type) {
         if (ctx == null) return
-        if (ctx.isAbstract != null) type.isAbstract = true
+
+        type.isAbstract = ctx.isAbstract != null
         ctx.prefixMetadataMember().forEach { prefixMetadataMemberContext ->
             ParseUtil.addRelationship(type, visitPrefixMetadataMember(prefixMetadataMemberContext) as Relationship)
         }
     }
 
     private fun visitType(ctx: TypeContext?): Element {
-        TODO()
+        val type = registry.registerType(ctx!!)
+
+        visitTypePrefix(ctx.typePrefix(), type)
+        visitTypeDeclaration(ctx.typeDeclaration(), type)
+        visitTypeBody(ctx.typeBody(), type)
+
+        return type
     }
 
-    private fun visitTypeDeclaration(ctx: TypeDeclarationContext?): Element {
-        TODO()
+    private fun visitTypeDeclaration(ctx: TypeDeclarationContext?, type: Type) {
+        if (ctx == null) return
+
+        type.isSufficient = ctx.isSufficient != null
+        visitIdentification(ctx.identification(), type)
+        visitOwnedMultiplicity(ctx.ownedMultiplicity)?.let {
+            ParseUtil.addRelationship(type, it as Relationship)
+        }
+        visitSpecializationPart(ctx.specializationPart(), type)
+        visitConjugationPart(ctx.conjugationPart(), type)
+        ctx.typeRelationshipPart()?.forEach { typeRelationshipPartContext ->
+            visitTypeRelationshipPart(typeRelationshipPartContext, type)
+        }
     }
 
-    private fun visitSpecializationPart(ctx: SpecializationPartContext?): Element {
-        TODO()
+    private fun visitSpecializationPart(ctx: SpecializationPartContext?, type: Type) {
+        if (ctx == null) return
+
+        ctx.ownedSpecialization()?.forEach { ownedSpecializationContext ->
+            visitOwnedSpecialization(ownedSpecializationContext)?.let {
+                ParseUtil.addRelationship(type, it as Relationship)
+            }
+        }
     }
 
-    private fun visitConjugationPart(ctx: ConjugationPartContext?): Element {
-        TODO()
+    private fun visitConjugationPart(ctx: ConjugationPartContext?, type: Type) {
+        if (ctx == null) return
+
+        visitOwnedConjugation(ctx.ownedConjugation)?.let {
+            ParseUtil.addRelationship(type, it as Relationship)
+        }
     }
 
     private fun visitTypeRelationshipPart(ctx: TypeRelationshipPartContext?, type: Type) {
+        if (ctx == null) return
 
-        TODO()
+        when {
+            ctx.disjoiningPart() != null -> visitDisjoiningPart(ctx.disjoiningPart(), type)
+            ctx.unioningPart() != null -> visitUnioningPart(ctx.unioningPart(), type)
+            ctx.intersectingPart() != null -> visitIntersectingPart(ctx.intersectingPart(), type)
+            ctx.differencingPart() != null -> visitDifferencingPart(ctx.differencingPart(), type)
+        }
     }
 
-    private fun visitDisjoiningPart(ctx: DisjoiningPartContext?): Element {
-        TODO()
+    private fun visitDisjoiningPart(ctx: DisjoiningPartContext?, type: Type) {
+        if (ctx == null) return
+
+        ctx.ownedDisjoining()?.forEach { ownedDisjoiningContext ->
+            visitOwnedDisjoining(ownedDisjoiningContext)?.let {
+                ParseUtil.addRelationship(type, it as Relationship)
+            }
+        }
     }
 
-    private fun visitUnioningPart(ctx: UnioningPartContext?): Element {
-        TODO()
+    private fun visitUnioningPart(ctx: UnioningPartContext?, type: Type) {
+        if (ctx == null) return
+
+        ctx.unioning()?.forEach { unioningContext ->
+            visitUnioning(unioningContext)?.let {
+                ParseUtil.addRelationship(type, it as Relationship)
+            }
+        }
     }
 
-    private fun visitIntersectingPart(ctx: IntersectingPartContext?): Element {
-        TODO()
+    private fun visitIntersectingPart(ctx: IntersectingPartContext?, type: Type) {
+        if (ctx == null) return
+
+        ctx.intersecting()?.forEach { intersectingContext ->
+            visitIntersecting(intersectingContext)?.let {
+                ParseUtil.addRelationship(type, it as Relationship)
+            }
+        }
     }
 
-    private fun visitDifferencingPart(ctx: DifferencingPartContext?): Element {
-        TODO()
+    private fun visitDifferencingPart(ctx: DifferencingPartContext?, type: Type) {
+        if (ctx == null) return
+
+        ctx.differencing()?.forEach { differencingContext ->
+            visitDifferencing(differencingContext)?.let {
+                ParseUtil.addRelationship(type, it as Relationship)
+            }
+        }
     }
 
     private fun visitTypeBody(ctx: TypeBodyContext?, type: Type) {
-        if (ctx != null && ctx.children.size > 0) {
-            //todo :registry.enterNamespace(usage)
+        if (ctx == null) return
+
+        if (ctx.SEMI() != null) return
+        else {
+            registry.enterNamespace(type)
             ctx.children.forEach {
                 ParseUtil.addRelationship(
                     type, when (it) {
@@ -606,6 +777,7 @@ class KerMLVisitor : BaseVisitor() {
                     } as Relationship
                 )
             }
+            registry.exitNamespace(ctx)
         }
     }
 
@@ -620,14 +792,14 @@ class KerMLVisitor : BaseVisitor() {
     private fun visitTypeFeatureMember(ctx: TypeFeatureMemberContext?): Element {
         val typeFeatureMember = registry.registerOwningMembership(ctx!!)
         visitMemberPrefix(ctx.memberPrefix(), typeFeatureMember)
-        ParseUtil.addRelatedElement(typeFeatureMember, visitFeatureElement(ctx.featureElement))
+        visitFeatureElement(ctx.featureElement)?.let { ParseUtil.addRelatedElement(typeFeatureMember, it) }
         return typeFeatureMember
     }
 
     private fun visitOwnedFeatureMember(ctx: OwnedFeatureMemberContext?): Element {
         val ownedFeatureMember = registry.registerFeatureMembership(ctx!!)
         visitMemberPrefix(ctx.memberPrefix(), ownedFeatureMember)
-        ParseUtil.addRelatedElement(ownedFeatureMember, visitFeatureElement(ctx.featureElement))
+        visitFeatureElement(ctx.featureElement)?.let { ParseUtil.addRelatedElement(ownedFeatureMember, it) }
         return ownedFeatureMember
     }
 

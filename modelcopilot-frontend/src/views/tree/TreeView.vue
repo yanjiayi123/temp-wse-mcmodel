@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, toRaw } from 'vue'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { ElTree } from 'element-plus'
 import { treeSolve } from '@/views/tree/TreeSolve'
 import { fileSolve } from "@/components/file/FileSolve";
@@ -85,6 +85,18 @@ const handleMenuAction = (action: string) => {
   }
   closeContextMenu()
 }
+
+const expandedKeys = computed(() => {
+  return Array.from(tree.expandedPaths)
+})
+
+const handleNodeExpand = (node) => {
+  tree.expandedPaths.add(node.path)
+}
+
+const handleNodeCollapse = (node) => {
+  tree.expandedPaths.delete(node.path)
+}
 </script>
 
 <template>
@@ -94,6 +106,22 @@ const handleMenuAction = (action: string) => {
       <!-- 左侧按钮 -->
       <div class="top-bar-side">
         <button class="main-button" @click="tree.compileProject()">Compile Project</button>
+        <!-- 上传文件按钮 -->
+        <button class="small-button" title="Upload File" @click="tree.uploadFile()">
+          <svg class="small-button-icon" viewBox="0 0 24 24" fill="none">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M17 17l-5-5-5 5" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </button>
+        <!-- 上传文件夹按钮 -->
+        <button class="small-button" title="Upload Folder" @click="tree.uploadFolder()">
+          <svg class="small-button-icon" viewBox="0 0 24 24" fill="none">
+            <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2zM12 11v6m-3-3h6"
+                  stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path d="M17 17l-5-5-5 5" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </button>
         <!-- 新建文件按钮 -->
         <button class="small-button" title="New File" @click="tree.newFile()">
           <svg class="small-button-icon" viewBox="0 0 24 24" fill="none">
@@ -108,22 +136,6 @@ const handleMenuAction = (action: string) => {
           <svg class="small-button-icon" viewBox="0 0 24 24" fill="none">
             <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2zM12 11v6m-3-3h6"
                   stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-        </button>
-        <!-- 上传文件按钮 -->
-        <button class="small-button" title="Upload File" @click="tree.uploadFile()">
-          <svg class="small-button-icon" viewBox="0 0 24 24" fill="none">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" 
-                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M17 17l-5-5-5 5" stroke="currentColor" stroke-width="2"/>
-          </svg>
-        </button>
-        <!-- 上传文件夹按钮 -->
-        <button class="small-button" title="Upload Folder" @click="tree.uploadFolder()">
-          <svg class="small-button-icon" viewBox="0 0 24 24" fill="none">
-            <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2zM12 11v6m-3-3h6"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            <path d="M17 17l-5-5-5 5" stroke="currentColor" stroke-width="2"/>
           </svg>
         </button>
         <!-- 历史记录按钮 -->
@@ -160,84 +172,102 @@ const handleMenuAction = (action: string) => {
       <!-- 上部分：目录树 -->
       <div class="tree-container" :style="{ height: `${splitterY}%` }">
         <el-tree
+            v-if="tree.directoryTree.length > 0"
+            class="tree-self"
             :props="{ label: 'name' }"
             :data="tree.directoryTree"
             node-key="path"
             :highlight-current="true"
             :current-node-key="tree.currentDirectoryNode?.path"
-            @node-click="(node) => { 
-              tree.currentDirectoryNode = node
-              tree.handleDirectoryClick(node)
-            }"
+            :default-expanded-keys="expandedKeys"
+            @node-click="(node) => {
+              tree.handleDirectoryClick(node)}"
             @node-contextmenu="(e, node) => showContextMenu(e, 'directory', node)"
+            @node-expand="handleNodeExpand"
+            @node-collapse="handleNodeCollapse"
         >
           <template #default="{ node }">
             <span class="custom-tree-node">
-              <el-icon v-if="node.data.type === 'directory'">
-                <Folder />
-              </el-icon>
-              <el-icon v-else>
-                <Document />
-              </el-icon>
+              <el-tooltip :content="node.data.type" placement="top">
+                <el-icon v-if="node.data.type === 'directory'">
+                  <Folder />
+                </el-icon>
+                <el-icon v-else>
+                  <Document />
+                </el-icon>
+              </el-tooltip>
               {{ node.data.name }}
             </span>
           </template>
         </el-tree>
+        <div v-else class="empty-tip">Please upload a file or a folder.</div>
       </div>
 
       <!-- 分割线 -->
       <div class="splitter" @mousedown="startDrag" :style="{ top: `${splitterY}%` }"></div>
       <div class="top-bar">
         <div class="tabs">
-          <el-button size="small" :type="tree.activeLowerTree === 'structure' ? 'primary' : 'default'"
+          <el-button class="switch-button" size="small" :type="tree.activeLowerTree === 'structure' ? 'primary' : 'default'"
                      @click="tree.activeLowerTree = 'structure'">Structure</el-button>
-          <el-button size="small" :type="tree.activeLowerTree === 'outline' ? 'primary' : 'default'"
+          <el-button class="switch-button" size="small" :type="tree.activeLowerTree === 'outline' ? 'primary' : 'default'"
                      @click="tree.activeLowerTree = 'outline'">Outline</el-button>
         </div>
 
       </div>
       <!-- 下部分：结构/大纲树 -->
-      <div class="tree-container" :style="{ height: `${100 - splitterY}%` }">
-        <el-tree
-            v-if="tree.activeLowerTree === 'structure'"
+      <div class="tree-container">
+        <template v-if="tree.activeLowerTree === 'structure'">
+          <el-tree
+            v-if="tree.structureTree.length > 0"
+            class="tree-self"
             :props="{ label: 'name' }"
             :data="tree.structureTree"
             node-key="path"
             :highlight-current="true"
             :current-node-key="tree.currentStructureNode?.path"
             @node-click="(node) => {
-            tree.currentStructureNode = node
-            tree.handleStructureClick(node)
-          }"
+              tree.currentStructureNode = node
+              tree.handleStructureClick(node)
+            }"
             @node-contextmenu="(e, node) => showContextMenu(e, 'structure', node)"
-        >
-          <template #default="{ node }">
-            <span class="custom-tree-node">
-              <el-icon><Menu /></el-icon>
-              {{ node.data.name }}
-            </span>
-          </template>
-        </el-tree>
+          >
+            <template #default="{ node }">
+              <span class="custom-tree-node">
+                <el-tooltip :content="node.data.type" placement="top">
+                  <el-icon><Menu /></el-icon>
+                </el-tooltip>
+                {{ node.data.name }}
+              </span>
+            </template>
+          </el-tree>
+          <div v-else class="empty-tip">Please compile a model or a project.</div>
+        </template>
 
-        <el-tree
-            v-else
+        <template v-else>
+          <el-tree
+            v-if="tree.outlineTree.length > 0"
+            class="tree-self"
             :props="{ label: 'name' }"
             :data="tree.outlineTree"
             node-key="path"
             :highlight-current="true"
             :current-node-key="tree.currentOutlineNode?.path"
             @node-click="(node) => {
-            tree.currentOutlineNode = node
-            tree.handleOutlineClick(node)
-          }"
-        >
-          <template #default="{ node }">
-            <span class="custom-tree-node">
-              <el-icon><List /></el-icon>
-              {{ node.data.name }}
-            </span>
-          </template>
-        </el-tree>
+              tree.currentOutlineNode = node
+              tree.handleOutlineClick(node)
+            }"
+          >
+            <template #default="{ node }">
+              <span class="custom-tree-node">
+                <el-tooltip :content="node.data.type" placement="top">
+                  <el-icon><List /></el-icon>
+                </el-tooltip>
+                {{ node.data.name }}
+              </span>
+            </template>
+          </el-tree>
+          <div v-else class="empty-tip">Please click a file to open it.</div>
+        </template>
       </div>
     </div>
 
@@ -247,10 +277,10 @@ const handleMenuAction = (action: string) => {
         class="context-menu"
         :style="{ left: `${menuPosition.x}px`, top: `${menuPosition.y}px` }"
     >
-      <div v-if="currentMenuType === 'directory' && file.currentProject?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFile')">新建文件</div>
-      <div v-if="currentMenuType === 'directory' && file.currentProject?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFolder')">新建文件夹</div>
-      <div v-if="currentMenuType === 'directory' && file.currentProject?.type !== 'file'" class="menu-item" @click="handleMenuAction('delete')">删除</div>
-      <div v-if="currentMenuType === 'structure'" class="menu-item" @click="handleMenuAction('visualize')">可视化</div>
+      <div v-if="currentMenuType === 'directory' && file.currentProject?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFile')">New File</div>
+      <div v-if="currentMenuType === 'directory' && file.currentProject?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFolder')">New Folder</div>
+      <div v-if="currentMenuType === 'directory' && file.currentProject?.type !== 'file'" class="menu-item" @click="handleMenuAction('delete')">Delete</div>
+      <div v-if="currentMenuType === 'structure'" class="menu-item" @click="handleMenuAction('visualize')">Visualize</div>
     </div>
   </div>
 </template>
@@ -276,7 +306,6 @@ const handleMenuAction = (action: string) => {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  z-index: 1000;
   position: relative;
 }
 
@@ -340,6 +369,7 @@ const handleMenuAction = (action: string) => {
 .split-container {
   position: relative;
   height: calc(100% - 32px);
+  background-color: var(--vt-c-white-mute);
 }
 
 .tree-container {
@@ -348,22 +378,32 @@ const handleMenuAction = (action: string) => {
   padding: 8px;
 }
 
+.tree-self {
+  background-color: var(--vt-c-white-mute);
+}
+
 .splitter {
   position: absolute;
   height: 4px;
   width: 100%;
   background-color: var(--button-background-grey-2);
   cursor: row-resize;
-  z-index: 1000;
+  z-index: 2000;
 }
 
 .tabs {
   display: flex;
   gap: 8px;
 }
-.tree-switcher {
-  padding: 8px;
-  border-bottom: 1px solid var(--button-background-grey-2);
+/* 覆盖element默认样式 */
+:deep(.el-button--primary) {
+  background-color: var(--button-background-green-1) !important;
+  border-color: var(--button-background-green-1) !important;
+}
+.switch-button:hover{
+  background-color: var(--button-background-green-2);
+  border-color: var(--button-background-green-2);
+  color: var(--button-text-white);
 }
 
 .context-menu {
@@ -387,5 +427,12 @@ const handleMenuAction = (action: string) => {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+.empty-tip {
+  padding: 20px;
+  text-align: left;
+  color: var(--el-text-color-secondary);
+  font-size: 14px;
 }
 </style>

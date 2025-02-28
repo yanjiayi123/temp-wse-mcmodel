@@ -13,8 +13,6 @@ export interface HistoryProject {
     fileImages: FileImage[]
     structureImages: StructureImage[]
     permission: FilePermission
-    projectStructure: TreeNode
-    fileStructures: Array<[string, TreeNode]>
   };
 }
 
@@ -22,7 +20,8 @@ export const historySolve = defineStore('history', {
   state: () => ({
     db: null as IDBDatabase | null,  // IndexedDB实例
     maxStoredProjects: 10,          // 最大保存项目数
-    historyProjects: [] as HistoryProject[] // 内存中的项目列表
+    historyProjects: [] as HistoryProject[], // 内存中的项目列表
+    isSaving: false // 保存状态锁
   }),
 
   actions: {
@@ -78,58 +77,68 @@ export const historySolve = defineStore('history', {
      * @param snapshot - 项目快照数据
      */
     async saveProject(projectName: string, snapshot: any) {
-      if (!this.db) await this.initDB()
-
-      // 添加类型验证
-      const isValidSnapshot = (
-        snapshot?.project?.path && 
-        Array.isArray(snapshot.directoryTree) &&
-        Array.isArray(snapshot.fileCache)
-      )
+      if (this.isSaving) return; // 防止重复保存
+      this.isSaving = true;
       
-      if (!isValidSnapshot) {
-        throw new Error('无效的项目快照格式')
-      }
+      try {
+        if (!this.db) await this.initDB()
+        console.log('111')
 
-      const project: HistoryProject = {
-        id: `${snapshot.project.openTime}_${CryptoJS.MD5(projectName)}`,
-        timestamp: snapshot.project.openTime,
-        projectName,
-        snapshot: {
-          ...snapshot,
-          fileCache: snapshot.fileCache.filter(([k]: [string]) => k), // 过滤空键
-          fileStructures: snapshot.fileStructures.filter(([k]: [string]) => k)
+        // 添加类型验证
+        const isValidSnapshot = (
+          snapshot?.project?.path && 
+          Array.isArray(snapshot.directoryTree) &&
+          Array.isArray(snapshot.fileCache)
+        )
+        
+        if (!isValidSnapshot) {
+          throw new Error('无效的项目快照格式')
         }
-      }
 
-      return new Promise<void>((resolve, reject) => {
-        // 创建读写事务
-        const transaction = this.db!.transaction('projects', 'readwrite')
-        const store = transaction.objectStore('projects')
-    
-        // 添加新项目
-        console.log('保存项目：', project)
-        store.add(project)
-        // 清理超出项目
-        const index = store.index('timestamp')  // 获取时间戳索引
-        const request = index.openCursor(null, 'prev') // 创建逆序游标（从最新到最旧）
-        let count = 0  // 计数器
-        // 游标遍历回调
-        request.onsuccess = (event) => {
-            const cursor = (event.target as IDBRequest<IDBCursorWithValue>).result
-            if (cursor) {
-                count++  // 计数+1
-                if (count > this.maxStoredProjects) {  // 超过最大保存数
-                    cursor.delete()  // 删除当前记录
-                    cursor.continue() // 继续遍历下一条
-                } else {
-                    resolve() // 数量达标时完成Promise
+        const project: HistoryProject = {
+          id: `${snapshot.project.openTime}_${CryptoJS.MD5(projectName)}`,
+          timestamp: snapshot.project.openTime,
+          projectName,
+          snapshot: {
+            ...snapshot,
+            fileCache: snapshot.fileCache.filter(([k]: [string]) => k), // 过滤空键
+          }
+        }
+
+        return new Promise<void>((resolve, reject) => {
+          const transaction = this.db!.transaction('projects', 'readwrite');
+          const store = transaction.objectStore('projects');
+          
+          // 先删除旧版本（如果存在）
+          store.delete(project.id); 
+          
+          // 添加新版本
+          store.add(project);
+          
+          // 调整清理逻辑到事务完成之后
+          transaction.oncomplete = async () => {
+            const cleanTransaction = this.db!.transaction('projects', 'readwrite');
+            const cleanStore = cleanTransaction.objectStore('projects');
+            const index = cleanStore.index('timestamp');
+            
+            let count = 0;
+            index.openCursor(null, 'prev').onsuccess = (e) => {
+              const cursor = (e.target as IDBRequest<IDBCursorWithValue>).result;
+              if (cursor) {
+                count++;
+                if (count > this.maxStoredProjects) {
+                  cursor.delete();
                 }
-            }
-        }
-        // 错误处理
-        request.onerror = () => reject(request.error)
-      })
+                cursor.continue();
+              }
+            };
+          };
+          
+          transaction.onerror = () => reject(transaction.error);
+        });
+      } finally {
+        this.isSaving = false;
+      }
     },
 
     /* 获取历史项目菜单（按时间倒序） */

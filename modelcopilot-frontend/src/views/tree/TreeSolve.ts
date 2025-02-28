@@ -2,21 +2,37 @@
 import { defineStore } from 'pinia'
 import {type TreeNode} from '@/components/file/FileSolve'
 import { fileSolve } from '@/components/file/FileSolve'
+import { menuSolve } from '@/views/menu/MenuSolve'
 
 export const treeSolve = defineStore('tree', {
   state: () => ({
     directoryTree: [] as TreeNode[], // 目录树
     structureTree: [] as TreeNode[], // 结构树
     outlineTree: [] as TreeNode[], // 大纲树(其路径预计为行数)
-    currentDirectoryNode: null as any, // 目录树当前节点
-    currentStructureNode: null as any, // 结构树当前节点
-    currentOutlineNode: null as any, // 大纲树当前节点
-    activeLowerTree: 'structure' as 'structure' | 'outline' // 下树(结构树与大纲树)切换标签
+    currentDirectoryNode: null as TreeNode | null, // 目录树当前节点
+    currentStructureNode: null as TreeNode | null, // 结构树当前节点
+    currentOutlineNode: null as TreeNode | null, // 大纲树当前节点
+    activeLowerTree: 'structure' as 'structure' | 'outline', // 下树(结构树与大纲树)切换标签
+    expandedPaths: new Set<string>() // 新增展开路径记录
   }),
   actions: {
     // 目录树更新 
-    updateDirectoryTree(tree: TreeNode[]) {
-      this.directoryTree = tree
+    updateDirectoryTree(newTree: TreeNode[]) {
+      // 保留现有展开状态
+      const preserveExpansion = (oldNodes: TreeNode[], newNodes: TreeNode[]) => {
+        newNodes.forEach(node => {
+          if (this.expandedPaths.has(node.path)) {
+            node.expanded = true
+          }
+          if (node.children) {
+            preserveExpansion(oldNodes, node.children)
+          }
+        })
+      }
+      
+      const oldTree = this.directoryTree
+      this.directoryTree = newTree
+      preserveExpansion(oldTree, newTree)
     },
     // 结构树更新
     updateStructureTree(tree: TreeNode[]) {
@@ -28,14 +44,16 @@ export const treeSolve = defineStore('tree', {
         }))
       }
       this.structureTree = addPaths(tree)
+      this.currentStructureNode = null
     },
     // 大纲树更新
     updateOutlineTree(tree: TreeNode[]) {
       this.outlineTree = tree
+      this.currentOutlineNode = null
     },
     // 测试样例数据生成
     initSampleData() {
-      this.directoryTree = [{
+      /*this.directoryTree = [{
         name: 'src',
         path: '/src',
         type: 'directory',
@@ -61,64 +79,89 @@ export const treeSolve = defineStore('tree', {
         children: [
           { name: 'Section 1.1', path: 'section1.1', type: 'section', children: [] }
         ]
-      }]
+      }]*/
     },
     // 目录树右键操作
     handleDirectoryAction(actionType: 'createFile' | 'createFolder' | 'delete', path: string) {
       const fileStore = fileSolve()
       if (fileStore.currentProject?.type === 'file') return
-      console.log(path)
       switch(actionType) {
         case 'createFile':
-          // TODO: 弹窗输入新文件名称，在目录树中寻找当前节点(通过menu在文件系统确认当前路径是否为目录，若为空则直接定位根目录)最近祖辈文件夹(包括自己，根部视为文件夹)，拼接路径，通过menu调用文件系统的创建文件，赋值目录树
+          menuSolve().newFile(path)
           break
         case 'createFolder':
-          // TODO: 弹窗输入新文件夹名称，在目录树中寻找当前节点(通过menu在文件系统确认当前路径是否为目录，若为空则直接定位根目录)最近祖辈文件夹(包括自己，根部视为文件夹)，拼接路径，通过menu调用文件系统的创建文件夹，赋值目录树
+          menuSolve().newFolder(path)
           break
         case 'delete':
-          // TODO: 通过menu调用文件系统的删除文件或文件夹，赋值目录树(如果当前文件被删，清除图片、结构树、大纲树，重写报错栏)
+          menuSolve().deleteItem(path)
           break
       }
     },
     // 编译当前项目
     compileProject() {
-      // TODO: 通过menu调用文件系统将当前项目传递至后端编译，赋值结构树，清除图片、大纲树，增加报错栏
+      const menuStore = menuSolve()
+      menuStore.compileProject()
     },
     // 结构树部分元素可视化
     visualizeStructure(elementPath: string[], path: string) {
-      // TODO: 通过menu将被点击节点所在文件与元素路径传递到后端接口，进行部分元素编译可视化，赋值到图片模块并增加图片历史
-      console.log(elementPath, path)
+      const menuStore = menuSolve()
+      menuStore.visualStructure(elementPath, path)
     },
 
     // 树节点点击处理
     handleDirectoryClick(node: TreeNode) {
-      // TODO: (如果不是目录节点)提取节点的文件路径，通过menu提取文件内容，(如果为不同文件)赋值内容与路径到编辑模块，清除图片、结构树、大纲树，重写报错栏
+      if (!this.currentDirectoryNode || node != this.currentDirectoryNode) {
+        menuSolve().openFile(node.path)
+        this.currentDirectoryNode = node
+      }
     },
     handleStructureClick(node: TreeNode) {
-      // TODO: 提取节点的文件路径，通过menu提取文件内容，(如果为不同文件)赋值内容与路径到编辑模块，清除图片、结构树、大纲树，重写报错栏
+      const findNodeInDirectory = (nodes: TreeNode[]): TreeNode | undefined => {
+        for (const n of nodes) {
+          if (n.path === node.path) return n
+          if (n.children) {
+            const found = findNodeInDirectory(n.children)
+            if (found) return found
+          }
+        }
+      }
+
+      if (!this.currentDirectoryNode || this.currentDirectoryNode.path !== node.path) {
+        const targetNode = findNodeInDirectory(this.directoryTree)
+        if (targetNode) {
+          this.currentDirectoryNode = targetNode
+          menuSolve().openFile(node.path)
+        }
+      }
     },
     handleOutlineClick(node: TreeNode) {
-      // TODO: 通过menu控制编辑模块跳转到对应行
+      menuSolve().jumpTo(Number(node.path))
     },
 
     // 顶部菜单按钮操作
-    newFile() { 
-      /* TODO：弹窗输入新文件名称，在目录树中寻找当前节点(通过menu在文件系统确认当前路径是否为目录，若为空则直接定位根目录)最近祖辈文件夹(包括自己，根部视为文件夹)，拼接路径，通过menu调用文件系统的创建文件，赋值目录树 */ 
+    // 新建文件
+    newFile() {
+      menuSolve().newFile(this.currentDirectoryNode?this.currentDirectoryNode.path:'')
     },
-    newFolder() { 
-      /* TODO：弹窗输入新文件夹名称，在目录树中寻找当前节点(通过menu在文件系统确认当前路径是否为目录，若为空则直接定位根目录)最近祖辈文件夹(包括自己，根部视为文件夹)，拼接路径，通过menu调用文件系统的创建文件夹，赋值目录树 */ 
+    // 新建文件夹
+    newFolder() {
+      menuSolve().newFolder(this.currentDirectoryNode?this.currentDirectoryNode.path:'')
     },
+    // 上传文件
     uploadFile() { 
-      /* TODO：通过menu调用文件系统的打开文件，赋值目录树，清除图片、结构树、大纲树、报错栏 */ 
+      menuSolve().uploadFile()
     },
+    // 上传文件夹
     uploadFolder() { 
-      /* TODO：通过menu调用文件系统的打开文件夹，赋值目录树，清除图片、结构树、大纲树、报错栏 */ 
+      menuSolve().uploadFolder()
     },
-    showHistory() { 
-      /* TODO：通过menu调用历史系统的历史菜单，弹窗显示历史菜单，点击选择历史项目，调用历史系统与文件系统的恢复历史项目，赋值目录树，清除图片、结构树、大纲树、报错栏 */ 
+    // 历史项目选择
+    showHistory() {
+      menuSolve().takeHistory()
     },
+    // 保存当前项目至历史项目
     saveProject() { 
-      /* TODO：通过menu调用文件系统的保存当前项目 */ 
+      menuSolve().saveProject()
     }
   }
 })

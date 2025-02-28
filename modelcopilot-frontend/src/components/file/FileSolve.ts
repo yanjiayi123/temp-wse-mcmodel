@@ -15,7 +15,8 @@ export interface TreeNode {
   struPath?: string, // 结构路径
   name: string, // 显示名称
   type: string, // SysML元素类型
-  path: string, // 关联文件路径（空字符串表示项目级）
+  path: string, // 关联文件路径
+  expanded?: boolean, // 新增展开状态
   children?: TreeNode[]
 }
 
@@ -48,8 +49,6 @@ export interface HistorySnapshot {
   fileImages: FileImage[]
   structureImages: StructureImage[]
   permission: FilePermission
-  projectStructure: TreeNode
-  fileStructures: Map<string, TreeNode>
 }
 
 export const fileSolve = defineStore('file', {
@@ -60,8 +59,6 @@ export const fileSolve = defineStore('file', {
     fileCache: new Map<string, string>(), // 文件内容缓存
     fileImages: [] as FileImage[], // 文件解析图片集合
     structureImages: [] as StructureImage[], // 结构解析图片集合
-    projectStructure: {} as TreeNode, // 项目结构
-    fileStructures: new Map<string, TreeNode>(), // 文件结构集合
     fileHandle: null as FileSystemFileHandle | null, // 文件句柄(单文件项目)
     directoryHandle: null as FileSystemDirectoryHandle | null, // 目录句柄(文件夹项目)
     permission: { // 当前权限状态
@@ -273,36 +270,11 @@ export const fileSolve = defineStore('file', {
         }
         await parentHandle.removeEntry(name, { recursive: true })
         await this.buildDirectoryTree()
-        // 清理关联的文件结构
-        const filePath = path.startsWith('/') ? path : `/${path}`
-        this.fileStructures.delete(filePath)
         return true
       } catch (error) {
         console.error('删除失败:', error)
         return false
       }
-    },
-
-    /* 设置项目结构数据 */
-    setProjectStructure(structure: TreeNode) {
-      this.projectStructure = structure
-    },
-
-    /**
-     * 设置指定文件的文件结构
-     * @param filePath - 文件路径
-     * @param structure - 文件结构数据
-     */
-    setFileStructure(filePath: string, structure: TreeNode) {
-      this.fileStructures.set(filePath, structure)
-    },
-
-    /**
-     * 获取指定文件的文件结构
-     * @param filePath - 文件路径
-     */
-    getFileStructure(filePath: string): TreeNode | undefined {
-      return this.fileStructures.get(filePath)
     },
 
     /* 权限有效性检查(同时验证系统权限) */
@@ -431,34 +403,48 @@ export const fileSolve = defineStore('file', {
      */
     async restoreFromHistory(project: HistoryProject) {
       if (!project) throw new Error('找不到指定历史项目')
+      
       try {
-        // 获取新目录句柄
-        const handle = await window.showDirectoryPicker()
-        // 清空目标目录
-        await this.cleanDirectory(handle)
-        // 转换数据结构
-        const fileCache = new Map(project.snapshot.fileCache)
-        const fileStructures = new Map(project.snapshot.fileStructures)
-        
-        // 创建有效快照
         const validSnapshot = {
           ...project.snapshot,
-          fileCache,
-          fileStructures
+          fileCache: new Map(project.snapshot.fileCache)
         }
-        // 写入文件系统
-        await this.writeHistoryToDirectory(handle, validSnapshot)
-        // 更新当前项目状态
+
+        // 根据原始项目类型执行不同恢复流程
+        if (validSnapshot.project.type === 'file') {
+          // 单文件项目恢复流程
+          const [fileHandle] = await window.showOpenFilePicker()
+          this.fileHandle = fileHandle
+          this.directoryHandle = null  // 清除目录句柄
+          
+          // 写入单个文件
+          const writable = await fileHandle.createWritable()
+          await writable.write(validSnapshot.fileCache.values().next().value || '')
+          await writable.close()
+        } else {
+          // 目录项目恢复流程
+          const dirHandle = await window.showDirectoryPicker()
+          this.directoryHandle = dirHandle
+          this.fileHandle = null  // 清除文件句柄
+          
+          // 清空并写入目录
+          await this.cleanDirectory(dirHandle)
+          await this.writeHistoryToDirectory(dirHandle, validSnapshot)
+        }
+
+        // 统一更新项目状态
         this.currentProject = {
           name: project.projectName,
-          path: handle.name,
-          type: 'directory',
+          path: validSnapshot.project.path,
+          type: validSnapshot.project.type,
           openTime: project.timestamp
         }
-        
-        // 重新初始化目录结构
-        await this.buildDirectoryTree()
-        
+
+        // 构建对应类型的目录结构
+        validSnapshot.project.type === 'file' 
+          ? await this.buildFileTree() 
+          : await this.buildDirectoryTree()
+
         return true
       } catch (error) {
         console.error('项目恢复失败:', error)
@@ -496,7 +482,7 @@ export const fileSolve = defineStore('file', {
         ? snapshot.fileCache
         : new Map(snapshot.fileCache as Array<[string, string]>)
 
-      // 递归写入目录结构（修改内容获取方式）
+      // 递归写入目录结构
       async function writeDirectory(
         dirHandle: FileSystemDirectoryHandle,
         items: TreeNode[]
@@ -520,10 +506,8 @@ export const fileSolve = defineStore('file', {
       if (snapshot.project.type === 'directory') {
         await writeDirectory(handle, snapshot.directoryTree)
       } else {
-        const fileHandle = await handle.getFileHandle(snapshot.project.path, { create: true })
-        const writable = await fileHandle.createWritable()
-        const content = fileCache.values().next().value || ''
-        await writable.write(content)
+        const writable = await handle.createWritable()
+        await writable.write(fileCache.values().next().value || '')
         await writable.close()
       }
     }

@@ -3,6 +3,9 @@ import { type TreeNode, fileSolve } from '@/components/file/FileSolve'
 import { historySolve } from '@/components/history/HistorySolve'
 import type { HistorySnapshot } from '@/components/file/FileSolve'
 import { treeSolve } from "@/views/tree/TreeSolve";
+import {  compileProject as apiCompileProject, compileFile as apiCompileFile,
+  visualizeFile as apiVisualizeFile, visualizePartial as apiVisualizePartial,
+  type TextModelsDto, type TreeDto, type TextModelDto, type SysMLV2ModelDto } from './api'
 
 export const menuSolve = defineStore('menu', {
   state: () => ({
@@ -24,89 +27,184 @@ export const menuSolve = defineStore('menu', {
   actions: {
     async menuTest() {
       console.log("begin test")
-      //await this.openFileTest()
-      //await this.openDireTest()
       //console.log(await fileSolve().getImportFiles())
       console.log("end test")
     },
 
-    // 打开文件夹项目测试
-    async openDireTest() {
-      const fileStore = fileSolve()
-      // 打开目录
-      await fileStore.openFileOrDirectory('directory')
-      // 获取目录树
-      let tree = fileStore.getFormattedTree()
-      console.log("目录树如下：")
-      console.log(tree)
-      // 读取文件内容
-      let content = await fileStore.readFileContent('/ModelCopilot.sysml')
-      console.log("ModelCopilot.sysml内容如下：")
-      console.log(content)
-      // 修改文件
-      await fileStore.requestPermission()
-      await fileStore.saveFile('/ModelCopilot.sysml', 'new content')
-      content = await fileStore.readFileContent('/ModelCopilot.sysml')
-      console.log("修改后内容如下：")
-      console.log(content)
-      // 新建文件夹
-      await fileStore.createItem('/newDire', 'directory')
-      tree = fileStore.getFormattedTree()
-      console.log("新建文件夹后目录树如下：")
-      console.log(tree)
-      // 新建文件
-      await fileStore.createItem('/newDire/newFile.sysml', 'file')
-      await fileStore.deleteItem('/newDire/model.sysml')
-      tree = fileStore.getFormattedTree()
-      console.log("新建文件后目录树如下：")
-      console.log(tree)
-      // 删除文件
-      await fileStore.deleteItem('/newDire/newFile.sysml')
-      tree = fileStore.getFormattedTree()
-      console.log("删除文件后目录树如下：")
-      console.log(tree)
-      // 删除文件夹
-      await fileStore.deleteItem('/newDire')
-      tree = fileStore.getFormattedTree()
-      console.log("删除文件夹后目录树如下：")
-      console.log(tree)
-    },
-
-    // 打开单个文件项目测试
-    async openFileTest() {
-      const fileStore = fileSolve()
-      // 打开目录
-      await fileStore.openFileOrDirectory('file')
-      // 获取目录树
-      const tree = fileStore.getFormattedTree()
-      console.log("目录树如下：")
-      console.log(tree)
-      // 修改文件
-      await fileStore.requestPermission()
-      await fileStore.saveFile('/ModelCopilot.sysml', 'new content')
-      const content = await fileStore.readFileContent('/ModelCopilot.sysml')
-      console.log("修改后内容如下：")
-      console.log(content)
-    },
-
     // 编译当前项目(后端)
     async compileProject() {
-    // TODO: 将当前项目传递至后端编译，赋值结构树，清除图片、大纲树，增加报错栏
+      const fileStore = fileSolve()
+      if (!fileStore.currentProject) {
+        console.error('Please upload a project.')
+        return
+      }
+      try {
+        const files = await this.getAllProjectFiles()
+        const payload: TextModelsDto = {
+          files,
+          root: fileStore.currentProject.name?fileStore.currentProject.name:fileStore.currentProject.path
+        }
+        const response = await apiCompileProject(payload)
+        this.handleTreeResponse(response.data)
+      } catch (error) {
+        console.error('Project compile error:', error)
+      }
     },
 
     // 编译当前文件(后端)
     async compileModel() {
-    // TODO
+      const currentFile = await this.getCurrentFile()
+      if (!currentFile) {
+        console.error('Please select a file.')
+        return
+      }
+      try {
+        const imports = await this.findImportedFiles(currentFile.path)
+        const files = [
+          { path: currentFile.path, content: currentFile.content || '' },
+          ...imports
+        ]
+        const payload: TextModelsDto = {
+          files,
+          root: currentFile.path
+        }
+        console.log(payload)
+        const response = await apiCompileFile(payload)
+        console.log(response)
+        this.handleTreeResponse(response.data)
+      } catch (error) {
+        console.error('File compile error:', error)
+      }
     },
 
     // 可视化当前文件(后端)
     async visualModel() {
-    // TODO
+      const currentFile = await this.getCurrentFile()
+      if (!currentFile) {
+        console.error('Please select a file.')
+        return
+      }
+      try {
+        const imports = await this.findImportedFiles(currentFile.path)
+        const files = [
+          { path: currentFile.path, content: currentFile.content || '' },
+          ...imports
+        ]
+        const payload: TextModelsDto = {
+          files,
+          root: currentFile.path
+        }
+        const response = await apiVisualizeFile(payload)
+        this.handleVisualResponse(response.data, null)
+      } catch (error) {
+        console.error('Visualize error:', error)
+      }
     },
 
     // 部分结构可视化(后端)
     async visualStructure(elementPath: string[], path: string) {
-    // TODO: 部分元素编译可视化，赋值到图片模块并增加图片历史
+      try {
+        const fileStore = fileSolve()
+        const targetFile = await fileStore.readFileContent(path)
+        const imports = await this.findImportedFiles(path)
+        const files: TextModelDto[] = [
+          { path, content: targetFile||'' },
+          ...imports
+        ]
+        console.log(elementPath)
+        const payload: TextModelsDto = {
+          files,
+          root: elementPath.join('/')
+        }
+        const response = await apiVisualizePartial(payload)
+        this.handleVisualResponse(response.data, elementPath.join('/'))
+      } catch (error) {
+        console.error('Structure visualize error:', error)
+      }
+    },
+
+    // 获取import相关文件
+    async findImportedFiles(path: string): Promise<TextModelDto[]> {
+      // TODO: 实现完整的import解析逻辑(可以考虑直接将target依次与其他文件内容比较，也可以从target提取出import行循环与其他文件比较)
+      const fileStore = fileSolve()
+      // 搜索结果
+      const imports: TextModelDto[] = []
+      // 核心文件内容
+      const target = await fileStore.readFileContent(path)
+      // 临时实现：返回所有其他文件
+      const allFiles = await this.getAllProjectFiles()
+      return allFiles.filter(f => f.path !== path)
+    },
+
+    // 获取所有文件
+    async getAllProjectFiles(): Promise<TextModelDto[]> {
+      const fileStore = fileSolve()
+      const files: TextModelDto[] = []
+      const traverse = async (nodes: TreeNode[]) => {
+        for (const node of nodes) {
+          if (node.type === 'file') {
+            const content = await fileStore.readFileContent(node.path)
+            files.push({ path: node.path, content: content?content:'' })
+          }
+          if (node.children) {
+            await traverse(node.children)
+          }
+        }
+      }
+      if (fileStore.directoryTree.length > 0) {
+        await traverse(fileStore.directoryTree)
+      }
+      return files
+    },
+
+    // 获取当前文件
+    async getCurrentFile() {
+      const fileStore = fileSolve()
+      const treeStore = treeSolve()
+      if (treeStore.currentDirectoryNode?.type === 'file') {
+        return {
+          path: treeStore.currentDirectoryNode.path,
+          content: await fileStore.readFileContent(treeStore.currentDirectoryNode.path) || ''
+        }
+      }
+      return null
+    },
+
+    // 从后端更新结构树
+    handleTreeResponse(data: TreeDto) {
+      const treeStore = treeSolve()
+      if (data.message) {
+        console.error('compile error:', data.message)
+        // TODO: 更新报错栏
+      }
+      if (data.root) {
+        treeStore.updateStructureTree(this.convertDtoToTree(data.root))
+        treeStore.activeLowerTree = 'structure'
+      }
+    },
+
+    // 将后端树结构转换为前端树结构
+    convertDtoToTree(dto: SysMLV2ModelDto): TreeNode[] {
+      return dto.children.map(child => ({
+        name: child.name,
+        type: child.type,
+        path: child.filePath,
+        children: this.convertDtoToTree(child)
+      }))
+    },
+
+    // 从后端更新图片
+    handleVisualResponse(data: TreeDto, structurePath: string | null) {
+      if (data.message) {
+        console.error('visualize error:', data.message)
+        // TODO: 更新报错栏
+      }
+      if (data.images.length > 0) {
+        const firstImage = data.images[0]
+        // TODO: 更新图片模块
+        if (!structurePath) fileSolve().addFileImage(firstImage.imageFilePath, firstImage.imageData)
+        else fileSolve().addStructureImage(firstImage.imageFilePath, structurePath, firstImage.imageData)
+      }
     },
 
     // 编程语言切换

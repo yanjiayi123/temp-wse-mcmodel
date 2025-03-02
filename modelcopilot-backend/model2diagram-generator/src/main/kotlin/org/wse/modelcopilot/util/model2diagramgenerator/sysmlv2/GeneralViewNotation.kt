@@ -1,11 +1,11 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Rectangle
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.Style
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.text.AtomicText
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.FeatureNotation
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.HeaderNotation
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.CompositeGraphicalElement
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.atomicShape.Rectangle
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.style.Style
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.text.AtomicText
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.FeatureNotation
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.HeaderNotation
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
 import java.awt.Color
 
 /**

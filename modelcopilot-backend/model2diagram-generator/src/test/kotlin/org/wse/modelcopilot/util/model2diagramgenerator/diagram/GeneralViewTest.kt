@@ -1,8 +1,8 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.diagram
 
 import org.junit.Test
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.FeatureNotation
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.FeatureNotation
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.GeneralViewNotation
 
 class GeneralViewTest {

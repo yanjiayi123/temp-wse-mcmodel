@@ -1,12 +1,12 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.smile
 
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Circle
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.IsoscelesTriangle
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Rectangle
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.MCStroke
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.Style
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.CompositeGraphicalElement
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.atomicShape.Circle
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.atomicShape.IsoscelesTriangle
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.atomicShape.Rectangle
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.style.MCStroke
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.style.Style
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
 import java.awt.Color
 
 class SmilingFace : CompositeGraphicalElement() {

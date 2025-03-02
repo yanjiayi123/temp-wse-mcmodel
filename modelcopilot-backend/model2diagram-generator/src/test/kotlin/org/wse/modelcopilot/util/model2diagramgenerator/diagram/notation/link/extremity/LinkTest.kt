@@ -3,9 +3,15 @@ package org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.link.e
 import org.junit.Test
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.Figure
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.TestUtil
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.line.Line
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.link.Link
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.line.Line
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.Link
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.extremity.DefExtremity
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.extremity.OwnedExtremity
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.extremity.ReDefExtremity
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.extremity.DiamondExtremity
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.extremity.TriangleExtremity
+
 
 class LinkTest {
     @Test

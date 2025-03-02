@@ -18,16 +18,17 @@ import net.sourceforge.plantuml.klimt.shape.*
 import net.sourceforge.plantuml.skin.SkinParam
 import net.sourceforge.plantuml.skin.UmlDiagramType
 import net.sourceforge.plantuml.text.SvgCharSizeHack
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.enum.FileFormatType
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.*
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.line.Curve
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.line.Line
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Ellipse
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Polygon
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Rectangle
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.Style
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.text.AtomicText
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.CompositeGraphicalElement
+import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
+import org.wse.modelcopilot.util.diagrambase.diagram.enum.FileFormatType
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.*
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.line.Curve
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.line.Line
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.atomicShape.Ellipse
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.atomicShape.Polygon
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.atomicShape.Rectangle
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.style.Style
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.text.AtomicText
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
 import java.awt.Color
 import java.io.OutputStream
 

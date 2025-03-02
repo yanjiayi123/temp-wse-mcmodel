@@ -7,12 +7,13 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Function
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.*
-import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException
+import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 
 /**
  * 负责Sysml element的创建和管理
  */
-class SysmlRegistry {
+//TODO this class can be optimized
+class SysMLV2Registry {
     val rootScope : Scope = Scope()
     var fileName : String = ""
     private var curScope : Scope = rootScope
@@ -25,36 +26,31 @@ class SysmlRegistry {
 
     fun enterNamespace(namespace: Namespace) {
         curNamespace = namespace
-        enterScope(namespace.declaredName)
-    }
-
-    fun exitNamespace() {
-        curNamespace = curNamespace!!.owningNamespace
-        exitingScope()
-    }
-
-    // 进入新作用域
-    fun enterScope(name: String? = null) {
+        // 进入作用域
         val newScope = Scope(curScope)
         curScope.children.add(newScope)
-        name?.let { newScope.name = name }
+        namespace.declaredName?.let { newScope.name = namespace.declaredName }
         curScope = newScope
     }
 
-    // 退出当前作用域
-    fun exitingScope() {
+    fun exitNamespace(ctx: ParserRuleContext) {
+        curNamespace = curNamespace!!.owningNamespace
+        // 退出当前作用域
         createMapForScope() // 离开作用域时为其建立索引
         curScope.parent?.let {
             curScope = it
-        } ?: throw SemanticException("Exited to a non-existent scope")
+        } ?: throw ModelConstraintViolationException("Exited to a non-existent scope", ctx.start.line, fileName)
     }
 
     fun createMapForScope() {
         curScope.createNameMap()
     }
 
-    fun addReferenceAssignment(referenceAssignment: ReferenceAssignment<*>) {
+    fun addReferenceAssignment(referenceAssignment: ReferenceAssignment<*>, ctx: ParserRuleContext) {
         referenceAssignment.decl = getDecl(referenceAssignment.element)
+        if (referenceAssignment.decl == null) {
+            throw ModelConstraintViolationException("Element can't found: ${referenceAssignment.element.declaredName}", ctx.start.line, fileName)
+        }
         referenceAssignmentList.add(referenceAssignment)
     }
 
@@ -62,8 +58,8 @@ class SysmlRegistry {
 
     fun getReferenceAssignments(): List<ReferenceAssignment<*>> = referenceAssignmentList
 
-    private fun register(element: Element, ctx: ParserRuleContext? = null) {
-        val decl = Decl(element = element, scope = curScope, fileName = fileName, lineNumber = ctx?.start?.line)
+    private fun register(element: Element, ctx: ParserRuleContext) {
+        val decl = Decl(element = element, scope = curScope, fileName = fileName, lineNumber = ctx.start.line)
         curScope.addSymbol(element, decl)
         globalSymbolTable[element] = decl
 
@@ -71,27 +67,27 @@ class SysmlRegistry {
     }
 
     //---------------------------------
-    fun registerAcceptActionUsage() : AcceptActionUsage {
+    fun registerAcceptActionUsage(ctx: ParserRuleContext) : AcceptActionUsage {
         val acceptActionUsage: AcceptActionUsage = AcceptActionUsageImpl(
             payloadParameter = ReferenceUsageImpl()
         )
-        register(acceptActionUsage)
+        register(acceptActionUsage, ctx)
         return acceptActionUsage
     }
 
-    fun registerActionDefinition() : ActionDefinition {
+    fun registerActionDefinition(ctx: ParserRuleContext) : ActionDefinition {
         val actionDefinition: ActionDefinition = ActionDefinitionImpl()
-        register(actionDefinition)
+        register(actionDefinition, ctx)
         return actionDefinition
     }
 
-    fun registerActionUsage() : ActionUsage {
+    fun registerActionUsage(ctx: ParserRuleContext) : ActionUsage {
         val actionUsage: ActionUsage = ActionUsageImpl()
-        register(actionUsage)
+        register(actionUsage, ctx)
         return actionUsage
     }
 
-    fun registerActorMembership() : ActorMembership {
+    fun registerActorMembership(ctx: ParserRuleContext) : ActorMembership {
         val actorMembership: ActorMembership = ActorMembershipImpl(
             feature = FeatureImpl(),
             memberElement = ElementImpl(),
@@ -103,216 +99,216 @@ class SysmlRegistry {
             owningType = TypeImpl(),
             type = TypeImpl()
         )
-        register(actorMembership)
+        register(actorMembership, ctx)
         return actorMembership
     }
 
-    fun registerAllocationDefinition() : AllocationDefinition {
+    fun registerAllocationDefinition(ctx: ParserRuleContext) : AllocationDefinition {
         val allocationDefinition: AllocationDefinition = AllocationDefinitionImpl()
-        register(allocationDefinition)
+        register(allocationDefinition, ctx)
         return allocationDefinition
     }
 
-    fun registerAllocationUsage() : AllocationUsage {
+    fun registerAllocationUsage(ctx: ParserRuleContext) : AllocationUsage {
         val allocationUsage: AllocationUsage = AllocationUsageImpl()
-        register(allocationUsage)
+        register(allocationUsage, ctx)
         return allocationUsage
     }
 
-    fun registerAnalysisCaseDefinition() : AnalysisCaseDefinition {
+    fun registerAnalysisCaseDefinition(ctx: ParserRuleContext) : AnalysisCaseDefinition {
         val analysisCaseDefinition: AnalysisCaseDefinition = AnalysisCaseDefinitionImpl(
             result = FeatureImpl(),
             subjectParameter = UsageImpl()
         )
-        register(analysisCaseDefinition)
+        register(analysisCaseDefinition, ctx)
         return analysisCaseDefinition
     }
 
-    fun registerAnalysisCaseUsage() : AnalysisCaseUsage {
+    fun registerAnalysisCaseUsage(ctx: ParserRuleContext) : AnalysisCaseUsage {
         val analysisCaseUsage: AnalysisCaseUsage = AnalysisCaseUsageImpl(
             result = FeatureImpl(),
             subjectParameter = UsageImpl()
         )
-        register(analysisCaseUsage)
+        register(analysisCaseUsage, ctx)
         return analysisCaseUsage
     }
 
-    fun registerAnnotatingElement() : AnnotatingElement {
+    fun registerAnnotatingElement(ctx: ParserRuleContext) : AnnotatingElement {
         val annotatingElement: AnnotatingElement = AnnotatingElementImpl()
-        register(annotatingElement)
+        register(annotatingElement, ctx)
         return annotatingElement
     }
 
-    fun registerAnnotation() : Annotation {
+    fun registerAnnotation(ctx: ParserRuleContext) : Annotation {
         val annotation: Annotation = AnnotationImpl(
             annotatedElement = ElementImpl(),
             annotatingElement = AnnotatingElementImpl()
         )
-        register(annotation)
+        register(annotation, ctx)
         return annotation
     }
 
-    fun registerAssertConstraintUsage() : AssertConstraintUsage {
+    fun registerAssertConstraintUsage(ctx: ParserRuleContext) : AssertConstraintUsage {
         val assertConstraintUsage: AssertConstraintUsage = AssertConstraintUsageImpl(
             assertedConstraint = TODO(),
             result = TODO()
         )
-        register(assertConstraintUsage)
+        register(assertConstraintUsage, ctx)
         return assertConstraintUsage
     }
 
-    fun registerAssignmentActionUsage() : AssignmentActionUsage {
+    fun registerAssignmentActionUsage(ctx: ParserRuleContext) : AssignmentActionUsage {
         val assignmentActionUsage: AssignmentActionUsage = AssignmentActionUsageImpl(
             referent = FeatureImpl()
         )
-        register(assignmentActionUsage)
+        register(assignmentActionUsage, ctx)
         return assignmentActionUsage
     }
 
-    fun registerAssociation() : Association {
+    fun registerAssociation(ctx: ParserRuleContext) : Association {
         val association: Association = AssociationImpl()
-        register(association)
+        register(association, ctx)
         return association
     }
 
-    fun registerAssociationStructure() : AssociationStructure {
+    fun registerAssociationStructure(ctx: ParserRuleContext) : AssociationStructure {
         val associationStructure: AssociationStructure = AssociationStructureImpl()
-        register(associationStructure)
+        register(associationStructure, ctx)
         return associationStructure
     }
 
-    fun registerAttributeDefinition() : AttributeDefinition {
+    fun registerAttributeDefinition(ctx: ParserRuleContext) : AttributeDefinition {
         val attributeDefinition: AttributeDefinition = AttributeDefinitionImpl()
-        register(attributeDefinition)
+        register(attributeDefinition, ctx)
         return attributeDefinition
     }
 
-    fun registerAttributeUsage() : AttributeUsage {
+    fun registerAttributeUsage(ctx: ParserRuleContext) : AttributeUsage {
         val attributeUsage: AttributeUsage = AttributeUsageImpl()
-        register(attributeUsage)
+        register(attributeUsage, ctx)
         return attributeUsage
     }
 
-    fun registerBehavior() : Behavior {
+    fun registerBehavior(ctx: ParserRuleContext) : Behavior {
         val behavior: Behavior = BehaviorImpl()
-        register(behavior)
+        register(behavior, ctx)
         return behavior
     }
 
-    fun registerBindingConnector() : BindingConnector {
+    fun registerBindingConnector(ctx: ParserRuleContext) : BindingConnector {
         val bindingConnector: BindingConnector = BindingConnectorImpl()
-        register(bindingConnector)
+        register(bindingConnector, ctx)
         return bindingConnector
     }
 
-    fun registerBindingConnectorAsUsage() : BindingConnectorAsUsage {
+    fun registerBindingConnectorAsUsage(ctx: ParserRuleContext) : BindingConnectorAsUsage {
         val bindingConnectorAsUsage: BindingConnectorAsUsage = BindingConnectorAsUsageImpl()
-        register(bindingConnectorAsUsage)
+        register(bindingConnectorAsUsage, ctx)
         return bindingConnectorAsUsage
     }
 
-    fun registerBooleanExpression() : BooleanExpression {
+    fun registerBooleanExpression(ctx: ParserRuleContext) : BooleanExpression {
         val booleanExpression: BooleanExpression = BooleanExpressionImpl(
             result = TODO()
         )
-        register(booleanExpression)
+        register(booleanExpression, ctx)
         return booleanExpression
     }
 
-    fun registerCalculationDefinition() : CalculationDefinition {
+    fun registerCalculationDefinition(ctx: ParserRuleContext) : CalculationDefinition {
         val calculationDefinition: CalculationDefinition = CalculationDefinitionImpl(
             result = FeatureImpl()
         )
-        register(calculationDefinition)
+        register(calculationDefinition, ctx)
         return calculationDefinition
     }
 
-    fun registerCalculationUsage() : CalculationUsage {
+    fun registerCalculationUsage(ctx: ParserRuleContext) : CalculationUsage {
         val calculationUsage: CalculationUsage = CalculationUsageImpl(
             result = FeatureImpl()
         )
-        register(calculationUsage)
+        register(calculationUsage, ctx)
         return calculationUsage
     }
 
-    fun registerCaseDefinition() : CaseDefinition {
+    fun registerCaseDefinition(ctx: ParserRuleContext) : CaseDefinition {
         val caseDefinition: CaseDefinition = CaseDefinitionImpl(
             result = FeatureImpl(),
             subjectParameter = UsageImpl()
         )
-        register(caseDefinition)
+        register(caseDefinition, ctx)
         return caseDefinition
     }
 
-    fun registerCaseUsage() : CaseUsage {
+    fun registerCaseUsage(ctx: ParserRuleContext) : CaseUsage {
         val caseUsage: CaseUsage = CaseUsageImpl(
             result = FeatureImpl(),
             subjectParameter = UsageImpl()
         )
-        register(caseUsage)
+        register(caseUsage, ctx)
         return caseUsage
     }
 
-    fun registerClass() : Class {
+    fun registerClass(ctx: ParserRuleContext) : Class {
         val classElement: Class = ClassImpl()
-        register(classElement)
+        register(classElement, ctx)
         return classElement
     }
 
-    fun registerClassifier() : Classifier {
+    fun registerClassifier(ctx: ParserRuleContext) : Classifier {
         val classifier: Classifier = ClassifierImpl()
-        register(classifier)
+        register(classifier, ctx)
         return classifier
     }
 
-    fun registerCollectExpression() : CollectExpression {
+    fun registerCollectExpression(ctx: ParserRuleContext) : CollectExpression {
         val collectExpression: CollectExpression = CollectExpressionImpl(
             result = TODO()
         )
-        register(collectExpression)
+        register(collectExpression, ctx)
         return collectExpression
     }
 
-    fun registerComment() : Comment {
+    fun registerComment(ctx: ParserRuleContext) : Comment {
         val comment: Comment = CommentImpl(
             body = ""
         )
-        register(comment)
+        register(comment, ctx)
         return comment
     }
 
-    fun registerConcernDefinition() : ConcernDefinition {
+    fun registerConcernDefinition(ctx: ParserRuleContext) : ConcernDefinition {
         val concernDefinition: ConcernDefinition = ConcernDefinitionImpl(
             result = FeatureImpl(),
             subjectParameter = UsageImpl()
         )
-        register(concernDefinition)
+        register(concernDefinition, ctx)
         return concernDefinition
     }
 
-    fun registerConcernUsage() : ConcernUsage {
+    fun registerConcernUsage(ctx: ParserRuleContext) : ConcernUsage {
         val concernUsage: ConcernUsage = ConcernUsageImpl(
             result = FeatureImpl(),
             subjectParameter = UsageImpl()
         )
-        register(concernUsage)
+        register(concernUsage, ctx)
         return concernUsage
     }
 
-    fun registerConjugatedPortDefinition() : ConjugatedPortDefinition {
-        lateinit var conjugatedPortDefinition: ConjugatedPortDefinition 
-        conjugatedPortDefinition.originalPortDefinition=PortDefinitionImpl()
-        conjugatedPortDefinition.ownedPortConjugator=PortConjugationImpl(
-            conjugatedPortDefinition = conjugatedPortDefinition,
-            conjugatedType = TypeImpl(),
+    fun registerConjugatedPortDefinition(ctx: ParserRuleContext) : ConjugatedPortDefinition {
+        val conjugatedPortDefinition : ConjugatedPortDefinition = ConjugatedPortDefinitionImpl(
             originalPortDefinition = PortDefinitionImpl(),
-            originalType = TypeImpl()
+            ownedPortConjugator = PortConjugationImpl(
+                conjugatedType = TypeImpl(),
+                originalPortDefinition = PortDefinitionImpl(),
+                originalType = TypeImpl()
+            )
         )
-        register(conjugatedPortDefinition)
+        register(conjugatedPortDefinition, ctx)
         return conjugatedPortDefinition
     }
 
-    fun registerConjugatedPortTyping() : ConjugatedPortTyping {
+    fun registerConjugatedPortTyping(ctx: ParserRuleContext) : ConjugatedPortTyping {
         val conjugatedPortTyping: ConjugatedPortTyping = ConjugatedPortTypingImpl(
             conjugatedPortDefinition = TODO(),
             general = TODO(),
@@ -321,123 +317,123 @@ class SysmlRegistry {
             type = TODO(),
             typedFeature = TODO()
         )
-        register(conjugatedPortTyping)
+        register(conjugatedPortTyping, ctx)
         return conjugatedPortTyping
     }
 
-    fun registerConjugation() : Conjugation {
+    fun registerConjugation(ctx: ParserRuleContext) : Conjugation {
         val conjugation: Conjugation = ConjugationImpl(
             conjugatedType = TODO(),
             originalType = TODO()
         )
-        register(conjugation)
+        register(conjugation, ctx)
         return conjugation
     }
 
-    fun registerConnectionDefinition() : ConnectionDefinition {
+    fun registerConnectionDefinition(ctx: ParserRuleContext) : ConnectionDefinition {
         val connectionDefinition: ConnectionDefinition = ConnectionDefinitionImpl()
-        register(connectionDefinition)
+        register(connectionDefinition, ctx)
         return connectionDefinition
     }
 
-    fun registerConnectionUsage() : ConnectionUsage {
+    fun registerConnectionUsage(ctx: ParserRuleContext) : ConnectionUsage {
         val connectionUsage: ConnectionUsage = ConnectionUsageImpl()
-        register(connectionUsage)
+        register(connectionUsage, ctx)
         return connectionUsage
     }
 
-    fun registerConnector() : Connector {
+    fun registerConnector(ctx: ParserRuleContext) : Connector {
         val connector: Connector = ConnectorImpl()
-        register(connector)
+        register(connector, ctx)
         return connector
     }
 
-    fun registerConnectorAsUsage() : ConnectorAsUsage {
+    fun registerConnectorAsUsage(ctx: ParserRuleContext) : ConnectorAsUsage {
         val connectorAsUsage: ConnectorAsUsage = ConnectorAsUsageImpl()
-        register(connectorAsUsage)
+        register(connectorAsUsage, ctx)
         return connectorAsUsage
     }
 
-    fun registerConstraintDefinition() : ConstraintDefinition {
+    fun registerConstraintDefinition(ctx: ParserRuleContext) : ConstraintDefinition {
         val constraintDefinition: ConstraintDefinition = ConstraintDefinitionImpl(
             result = FeatureImpl()
         )
-        register(constraintDefinition)
+        register(constraintDefinition, ctx)
         return constraintDefinition
     }
 
-    fun registerConstraintUsage() : ConstraintUsage {
+    fun registerConstraintUsage(ctx: ParserRuleContext) : ConstraintUsage {
         val constraintUsage: ConstraintUsage = ConstraintUsageImpl(
             result = FeatureImpl()
         )
-        register(constraintUsage)
+        register(constraintUsage, ctx)
         return constraintUsage
     }
 
-    fun registerControlNode() : ControlNode {
+    fun registerControlNode(ctx: ParserRuleContext) : ControlNode {
         val controlNode: ControlNode = ControlNodeImpl()
-        register(controlNode)
+        register(controlNode, ctx)
         return controlNode
     }
 
-    fun registerDataType() : DataType {
+    fun registerDataType(ctx: ParserRuleContext) : DataType {
         val dataType: DataType = DataTypeImpl()
-        register(dataType)
+        register(dataType, ctx)
         return dataType
     }
 
-    fun registerDecisionNode() : DecisionNode {
+    fun registerDecisionNode(ctx: ParserRuleContext) : DecisionNode {
         val decisionNode: DecisionNode = DecisionNodeImpl()
-        register(decisionNode)
+        register(decisionNode, ctx)
         return decisionNode
     }
 
-    fun registerDefinition() : Definition {
+    fun registerDefinition(ctx: ParserRuleContext) : Definition {
         val definition: Definition = DefinitionImpl()
-        register(definition)
+        register(definition, ctx)
         return definition
     }
 
-    fun registerDependency() : Dependency {
+    fun registerDependency(ctx: ParserRuleContext) : Dependency {
         val dependency: Dependency = DependencyImpl()
-        register(dependency)
+        register(dependency, ctx)
         return dependency
     }
 
-    fun registerDifferencing() : Differencing {
+    fun registerDifferencing(ctx: ParserRuleContext) : Differencing {
         val differencing: Differencing = DifferencingImpl(
             differencingType = TODO(),
             typeDifferenced = TODO()
         )
-        register(differencing)
+        register(differencing, ctx)
         return differencing
     }
 
-    fun registerDisjoining() : Disjoining {
+    fun registerDisjoining(ctx: ParserRuleContext) : Disjoining {
         val disjoining: Disjoining = DisjoiningImpl(
             disjoiningType = TODO(),
             typeDisjoined = TODO()
         )
-        register(disjoining)
+        register(disjoining, ctx)
         return disjoining
     }
 
-    fun registerDocumentation() : Documentation {
+    fun registerDocumentation(ctx: ParserRuleContext) : Documentation {
         val documentation: Documentation = DocumentationImpl(
             body = "",
             documentedElement = ElementImpl()
         )
-        register(documentation)
+        register(documentation, ctx)
         return documentation
     }
 
-    fun registerElement() : Element {
+    fun registerElement(ctx: ParserRuleContext) : Element {
         val element: Element = ElementImpl()
-        register(element)
+        register(element, ctx)
         return element
     }
 
-    fun registerElementFilterMembership() : ElementFilterMembership {
+    fun registerElementFilterMembership(ctx: ParserRuleContext) : ElementFilterMembership {
         val elementFilterMembership: ElementFilterMembership = ElementFilterMembershipImpl(
             condition = ExpressionImpl(
                 result = FeatureImpl()
@@ -446,11 +442,11 @@ class SysmlRegistry {
             membershipOwningNamespace = NamespaceImpl(),
             ownedMemberElement = ElementImpl()
         )
-        register(elementFilterMembership)
+        register(elementFilterMembership, ctx)
         return elementFilterMembership
     }
 
-    fun registerEndFeatureMembership() : EndFeatureMembership {
+    fun registerEndFeatureMembership(ctx: ParserRuleContext) : EndFeatureMembership {
         val endFeatureMembership: EndFeatureMembership = EndFeatureMembershipImpl(
             feature = FeatureImpl(),
             memberElement = ElementImpl(),
@@ -460,93 +456,93 @@ class SysmlRegistry {
             owningType = TypeImpl(),
             type = TypeImpl()
         )
-        register(endFeatureMembership)
+        register(endFeatureMembership, ctx)
         return endFeatureMembership
     }
 
-    fun registerEnumerationDefinition() : EnumerationDefinition {
+    fun registerEnumerationDefinition(ctx: ParserRuleContext) : EnumerationDefinition {
         val enumerationDefinition: EnumerationDefinition = EnumerationDefinitionImpl()
-        register(enumerationDefinition)
+        register(enumerationDefinition, ctx)
         return enumerationDefinition
     }
 
-    fun registerEnumerationUsage() : EnumerationUsage {
+    fun registerEnumerationUsage(ctx: ParserRuleContext) : EnumerationUsage {
         val enumerationUsage: EnumerationUsage = EnumerationUsageImpl(
             enumerationDefinition = EnumerationDefinitionImpl()
         )
-        register(enumerationUsage)
+        register(enumerationUsage, ctx)
         return enumerationUsage
     }
 
-    fun registerEventOccurrenceUsage() : EventOccurrenceUsage {
+    fun registerEventOccurrenceUsage(ctx: ParserRuleContext) : EventOccurrenceUsage {
         val eventOccurrenceUsage: EventOccurrenceUsage = EventOccurrenceUsageImpl(
             eventOccurrence = OccurrenceUsageImpl()
         )
-        register(eventOccurrenceUsage)
+        register(eventOccurrenceUsage, ctx)
         return eventOccurrenceUsage
     }
 
-    fun registerExhibitStateUsage() : ExhibitStateUsage {
+    fun registerExhibitStateUsage(ctx: ParserRuleContext) : ExhibitStateUsage {
         val exhibitStateUsage: ExhibitStateUsage = ExhibitStateUsageImpl(
             eventOccurrence = OccurrenceUsageImpl(),
             exhibitedState = StateUsageImpl(),
             performedAction = ActionUsageImpl()
         )
-        register(exhibitStateUsage)
+        register(exhibitStateUsage, ctx)
         return exhibitStateUsage
     }
 
-    fun registerExpose() : Expose {
+    fun registerExpose(ctx: ParserRuleContext) : Expose {
         val expose: Expose = ExposeImpl(
             importOwningNamespace = NamespaceImpl(),
             importedElement = ElementImpl()
         )
-        register(expose)
+        register(expose, ctx)
         return expose
     }
 
-    fun registerExpression() : Expression {
+    fun registerExpression(ctx: ParserRuleContext) : Expression {
         val expression: Expression = ExpressionImpl(
             result = FeatureImpl()
         )
-        register(expression)
+        register(expression, ctx)
         return expression
     }
 
-    fun registerFeature(ctx: ParserRuleContext? = null) : Feature {
+    fun registerFeature(ctx: ParserRuleContext) : Feature {
         val feature: Feature = FeatureImpl()
         register(feature, ctx)
         return feature
     }
 
-    fun registerFeatureChainExpression() : FeatureChainExpression {
+    fun registerFeatureChainExpression(ctx: ParserRuleContext) : FeatureChainExpression {
         val featureChainExpression: FeatureChainExpression = FeatureChainExpressionImpl(
             result = FeatureImpl(), //TODO
             targetFeature = FeatureImpl() //TODO
         )
-        register(featureChainExpression)
+        register(featureChainExpression, ctx)
         return featureChainExpression
     }
 
-    fun registerFeatureChaining() : FeatureChaining {
+    fun registerFeatureChaining(ctx: ParserRuleContext) : FeatureChaining {
         val featureChaining: FeatureChaining = FeatureChainingImpl(
             chainingFeature = FeatureImpl(),
             featureChained = FeatureImpl()
         )
-        register(featureChaining)
+        register(featureChaining, ctx)
         return featureChaining
     }
 
-    fun registerFeatureInverting() : FeatureInverting {
+    fun registerFeatureInverting(ctx: ParserRuleContext) : FeatureInverting {
         val featureInverting: FeatureInverting = FeatureInvertingImpl(
             featureInverted = TODO(),
             invertingFeature = TODO()
         )
-        register(featureInverting)
+        register(featureInverting, ctx)
         return featureInverting
     }
 
-    fun registerFeatureMembership() : FeatureMembership {
+    fun registerFeatureMembership(ctx: ParserRuleContext) : FeatureMembership {
         val featureMembership: FeatureMembership = FeatureMembershipImpl(
             feature = FeatureImpl(),
             memberElement = ElementImpl(),
@@ -556,20 +552,20 @@ class SysmlRegistry {
             owningType = TypeImpl(),
             type = TypeImpl()
         )
-        register(featureMembership)
+        register(featureMembership, ctx)
         return featureMembership
     }
 
-    fun registerFeatureReferenceExpression() : FeatureReferenceExpression {
+    fun registerFeatureReferenceExpression(ctx: ParserRuleContext) : FeatureReferenceExpression {
         val featureReferenceExpression: FeatureReferenceExpression = FeatureReferenceExpressionImpl(
             referent = FeatureImpl(), //TODO
             result = FeatureImpl() //TODO
         )
-        register(featureReferenceExpression)
+        register(featureReferenceExpression, ctx)
         return featureReferenceExpression
     }
 
-    fun registerFeatureTyping(ctx: ParserRuleContext? = null) : FeatureTyping {
+    fun registerFeatureTyping(ctx: ParserRuleContext) : FeatureTyping {
         val featureTyping: FeatureTyping = FeatureTypingImpl(
             general = TypeImpl(),
             specific = TypeImpl(),
@@ -580,7 +576,7 @@ class SysmlRegistry {
         return featureTyping
     }
 
-    fun registerFeatureValue() : FeatureValue {
+    fun registerFeatureValue(ctx: ParserRuleContext) : FeatureValue {
         val featureValue: FeatureValue = FeatureValueImpl(
             featureWithValue = FeatureImpl(),
             memberElement = ElementImpl(),
@@ -590,38 +586,38 @@ class SysmlRegistry {
                 result = FeatureImpl()
             )
         )
-        register(featureValue)
+        register(featureValue, ctx)
         return featureValue
     }
 
-    fun registerFeaturing() : Featuring {
+    fun registerFeaturing(ctx: ParserRuleContext) : Featuring {
         val featuring: Featuring = FeaturingImpl(
             feature = TODO(),
             type = TODO()
         )
-        register(featuring)
+        register(featuring, ctx)
         return featuring
     }
 
-    fun registerFlowConnectionDefinition() : FlowConnectionDefinition {
+    fun registerFlowConnectionDefinition(ctx: ParserRuleContext) : FlowConnectionDefinition {
         val flowConnectionDefinition: FlowConnectionDefinition = FlowConnectionDefinitionImpl()
-        register(flowConnectionDefinition)
+        register(flowConnectionDefinition, ctx)
         return flowConnectionDefinition
     }
 
-    fun registerFlowConnectionUsage() : FlowConnectionUsage {
+    fun registerFlowConnectionUsage(ctx: ParserRuleContext) : FlowConnectionUsage {
         val flowConnectionUsage: FlowConnectionUsage = FlowConnectionUsageImpl()
-        register(flowConnectionUsage)
+        register(flowConnectionUsage, ctx)
         return flowConnectionUsage
     }
 
-    fun registerForkNode() : ForkNode {
+    fun registerForkNode(ctx: ParserRuleContext) : ForkNode {
         val forkNode: ForkNode = ForkNodeImpl()
-        register(forkNode)
+        register(forkNode, ctx)
         return forkNode
     }
 
-    fun registerForLoopActionUsage() : ForLoopActionUsage {
+    fun registerForLoopActionUsage(ctx: ParserRuleContext) : ForLoopActionUsage {
         val forLoopActionUsage: ForLoopActionUsage = ForLoopActionUsageImpl(
             bodyAction = ActionUsageImpl(),
             loopVariable = ReferenceUsageImpl(),
@@ -629,11 +625,11 @@ class SysmlRegistry {
                 result = FeatureImpl()
             )
         )
-        register(forLoopActionUsage)
+        register(forLoopActionUsage, ctx)
         return forLoopActionUsage
     }
 
-    fun registerFramedConcernMembership() : FramedConcernMembership {
+    fun registerFramedConcernMembership(ctx: ParserRuleContext) : FramedConcernMembership {
         val framedConcernMembership: FramedConcernMembership = FramedConcernMembershipImpl(
             feature = FeatureImpl(),
             memberElement = ElementImpl(),
@@ -657,39 +653,39 @@ class SysmlRegistry {
             ),
             type = TypeImpl()
         )
-        register(framedConcernMembership)
+        register(framedConcernMembership, ctx)
         return framedConcernMembership
     }
 
-    fun registerFunction() : Function {
+    fun registerFunction(ctx: ParserRuleContext) : Function {
         val function: Function = FunctionImpl(
             result = TODO()
         )
-        register(function)
+        register(function, ctx)
         return function
     }
 
-    fun registerIfActionUsage() : IfActionUsage {
+    fun registerIfActionUsage(ctx: ParserRuleContext) : IfActionUsage {
         val ifActionUsage: IfActionUsage = IfActionUsageImpl(
             ifArgument = ExpressionImpl(
                 result = FeatureImpl()
             ),
             thenAction = ActionUsageImpl()
         )
-        register(ifActionUsage)
+        register(ifActionUsage, ctx)
         return ifActionUsage
     }
 
-    fun registerImport() : Import {
+    fun registerImport(ctx: ParserRuleContext) : Import {
         val import: Import = ImportImpl(
             importOwningNamespace = TODO(),
             importedElement = TODO()
         )
-        register(import)
+        register(import, ctx)
         return import
     }
 
-    fun registerIncludeUseCaseUsage() : IncludeUseCaseUsage {
+    fun registerIncludeUseCaseUsage(ctx: ParserRuleContext) : IncludeUseCaseUsage {
         val includeUseCaseUsage: IncludeUseCaseUsage = IncludeUseCaseUsageImpl(
             eventOccurrence = OccurrenceUsageImpl(),
             performedAction = ActionUsageImpl(),
@@ -700,167 +696,167 @@ class SysmlRegistry {
                 subjectParameter = UsageImpl()
             )
         )
-        register(includeUseCaseUsage)
+        register(includeUseCaseUsage, ctx)
         return includeUseCaseUsage
     }
 
-    fun registerInteraction() : Interaction {
+    fun registerInteraction(ctx: ParserRuleContext) : Interaction {
         val interaction: Interaction = InteractionImpl()
-        register(interaction)
+        register(interaction, ctx)
         return interaction
     }
 
-    fun registerInterfaceDefinition() : InterfaceDefinition {
+    fun registerInterfaceDefinition(ctx: ParserRuleContext) : InterfaceDefinition {
         val interfaceDefinition: InterfaceDefinition = InterfaceDefinitionImpl()
-        register(interfaceDefinition)
+        register(interfaceDefinition, ctx)
         return interfaceDefinition
     }
 
-    fun registerInterfaceUsage() : InterfaceUsage {
+    fun registerInterfaceUsage(ctx: ParserRuleContext) : InterfaceUsage {
         val interfaceUsage: InterfaceUsage = InterfaceUsageImpl()
-        register(interfaceUsage)
+        register(interfaceUsage, ctx)
         return interfaceUsage
     }
 
-    fun registerIntersecting() : Intersecting {
+    fun registerIntersecting(ctx: ParserRuleContext) : Intersecting {
         val intersecting: Intersecting = IntersectingImpl(
             intersectingType = TODO(),
             typeIntersected = TODO()
         )
-        register(intersecting)
+        register(intersecting, ctx)
         return intersecting
     }
 
-    fun registerInvariant() : Invariant {
+    fun registerInvariant(ctx: ParserRuleContext) : Invariant {
         val invariant: Invariant = InvariantImpl(
             result = TODO()
         )
-        register(invariant)
+        register(invariant, ctx)
         return invariant
     }
 
-    fun registerInvocationExpression() : InvocationExpression {
+    fun registerInvocationExpression(ctx: ParserRuleContext) : InvocationExpression {
         val invocationExpression: InvocationExpression = InvocationExpressionImpl(
             result = FeatureImpl() //TODO
         )
-        register(invocationExpression)
+        register(invocationExpression, ctx)
         return invocationExpression
     }
 
-    fun registerItemDefinition() : ItemDefinition {
+    fun registerItemDefinition(ctx: ParserRuleContext) : ItemDefinition {
         val itemDefinition: ItemDefinition = ItemDefinitionImpl()
-        register(itemDefinition)
+        register(itemDefinition, ctx)
         return itemDefinition
     }
 
-    fun registerItemFeature() : ItemFeature {
+    fun registerItemFeature(ctx: ParserRuleContext) : ItemFeature {
         val itemFeature: ItemFeature = ItemFeatureImpl()
-        register(itemFeature)
+        register(itemFeature, ctx)
         return itemFeature
     }
 
-    fun registerItemFlow() : ItemFlow {
+    fun registerItemFlow(ctx: ParserRuleContext) : ItemFlow {
         val itemFlow: ItemFlow = ItemFlowImpl()
-        register(itemFlow)
+        register(itemFlow, ctx)
         return itemFlow
     }
 
-    fun registerItemFlowEnd() : ItemFlowEnd {
+    fun registerItemFlowEnd(ctx: ParserRuleContext) : ItemFlowEnd {
         val itemFlowEnd: ItemFlowEnd = ItemFlowEndImpl()
-        register(itemFlowEnd)
+        register(itemFlowEnd, ctx)
         return itemFlowEnd
     }
 
-    fun registerItemUsage() : ItemUsage {
+    fun registerItemUsage(ctx: ParserRuleContext) : ItemUsage {
         val itemUsage: ItemUsage = ItemUsageImpl()
-        register(itemUsage)
+        register(itemUsage, ctx)
         return itemUsage
     }
 
-    fun registerJoinNode() : JoinNode {
+    fun registerJoinNode(ctx: ParserRuleContext) : JoinNode {
         val joinNode: JoinNode = JoinNodeImpl()
-        register(joinNode)
+        register(joinNode, ctx)
         return joinNode
     }
 
-    fun registerLibraryPackage() : LibraryPackage {
+    fun registerLibraryPackage(ctx: ParserRuleContext) : LibraryPackage {
         val libraryPackage: LibraryPackage = LibraryPackageImpl()
-        register(libraryPackage)
+        register(libraryPackage, ctx)
         return libraryPackage
     }
 
-    fun registerLifeClass() : LifeClass {
+    fun registerLifeClass(ctx: ParserRuleContext) : LifeClass {
         val lifeClass: LifeClass = LifeClassImpl()
-        register(lifeClass)
+        register(lifeClass, ctx)
         return lifeClass
     }
 
-    fun registerLiteralBoolean() : LiteralBoolean {
+    fun registerLiteralBoolean(ctx: ParserRuleContext) : LiteralBoolean {
         val literalBoolean: LiteralBoolean = LiteralBooleanImpl(
             result = FeatureImpl()
         )
-        register(literalBoolean)
+        register(literalBoolean, ctx)
         return literalBoolean
     }
 
-    fun registerLiteralExpression() : LiteralExpression {
+    fun registerLiteralExpression(ctx: ParserRuleContext) : LiteralExpression {
         val literalExpression: LiteralExpression = LiteralExpressionImpl(
             result = FeatureImpl()
         )
-        register(literalExpression)
+        register(literalExpression, ctx)
         return literalExpression
     }
 
-    fun registerLiteralInfinity() : LiteralInfinity {
+    fun registerLiteralInfinity(ctx: ParserRuleContext) : LiteralInfinity {
         val literalInfinity: LiteralInfinity = LiteralInfinityImpl(
             result = FeatureImpl()
         )
-        register(literalInfinity)
+        register(literalInfinity, ctx)
         return literalInfinity
     }
 
-    fun registerLiteralInteger() : LiteralInteger {
+    fun registerLiteralInteger(ctx: ParserRuleContext) : LiteralInteger {
         val literalInteger: LiteralInteger = LiteralIntegerImpl(
             result = FeatureImpl()
         )
-        register(literalInteger)
+        register(literalInteger, ctx)
         return literalInteger
     }
 
-    fun registerLiteralRational() : LiteralRational {
+    fun registerLiteralRational(ctx: ParserRuleContext) : LiteralRational {
         val literalRational: LiteralRational = LiteralRationalImpl(
             result = FeatureImpl()
         )
-        register(literalRational)
+        register(literalRational, ctx)
         return literalRational
     }
 
-    fun registerLiteralString() : LiteralString {
+    fun registerLiteralString(ctx: ParserRuleContext) : LiteralString {
         val literalString: LiteralString = LiteralStringImpl(
             result = FeatureImpl()
         )
-        register(literalString)
+        register(literalString, ctx)
         return literalString
     }
 
-    fun registerLoopActionUsage() : LoopActionUsage {
+    fun registerLoopActionUsage(ctx: ParserRuleContext) : LoopActionUsage {
         val loopActionUsage: LoopActionUsage = LoopActionUsageImpl(
             bodyAction = TODO()
         )
-        register(loopActionUsage)
+        register(loopActionUsage, ctx)
         return loopActionUsage
     }
 
-    fun registerMembership() : Membership {
+    fun registerMembership(ctx: ParserRuleContext) : Membership {
         val membership: Membership = MembershipImpl(
             memberElement = ElementImpl(),
             membershipOwningNamespace = NamespaceImpl()
         )
-        register(membership)
+        register(membership, ctx)
         return membership
     }
 
-    fun registerMembershipExpose() : MembershipExpose {
+    fun registerMembershipExpose(ctx: ParserRuleContext) : MembershipExpose {
         val membershipExpose: MembershipExpose = MembershipExposeImpl(
             importOwningNamespace = NamespaceImpl(),
             importedElement = ElementImpl(),
@@ -869,14 +865,11 @@ class SysmlRegistry {
                 membershipOwningNamespace = NamespaceImpl()
             )
         )
-        register(membershipExpose)
+        register(membershipExpose, ctx)
         return membershipExpose
     }
 
-    fun registerMembershipImport() : MembershipImport {
-        if (curNamespace == null) {
-            throw SemanticException("curNamespace is null")
-        }
+    fun registerMembershipImport(ctx: ParserRuleContext) : MembershipImport {
         val membershipImport: MembershipImport = MembershipImportImpl(
             importOwningNamespace = curNamespace!!,
             importedElement = ElementImpl(),
@@ -886,104 +879,101 @@ class SysmlRegistry {
             )
         )
         importList.add(membershipImport)
-        register(membershipImport)
+        register(membershipImport, ctx)
         return membershipImport
     }
 
-    fun registerMergeNode() : MergeNode {
+    fun registerMergeNode(ctx: ParserRuleContext) : MergeNode {
         val mergeNode: MergeNode = MergeNodeImpl()
-        register(mergeNode)
+        register(mergeNode, ctx)
         return mergeNode
     }
 
-    fun registerMetaclass() : Metaclass {
+    fun registerMetaclass(ctx: ParserRuleContext) : Metaclass {
         val metaclass: Metaclass = MetaclassImpl()
-        register(metaclass)
+        register(metaclass, ctx)
         return metaclass
     }
 
-    fun registerMetadataAccessExpression() : MetadataAccessExpression {
+    fun registerMetadataAccessExpression(ctx: ParserRuleContext) : MetadataAccessExpression {
         val metadataAccessExpression: MetadataAccessExpression = MetadataAccessExpressionImpl(
             referencedElement = TODO(),
             result = TODO()
         )
-        register(metadataAccessExpression)
+        register(metadataAccessExpression, ctx)
         return metadataAccessExpression
     }
 
-    fun registerMetadataDefinition() : MetadataDefinition {
+    fun registerMetadataDefinition(ctx: ParserRuleContext) : MetadataDefinition {
         val metadataDefinition: MetadataDefinition = MetadataDefinitionImpl()
-        register(metadataDefinition)
+        register(metadataDefinition, ctx)
         return metadataDefinition
     }
 
-    fun registerMetadataFeature() : MetadataFeature {
+    fun registerMetadataFeature(ctx: ParserRuleContext) : MetadataFeature {
         val metadataFeature: MetadataFeature = MetadataFeatureImpl()
-        register(metadataFeature)
+        register(metadataFeature, ctx)
         return metadataFeature
     }
 
-    fun registerMetadataUsage() : MetadataUsage {
+    fun registerMetadataUsage(ctx: ParserRuleContext) : MetadataUsage {
         val metadataUsage: MetadataUsage = MetadataUsageImpl()
-        register(metadataUsage)
+        register(metadataUsage, ctx)
         return metadataUsage
     }
 
-    fun registerMultiplicity() : Multiplicity {
+    fun registerMultiplicity(ctx: ParserRuleContext) : Multiplicity {
         val multiplicity: Multiplicity = MultiplicityImpl()
-        register(multiplicity)
+        register(multiplicity, ctx)
         return multiplicity
     }
 
-    fun registerMultiplicityRange() : MultiplicityRange {
+    fun registerMultiplicityRange(ctx: ParserRuleContext) : MultiplicityRange {
         val multiplicityRange: MultiplicityRange = MultiplicityRangeImpl(
             upperBound = ExpressionImpl(
                 result = FeatureImpl()
             )
         )
-        register(multiplicityRange)
+        register(multiplicityRange, ctx)
         return multiplicityRange
     }
 
-    fun registerNamespace() : Namespace {
+    fun registerNamespace(ctx: ParserRuleContext) : Namespace {
         val namespace: Namespace = NamespaceImpl()
-        register(namespace)
+        register(namespace, ctx)
         return namespace
     }
 
-    fun registerNamespaceExpose() : NamespaceExpose {
+    fun registerNamespaceExpose(ctx: ParserRuleContext) : NamespaceExpose {
         val namespaceExpose: NamespaceExpose = NamespaceExposeImpl(
             importOwningNamespace = NamespaceImpl(),
             importedElement = ElementImpl(),
             importedNamespace = NamespaceImpl()
         )
-        register(namespaceExpose)
+        register(namespaceExpose, ctx)
         return namespaceExpose
     }
 
-    fun registerNamespaceImport() : NamespaceImport {
-        if (curNamespace == null) {
-            throw SemanticException("curNamespace is null")
-        }
+    fun registerNamespaceImport(ctx: ParserRuleContext) : NamespaceImport {
         val namespaceImport: NamespaceImport = NamespaceImportImpl(
             importOwningNamespace = curNamespace!!,
             importedElement = ElementImpl(),
             importedNamespace = NamespaceImpl()
         )
         importList.add(namespaceImport)
-        register(namespaceImport)
+        register(namespaceImport, ctx)
         return namespaceImport
     }
 
-    fun registerNullExpression() : NullExpression {
+    fun registerNullExpression(ctx: ParserRuleContext) : NullExpression {
         val nullExpression: NullExpression = NullExpressionImpl(
             result = TODO()
         )
-        register(nullExpression)
+        register(nullExpression, ctx)
         return nullExpression
     }
 
-    fun registerObjectiveMembership() : ObjectiveMembership {
+    fun registerObjectiveMembership(ctx: ParserRuleContext) : ObjectiveMembership {
         val objectiveMembership: ObjectiveMembership = ObjectiveMembershipImpl(
             feature = FeatureImpl(),
             memberElement = ElementImpl(),
@@ -997,47 +987,47 @@ class SysmlRegistry {
             owningType = TypeImpl(),
             type = TypeImpl()
         )
-        register(objectiveMembership)
+        register(objectiveMembership, ctx)
         return objectiveMembership
     }
 
-    fun registerOccurrenceDefinition() : OccurrenceDefinition {
+    fun registerOccurrenceDefinition(ctx: ParserRuleContext) : OccurrenceDefinition {
         val occurrenceDefinition: OccurrenceDefinition = OccurrenceDefinitionImpl()
-        register(occurrenceDefinition)
+        register(occurrenceDefinition, ctx)
         return occurrenceDefinition
     }
 
-    fun registerOccurrenceUsage() : OccurrenceUsage {
+    fun registerOccurrenceUsage(ctx: ParserRuleContext) : OccurrenceUsage {
         val occurrenceUsage: OccurrenceUsage = OccurrenceUsageImpl()
-        register(occurrenceUsage)
+        register(occurrenceUsage, ctx)
         return occurrenceUsage
     }
 
-    fun registerOperatorExpression() : OperatorExpression {
+    fun registerOperatorExpression(ctx: ParserRuleContext) : OperatorExpression {
         val operatorExpression: OperatorExpression = OperatorExpressionImpl(
             result = FeatureImpl() //TODO result
         )
-        register(operatorExpression)
+        register(operatorExpression, ctx)
         return operatorExpression
     }
 
-    fun registerOwningMembership() : OwningMembership {
+    fun registerOwningMembership(ctx: ParserRuleContext) : OwningMembership {
         val owningMembership: OwningMembership = OwningMembershipImpl(
             memberElement = ElementImpl(),
             membershipOwningNamespace = NamespaceImpl(),
             ownedMemberElement = ElementImpl()
         )
-        register(owningMembership)
+        register(owningMembership, ctx)
         return owningMembership
     }
 
-    fun registerPackage() : Package {
+    fun registerPackage(ctx: ParserRuleContext) : Package {
         val packageElement: Package = PackageImpl()
-        register(packageElement)
+        register(packageElement, ctx)
         return packageElement
     }
 
-    fun registerParameterMembership() : ParameterMembership {
+    fun registerParameterMembership(ctx: ParserRuleContext) : ParameterMembership {
         val parameterMembership: ParameterMembership = ParameterMembershipImpl(
             feature = FeatureImpl(),
             memberElement = ElementImpl(),
@@ -1048,63 +1038,70 @@ class SysmlRegistry {
             owningType = TypeImpl(),
             type = TypeImpl()
         )
-        register(parameterMembership)
+        register(parameterMembership, ctx)
         return parameterMembership
     }
 
-    fun registerPartDefinition(ctx: ParserRuleContext? = null) : PartDefinition {
+    fun registerPartDefinition(ctx: ParserRuleContext) : PartDefinition {
         val partDefinition: PartDefinition = PartDefinitionImpl()
         register(partDefinition, ctx)
         return partDefinition
     }
 
-    fun registerPartUsage() : PartUsage {
+    fun registerPartUsage(ctx: ParserRuleContext) : PartUsage {
         val partUsage: PartUsage = PartUsageImpl()
-        register(partUsage)
+        register(partUsage, ctx)
         return partUsage
     }
 
-    fun registerPerformActionUsage() : PerformActionUsage {
+    fun registerPerformActionUsage(ctx: ParserRuleContext) : PerformActionUsage {
         val performActionUsage: PerformActionUsage = PerformActionUsageImpl(
             eventOccurrence = OccurrenceUsageImpl(),
             performedAction = ActionUsageImpl()
         )
-        register(performActionUsage)
+        register(performActionUsage, ctx)
         return performActionUsage
     }
 
-    fun registerPortConjugation() : PortConjugation {
+    fun registerPortConjugation(ctx: ParserRuleContext) : PortConjugation {
         val portConjugation: PortConjugation = PortConjugationImpl(
-            conjugatedPortDefinition = TODO(),
-            conjugatedType = TODO(),
-            originalPortDefinition = TODO(),
-            originalType = TODO()
+            conjugatedPortDefinition = ConjugatedPortDefinitionImpl(
+                originalPortDefinition = PortDefinitionImpl(),
+                ownedPortConjugator = PortConjugationImpl(
+                    conjugatedType = TypeImpl(),
+                    originalPortDefinition = PortDefinitionImpl(),
+                    originalType = TypeImpl()
+                )
+            ),
+            conjugatedType = TypeImpl(),
+            originalPortDefinition = PortDefinitionImpl(),
+            originalType = TypeImpl()
         )
-        register(portConjugation)
+        register(portConjugation, ctx)
         return portConjugation
     }
 
-    fun registerPortDefinition() : PortDefinition {
+    fun registerPortDefinition(ctx: ParserRuleContext) : PortDefinition {
         val portDefinition: PortDefinition = PortDefinitionImpl()
-        register(portDefinition)
+        register(portDefinition, ctx)
         return portDefinition
     }
 
-    fun registerPortUsage() : PortUsage {
+    fun registerPortUsage(ctx: ParserRuleContext) : PortUsage {
         val portUsage: PortUsage = PortUsageImpl()
-        register(portUsage)
+        register(portUsage, ctx)
         return portUsage
     }
 
-    fun registerPredicate() : Predicate {
+    fun registerPredicate(ctx: ParserRuleContext) : Predicate {
         val predicate: Predicate = PredicateImpl(
             result = TODO()
         )
-        register(predicate)
+        register(predicate, ctx)
         return predicate
     }
 
-    fun registerRedefinition(ctx: ParserRuleContext? = null) : Redefinition {
+    fun registerRedefinition(ctx: ParserRuleContext) : Redefinition {
         val redefinition: Redefinition = RedefinitionImpl(
             general = TypeImpl(),
             redefinedFeature = FeatureImpl(),
@@ -1117,7 +1114,7 @@ class SysmlRegistry {
         return redefinition
     }
 
-    fun registerReferenceSubsetting(ctx: ParserRuleContext? = null) : ReferenceSubsetting {
+    fun registerReferenceSubsetting(ctx: ParserRuleContext) : ReferenceSubsetting {
         val referenceSubsetting: ReferenceSubsetting = ReferenceSubsettingImpl(
             general = TypeImpl(),
             referencedFeature = FeatureImpl(),
@@ -1130,31 +1127,31 @@ class SysmlRegistry {
         return referenceSubsetting
     }
 
-    fun registerReferenceUsage() : ReferenceUsage {
+    fun registerReferenceUsage(ctx: ParserRuleContext) : ReferenceUsage {
         val referenceUsage: ReferenceUsage = ReferenceUsageImpl()
-        register(referenceUsage)
+        register(referenceUsage, ctx)
         return referenceUsage
     }
 
-    fun registerRelationship() : Relationship {
+    fun registerRelationship(ctx: ParserRuleContext) : Relationship {
         val relationship: Relationship = RelationshipImpl()
-        register(relationship)
+        register(relationship, ctx)
         return relationship
     }
 
-    fun registerRenderingDefinition() : RenderingDefinition {
+    fun registerRenderingDefinition(ctx: ParserRuleContext) : RenderingDefinition {
         val renderingDefinition: RenderingDefinition = RenderingDefinitionImpl()
-        register(renderingDefinition)
+        register(renderingDefinition, ctx)
         return renderingDefinition
     }
 
-    fun registerRenderingUsage() : RenderingUsage {
+    fun registerRenderingUsage(ctx: ParserRuleContext) : RenderingUsage {
         val renderingUsage: RenderingUsage = RenderingUsageImpl()
-        register(renderingUsage)
+        register(renderingUsage, ctx)
         return renderingUsage
     }
 
-    fun registerRequirementConstraintMembership() : RequirementConstraintMembership {
+    fun registerRequirementConstraintMembership(ctx: ParserRuleContext) : RequirementConstraintMembership {
         val requirementConstraintMembership: RequirementConstraintMembership = RequirementConstraintMembershipImpl(
             feature = FeatureImpl(),
             memberElement = ElementImpl(),
@@ -1170,29 +1167,29 @@ class SysmlRegistry {
             ),
             type = TypeImpl()
         )
-        register(requirementConstraintMembership)
+        register(requirementConstraintMembership, ctx)
         return requirementConstraintMembership
     }
 
-    fun registerRequirementDefinition() : RequirementDefinition {
+    fun registerRequirementDefinition(ctx: ParserRuleContext) : RequirementDefinition {
         val requirementDefinition: RequirementDefinition = RequirementDefinitionImpl(
             result = FeatureImpl(),
             subjectParameter = UsageImpl()
         )
-        register(requirementDefinition)
+        register(requirementDefinition, ctx)
         return requirementDefinition
     }
 
-    fun registerRequirementUsage() : RequirementUsage {
+    fun registerRequirementUsage(ctx: ParserRuleContext) : RequirementUsage {
         val requirementUsage: RequirementUsage = RequirementUsageImpl(
             result = FeatureImpl(),
             subjectParameter = UsageImpl()
         )
-        register(requirementUsage)
+        register(requirementUsage, ctx)
         return requirementUsage
     }
 
-    fun registerRequirementVerificationMembership() : RequirementVerificationMembership {
+    fun registerRequirementVerificationMembership(ctx: ParserRuleContext) : RequirementVerificationMembership {
         val requirementVerificationMembership: RequirementVerificationMembership = RequirementVerificationMembershipImpl(
             feature = FeatureImpl(),
             memberElement = ElementImpl(),
@@ -1216,11 +1213,11 @@ class SysmlRegistry {
                 subjectParameter = UsageImpl()
             )
         )
-        register(requirementVerificationMembership)
+        register(requirementVerificationMembership, ctx)
         return requirementVerificationMembership
     }
 
-    fun registerResultExpressionMembership() : ResultExpressionMembership {
+    fun registerResultExpressionMembership(ctx: ParserRuleContext) : ResultExpressionMembership {
         val resultExpressionMembership: ResultExpressionMembership = ResultExpressionMembershipImpl(
             feature = FeatureImpl(),
             memberElement = ElementImpl(),
@@ -1233,11 +1230,11 @@ class SysmlRegistry {
             owningType = TypeImpl(),
             type = TypeImpl()
         )
-        register(resultExpressionMembership)
+        register(resultExpressionMembership, ctx)
         return resultExpressionMembership
     }
 
-    fun registerReturnParameterMembership() : ReturnParameterMembership {
+    fun registerReturnParameterMembership(ctx: ParserRuleContext) : ReturnParameterMembership {
         val returnParameterMembership: ReturnParameterMembership = ReturnParameterMembershipImpl(
             feature = FeatureImpl(),
             memberElement = ElementImpl(),
@@ -1248,11 +1245,11 @@ class SysmlRegistry {
             owningType = TypeImpl(),
             type = TypeImpl()
         )
-        register(returnParameterMembership)
+        register(returnParameterMembership, ctx)
         return returnParameterMembership
     }
 
-    fun registerSatisfyRequirementUsage() : SatisfyRequirementUsage {
+    fun registerSatisfyRequirementUsage(ctx: ParserRuleContext) : SatisfyRequirementUsage {
         val satisfyRequirementUsage: SatisfyRequirementUsage = SatisfyRequirementUsageImpl(
             assertedConstraint = ConstraintUsageImpl(
                 result = FeatureImpl()
@@ -1265,38 +1262,38 @@ class SysmlRegistry {
             satisfyingFeature = FeatureImpl(),
             subjectParameter = UsageImpl()
         )
-        register(satisfyRequirementUsage)
+        register(satisfyRequirementUsage, ctx)
         return satisfyRequirementUsage
     }
 
-    fun registerSelectExpression() : SelectExpression {
+    fun registerSelectExpression(ctx: ParserRuleContext) : SelectExpression {
         val selectExpression: SelectExpression = SelectExpressionImpl(
             result = TODO()
         )
-        register(selectExpression)
+        register(selectExpression, ctx)
         return selectExpression
     }
 
-    fun registerSendActionUsage() : SendActionUsage {
+    fun registerSendActionUsage(ctx: ParserRuleContext) : SendActionUsage {
         val sendActionUsage: SendActionUsage = SendActionUsageImpl(
             payloadArgument = ExpressionImpl(
                 result = FeatureImpl()
             )
         )
-        register(sendActionUsage)
+        register(sendActionUsage, ctx)
         return sendActionUsage
     }
 
-    fun registerSpecialization() : Specialization {
+    fun registerSpecialization(ctx: ParserRuleContext) : Specialization {
         val specialization: Specialization = SpecializationImpl(
             general = TODO(),
             specific = TODO()
         )
-        register(specialization)
+        register(specialization, ctx)
         return specialization
     }
 
-    fun registerStakeholderMembership() : StakeholderMembership {
+    fun registerStakeholderMembership(ctx: ParserRuleContext) : StakeholderMembership {
         val stakeholderMembership: StakeholderMembership = StakeholderMembershipImpl(
             feature = FeatureImpl(),
             memberElement = ElementImpl(),
@@ -1309,17 +1306,17 @@ class SysmlRegistry {
             ownedMemberParameter = FeatureImpl(),
             ownedStakeholderParameter = PartUsageImpl()
         )
-        register(stakeholderMembership)
+        register(stakeholderMembership, ctx)
         return stakeholderMembership
     }
 
-    fun registerStateDefinition() : StateDefinition {
+    fun registerStateDefinition(ctx: ParserRuleContext) : StateDefinition {
         val stateDefinition: StateDefinition = StateDefinitionImpl()
-        register(stateDefinition)
+        register(stateDefinition, ctx)
         return stateDefinition
     }
 
-    fun registerStateSubactionMembership() : StateSubactionMembership {
+    fun registerStateSubactionMembership(ctx: ParserRuleContext) : StateSubactionMembership {
         val stateSubactionMembership: StateSubactionMembership = StateSubactionMembershipImpl(
             action = ActionUsageImpl(),
             feature = FeatureImpl(),
@@ -1330,29 +1327,29 @@ class SysmlRegistry {
             owningType = TypeImpl(),
             type = TypeImpl()
         )
-        register(stateSubactionMembership)
+        register(stateSubactionMembership, ctx)
         return stateSubactionMembership
     }
 
-    fun registerStateUsage() : StateUsage {
+    fun registerStateUsage(ctx: ParserRuleContext) : StateUsage {
         val stateUsage: StateUsage = StateUsageImpl()
-        register(stateUsage)
+        register(stateUsage, ctx)
         return stateUsage
     }
 
-    fun registerStep() : Step {
+    fun registerStep(ctx: ParserRuleContext) : Step {
         val step: Step = StepImpl()
-        register(step)
+        register(step, ctx)
         return step
     }
 
-    fun registerStructure() : Structure {
+    fun registerStructure(ctx: ParserRuleContext) : Structure {
         val structure: Structure = StructureImpl()
-        register(structure)
+        register(structure, ctx)
         return structure
     }
 
-    fun registerSubclassification(ctx: ParserRuleContext? = null) : Subclassification {
+    fun registerSubclassification(ctx: ParserRuleContext) : Subclassification {
         val subclassification: Subclassification = SubclassificationImpl(
             general = TypeImpl(),
             specific = TypeImpl(),
@@ -1363,7 +1360,7 @@ class SysmlRegistry {
         return subclassification
     }
 
-    fun registerSubjectMembership() : SubjectMembership {
+    fun registerSubjectMembership(ctx: ParserRuleContext) : SubjectMembership {
         val subjectMembership: SubjectMembership = SubjectMembershipImpl(
             feature = FeatureImpl(),
             memberElement = ElementImpl(),
@@ -1375,11 +1372,11 @@ class SysmlRegistry {
             owningType = TypeImpl(),
             type = TypeImpl()
         )
-        register(subjectMembership)
+        register(subjectMembership, ctx)
         return subjectMembership
     }
 
-    fun registerSubsetting(ctx: ParserRuleContext? = null) : Subsetting {
+    fun registerSubsetting(ctx: ParserRuleContext) : Subsetting {
         val subsetting: Subsetting = SubsettingImpl(
             general = TypeImpl(),
             specific = TypeImpl(),
@@ -1390,41 +1387,41 @@ class SysmlRegistry {
         return subsetting
     }
 
-    fun registerSuccession() : Succession {
+    fun registerSuccession(ctx: ParserRuleContext) : Succession {
         val succession: Succession = SuccessionImpl()
-        register(succession)
+        register(succession, ctx)
         return succession
     }
 
-    fun registerSuccessionAsUsage() : SuccessionAsUsage {
+    fun registerSuccessionAsUsage(ctx: ParserRuleContext) : SuccessionAsUsage {
         val successionAsUsage: SuccessionAsUsage = SuccessionAsUsageImpl()
-        register(successionAsUsage)
+        register(successionAsUsage, ctx)
         return successionAsUsage
     }
 
-    fun registerSuccessionFlowConnectionUsage() : SuccessionFlowConnectionUsage {
+    fun registerSuccessionFlowConnectionUsage(ctx: ParserRuleContext) : SuccessionFlowConnectionUsage {
         val successionFlowConnectionUsage: SuccessionFlowConnectionUsage = SuccessionFlowConnectionUsageImpl()
-        register(successionFlowConnectionUsage)
+        register(successionFlowConnectionUsage, ctx)
         return successionFlowConnectionUsage
     }
 
-    fun registerSuccessionItemFlow() : SuccessionItemFlow {
+    fun registerSuccessionItemFlow(ctx: ParserRuleContext) : SuccessionItemFlow {
         val successionItemFlow: SuccessionItemFlow = SuccessionItemFlowImpl()
-        register(successionItemFlow)
+        register(successionItemFlow, ctx)
         return successionItemFlow
     }
 
-    fun registerTextualRepresentation() : TextualRepresentation {
+    fun registerTextualRepresentation(ctx: ParserRuleContext) : TextualRepresentation {
         val textualRepresentation: TextualRepresentation = TextualRepresentationImpl(
             body = "",
             language = "",
             representedElement = ElementImpl()
         )
-        register(textualRepresentation)
+        register(textualRepresentation, ctx)
         return textualRepresentation
     }
 
-    fun registerTransitionFeatureMembership() : TransitionFeatureMembership {
+    fun registerTransitionFeatureMembership(ctx: ParserRuleContext) : TransitionFeatureMembership {
         val transitionFeatureMembership: TransitionFeatureMembership = TransitionFeatureMembershipImpl(
             feature = FeatureImpl(),
             memberElement = ElementImpl(),
@@ -1435,132 +1432,132 @@ class SysmlRegistry {
             transitionFeature = StepImpl(),
             type = TypeImpl()
         )
-        register(transitionFeatureMembership)
+        register(transitionFeatureMembership, ctx)
         return transitionFeatureMembership
     }
 
-    fun registerTransitionUsage() : TransitionUsage {
+    fun registerTransitionUsage(ctx: ParserRuleContext) : TransitionUsage {
         val transitionUsage: TransitionUsage = TransitionUsageImpl(
             source = ActionUsageImpl(),
             succession = SuccessionImpl(),
             target = ActionUsageImpl()
         )
-        register(transitionUsage)
+        register(transitionUsage, ctx)
         return transitionUsage
     }
 
-    fun registerTriggerInvocationExpression() : TriggerInvocationExpression {
+    fun registerTriggerInvocationExpression(ctx: ParserRuleContext) : TriggerInvocationExpression {
         val triggerInvocationExpression: TriggerInvocationExpression = TriggerInvocationExpressionImpl(
             result = FeatureImpl()
         )
-        register(triggerInvocationExpression)
+        register(triggerInvocationExpression, ctx)
         return triggerInvocationExpression
     }
 
-    fun registerType() : Type {
+    fun registerType(ctx: ParserRuleContext) : Type {
         val type: Type = TypeImpl()
-        register(type)
+        register(type, ctx)
         return type
     }
 
-    fun registerTypeFeaturing() : TypeFeaturing {
+    fun registerTypeFeaturing(ctx: ParserRuleContext) : TypeFeaturing {
         val typeFeaturing: TypeFeaturing = TypeFeaturingImpl(
             feature = TODO(),
             featureOfType = TODO(),
             featuringType = TODO(),
             type = TODO()
         )
-        register(typeFeaturing)
+        register(typeFeaturing, ctx)
         return typeFeaturing
     }
 
-    fun registerUnioning() : Unioning {
+    fun registerUnioning(ctx: ParserRuleContext) : Unioning {
         val unioning: Unioning = UnioningImpl(
             typeUnioned = TODO(),
             unioningType = TODO()
         )
-        register(unioning)
+        register(unioning, ctx)
         return unioning
     }
 
-    fun registerUsage() : Usage {
+    fun registerUsage(ctx: ParserRuleContext) : Usage {
         val usage: Usage = UsageImpl()
-        register(usage)
+        register(usage, ctx)
         return usage
     }
 
-    fun registerUseCaseDefinition() : UseCaseDefinition {
+    fun registerUseCaseDefinition(ctx: ParserRuleContext) : UseCaseDefinition {
         val useCaseDefinition: UseCaseDefinition = UseCaseDefinitionImpl(
             result = FeatureImpl(),
             subjectParameter = UsageImpl()
         )
-        register(useCaseDefinition)
+        register(useCaseDefinition, ctx)
         return useCaseDefinition
     }
 
-    fun registerUseCaseUsage() : UseCaseUsage {
+    fun registerUseCaseUsage(ctx: ParserRuleContext) : UseCaseUsage {
         val useCaseUsage: UseCaseUsage = UseCaseUsageImpl(
             result = FeatureImpl(),
             subjectParameter = UsageImpl()
         )
-        register(useCaseUsage)
+        register(useCaseUsage, ctx)
         return useCaseUsage
     }
 
-    fun registerVariantMembership() : VariantMembership {
+    fun registerVariantMembership(ctx: ParserRuleContext) : VariantMembership {
         val variantMembership: VariantMembership = VariantMembershipImpl(
             memberElement = ElementImpl(),
             membershipOwningNamespace = NamespaceImpl(),
             ownedMemberElement = ElementImpl(),
             ownedVariantUsage = UsageImpl()
         )
-        register(variantMembership)
+        register(variantMembership, ctx)
         return variantMembership
     }
 
-    fun registerVerificationCaseDefinition() : VerificationCaseDefinition {
+    fun registerVerificationCaseDefinition(ctx: ParserRuleContext) : VerificationCaseDefinition {
         val verificationCaseDefinition: VerificationCaseDefinition = VerificationCaseDefinitionImpl(
             result = FeatureImpl(),
             subjectParameter = UsageImpl()
         )
-        register(verificationCaseDefinition)
+        register(verificationCaseDefinition, ctx)
         return verificationCaseDefinition
     }
 
-    fun registerVerificationCaseUsage() : VerificationCaseUsage {
+    fun registerVerificationCaseUsage(ctx: ParserRuleContext) : VerificationCaseUsage {
         val verificationCaseUsage: VerificationCaseUsage = VerificationCaseUsageImpl(
             result = FeatureImpl(),
             subjectParameter = UsageImpl()
         )
-        register(verificationCaseUsage)
+        register(verificationCaseUsage, ctx)
         return verificationCaseUsage
     }
 
-    fun registerViewDefinition() : ViewDefinition {
+    fun registerViewDefinition(ctx: ParserRuleContext) : ViewDefinition {
         val viewDefinition: ViewDefinition = ViewDefinitionImpl()
-        register(viewDefinition)
+        register(viewDefinition, ctx)
         return viewDefinition
     }
 
-    fun registerViewpointDefinition() : ViewpointDefinition {
+    fun registerViewpointDefinition(ctx: ParserRuleContext) : ViewpointDefinition {
         val viewpointDefinition: ViewpointDefinition = ViewpointDefinitionImpl(
             result = FeatureImpl(),
             subjectParameter = UsageImpl()
         )
-        register(viewpointDefinition)
+        register(viewpointDefinition, ctx)
         return viewpointDefinition
     }
 
-    fun registerViewpointUsage() : ViewpointUsage {
+    fun registerViewpointUsage(ctx: ParserRuleContext) : ViewpointUsage {
         val viewpointUsage: ViewpointUsage = ViewpointUsageImpl(
             result = FeatureImpl(),
             subjectParameter = UsageImpl()
         )
-        register(viewpointUsage)
+        register(viewpointUsage, ctx)
         return viewpointUsage
     }
 
-    fun registerViewRenderingMembership() : ViewRenderingMembership {
+    fun registerViewRenderingMembership(ctx: ParserRuleContext) : ViewRenderingMembership {
         val viewRenderingMembership: ViewRenderingMembership = ViewRenderingMembershipImpl(
             feature = FeatureImpl(),
             memberElement = ElementImpl(),
@@ -1572,24 +1569,24 @@ class SysmlRegistry {
             referencedRendering = RenderingUsageImpl(),
             type = TypeImpl()
         )
-        register(viewRenderingMembership)
+        register(viewRenderingMembership, ctx)
         return viewRenderingMembership
     }
 
-    fun registerViewUsage() : ViewUsage {
+    fun registerViewUsage(ctx: ParserRuleContext) : ViewUsage {
         val viewUsage: ViewUsage = ViewUsageImpl()
-        register(viewUsage)
+        register(viewUsage, ctx)
         return viewUsage
     }
 
-    fun registerWhileLoopActionUsage() : WhileLoopActionUsage {
+    fun registerWhileLoopActionUsage(ctx: ParserRuleContext) : WhileLoopActionUsage {
         val whileLoopActionUsage: WhileLoopActionUsage = WhileLoopActionUsageImpl(
             bodyAction = ActionUsageImpl(),
             whileArgument = ExpressionImpl(
                 result = FeatureImpl()
             )
         )
-        register(whileLoopActionUsage)
+        register(whileLoopActionUsage, ctx)
         return whileLoopActionUsage
     }
 }

@@ -25,14 +25,18 @@
             <artifactId>kotlin-compiler-embeddable</artifactId>
         </dependency>
 
-        <!-- Used for model2diagramgenerator for showing diagram based on the constructed models -->
+        <dependency>
+            <groupId>org.wse.modelcopilot</groupId>
+            <artifactId>modelcopilot-diagram-base</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.wse.modelcopilot</groupId>
+            <artifactId>modelcopilot-metamodel</artifactId>
+        </dependency>
         <dependency>
             <groupId>net.sourceforge.plantuml</groupId>
             <artifactId>plantuml</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.jsoup</groupId>
-            <artifactId>jsoup</artifactId>
+            <version>1.2024.8</version>
         </dependency>
         <dependency>
             <groupId>org.wse.modelcopilot</groupId>
@@ -41,7 +45,7 @@
         <dependency>
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
-            <version>RELEASE</version>
+            <version>4.13.2</version>
             <scope>test</scope>
         </dependency>
 

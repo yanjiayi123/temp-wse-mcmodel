@@ -4,15 +4,16 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureChaining
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Membership
-import org.wse.modelcopilot.util.text2modelparser.exceptions.SemanticException
+import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 
+/**
+ * 查找引用对象中对featureChain对象的特殊处理，需要逐层查找
+ * @param element featureChain对象
+ */
 class FeatureChainAssignment<T: Element>(
     element: T
 ): ReferenceAssignment<T>(element, "chainingFeature", "featureChaining", Feature::class) {
     override fun setProperty() {
-        if (decl == null) {
-            throw SemanticException("Element ${element.declaredName} can not find Decl.")
-        }
         // 按顺序处理ownedRelationship中的FeatureChaining
         // 先获取所有FeatureChaining
         val featureChainingList = mutableListOf<FeatureChaining>()
@@ -20,13 +21,13 @@ class FeatureChainAssignment<T: Element>(
             if (it is FeatureChaining) featureChainingList.add(it)
         }
         if (featureChainingList.size < 2) { // 数量检查
-            throw SemanticException("Feature ${element.declaredName}'s feature chaining must have at least two elements", decl!!.lineNumber)
+            throw ModelConstraintViolationException("Feature ${element.declaredName}'s feature chaining must have at least two elements", decl!!)
         }
 
         // 该featureChain是否是一个featureChainMember
         if (!targetScopeName.isNullOrEmpty()) {
             val targetDecl = decl!!.scope.lookup(targetScopeName).firstOrNull()
-                ?: throw SemanticException("Feature chain member can't find target feature: $targetScopeName", decl!!.lineNumber)
+                ?: throw ModelConstraintViolationException("Feature chain member can't find target feature: $targetScopeName", decl!!)
             targetScope = targetDecl.scope.children.firstOrNull{ it.name == targetScopeName }
         }
 
@@ -38,7 +39,7 @@ class FeatureChainAssignment<T: Element>(
             if (results.isNotEmpty()) {
                 featureChainingList[0].chainingFeature = results.first()
             } else {
-                throw SemanticException("Use undefined feature: '$name'", decl!!.lineNumber)
+                throw ModelConstraintViolationException("Use undefined feature: '$name'", decl!!)
             }
         }
 
@@ -57,7 +58,7 @@ class FeatureChainAssignment<T: Element>(
                     continue@outer
                 }
             }
-            throw SemanticException("Use undefined feature chain: '$parsedFeatureChain'", decl!!.lineNumber)
+            throw ModelConstraintViolationException("Use undefined feature chain: '$parsedFeatureChain'", decl!!)
         }
     }
 }

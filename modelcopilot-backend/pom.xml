@@ -17,6 +17,7 @@
         <module>metamodel</module>
         <module>modellanguage-handling</module>
         <module>text2model-parser</module>
+        <module>diagram-base</module>
         <module>model2diagram-generator</module>
         <module>controllerapi</module>
     </modules>
@@ -90,13 +91,11 @@
         <kotlin.compiler.incremental>true</kotlin.compiler.incremental>
         <junit.jupiter.version>5.7.2</junit.jupiter.version>
         <junit.platform.version>1.7.2</junit.platform.version>
-        <springboot.version>3.2.3</springboot.version>
+        <springboot.version>3.3.4</springboot.version>
         <springdoc.version>2.7.0</springdoc.version>
         <antlr4.version>4.13.2</antlr4.version>
         <plantuml.version>1.2024.8</plantuml.version>
         <gson.version>2.11.0</gson.version>
-        <springdoc-openapi.version>2.3.0</springdoc-openapi.version>
-        <jsoup.version>1.10.2</jsoup.version>
     </properties>
 
 
@@ -123,6 +122,12 @@
             <dependency>
                 <groupId>org.wse.modelcopilot</groupId>
                 <artifactId>modelcopilot-model2diagram-generator</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.wse.modelcopilot</groupId>
+                <artifactId>modelcopilot-diagram-base</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
@@ -192,13 +197,6 @@
                 <groupId>net.sourceforge.plantuml</groupId>
                 <artifactId>plantuml</artifactId>
                 <version>${plantuml.version}</version>
-            </dependency>
-
-            <!-- Used for model2diagramgenerator for manipulating svg-->
-            <dependency>
-                <groupId>org.jsoup</groupId>
-                <artifactId>jsoup</artifactId>
-                <version>${jsoup.version}</version>
             </dependency>
 
 
@@ -285,13 +283,6 @@
                 <artifactId>junit-vintage-engine</artifactId>
                 <version>${junit.jupiter.version}</version>
                 <scope>test</scope>
-            </dependency>
-
-            <!-- SpringDoc OpenAPI -->
-            <dependency>
-                <groupId>org.springdoc</groupId>
-                <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
-                <version>${springdoc-openapi.version}</version>
             </dependency>
 
         </dependencies>

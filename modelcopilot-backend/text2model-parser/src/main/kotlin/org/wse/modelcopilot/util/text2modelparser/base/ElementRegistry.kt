@@ -659,7 +659,7 @@ class ElementRegistry {
 
     fun registerFunction(ctx: ParserRuleContext) : Function {
         val function: Function = FunctionImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(function, ctx)
         return function

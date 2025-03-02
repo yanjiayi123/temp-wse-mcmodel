@@ -2,7 +2,7 @@
   <div class="editor-container">
     <!-- 展示图片的容器 -->
     <div v-if="showPlaceholder" class="placeholder">
-      <img src="@/assets/placeholder.png" alt="Placeholder Image" />
+      <img src="@/assets/logo_white.png" alt="Placeholder Image" />
     </div>
     <!-- 编辑器容器 -->
     <div v-else ref="editorEl" class="editor"></div>

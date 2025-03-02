@@ -17,5 +17,5 @@ abstract class GraphicalElement(
     var visible: Boolean = true,
     var style: Style = Style.default(),
     var id : Int = ColorCounter.get(),
-    var innerDiagram : MutableList<GraphicalElement>
+    var innerDiagram: MutableList<GraphicalElement> = mutableListOf()
 )

@@ -63,6 +63,45 @@ class Instance2Diagram {
                     "        attribute a;\n" +
                     "    }\n" +
                     "}"
+//            val text = "part def A {\n" +
+//                    "    part def b{\n" +
+//                    "        attribute A;\n" +
+//                    "    }\n" +
+//                    "    part def c;\n" +
+//                    "}"
+
+//            val text = "package ModelCopilot{\n" +
+//                    "\n" +
+//                    "    part def Universe;\n" +
+//                    "\n" +
+//                    "    enum def ModelType{\n" +
+//                    "        Modelica;\n" +
+//                    "        SysML;\n" +
+//                    "        UML;\n" +
+//                    "    }\n" +
+//                    "\n" +
+//                    "    part def Model{\n" +
+//                    "        attribute type : ModelType;\n" +
+//                    "    }\n" +
+//                    "\n" +
+//                    "\n" +
+//                    "    part def ModelEnsemble{\n" +
+//                    "        part models : Model[1..*];\n" +
+//                    "    }\n" +
+//                    "\n" +
+//                    "    part def ModelUniverse :> Universe{\n" +
+//                    "        part modelEnsemble : ModelEnsemble[1..*];\n" +
+//                    "    }\n" +
+//                    "\n" +
+//                    "    part def Capability;\n" +
+//                    "    part def ApplicationCapability :> Capability;\n" +
+//                    "    part def AssessmentCapability :> Capability;\n" +
+//                    "    part def ModelHandlingCapability :> Capability;\n" +
+//                    "\n" +
+//                    "    part def DecisionMaking :> ApplicationCapability;\n" +
+//                    "    part def Uncertainty :> AssessmentCapability;\n" +
+//                    "\n" +
+//                    "}"
 
             trans(text,"transTest.svg")
             //println(svg2Base64())

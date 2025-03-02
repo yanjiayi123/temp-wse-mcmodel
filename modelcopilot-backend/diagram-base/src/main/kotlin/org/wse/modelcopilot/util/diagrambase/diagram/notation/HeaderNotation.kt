@@ -31,7 +31,7 @@ class HeaderNotation (stereos : MutableList<String>, name : String) : CompositeG
         }
 
         this.width = stereoDim.width.coerceAtLeast(nameDim.width)
-        this.height = stereoDim.height + nameDim.height + 20
+        this.height = stereoDim.height + nameDim.height
     }
 
     /**

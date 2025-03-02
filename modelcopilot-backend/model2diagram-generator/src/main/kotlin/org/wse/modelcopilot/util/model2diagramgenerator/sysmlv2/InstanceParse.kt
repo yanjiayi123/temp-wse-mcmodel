@@ -8,6 +8,9 @@ import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Usage
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.PackageNotation
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.Link
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.extremity.Extremity
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.extremity.OwnedExtremity
 
 class InstanceParse {
     companion object {
@@ -15,7 +18,7 @@ class InstanceParse {
             var packageDiagram = defaultPackageDiagram
 
             for (namespace in instance.ownedRelationship) {
-                for (element in namespace.relatedElement) {
+                for (element in namespace.ownedRelatedElement) {
                     when (element) {
                         is PackageImpl -> {
                             packageDiagram = parsePackageImpl(element)
@@ -29,12 +32,11 @@ class InstanceParse {
 
         private fun parseElement(element: Element, defaultPackageDiagram: PackageNotation, father: CompositeGraphicalElement? = null) {
             var type = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
-            val stereo = transImpl2Stereo(element)
             if (type.contains("Usage")) {
-                type = stereo + type.replace("Usage", "")
+                type = type.replace("Usage", "")
             }
             if (type.contains("Definition")) {
-                type = stereo + type.replace("Definition", " def")
+                type = type.replace("Definition", " def")
             }
 
             if (element is FeatureMembership
@@ -50,8 +52,8 @@ class InstanceParse {
                 val cur = GeneralViewNotation(mutableListOf(type) , element.declaredName)
                 defaultPackageDiagram.elements.add(cur)
                 if (father != null) {
-                    //todo:addLink
-                    //defaultPackageDiagram.elements.add(Link(cur, father, ExtremityType.OWNED))
+                    father.innerDiagram.add(cur)
+                    father.innerDiagram.add(Link(OwnedExtremity(0.0)))
                 }
                 element.ownedRelationship.forEach {
                     parseElement(it, defaultPackageDiagram, cur)
@@ -83,18 +85,6 @@ class InstanceParse {
         private fun parsePackageImpl(element: PackageImpl): PackageNotation {
             val tmpPackageDiagram = PackageNotation(element.declaredName!!)
             return parseRoot(element, tmpPackageDiagram) as PackageNotation
-        }
-
-        private fun transImpl2Stereo(element: Element) : String{
-            return when(element) {
-                is ActionUsageImpl -> "action"
-                is PartUsageImpl -> "part"
-                is PartDefinitionImpl -> "part"
-                is StateUsageImpl -> "states"
-                is TransitionUsageImpl -> "state transition"
-                is AttributeUsageImpl -> "attributes"
-                else -> ""
-            }
         }
     }
 }

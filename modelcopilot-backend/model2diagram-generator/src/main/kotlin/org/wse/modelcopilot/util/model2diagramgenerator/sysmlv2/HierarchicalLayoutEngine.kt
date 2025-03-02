@@ -3,8 +3,8 @@ import org.jsoup.nodes.Document
 import org.jsoup.select.Elements
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.CubicCurve
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.PackageNotation
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.Node
-import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.PackageNotation
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.StringUtils
 import java.io.ByteArrayOutputStream
 import java.nio.charset.StandardCharsets

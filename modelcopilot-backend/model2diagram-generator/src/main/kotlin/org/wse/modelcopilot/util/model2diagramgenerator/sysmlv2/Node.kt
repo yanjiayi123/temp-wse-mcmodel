@@ -6,7 +6,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.DotUtils
 
 class Node(
     val color : Int = ColorCounter.get(),
-    val id: String = String.format("node%04d", color),
+    val id: String = String.format("node%04d", color), //todo 定义清晰
     val graphicalElement: GraphicalElement,
     val shape : ShapeType = ShapeType.RECTANGLE,
     val children: MutableList<Node> = mutableListOf(),

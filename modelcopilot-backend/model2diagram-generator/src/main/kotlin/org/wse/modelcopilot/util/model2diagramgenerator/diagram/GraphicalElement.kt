@@ -3,6 +3,7 @@ package org.wse.modelcopilot.util.model2diagramgenerator.diagram
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.Dimension
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.Style
+import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.ColorCounter
 
 /**
  * Represents an abstract graphical element that can be rendered.
@@ -17,5 +18,7 @@ abstract class GraphicalElement(
     var layer: Int = 0,
     var visible: Boolean = true,
     var style: Style = Style.default(),
-    var dimension: Dimension = Dimension()
+    var dimension: Dimension = Dimension(),
+    var id: Int = ColorCounter.get(),
+    var innerDiagram: MutableList<GraphicalElement> = mutableListOf<GraphicalElement>(),
 )

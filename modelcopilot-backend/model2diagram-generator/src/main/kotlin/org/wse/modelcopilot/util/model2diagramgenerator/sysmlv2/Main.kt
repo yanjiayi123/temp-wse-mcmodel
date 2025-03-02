@@ -1,8 +1,7 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Circle
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Rectangle
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.FeatureNotation
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.PackageNotation
 import java.io.File
 
 fun main() {

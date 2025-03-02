@@ -11,7 +11,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.DotUtils
 class Link(
     val color : Int = ColorCounter.get(),
     var node1: Node,
-    var node2: Node,
+    var node2: Node, //todo node name
     val curves: MutableList<CubicCurve> = mutableListOf(),
     val extremity: ExtremityType,
     val startLabel: AtomicText = AtomicText(""),

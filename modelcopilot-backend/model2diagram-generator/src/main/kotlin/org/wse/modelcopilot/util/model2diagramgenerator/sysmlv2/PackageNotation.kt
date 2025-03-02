@@ -16,7 +16,6 @@ class PackageNotation(packageName : String) : CompositeGraphicalElement() {
 
     init {
         this.packageName = AtomicText(packageName)
-        buildNotation()
     }
 
     fun setBodyWidth(width : Double) {
@@ -37,7 +36,6 @@ class PackageNotation(packageName : String) : CompositeGraphicalElement() {
         header.addPoint(headerWidth, headerHeight)
         header.addPoint(0.0, headerHeight)
         header.addPoint(0.0, 0.0)
-        elements.add(header)
 
         bodyWidth = max(bodyWidth, headerHeight + 2.0)
         body.addPoint(0.0, 0.0)
@@ -48,7 +46,6 @@ class PackageNotation(packageName : String) : CompositeGraphicalElement() {
 
         elements.add(packageName)
         elements.add(header)
-        elements.add(body)
         elements.add(body)
     }
 }

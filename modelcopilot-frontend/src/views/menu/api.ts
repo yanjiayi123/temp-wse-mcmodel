@@ -6,19 +6,43 @@ const api = axios.create({
 })
 
 export const compileProject = async (data: TextModelsDto) => {
-  return api.post<TreeDto>('/compile/project', data)
+  try {
+    const response = await api.post<TreeDto>('/compile/project', data)
+    return response.data
+  } catch (error) {
+    console.error('Error fetching compile project:', error);
+    throw error;
+  }
 }
 
 export const compileFile = async (data: TextModelsDto) => {
-  return api.post<TreeDto>('/compile/file', data)
+  try {
+    const response = await api.post<TreeDto>('/compile/file', data)
+    return response.data
+  } catch (error) {
+    console.error('Error fetching compile file:', error);
+    throw error;
+  }
 }
 
 export const visualizeFile = async (data: TextModelsDto) => {
-  return api.post<TreeDto>('/visualize/file', data)
+  try {
+    const response = await api.post<TreeDto>('/visualize/file', data)
+    return response.data
+  } catch (error) {
+    console.error('Error fetching visualize file:', error);
+    throw error;
+  }
 }
 
 export const visualizePartial = async (data: TextModelsDto) => {
-  return api.post<TreeDto>('/visualize/partial', data)
+  try {
+    const response = await api.post<TreeDto>('/visualize/partial', data)
+    return response.data
+  } catch (error) {
+    console.error('Error fetching visualize partial:', error);
+    throw error;
+  }
 }
 
 // DTO 类型定义

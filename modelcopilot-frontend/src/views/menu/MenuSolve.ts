@@ -45,7 +45,7 @@ export const menuSolve = defineStore('menu', {
           root: fileStore.currentProject.name?fileStore.currentProject.name:fileStore.currentProject.path
         }
         const response = await apiCompileProject(payload)
-        this.handleTreeResponse(response.data)
+        this.handleTreeResponse(response)
       } catch (error) {
         console.error('Project compile error:', error)
       }
@@ -71,7 +71,7 @@ export const menuSolve = defineStore('menu', {
         console.log(payload)
         const response = await apiCompileFile(payload)
         console.log(response)
-        this.handleTreeResponse(response.data)
+        this.handleTreeResponse(response)
       } catch (error) {
         console.error('File compile error:', error)
       }
@@ -95,7 +95,7 @@ export const menuSolve = defineStore('menu', {
           root: currentFile.path
         }
         const response = await apiVisualizeFile(payload)
-        this.handleVisualResponse(response.data, null)
+        this.handleVisualResponse(response, null)
       } catch (error) {
         console.error('Visualize error:', error)
       }
@@ -117,7 +117,7 @@ export const menuSolve = defineStore('menu', {
           root: elementPath.join('/')
         }
         const response = await apiVisualizePartial(payload)
-        this.handleVisualResponse(response.data, elementPath.join('/'))
+        this.handleVisualResponse(response, elementPath.join('/'))
       } catch (error) {
         console.error('Structure visualize error:', error)
       }

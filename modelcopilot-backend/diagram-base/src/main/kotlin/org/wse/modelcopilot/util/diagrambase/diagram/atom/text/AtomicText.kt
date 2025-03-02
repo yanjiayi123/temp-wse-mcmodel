@@ -14,7 +14,7 @@ import java.awt.image.BufferedImage
 class AtomicText(var text: String,
                  var fontConfig: FontConfiguration = FontConfiguration.default()
 ) : Shape(){
-    fun calculateDimension() : Dimension{
+    fun calculateDimension() : Dimension {
         // 获取 Font 对象
         val font: Font = fontConfig.font
 

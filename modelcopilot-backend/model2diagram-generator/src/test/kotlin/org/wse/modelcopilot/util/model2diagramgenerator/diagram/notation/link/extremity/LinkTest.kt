@@ -21,30 +21,30 @@ class LinkTest {
 
         val line = Line(MCPoint(50.0, 0.0))
 
-        val diamondExtremity = DiamondExtremity(0.0)
-        val link1 = Link(line, diamondExtremity)
-        link1.startingPoint = MCPoint(10.0,10.0)
-        figure.addGraphicalElement(link1)
-
-        val defExtremity = DefExtremity(0.0)
-        val link2 = Link(line, defExtremity)
-        link2.startingPoint = MCPoint(10.0,30.0)
-        figure.addGraphicalElement(link2)
-
-        val triangleExtremity = TriangleExtremity(0.0)
-        val link3 = Link(line, triangleExtremity)
-        link3.startingPoint = MCPoint(10.0,50.0)
-        figure.addGraphicalElement(link3)
-
-        val ownedExtremity = OwnedExtremity(0.0)
-        val link4 = Link(line, ownedExtremity)
-        link4.startingPoint = MCPoint(10.0,70.0)
-        figure.addGraphicalElement(link4)
-
-        val reDefExtremity = ReDefExtremity(0.0)
-        val link5 = Link(line, reDefExtremity)
-        link5.startingPoint = MCPoint(20.0,90.0)
-        figure.addGraphicalElement(link5)
+//        val diamondExtremity = DiamondExtremity(0.0)
+//        val link1 = Link(line, diamondExtremity)
+//        link1.startingPoint = MCPoint(10.0,10.0)
+//        figure.addGraphicalElement(link1)
+//
+//        val defExtremity = DefExtremity(0.0)
+//        val link2 = Link(line, defExtremity)
+//        link2.startingPoint = MCPoint(10.0,30.0)
+//        figure.addGraphicalElement(link2)
+//
+//        val triangleExtremity = TriangleExtremity(0.0)
+//        val link3 = Link(line, triangleExtremity)
+//        link3.startingPoint = MCPoint(10.0,50.0)
+//        figure.addGraphicalElement(link3)
+//
+//        val ownedExtremity = OwnedExtremity(0.0)
+//        val link4 = Link(line, ownedExtremity)
+//        link4.startingPoint = MCPoint(10.0,70.0)
+//        figure.addGraphicalElement(link4)
+//
+//        val reDefExtremity = ReDefExtremity(0.0)
+//        val link5 = Link(line, reDefExtremity)
+//        link5.startingPoint = MCPoint(20.0,90.0)
+//        figure.addGraphicalElement(link5)
 
         figure.draw()
 

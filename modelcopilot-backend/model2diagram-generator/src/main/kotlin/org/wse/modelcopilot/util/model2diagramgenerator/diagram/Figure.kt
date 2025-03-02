@@ -29,6 +29,7 @@ import org.wse.modelcopilot.util.diagrambase.diagram.atom.atomicShape.Rectangle
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.style.Style
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.text.AtomicText
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.InnerDiagram
 import java.awt.Color
 import java.io.OutputStream
 
@@ -54,6 +55,7 @@ class Figure(fileFormat: FileFormatType = FileFormatType.SVG,
             is AtomicGraphicalElement -> drawAtomic(graphicalElement, newUGraphic)
             is CompositeGraphicalElement -> {
                 for(item in graphicalElement.elements) {
+//                    item.moveDelta(graphicalElement.startingPoint)
                     draw(item,newUGraphic)
                 }
             }

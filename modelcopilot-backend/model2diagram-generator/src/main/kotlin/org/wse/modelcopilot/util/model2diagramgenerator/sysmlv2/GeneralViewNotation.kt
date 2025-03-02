@@ -22,8 +22,6 @@ class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bod
     var bodies : MutableList<FeatureNotation>?=null
     var type : String?=null
     var isSimple : Boolean
-    var width = 0.0
-    var height = 0.0
 
     init {
         for(stereo in stereos){
@@ -49,13 +47,13 @@ class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bod
 
     private fun setPosition(){
         elements.clear()
-        this.width = this.header.width
-        this.height = this.header.height
+        this.dimension.width = this.header.width
+        this.dimension.height = this.header.height
         if (!isSimple){
             if (bodies != null){
                 for(body in bodies!!){
-                    this.width = this.width.coerceAtLeast(body.width)
-                    this.height += body.height
+                    this.dimension.width = this.dimension.width.coerceAtLeast(body.width)
+                    this.dimension.height += body.height
                 }
             }
 //            if (bodies == null) {
@@ -66,20 +64,20 @@ class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bod
 //                this.height += body.height
 //            }
         }
-        this.width += 8.0
+        this.dimension.width += 8.0
 
-        val border = Rectangle(this.width,this.height,25.0)
+        val border = Rectangle(this.dimension.width,this.dimension.height,25.0)
         border.style = Style(Color.BLACK,Color.WHITE)
         elements.add(border)
 
-        header.setWidthAndHeight(this.width,header.height)
+        header.setWidthAndHeight(this.dimension.width,header.height)
         elements.add(header)
 
         if (!isSimple) {
             var ypos = 0.0
             if(this.bodies != null){
                 for (body in this.bodies!!) {
-                    body.setWidthAndYPos(this.width,header.height + ypos)
+                    body.setWidthAndYPos(this.dimension.width,header.height + ypos)
                     elements.add(body)
                     ypos += body.height
                 }

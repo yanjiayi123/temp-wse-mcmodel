@@ -1,41 +1,42 @@
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.select.Elements
+import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.CubicCurve
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.PackageNotation
-import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.Node
+import org.wse.modelcopilot.util.diagrambase.diagram.enum.ShapeType
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.Link
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.InnerDiagram
+import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.DotUtils
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.StringUtils
 import java.io.ByteArrayOutputStream
 import java.nio.charset.StandardCharsets
 import java.util.regex.Pattern
 
 class HierarchicalLayoutEngine {
-    fun performLayout(root: Node) {
-        if(root.children.isEmpty()) {
-            return
+    fun performLayout(root: CompositeGraphicalElement) {
+        // 递归布局子节点
+        for(it in root.elements) {
+            if (it is InnerDiagram) {
+                performLayout(it)
+            }
         }
-        // 1. 递归布局子节点
-        root.children.forEach { performLayout(it) }
 
-        // 2. 生成 DOT 文件并调用 Graphviz
-        val dotContent = buildDot(root)
-        val svgContent = renderWithDot(dotContent)
+        // build Notation
+        root.build()
 
-        // 3. 解析 SVG 结果
-        parseSvgResult(svgContent, root)
+        if(root is InnerDiagram) {
+            // 生成 DOT 文件并调用 Graphviz
+            val dotContent = buildDot(root)
+            val svgContent = renderWithDot(dotContent)
 
-        setChildrenStartingPoint(root)
-    }
-
-    fun setChildrenStartingPoint(node : Node) {
-        for(child in node.children) {
-            child.moveDelta(node.graphicalElement.startingPoint.x, node.graphicalElement.startingPoint.y)
-            setChildrenStartingPoint(child)
+            // 解析 SVG 结果
+            parseSvgResult(svgContent, root)
         }
     }
 
-    fun buildDot(node: Node): String {
+    fun buildDot(node: CompositeGraphicalElement): String {
         val sb = StringBuilder()
         sb.append("digraph unix {\n")
         sb.append("remincross=true;\n")
@@ -43,16 +44,46 @@ class HierarchicalLayoutEngine {
         sb.append("rankdir=BT;\n")
         sb.append("graph [splines=line];\n")
 
-        for (child in node.children) {
-            child.appendShape(sb)
-        }
-
-        for (link in node.links) {
-            link.appendLink(sb)
+        for (child in node.elements) {
+            if(child is Link) {
+                appendLink(sb, child)
+            } else {
+                appendShape(sb, child)
+            }
         }
 
         sb.append("}")
         return sb.toString()
+    }
+
+    fun appendLink(sb : StringBuilder, link: Link) {
+        sb.append(getNodeUID(link.start))
+        sb.append("->")
+        sb.append(getNodeUID(link.end))
+        sb.append("[arrowtail=none, arrowhead=none, minlen=1,")
+        sb.append("color=\"" + DotUtils.formatColor(link.id) + "\"")
+
+        sb.append("];\n")
+    }
+
+    fun getNodeUID(node: GraphicalElement) : String {
+        return String.format("node%04d", node.id)
+    }
+
+    fun appendShape(sb: StringBuilder, node : GraphicalElement) {
+        sb.append(getNodeUID(node))
+        sb.append(" [")
+        sb.append("shape=rect") // todo 目前所有元素只有矩形，此处后续会扩展
+        sb.append(",")
+        sb.append("label=\"\"")
+        sb.append(",")
+        sb.append("width=" + DotUtils.pixelToInches(node.dimension.width))
+        sb.append(",")
+        sb.append("height=" + DotUtils.pixelToInches(node.dimension.height))
+        sb.append(",")
+        sb.append("color=\"" + DotUtils.formatColor(node.id) + "\"")
+        sb.append("];")
+        sb.append("\n")
     }
 
     fun renderWithDot(dotContent: String): String {
@@ -63,7 +94,7 @@ class HierarchicalLayoutEngine {
         return String(outputStream.toByteArray(), StandardCharsets.UTF_8)
     }
 
-    private fun parseSvgResult(svg: String, node: Node) {
+    private fun parseSvgResult(svg: String, node: CompositeGraphicalElement) {
 
         val pGraph = Pattern.compile("(?m)\\<svg\\s+width=\"(\\d+)pt\"\\s+height=\"(\\d+)pt\"")
         val mGraph = pGraph.matcher(svg)
@@ -72,13 +103,13 @@ class HierarchicalLayoutEngine {
         val fullWidth = mGraph.group(1).toInt()
         val fullHeight = mGraph.group(2).toInt()
 
-//        (node.graphicalElement as PackageNotation).setBodyWidth(fullWidth.toDouble() + 5.0) // todo 确定到底margin都少
-//        node.graphicalElement.setBodyHeight(fullHeight.toDouble())
-//        node.graphicalElement.buildNotation()
+        node.dimension.width = fullWidth.toDouble()
+        node.dimension.height = fullHeight.toDouble()
 
-        //todo 之后需要写一个详细的svg解析函数，目前解析结构是固定的
         val doc: Document = Jsoup.parse(svg)
         val paragraphs: Elements = doc.select("g")
+        var translateX = 0.0
+        var translateY = 0.0
         for (paragraph in paragraphs) {
             if(paragraph.attr("id").equals("graph0")) {
                 var str = paragraph.attr("transform")
@@ -86,20 +117,21 @@ class HierarchicalLayoutEngine {
                 var end = str.indexOf(")")
                 str = str.substring("translate(".length, end)
                 var strlist = str.split(" ")
-                node.graphicalElement.startingPoint = MCPoint(strlist[0].toDouble(), strlist[1].toDouble())
+                translateX = strlist[0].toDouble()
+                translateY = strlist[1].toDouble()
             } else {
                 var classStr = paragraph.attr("class")
                 if(classStr.equals("node")) {
                     var titles = paragraph.select("title")
                     var title = titles[0].text()
 
-                    for(child in node.children) {
-                        if(child.id.equals(title)) {
+                    for(child in node.elements) {
+                        if(getNodeUID(child).equals(title)) {
                             var polygons = paragraph.select("polygon")
                             var points = polygons[0].attr("points")
                             var pointStr1 = points.split(" ")[0].split(",")
                             var pointStr2 = points.split(" ")[1].split(",")
-                            child.moveDelta(pointStr2[0].toDouble(), pointStr1[1].toDouble())
+                            child.moveDelta(pointStr2[0].toDouble() + translateX, pointStr1[1].toDouble() + translateY)
                             break
                         }
                     }
@@ -110,21 +142,21 @@ class HierarchicalLayoutEngine {
                     str = str.replace("#", "")
                     var color = str.toInt(16)
                     var d = paths[0].attr("d")
-                    //todo 麻了，正则表达式咋就是不能用，先用笨方法了
                     d = d.replace("M", "")
                     d = d.replace(" ", ",")
                     d = d.replace("C", ",")
                     var pointStr = d.split(",")
-                    //todo 先写着看看能不能跑通
 
-                    for(link in node.links) {
-                        if(link.color.equals(color)) {
-                            link.setCurve(MCPoint(pointStr[0].toDouble(), pointStr[1].toDouble()),
-                                MCPoint(pointStr[2].toDouble(), pointStr[3].toDouble()),
-                                MCPoint(pointStr[4].toDouble(), pointStr[5].toDouble()),
-                                MCPoint(pointStr[6].toDouble(), pointStr[7].toDouble()))
+                    for(link in node.elements) {
+                        if(link.id.equals(color)) {
+                            (link as Link).setCurve(MCPoint(pointStr[0].toDouble() + translateX, pointStr[1].toDouble() + translateY),
+                                MCPoint(pointStr[2].toDouble() + translateX, pointStr[3].toDouble() + translateY),
+                                MCPoint(pointStr[4].toDouble() + translateX, pointStr[5].toDouble() + translateY),
+                                MCPoint(pointStr[6].toDouble() + translateX, pointStr[7].toDouble() + translateY))
 
                             // todo 添加label
+
+                            link.build()
                         }
                     }
                 }

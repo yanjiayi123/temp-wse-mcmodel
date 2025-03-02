@@ -8,6 +8,11 @@ package org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry
  */
 class Dimension(var width: Double = 0.0, var height: Double = 0.0) {
 
+    companion object {
+        val ZERO = Dimension()
+
+    }
+
     /**
      * Adds the specified width and height to the current dimensions and returns a new Dimension.
      */

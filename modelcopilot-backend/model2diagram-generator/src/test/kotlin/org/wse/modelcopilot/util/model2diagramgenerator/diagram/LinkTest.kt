@@ -1,10 +1,8 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.diagram
 
 import org.junit.Test
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.line.Line
-import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.Link
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.link.extremity.*
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.line.Line
 
 class LinkTest {
     @Test

@@ -22,13 +22,12 @@ const updateView = () => {
   const filePath = codeEditorStore.getFilePath();
   const fileContent = codeEditorStore.getFileContent();
 
-  if (!filePath || !fileContent) {
+  if (!filePath) {
     showPlaceholder.value = true;
   } else {
     showPlaceholder.value = false;
     nextTick(() => {
       if (editorEl.value) {
-        console.log(`${editorEl.value}`);
         codeEditorStore.initializeEditor(editorEl.value);
       }
     });
@@ -41,6 +40,23 @@ watch(
     updateView,
     { immediate: true } // 一旦 filePath 和 fileContent 发生变化，立即执行一次
 );
+
+// 添加编辑器变化监听
+watch(() => codeEditorStore.editorInstance, (newEditor) => {
+  if (newEditor) {
+    // 处理窗口关闭前保存
+    window.addEventListener('beforeunload', handleBeforeUnload);
+  } else {
+    window.removeEventListener('beforeunload', handleBeforeUnload);
+  }
+});
+
+const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+  if (codeEditorStore.editorInstance) {
+    e.preventDefault();
+    e.returnValue = '您有未保存的更改，确定要离开吗？';
+  }
+};
 
 // 手动挂载会触发两次初始化
 //onMounted(() => {

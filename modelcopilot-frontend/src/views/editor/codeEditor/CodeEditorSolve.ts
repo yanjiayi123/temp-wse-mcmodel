@@ -1,31 +1,38 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref, toRaw } from 'vue'
 import * as monaco from 'monaco-editor';
 import { registerSysMLLanguage } from '@/views/editor/codeEditor/languages/sysml-v2/syntax';
 import { registerFormattingProvider } from '@/views/editor/codeEditor/languages/sysml-v2/formatter';
-import {registerTheme} from '@/views/editor/codeEditor/languages/sysml-v2/theme'
+import { registerTheme } from '@/views/editor/codeEditor/languages/sysml-v2/theme'
 import { registerCompletionProvider } from '@/views/editor/codeEditor/languages/sysml-v2/autoComplete'
 import { registerLanguageConfiguration } from '@/views/editor/codeEditor/languages/sysml-v2/config'
-
+import { menuSolve } from '@/views/menu/MenuSolve';
 
 export const codeEditorSolve = defineStore('codeEditor',{
-  // 此处定义各种方法/变量
   state: () => ({
     editorInstance: null as monaco.editor.IStandaloneCodeEditor | null,
-    filePath: '', // 文件路径
-    fileContent: '', // 文件内容
+    filePath: '' as string, // 文件路径
+    fileContent: '' as string, // 文件内容
+    // 添加防抖定时器
+    saveTimer: null as ReturnType<typeof setTimeout> | null,
+    isEditorInitialized: false, // 标志位，记录编辑器是否已初始化
+    isLanguageInitialized: false, //语言是否注册
   }),
   actions: {
     // 初始化编辑器
     initializeEditor(editorEl: HTMLElement) {
+      if (!this.isLanguageInitialized) {
+        // 注册主题样式
+        registerTheme();
+        // 注册语言特性
+        registerSysMLLanguage();
+        registerFormattingProvider()
+        registerCompletionProvider();
+        registerLanguageConfiguration();
+        this.isLanguageInitialized = true;
+      }
 
-      // 注册主题样式
-      registerTheme();
-      // 注册语言特性
-      registerSysMLLanguage();
-      registerFormattingProvider()
-      registerCompletionProvider();
-      registerLanguageConfiguration();
+      if (this.isEditorInitialized) return; // 如果已经初始化，直接返回
 
       this.editorInstance = monaco.editor.create(editorEl, {
         value: this.fileContent,
@@ -36,12 +43,55 @@ export const codeEditorSolve = defineStore('codeEditor',{
         formatOnPaste: true,
         formatOnType: true
       });
+
+      // 设置标志位为已初始化
+      this.isEditorInitialized = true;
+
+      // 添加内容变化监听
+      this.setupAutoSave();
     },
-    // 销毁编辑器实例
+    // 新增自动保存逻辑
+    setupAutoSave() {
+      if (!this.editorInstance) return;
+      const model = this.editorInstance.getModel();
+      if (!model) return;
+      // 监听模型内容变化
+      const dispose = model.onDidChangeContent(() => {
+        this.handleContentChange();
+      });
+
+      // 在销毁时移除监听
+      this.editorInstance.onDidDispose(() => {
+        dispose.dispose();
+      });
+    },
+    // 防抖处理内容变化
+    handleContentChange() {
+      if (this.saveTimer) clearTimeout(this.saveTimer);
+      this.saveTimer = setTimeout(() => {
+        this.saveCurrentContent();
+      }, 500); // 500ms防抖间隔
+    },
+
+    // 保存当前内容
+    async saveCurrentContent() {
+      if (!this.editorInstance) return;
+      const newContent = toRaw(this.editorInstance).getValue();
+      const menuStore = menuSolve();
+      try {
+        await menuStore.updateFile(this.filePath, newContent);
+        this.fileContent = newContent; // 更新本地状态
+      } catch (error) {
+        console.error('保存失败:', error);
+      }
+    },
+    // 修改销毁方法
     destroyEditor() {
       if (this.editorInstance) {
+        if (this.saveTimer) clearTimeout(this.saveTimer);
         this.editorInstance.dispose();
         this.editorInstance = null;
+        this.isEditorInitialized = false; // 重置标志位
       }
     },
     // 格式化文档
@@ -62,8 +112,12 @@ export const codeEditorSolve = defineStore('codeEditor',{
     },
     // 设置文件路径和内容
     setFile(path: string, content: string) {
+      if (path != this.filePath) {
+        this.isEditorInitialized = false;
+      }
       this.filePath = path;
       this.fileContent = content;
+
     },
   },
 

@@ -15,5 +15,7 @@ abstract class GraphicalElement(
     var startingPoint: MCPoint = MCPoint.zero(),
     var layer: Int = 0,
     var visible: Boolean = true,
-    var style: Style = Style.default()
+    var style: Style = Style.default(),
+    var id : Int = ColorCounter.get(),
+    var innerDiagram : MutableList<GraphicalElement>
 )

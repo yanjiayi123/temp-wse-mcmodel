@@ -444,7 +444,7 @@ export const fileSolve = defineStore('file', {
         validSnapshot.project.type === 'file' 
           ? await this.buildFileTree() 
           : await this.buildDirectoryTree()
-
+        this.currentFilePath = null
         return true
       } catch (error) {
         console.error('项目恢复失败:', error)

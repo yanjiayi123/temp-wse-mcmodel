@@ -1,11 +1,20 @@
-import { defineStore } from 'pinia'
-import { type TreeNode, fileSolve } from '@/components/file/FileSolve'
-import { historySolve } from '@/components/history/HistorySolve'
-import type { HistorySnapshot } from '@/components/file/FileSolve'
-import { treeSolve } from "@/views/tree/TreeSolve";
-import {  compileProject as apiCompileProject, compileFile as apiCompileFile,
-  visualizeFile as apiVisualizeFile, visualizePartial as apiVisualizePartial,
-  type TextModelsDto, type TreeDto, type TextModelDto, type SysMLV2ModelDto } from './api'
+import {defineStore} from 'pinia'
+import {fileSolve, type HistorySnapshot, type TreeNode} from '@/components/file/FileSolve'
+import {historySolve} from '@/components/history/HistorySolve'
+import {treeSolve} from "@/views/tree/TreeSolve";
+import {diagramSolve} from "@/views/diagram/DiagramSolve"
+import {outputSolve} from "@/views/output/OutputSolve"
+import {
+  compileFile as apiCompileFile,
+  compileProject as apiCompileProject,
+  type SysMLV2ModelDto,
+  type TextModelDto,
+  type TextModelsDto,
+  type TreeDto,
+  visualizeFile as apiVisualizeFile,
+  visualizePartial as apiVisualizePartial
+} from './api'
+import {codeEditorSolve} from "@/views/editor/codeEditor/CodeEditorSolve";
 
 export const menuSolve = defineStore('menu', {
   state: () => ({
@@ -23,31 +32,74 @@ export const menuSolve = defineStore('menu', {
     selectedImage: { timestamp: 0, path: '' },
     showSettings: false as Boolean,
     logoUrl: new URL('@/assets/logo_white.png', import.meta.url).href,
+    defaultDiagram: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" width="100%" height="auto"> ' +
+        '<rect width="100%" height="100%" fill="white"/> <text x="50%" y="50%" font-family="Arial" font-size="24" ' +
+        'fill="black" text-anchor="middle" dominant-baseline="middle"> Wait for Visualization </text> </svg>'
   }),
   actions: {
     async menuTest() {
       console.log("begin test")
-      //console.log(await fileSolve().getImportFiles())
+      this.addOutput('test error', 'now is testing')
       console.log("end test")
+    },
+
+    // 增加输出栏内容
+    addOutput(type: string, message: string) {
+      outputSolve().setOutputLogs([
+        ...outputSolve().outputLogs,
+        {
+          type: type,
+          message: message,
+          timestamp: this.formatDateTime(Date.now())
+        }
+      ])
+      outputSolve().activeTab = 'output'
+    },
+
+    // 时间格式化方法
+    formatDateTime(timestamp: number): string {
+      const date = new Date(timestamp);
+      const pad = (num: number) => num.toString().padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ` +
+          `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+    },
+
+    // 错误格式化方法
+    formatError(error: unknown): string {
+      if (error instanceof Error) {
+        return error.message;
+      } else if (typeof error === 'string') {
+        return error;
+      } else if (error && typeof error === 'object' && 'message' in error) {
+        return String(error.message);
+      }
+      return 'Unknown error occurred';
     },
 
     // 编译当前项目(后端)
     async compileProject() {
-      const fileStore = fileSolve()
-      if (!fileStore.currentProject) {
+      if (!fileSolve().currentProject) {
         console.error('Please upload a project.')
+        this.addOutput('opera error', 'Please upload a project.')
         return
       }
       try {
         const files = await this.getAllProjectFiles()
+        let name = ''
+        if (fileSolve().currentProject?.name) {
+          name = fileSolve().currentProject?.name||''
+        } else {
+          name = fileSolve().currentProject?.path||''
+        }
         const payload: TextModelsDto = {
           files,
-          root: fileStore.currentProject.name?fileStore.currentProject.name:fileStore.currentProject.path
+          root: name
         }
         const response = await apiCompileProject(payload)
         this.handleTreeResponse(response)
       } catch (error) {
         console.error('Project compile error:', error)
+        this.addOutput('compile error', this.formatError(error))
       }
     },
 
@@ -56,17 +108,18 @@ export const menuSolve = defineStore('menu', {
       const currentFile = await this.getCurrentFile()
       if (!currentFile) {
         console.error('Please select a file.')
+        this.addOutput('opera error', 'Please select a file.')
         return
       }
       try {
-        const imports = await this.findImportedFiles(currentFile.path)
-        const files = [
-          { path: currentFile.path, content: currentFile.content || '' },
+        const imports = await this.findImportedFiles(currentFile.path||'')
+        const files: TextModelDto[] = [
+          { path: currentFile.path||'', content: currentFile.content || '' },
           ...imports
         ]
         const payload: TextModelsDto = {
           files,
-          root: currentFile.path
+          root: currentFile.path||''
         }
         console.log(payload)
         const response = await apiCompileFile(payload)
@@ -74,6 +127,7 @@ export const menuSolve = defineStore('menu', {
         this.handleTreeResponse(response)
       } catch (error) {
         console.error('File compile error:', error)
+        this.addOutput('compile error', this.formatError(error))
       }
     },
 
@@ -82,30 +136,31 @@ export const menuSolve = defineStore('menu', {
       const currentFile = await this.getCurrentFile()
       if (!currentFile) {
         console.error('Please select a file.')
+        this.addOutput('opera error', 'Please select a file.')
         return
       }
       try {
-        const imports = await this.findImportedFiles(currentFile.path)
-        const files = [
-          { path: currentFile.path, content: currentFile.content || '' },
+        const imports = await this.findImportedFiles(currentFile.path||'')
+        const files: TextModelDto[] = [
+          { path: currentFile.path||'', content: currentFile.content || '' },
           ...imports
         ]
         const payload: TextModelsDto = {
           files,
-          root: currentFile.path
+          root: currentFile.path||''
         }
         const response = await apiVisualizeFile(payload)
         this.handleVisualResponse(response, null)
       } catch (error) {
         console.error('Visualize error:', error)
+        this.addOutput('visualize error', this.formatError(error))
       }
     },
 
     // 部分结构可视化(后端)
     async visualStructure(elementPath: string[], path: string) {
       try {
-        const fileStore = fileSolve()
-        const targetFile = await fileStore.readFileContent(path)
+        const targetFile = await fileSolve().readFileContent(path)
         const imports = await this.findImportedFiles(path)
         const files: TextModelDto[] = [
           { path, content: targetFile||'' },
@@ -120,6 +175,7 @@ export const menuSolve = defineStore('menu', {
         this.handleVisualResponse(response, elementPath.join('/'))
       } catch (error) {
         console.error('Structure visualize error:', error)
+        this.addOutput('visualize error', this.formatError(error))
       }
     },
 
@@ -127,11 +183,11 @@ export const menuSolve = defineStore('menu', {
     async findImportedFiles(path: string): Promise<TextModelDto[]> {
       // 实现完整的import解析逻辑(可以考虑直接将target依次与其他文件内容比较，也可以从target提取出import行循环与其他文件比较)
       // 此部分由后端完成
-      //const fileStore = fileSolve()
+      //const fileSolve() = fileSolve()
       // 搜索结果
       //const imports: TextModelDto[] = []
       // 核心文件内容
-      //const target = await fileStore.readFileContent(path)
+      //const target = await fileSolve().readFileContent(path)
       // 临时实现：返回所有其他文件
       const allFiles = await this.getAllProjectFiles()
       return allFiles.filter(f => f.path !== path)
@@ -139,12 +195,11 @@ export const menuSolve = defineStore('menu', {
 
     // 获取所有文件
     async getAllProjectFiles(): Promise<TextModelDto[]> {
-      const fileStore = fileSolve()
       const files: TextModelDto[] = []
       const traverse = async (nodes: TreeNode[]) => {
         for (const node of nodes) {
           if (node.type === 'file') {
-            const content = await fileStore.readFileContent(node.path)
+            const content = await fileSolve().readFileContent(node.path)
             files.push({ path: node.path, content: content?content:'' })
           }
           if (node.children) {
@@ -152,20 +207,18 @@ export const menuSolve = defineStore('menu', {
           }
         }
       }
-      if (fileStore.directoryTree.length > 0) {
-        await traverse(fileStore.directoryTree)
+      if (fileSolve().directoryTree.length > 0) {
+        await traverse(fileSolve().directoryTree)
       }
       return files
     },
 
     // 获取当前文件
     async getCurrentFile() {
-      const fileStore = fileSolve()
-      const treeStore = treeSolve()
-      if (treeStore.currentDirectoryNode?.type === 'file') {
+      if (treeSolve().currentDirectoryNode?.type === 'file') {
         return {
-          path: treeStore.currentDirectoryNode.path,
-          content: await fileStore.readFileContent(treeStore.currentDirectoryNode.path) || ''
+          path: treeSolve().currentDirectoryNode?.path,
+          content: await fileSolve().readFileContent(treeSolve().currentDirectoryNode?.path||'') || ''
         }
       }
       return null
@@ -173,15 +226,14 @@ export const menuSolve = defineStore('menu', {
 
     // 从后端更新结构树
     handleTreeResponse(data: TreeDto) {
-      const treeStore = treeSolve()
       if (data.message) {
         console.error('compile error:', data.message)
-        // TODO: 更新报错栏
+        this.addOutput('compile error', data.message)
       }
       if (data.root) {
-        treeStore.updateStructureTree(this.convertDtoToTree(data.root))
-        treeStore.activeLowerTree = 'structure'
-        treeStore.canVisualPartial = true
+        treeSolve().updateStructureTree(this.convertDtoToTree(data.root))
+        treeSolve().activeLowerTree = 'structure'
+        treeSolve().canVisualPartial = true
       }
     },
 
@@ -199,14 +251,37 @@ export const menuSolve = defineStore('menu', {
     handleVisualResponse(data: TreeDto, structurePath: string | null) {
       if (data.message) {
         console.error('visualize error:', data.message)
-        // TODO: 更新报错栏
+        this.addOutput('visualize error', data.message)
       }
       if (data.images.length > 0) {
         const firstImage = data.images[0]
-        // TODO: 更新图片模块
-        if (!structurePath) fileSolve().addFileImage(firstImage.imageFilePath, firstImage.imageData)
-        else fileSolve().addStructureImage(firstImage.imageFilePath, structurePath, firstImage.imageData)
+        // 解码base64字符串
+        const svgString = this.base64ToSvg(firstImage.imageData)
+        diagramSolve().updateSVGData(svgString, firstImage.imageFilePath, Date.now())
+        if (!structurePath) {
+          fileSolve().addFileImage(firstImage.imageFilePath, svgString)
+        } else {
+          fileSolve().addStructureImage(firstImage.imageFilePath, structurePath, svgString)
+        }
       }
+    },
+
+    // svg图片由去前缀的base64字符串转化为svg字符串
+    base64ToSvg(base64Str: string) {
+      const decoded = atob(base64Str);
+      // 创建XML解析器
+      const parser = new DOMParser();
+      const svgDoc = parser.parseFromString(decoded, "image/svg+xml");
+      // 获取SVG根元素
+      const svgElement = svgDoc.documentElement;
+      // 添加必要的命名空间（如果不存在）
+      if (!svgElement.hasAttribute('xmlns')) {
+        svgElement.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      }
+      // 转换为标准SVG字符串
+      const serializer = new XMLSerializer();
+      // 最终得到的格式： <svg xmlns="http://www.w3.org/2000/svg" viewBox="...">...</svg>
+      return serializer.serializeToString(svgElement)
     },
 
     // 编程语言切换
@@ -223,42 +298,36 @@ export const menuSolve = defineStore('menu', {
 
     // 上传文件夹
     async uploadFolder() {
-      const fileStore = fileSolve()
-      const treeStore = treeSolve()
-      await fileStore.openFileOrDirectory('directory')
-      const direTree = fileStore.getFormattedTree()
-      if (direTree.children) {
-        treeStore.updateDirectoryTree(direTree.children)
-      } else {
-        treeStore.updateDirectoryTree([])
-      }
-      treeStore.currentDirectoryNode = null
-      treeStore.updateStructureTree([])
-      treeStore.updateOutlineTree([])
-      // TODO: 清除报错栏、图片栏、编辑栏
+      await fileSolve().openFileOrDirectory('directory')
+      await this.uploadSame()
     },
 
     // 上传文件
     async uploadFile() {
-      const fileStore = fileSolve()
-      const treeStore = treeSolve()
-      await fileStore.openFileOrDirectory('file')
-      const direTree = fileStore.getFormattedTree()
+      await fileSolve().openFileOrDirectory('file')
+      await this.uploadSame()
+    },
+
+    // 上传文件与文件夹的共性逻辑
+    async uploadSame() {
+      const direTree = fileSolve().getFormattedTree()
       if (direTree.children) {
-        treeStore.updateDirectoryTree(direTree.children)
+        treeSolve().updateDirectoryTree(direTree.children)
       } else {
-        treeStore.updateDirectoryTree([])
+        treeSolve().updateDirectoryTree([])
       }
-      treeStore.currentDirectoryNode = null
-      treeStore.updateStructureTree([])
-      treeStore.updateOutlineTree([])
-      // TODO: 清除报错栏、图片栏、编辑栏
+      treeSolve().currentDirectoryNode = null
+      treeSolve().updateStructureTree([])
+      treeSolve().updateOutlineTree([])
+      outputSolve().setOutputLogs([])
+      outputSolve().setProblems([])
+      diagramSolve().updateSVGData(this.defaultDiagram, '', Date.now())
+      codeEditorSolve().setFile('', '')
     },
 
     // 新建文件
     async newFile(path: String) {
-      const fileStore = fileSolve()
-      if (fileStore.currentProject?.type !== 'directory') return
+      if (fileSolve().currentProject?.type !== 'directory') return
       // 解析父目录路径
       const parsedPath = await this.resolveParentPath(path.toString())
       this.createDialog = {
@@ -271,8 +340,7 @@ export const menuSolve = defineStore('menu', {
 
     // 新建文件夹
     async newFolder(path: String) {
-      const fileStore = fileSolve()
-      if (fileStore.currentProject?.type !== 'directory') return
+      if (fileSolve().currentProject?.type !== 'directory') return
       // 解析父目录路径
       const parsedPath = await this.resolveParentPath(path.toString())
       this.createDialog = {
@@ -285,32 +353,31 @@ export const menuSolve = defineStore('menu', {
 
     // 删除文件/文件夹
     async deleteItem(path: String) {
-      const fileStore = fileSolve()
-      if (!path || fileStore.currentProject?.type !== 'directory') return
+      if (!path || fileSolve().currentProject?.type !== 'directory') return
       try {
-        await fileStore.deleteItem(path.toString())
-        const treeStore = treeSolve()
-        const direTree = fileStore.getFormattedTree()
+        await fileSolve().deleteItem(path.toString())
+        const direTree = fileSolve().getFormattedTree()
         if (direTree.children) {
-          treeStore.updateDirectoryTree(direTree.children)
+          treeSolve().updateDirectoryTree(direTree.children)
         }
-        if ((treeStore.currentDirectoryNode &&
-          treeStore.currentDirectoryNode.path.startsWith(path.toString() + '/')) || 
-          (treeStore.currentDirectoryNode &&
-            treeStore.currentDirectoryNode.path === path.toString())) {
-          treeStore.currentDirectoryNode = null
-          treeStore.updateStructureTree([])
-          treeStore.updateOutlineTree([])
-          // TODO: 清除报错栏、图片栏、编辑栏
+        if ((treeSolve().currentDirectoryNode &&
+          treeSolve().currentDirectoryNode?.path.startsWith(path.toString() + '/')) ||
+          (treeSolve().currentDirectoryNode &&
+            treeSolve().currentDirectoryNode?.path === path.toString())) {
+          treeSolve().currentDirectoryNode = null
+          treeSolve().updateStructureTree([])
+          treeSolve().updateOutlineTree([])
+          outputSolve().setProblems([])
+          codeEditorSolve().setFile('', '')
         }
       } catch (error) {
         console.error('删除操作失败:', error)
+        this.addOutput('opera error', this.formatError(error))
       }
     },
 
     // 获取最近的文件夹路径
     async resolveParentPath(rawPath: string) {
-      const fileStore = fileSolve()
       if (!rawPath) return '/'
       // 在目录树中查找路径对应的节点
       const findNode = (nodes: TreeNode[]): TreeNode | undefined => {
@@ -322,7 +389,7 @@ export const menuSolve = defineStore('menu', {
           }
         }
       }
-      const node = findNode(fileStore.directoryTree)
+      const node = findNode(fileSolve().directoryTree)
       // 如果是文件类型则返回父目录
       return node?.type === 'file' 
         ? rawPath.split('/').slice(0, -1).join('/') || '/'
@@ -331,20 +398,19 @@ export const menuSolve = defineStore('menu', {
 
     // 确认创建操作
     async confirmCreate() {
-      const fileStore = fileSolve()
       const { type, parentPath, name } = this.createDialog
       if (!name) return
       try {
         const fullPath = `${parentPath}/${name}`.replace(/\/+/g, '/')
-        await fileStore.createItem(fullPath, type === 'file' ? 'file' : 'directory')
+        await fileSolve().createItem(fullPath, type === 'file' ? 'file' : 'directory')
         // 更新目录树显示
-        const treeStore = treeSolve()
-        const direTree = fileStore.getFormattedTree()
+        const direTree = fileSolve().getFormattedTree()
         if (direTree.children) {
-          treeStore.updateDirectoryTree(direTree.children)
+          treeSolve().updateDirectoryTree(direTree.children)
         }
       } catch (error) {
         console.error('创建操作失败:', error)
+        this.addOutput('opera error', this.formatError(error))
       } finally {
         this.createDialog = {
           visible: false,
@@ -358,9 +424,7 @@ export const menuSolve = defineStore('menu', {
     // 点击文件/结构
     async openFile(path: string) {
       // 在目录树中查找路径对应的节点
-      const fileStore = fileSolve()
-      const treeStore = treeSolve()
-      if (!fileStore.currentProject) return
+      if (!fileSolve().currentProject) return
       const findNode = (nodes: TreeNode[]): TreeNode | undefined => {
         for (const node of nodes) {
           if (node.path === path) return node
@@ -370,13 +434,14 @@ export const menuSolve = defineStore('menu', {
           }
         }
       }
-      const node = findNode(fileStore.directoryTree)
-      treeStore.updateStructureTree([])
-      treeStore.updateOutlineTree([])
-      // TODO: 清除报错栏、图片栏、编辑栏
+      const node = findNode(fileSolve().directoryTree)
+      treeSolve().updateStructureTree([])
+      treeSolve().updateOutlineTree([])
+      outputSolve().setProblems([])
+      codeEditorSolve().setFile('', '')
       if (node?.type === 'file') {
-        await fileStore.readFileContent(node.path)
-        // TODO: 将文件内容与路径赋值给编辑栏，并生成大纲
+        codeEditorSolve().setFile(path, await fileSolve().readFileContent(node.path) || '')
+        // TODO: 生成大纲
       }
     },
 
@@ -393,8 +458,7 @@ export const menuSolve = defineStore('menu', {
 
     // 选择历史图片
     async takeDiagrams() {
-      const fileStore = fileSolve()
-      this.imageList = fileStore.getImageList()
+      this.imageList = fileSolve().getImageList()
       this.imageDialogVisible = true
       this.selectedImage = { timestamp: 0, path: '' }
     },
@@ -403,87 +467,86 @@ export const menuSolve = defineStore('menu', {
     async confirmSelectImage() {
       if (!this.selectedImage.timestamp || !this.selectedImage.path) return
       try {
-        const fileStore = fileSolve()
-        const imageData = fileStore.getImage(this.selectedImage.path, this.selectedImage.timestamp)
-        // TODO: 调用diagram更新当前图片
+        const imageData = fileSolve().getImage(this.selectedImage.path, this.selectedImage.timestamp)
+        diagramSolve().updateSVGData(imageData?imageData.svgData:this.defaultDiagram, this.selectedImage.path, this.selectedImage.timestamp)
         this.imageDialogVisible = false
       } catch (error) {
-        console.error('图片加载失败:', error)
+        console.error('diagram loading error:', error)
+        this.addOutput('opera error', this.formatError(error))
       }
     },
 
     // 保存当前项目
     async saveProject() {
-      const fileStore = fileSolve()
-      const historyStore = historySolve()
       // 确保数据库已初始化
-      if (!historyStore.db) {
-        await historyStore.initDB()
+      if (!historySolve().db) {
+        await historySolve().initDB()
       }
       // 确保当前存在项目
-      if (!fileStore.currentProject) {
-        console.error('没有正在进行的项目')
+      if (!fileSolve().currentProject) {
+        console.error('Please upload a project.')
+        this.addOutput('opera error', 'Please upload a project.')
         return
       }
       // 构建可序列化的项目快照
       const snapshot: HistorySnapshot = {
-        project: historyStore.sanitizeObject(fileStore.currentProject),
-        directoryTree: historyStore.sanitizeTree(fileStore.directoryTree),
-        fileCache: Array.from(fileStore.fileCache.entries()),
-        fileImages: fileStore.fileImages.map(img => historyStore.sanitizeObject(img)),
-        structureImages: fileStore.structureImages.map(img => historyStore.sanitizeObject(img)),
-        permission: historyStore.sanitizeObject(fileStore.permission),
+        project: historySolve().sanitizeObject(fileSolve().currentProject),
+        directoryTree: historySolve().sanitizeTree(fileSolve().directoryTree),
+        fileCache: Array.from(fileSolve().fileCache.entries()),
+        fileImages: fileSolve().fileImages.map(img => historySolve().sanitizeObject(img)),
+        structureImages: fileSolve().structureImages.map(img => historySolve().sanitizeObject(img)),
+        permission: historySolve().sanitizeObject(fileSolve().permission),
       }
       // 生成项目名称
-      let projectName = fileStore.currentProject.path.replace(/\.[^/.]+$/, "")
-      if (fileStore.currentProject.name) {
-        projectName = fileStore.currentProject.name
+      let projectName = fileSolve().currentProject?.path.replace(/\.[^/.]+$/, "")
+      if (fileSolve().currentProject?.name) {
+        projectName = fileSolve().currentProject?.name
       }
-      await historyStore.saveProject(projectName, snapshot)
+      await historySolve().saveProject(projectName || '', snapshot)
     },
 
     // 取出历史项目
     async takeHistory() {
-      const historyStore = historySolve()
       // 初始化数据库
-      if (!historyStore.db) {
-        await historyStore.initDB()
+      if (!historySolve().db) {
+        await historySolve().initDB()
       }
       // 最新历史数据弹窗
-      await historyStore.loadAllProjects()
+      await historySolve().loadAllProjects()
       this.historyDialogVisible = true
-      this.historyList = historyStore.getHistoryMenu()
+      this.historyList = historySolve().getHistoryMenu()
         .sort((a, b) => b.timestamp - a.timestamp) // 按时间倒序
     },
 
     // 恢复历史项目
     async implyHistory() {
       if (!this.selectedHistoryId) return
-      const historyStore = historySolve()
-      const fileStore = fileSolve()
-      const treeStore = treeSolve()
       // 初始化数据库
-      if (!historyStore.db) {
-        await historyStore.initDB()
+      if (!historySolve().db) {
+        await historySolve().initDB()
       }
       try {
-        const project = await historyStore.getProjectById(this.selectedHistoryId)
-        const success = await fileStore.restoreFromHistory(project)
+        const project = await historySolve().getProjectById(this.selectedHistoryId)
+        const success = await fileSolve().restoreFromHistory(project)
         if (success) {
           // 刷新目录树
-          const direTree = fileStore.getFormattedTree()
+          const direTree = fileSolve().getFormattedTree()
           if (direTree.children) {
-            treeStore.updateDirectoryTree(direTree.children)
+            treeSolve().updateDirectoryTree(direTree.children)
           } else {
-            treeStore.updateDirectoryTree([])
+            treeSolve().updateDirectoryTree([])
           }
-          treeStore.updateStructureTree([])
-          treeStore.updateOutlineTree([])
-          // TODO: 清除报错栏、图片栏、编辑栏
+          treeSolve().updateStructureTree([])
+          treeSolve().updateOutlineTree([])
+          outputSolve().setOutputLogs([])
+          outputSolve().setProblems([])
+          diagramSolve().updateSVGData(this.defaultDiagram, '', Date.now())
+          codeEditorSolve().setFile('', '')
         }
         this.historyDialogVisible = false
       } catch (error) {
-        console.error('恢复失败:', error)
+        console.error('history error:', error)
+        this.addOutput('opera error', this.formatError(error))
       }
     },
   }

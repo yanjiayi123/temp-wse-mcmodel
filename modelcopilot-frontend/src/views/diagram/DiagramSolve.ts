@@ -141,6 +141,7 @@ export const diagramSolve = defineStore('diagram', () => {
         startDrag,
         updateDragPosition,
         stopDrag,
-        centerImage
+        centerImage,
+        updateSVGData,
     }
 })

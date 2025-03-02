@@ -5,15 +5,15 @@
     <div class="tab-bar">
       <button
           class="tab-button"
-          :class="{ 'active': activeTab === 'problems' }"
-          @click="activeTab = 'problems'"
+          :class="{ 'active': outputStore.activeTab === 'problems' }"
+          @click="outputStore.activeTab = 'problems'"
       >
         Problems ({{ outputStore.problems.length }})
       </button>
       <button
           class="tab-button"
-          :class="{ 'active': activeTab === 'output' }"
-          @click="activeTab = 'output'"
+          :class="{ 'active': outputStore.activeTab === 'output' }"
+          @click="outputStore.activeTab = 'output'"
       >
         Output
       </button>
@@ -22,7 +22,7 @@
     <!-- 内容显示区域 -->
     <div class="panel-content">
       <!-- 问题列表 -->
-      <ul v-if="activeTab === 'problems'" class="problem-list">
+      <ul v-if="outputStore.activeTab === 'problems'" class="problem-list">
         <li
             v-for="(problem, index) in outputStore.problems"
             :key="index"
@@ -39,7 +39,7 @@
       </ul>
 
       <!-- 输出控制台 -->
-      <div v-if="activeTab === 'output'" class="output-console">
+      <div v-if="outputStore.activeTab === 'output'" class="output-console">
         <pre
             v-for="(log, index) in outputStore.outputLogs"
             :key="index"
@@ -57,7 +57,6 @@
 import { ref } from 'vue';
 import { outputSolve } from '@/views/output/OutputSolve';
 // 面板状态
-const activeTab = ref<'problems' | 'output'>('problems');
 const outputStore = outputSolve();
 
 // 问题严重度图标
@@ -74,7 +73,7 @@ const getSeveritySymbol = (severity: string) => {
 
 /* 底部面板样式 */
 .bottom-panel {
-  height: 200px;
+  height: 100%;
   border-top: 1px solid #333;
   background: #252526;
 }

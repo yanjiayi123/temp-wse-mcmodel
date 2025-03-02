@@ -24,6 +24,15 @@ class HierarchicalLayoutEngine {
 
         // 3. 解析 SVG 结果
         parseSvgResult(svgContent, root)
+
+        setChildrenStartingPoint(root)
+    }
+
+    fun setChildrenStartingPoint(node : Node) {
+        for(child in node.children) {
+            child.moveDelta(node.graphicalElement.startingPoint.x, node.graphicalElement.startingPoint.y)
+            setChildrenStartingPoint(child)
+        }
     }
 
     fun buildDot(node: Node): String {
@@ -85,7 +94,7 @@ class HierarchicalLayoutEngine {
                     var title = titles[0].text()
 
                     for(child in node.children) {
-                        if(node.id.equals(title)) {
+                        if(child.id.equals(title)) {
                             var polygons = paragraph.select("polygon")
                             var points = polygons[0].attr("points")
                             var pointStr1 = points.split(" ")[0].split(",")

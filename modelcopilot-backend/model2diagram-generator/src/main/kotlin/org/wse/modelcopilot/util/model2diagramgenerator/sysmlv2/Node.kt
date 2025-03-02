@@ -52,7 +52,7 @@ class Node(
     }
 
     fun moveDelta(x : Double, y : Double) {
-        graphicalElement.dimension.width += x
-        graphicalElement.dimension.height += y
+        graphicalElement.startingPoint.x += x
+        graphicalElement.startingPoint.y += y
     }
 }

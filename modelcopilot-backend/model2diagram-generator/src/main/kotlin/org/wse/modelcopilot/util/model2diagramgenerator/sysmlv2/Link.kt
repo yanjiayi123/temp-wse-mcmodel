@@ -1,11 +1,12 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
+import org.wse.modelcopilot.util.diagrambase.diagram.ColorCounter
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.Figure
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.CubicCurve
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.Dimension
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.text.AtomicText
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.enum.ExtremityType
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.CubicCurve
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.Dimension
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.text.AtomicText
+import org.wse.modelcopilot.util.diagrambase.diagram.enum.ExtremityType
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.DotUtils
 
 class Link(

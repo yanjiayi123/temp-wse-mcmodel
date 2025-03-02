@@ -1,9 +1,9 @@
-package org.wse.modelcopilot.util.model2diagramgenerator.diagram
+package org.wse.modelcopilot.util.diagrambase.diagram
 
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.Dimension
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.Style
-import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.ColorCounter
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.Dimension
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.style.Style
+import org.wse.modelcopilot.util.diagrambase.diagram.ColorCounter
 
 /**
  * Represents an abstract graphical element that can be rendered.

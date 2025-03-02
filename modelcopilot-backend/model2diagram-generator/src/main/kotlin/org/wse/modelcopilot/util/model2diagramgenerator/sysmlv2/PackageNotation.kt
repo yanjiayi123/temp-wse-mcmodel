@@ -1,8 +1,8 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation
 
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.Polygon
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.text.AtomicText
-import kotlin.math.max
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.atomicShape.Polygon
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.text.AtomicText
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
 
 class PackageNotation(packageNameString : String) : CompositeGraphicalElement() {
     val packageName : AtomicText

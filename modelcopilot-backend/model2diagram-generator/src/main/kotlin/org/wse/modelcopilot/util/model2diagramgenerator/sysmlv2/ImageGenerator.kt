@@ -2,7 +2,7 @@ package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
 import HierarchicalLayoutEngine
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.Figure
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.Dimension
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.Dimension
 import java.io.File
 import java.io.FileOutputStream
 

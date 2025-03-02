@@ -1,8 +1,8 @@
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.select.Elements
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.CubicCurve
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.CubicCurve
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.PackageNotation
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.Node
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.StringUtils
@@ -72,8 +72,8 @@ class HierarchicalLayoutEngine {
         val fullWidth = mGraph.group(1).toInt()
         val fullHeight = mGraph.group(2).toInt()
 
-        (node.graphicalElement as PackageNotation).setBodyWidth(fullWidth.toDouble() + 5.0) // todo 确定到底margin都少
-        node.graphicalElement.setBodyHeight(fullHeight.toDouble())
+//        (node.graphicalElement as PackageNotation).setBodyWidth(fullWidth.toDouble() + 5.0) // todo 确定到底margin都少
+//        node.graphicalElement.setBodyHeight(fullHeight.toDouble())
 //        node.graphicalElement.buildNotation()
 
         //todo 之后需要写一个详细的svg解析函数，目前解析结构是固定的

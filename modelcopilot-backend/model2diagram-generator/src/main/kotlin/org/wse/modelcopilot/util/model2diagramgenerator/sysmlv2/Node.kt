@@ -1,7 +1,8 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.GraphicalElement
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.enum.ShapeType
+import org.wse.modelcopilot.util.diagrambase.diagram.ColorCounter
+import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
+import org.wse.modelcopilot.util.diagrambase.diagram.enum.ShapeType
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.DotUtils
 
 class Node(

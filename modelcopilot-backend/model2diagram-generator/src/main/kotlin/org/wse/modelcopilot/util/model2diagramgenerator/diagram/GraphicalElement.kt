@@ -20,5 +20,4 @@ abstract class GraphicalElement(
     var style: Style = Style.default(),
     var dimension: Dimension = Dimension(),
     var id: Int = ColorCounter.get(),
-    var innerDiagram: MutableList<GraphicalElement> = mutableListOf<GraphicalElement>(),
 )

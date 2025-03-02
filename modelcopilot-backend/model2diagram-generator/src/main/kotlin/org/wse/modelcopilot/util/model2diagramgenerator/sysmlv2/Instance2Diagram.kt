@@ -1,7 +1,7 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.Figure
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.PackageNotation
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.PackageNotation
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import java.io.*
 import java.nio.file.Files

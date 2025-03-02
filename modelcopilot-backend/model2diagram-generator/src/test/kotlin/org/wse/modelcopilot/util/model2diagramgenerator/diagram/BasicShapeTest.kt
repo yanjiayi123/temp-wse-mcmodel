@@ -1,9 +1,9 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.diagram
 
 import org.junit.Test
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.geometry.MCPoint
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.atomicShape.*
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.atom.style.Style
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.atomicShape.*
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.style.Style
 import java.awt.Color
 
 class BasicShapeTest {

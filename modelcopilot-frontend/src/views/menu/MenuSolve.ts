@@ -125,12 +125,13 @@ export const menuSolve = defineStore('menu', {
 
     // 获取import相关文件
     async findImportedFiles(path: string): Promise<TextModelDto[]> {
-      // TODO: 实现完整的import解析逻辑(可以考虑直接将target依次与其他文件内容比较，也可以从target提取出import行循环与其他文件比较)
-      const fileStore = fileSolve()
+      // 实现完整的import解析逻辑(可以考虑直接将target依次与其他文件内容比较，也可以从target提取出import行循环与其他文件比较)
+      // 此部分由后端完成
+      //const fileStore = fileSolve()
       // 搜索结果
-      const imports: TextModelDto[] = []
+      //const imports: TextModelDto[] = []
       // 核心文件内容
-      const target = await fileStore.readFileContent(path)
+      //const target = await fileStore.readFileContent(path)
       // 临时实现：返回所有其他文件
       const allFiles = await this.getAllProjectFiles()
       return allFiles.filter(f => f.path !== path)
@@ -180,6 +181,7 @@ export const menuSolve = defineStore('menu', {
       if (data.root) {
         treeStore.updateStructureTree(this.convertDtoToTree(data.root))
         treeStore.activeLowerTree = 'structure'
+        treeStore.canVisualPartial = true
       }
     },
 
@@ -385,6 +387,7 @@ export const menuSolve = defineStore('menu', {
 
     // 修改文件内容
     async updateFile(path: string, content: string) {
+      if (await fileSolve().readFileContent(path) !== content) treeSolve().canVisualPartial = false
       await fileSolve().saveFile(path, content)
     },
 

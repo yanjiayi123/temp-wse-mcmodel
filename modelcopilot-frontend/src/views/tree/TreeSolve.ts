@@ -13,7 +13,8 @@ export const treeSolve = defineStore('tree', {
     currentStructureNode: null as TreeNode | null, // 结构树当前节点
     currentOutlineNode: null as TreeNode | null, // 大纲树当前节点
     activeLowerTree: 'structure' as 'structure' | 'outline', // 下树(结构树与大纲树)切换标签
-    expandedPaths: new Set<string>() // 新增展开路径记录
+    expandedPaths: new Set<string>(), // 新增展开路径记录
+    canVisualPartial: false as boolean, // 可否部分结构可视化(防止结构路径与文件不匹配)
   }),
   actions: {
     // 目录树更新 
@@ -53,7 +54,7 @@ export const treeSolve = defineStore('tree', {
     },
     // 测试样例数据生成
     initSampleData() {
-      /*this.directoryTree = [{
+      this.directoryTree = [{
         name: 'src',
         path: '/src',
         type: 'directory',
@@ -79,7 +80,7 @@ export const treeSolve = defineStore('tree', {
         children: [
           { name: 'Section 1.1', path: 'section1.1', type: 'section', children: [] }
         ]
-      }]*/
+      }]
     },
     // 目录树右键操作
     handleDirectoryAction(actionType: 'createFile' | 'createFolder' | 'delete', path: string) {

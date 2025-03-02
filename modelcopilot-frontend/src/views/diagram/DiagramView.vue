@@ -5,9 +5,9 @@
       <!-- 顶部栏框 -->
       <div class="top-bar">
         <div class="top-bar-left">
-          <button class="visualize-button">Visualize</button>
+          <button class="visualize-button" @click="menuStore.visualModel">Visualize</button>
           <!-- 下载按钮 -->
-          <button @click="downloadImage" class="download-button">
+          <button title="Download" @click="downloadImage" class="download-button">
             <svg class="download-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M12 2v12m0 0-3-3m3 3 3-3M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"
                     stroke-width="2"
@@ -18,8 +18,8 @@
         </div>
         <div class="top-bar-right">
           <div class="zoom-controls">
-            <button @click="zoomOut">-</button>
-            <button @click="zoomIn">+</button>
+            <button title="Zoom Out" @click="zoomOut">-</button>
+            <button title="Zoom In" @click="zoomIn">+</button>
             <div class="dropdown">
               <button class="dropdown-toggle" @click="diagramStore.toggleDropdown">
                 {{ diagramStore.zoomLevel }}% <span class="arrow">▼</span>
@@ -46,6 +46,13 @@
               </ul>
             </div>
           </div>
+          <!-- 历史记录按钮 -->
+          <button class="history-button" title="History Image" @click="menuStore.takeDiagrams">
+            <svg class="history-icon" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+              <path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </button>
           <button class="menu-button">
             <svg class="menu-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="12" cy="5" r="2"/>
@@ -65,14 +72,14 @@
         @mouseleave="diagramStore.stopDrag"
       >
         <img
-          :src="imageUrl"
+          :src="diagramStore.safeSVGData"
           :style="{
             width: `${diagramStore.scaledWidth}px`,
             height: `${diagramStore.scaledHeight}px`,
             left: `${diagramStore.imageOffset.x}px`,
             top: `${diagramStore.imageOffset.y}px`,
           }"
-          alt="本地图片"
+          alt="SVG Image"
           ref="image"
           @load="onImageLoad"
         />
@@ -82,15 +89,26 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, watch } from 'vue';
 import {diagramSolve} from '@/views/diagram/DiagramSolve'
+import { menuSolve } from '@/views/menu/MenuSolve'
 
 const diagramStore = diagramSolve();
+const menuStore = menuSolve();
 
 // Refs
-const imageUrl = ref(new URL('@/assets/logo.svg', import.meta.url).href)
 const imageDisplay = ref<HTMLElement | null>(null)
 const image = ref<HTMLImageElement | null>(null)
+
+// 监听 safeSVGData 的变化
+watch(
+    () => diagramStore.safeSVGData,
+    () => {
+      if (image.value) {
+        image.value.src = diagramStore.safeSVGData;
+      }
+    }
+);
 
 // 确保imageDisplay有效，防止引用空值
 const handlePresetZoom = (option: number) => {
@@ -295,6 +313,29 @@ onMounted(() => {
   color: var(--button-icon-white); /* 确保图标是浅色的 */
 }
 
+.history-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  width: 31px;
+  height: 31px;
+  padding: 6px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+.history-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--button-icon-white); /* 确保图标是浅色的 */
+}
+
+.history-button:hover {
+  background-color: var(--button-background-grey-2);
+}
 
 .zoom-controls {
   display: flex;

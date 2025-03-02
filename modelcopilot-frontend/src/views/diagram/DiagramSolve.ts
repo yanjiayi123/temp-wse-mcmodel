@@ -12,15 +12,33 @@ export const diagramSolve = defineStore('diagram', () => {
     const originalWidth = ref(0)
     const originalHeight = ref(0)
 
+    //FileImage
+    const filePath = ref('@/assets/logo.svg')
+    const timestamp = ref(0)
+    const svgData = ref('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 261.76 226.69"><path d="M161.096.001l-30.225 52.351L100.647.001H-.005l130.877 226.688L261.749.001z" fill="#41b883"/><path d="M161.096.001l-30.225 52.351L100.647.001H52.346l78.526 136.01L209.398.001z" fill="#34495e"/></svg>')
+
     // Getters
     const scaledWidth = computed(() => originalWidth.value * (zoomLevel.value / 100))
     const scaledHeight = computed(() => originalHeight.value * (zoomLevel.value / 100))
     const zoomOptions = [50, 75, 100, 150, 200, 400]
+    const safeSVGData = computed(() => processSVG(svgData.value))
 
     // Actions
     function setOriginalSize(width: number, height: number) {
         originalWidth.value = width
         originalHeight.value = height
+    }
+
+    function processSVG(svgString: string) {
+        const cleanedSVG = svgString
+            .replace(/[\u00A0-\u2666]/g, c => '&#' + c.charCodeAt(0) + ';');
+        return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(cleanedSVG)}`;
+    }
+
+    function updateSVGData(newSVGData: string, newFilePath: string, newTimestamp: number) {
+        svgData.value = newSVGData;
+        filePath.value = newFilePath;
+        timestamp.timestamp = newTimestamp;
     }
 
     function zoomTo(newZoom: number, container?: HTMLElement | null) {
@@ -107,11 +125,13 @@ export const diagramSolve = defineStore('diagram', () => {
         customZoomInput,
         originalWidth,
         originalHeight,
+        svgData,
 
         // Getters
         scaledWidth,
         scaledHeight,
         zoomOptions,
+        safeSVGData,
 
         // Actions
         setOriginalSize,

@@ -1,24 +1,52 @@
 <template>
   <div class="editor-container">
-    <div ref="editorEl" class="editor"></div>
+    <!-- 展示图片的容器 -->
+    <div v-if="showPlaceholder" class="placeholder">
+      <img src="@/assets/placeholder.png" alt="Placeholder Image" />
+    </div>
+    <!-- 编辑器容器 -->
+    <div v-else ref="editorEl" class="editor"></div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, watch, nextTick } from 'vue';
 import { codeEditorSolve } from '@/views/editor/codeEditor/CodeEditorSolve'
 
 const editorEl = ref<HTMLElement>();
 const codeEditorStore = codeEditorSolve();
+const showPlaceholder = ref(true); // 默认展示占位图片
 
-onMounted(() => {
+// 根据 filePath 和 fileContent 更新展示内容
+const updateView = () => {
+  const filePath = codeEditorStore.getFilePath();
+  const fileContent = codeEditorStore.getFileContent();
 
-  // 初始化编辑器
-  if (editorEl.value) {
-    codeEditorStore.initializeEditor(editorEl.value);
+  if (!filePath || !fileContent) {
+    showPlaceholder.value = true;
+  } else {
+    showPlaceholder.value = false;
+    nextTick(() => {
+      if (editorEl.value) {
+        console.log(`${editorEl.value}`);
+        codeEditorStore.initializeEditor(editorEl.value);
+      }
+    });
   }
+};
 
-});
+// 监听 filePath 和 fileContent 的变化
+watch(
+    () => [codeEditorStore.getFilePath(), codeEditorStore.getFileContent()],
+    updateView,
+    { immediate: true } // 一旦 filePath 和 fileContent 发生变化，立即执行一次
+);
+
+// 手动挂载会触发两次初始化
+//onMounted(() => {
+//  //在挂载时手动触发一次更新
+//  //updateView();
+//  });
 </script>
 
 <style scoped>
@@ -30,5 +58,20 @@ onMounted(() => {
 .editor {
   width: 100%;
   height: 100%;
+}
+
+.placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #fff;
+}
+
+.placeholder img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
 </style>

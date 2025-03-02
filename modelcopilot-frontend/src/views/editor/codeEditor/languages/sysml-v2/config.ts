@@ -28,9 +28,6 @@ export function registerLanguageConfiguration() {
       { open: "'", close: "'" },
       { open: '/*', close: '*/' },
     ],
-    indentationRules: {
-      increaseIndentPattern: /([{\[(])/,
-      decreaseIndentPattern: /([}\])])/,
-    },
+
   })
 }

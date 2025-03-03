@@ -7,7 +7,7 @@ import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLCodeParser
 import java.nio.file.Files
 import java.nio.file.Paths
 
-class KernelSemanticLibrary {
+class KernelSemanticLibraryTest {
     @Test
     fun baseTest() {
         val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/Base.kerml")
@@ -19,4 +19,17 @@ class KernelSemanticLibrary {
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("Base", libraryPackage.declaredName)
     }
+
+//    @Test
+//    fun clocksTest() {
+//        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/Clocks.kerml")
+//        val file = Paths.get(resource!!.toURI())
+//        val text = Files.readString(file)
+//
+//        val parser = KerMLCodeParser()
+//        val namespace = parser.parse(text)
+//        val library = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+//        assertEquals("Clocks", library.name)
+//        // TODO: private thisClock : Clock :>> self;
+//    }
 }

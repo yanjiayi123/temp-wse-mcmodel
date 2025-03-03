@@ -5,11 +5,11 @@ standard library package Clocks {
 	 * usable for quantifying the time of an Occurrence.
 	 */
 
-	private import ScalarValues::NumericalValue;
-	private import ScalarValues::Real;
-	private import Occurrences::Occurrence;
-	private import Occurrences::Life;
-	private import ControlFunctions::forAll;
+	abstract datatype NumericalValue;
+	abstract datatype Real;
+    abstract class Occurrence;
+	abstract class Life;
+	abstract function forAll;
 	
 	private struct UniversalClockLife[1] :> Clock, Life {
 	    doc
@@ -34,8 +34,7 @@ standard library package Clocks {
 		 * specialized for different kinds of time quantification (e.g., discrete
 		 * time, continuous time, time with units, etc.).
 		 */
-		 
-		private thisClock : Clock :>> self;
+
 		
 		feature currentTime : NumericalValue[1] {
 			doc

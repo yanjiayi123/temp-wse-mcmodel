@@ -720,8 +720,8 @@ class ElementRegistry {
 
     fun registerIntersecting(ctx: ParserRuleContext) : Intersecting {
         val intersecting: Intersecting = IntersectingImpl(
-            intersectingType = TODO(),
-            typeIntersected = TODO()
+            intersectingType = TypeImpl(),
+            typeIntersected = TypeImpl()
         )
         register(intersecting, ctx)
         return intersecting
@@ -729,7 +729,7 @@ class ElementRegistry {
 
     fun registerInvariant(ctx: ParserRuleContext) : Invariant {
         val invariant: Invariant = InvariantImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(invariant, ctx)
         return invariant

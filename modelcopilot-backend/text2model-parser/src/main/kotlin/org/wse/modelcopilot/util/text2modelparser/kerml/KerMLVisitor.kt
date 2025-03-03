@@ -45,6 +45,7 @@ class KerMLVisitor : BaseVisitor() {
         }
         file.referenceList.addAll(registry.getReferenceAssignments())
         file.rootScope = registry.rootScope
+        file.globalSymbolTable.putAll(registry.globalSymbolTable)
 
         return rootNamespace
     }
@@ -1808,24 +1809,40 @@ class KerMLVisitor : BaseVisitor() {
     }
 
     private fun visitFunctionBody(ctx: FunctionBodyContext?, type: Type) {
+        if (ctx!!.SEMI() != null) return
+
         registry.enterNamespace(type)
-        visitFunctionBodyPart(ctx!!.functionBodyPart(), type)
+        visitFunctionBodyPart(ctx.functionBodyPart(), type)
         registry.exitNamespace(ctx)
-        //TODO:';'
     }
 
     private fun visitFunctionBodyPart(ctx: FunctionBodyPartContext?, type: Type) {
-        ctx!!.children.forEach {
-            ParseUtil.addRelationship(
-                type, when (it) {
-                    is NonFeatureMemberContext -> visitNonFeatureMember(it)
-                    is FeatureMemberContext -> visitFeatureMember(it)
-                    is AliasMemberContext -> visitAliasMember(it)
-                    is ImportRuleContext -> visitImportRule(it)
-                    is ReturnFeatureMemberContext -> visitReturnFeatureMember(it)
-                    else -> throw ParsingException("TypeBody", ctx, registry.file.name)
-                } as Relationship
-            )
+        if (ctx == null) return
+
+        ctx.nonFeatureMember()?.forEach { nonFeatureMemberContext ->
+            visitNonFeatureMember(nonFeatureMemberContext).let {
+                ParseUtil.addRelationship(type, it as Relationship)
+            }
+        }
+        ctx.featureMember()?.forEach { featureMemberContext ->
+            visitFeatureMember(featureMemberContext).let {
+                ParseUtil.addRelationship(type, it as Relationship)
+            }
+        }
+        ctx.aliasMember()?.forEach { aliasMemberContext ->
+            visitAliasMember(aliasMemberContext).let {
+                ParseUtil.addRelationship(type, it as Relationship)
+            }
+        }
+        ctx.importRule()?.forEach { importRuleContext ->
+            visitImportRule(importRuleContext).let {
+                ParseUtil.addRelationship(type, it as Relationship)
+            }
+        }
+        ctx.returnFeatureMember()?.forEach { returnFeatureMemberContext ->
+            visitReturnFeatureMember(returnFeatureMemberContext).let {
+                ParseUtil.addRelationship(type, it as Relationship)
+            }
         }
         ctx.resultExpressionMember()
             ?.let { ParseUtil.addRelationship(type, visitResultExpressionMember(it) as Relationship) }

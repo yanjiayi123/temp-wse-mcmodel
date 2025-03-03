@@ -6,11 +6,12 @@ standard library package Collections {
 	 * as elements of collections.
 	 */
 
-	private import Base::*;
-	private import ScalarValues::*;
-	private import SequenceFunctions::size;
-	private import IntegerFunctions::*;
-	private import ControlFunctions::*;
+	abstract classifier Anything;
+	datatype Positive;
+	datatype Natural;
+	function size;
+	abstract function reduce;
+	abstract function '*';
 
 	abstract datatype Collection {
 		doc

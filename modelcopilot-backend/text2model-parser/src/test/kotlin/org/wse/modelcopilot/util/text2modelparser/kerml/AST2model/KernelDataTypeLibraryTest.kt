@@ -20,4 +20,29 @@ class KernelDataTypeLibraryTest {
         assertEquals("ScalarValues", libraryPackage.declaredName)
     }
 
+    @Test
+    fun collectionsTest(){
+        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Data Type Library/Collections.kerml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = KerMLCodeParser()
+        val namespace = parser.parse(text)
+        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+        assertEquals("Collections", libraryPackage.declaredName)
+    }
+
+//    @Test
+//    fun vectorValuesTest(){
+//        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Data Type Library/VectorValues.kerml")
+//        val file = Paths.get(resource!!.toURI())
+//        val text = Files.readString(file)
+//
+//        val parser = KerMLCodeParser()
+//        val namespace = parser.parse(text)
+//        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+//        assertEquals("VectorValues", libraryPackage.declaredName)
+//    }
+
+
 }

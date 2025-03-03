@@ -42,13 +42,15 @@ class Link(val start: GraphicalElement, val end: GraphicalElement, val extremity
 
     fun setExtremity(angle : Double) {
         extremity = when(extremityType) {
-            ExtremityType.NONCOMPOSITE -> DiamondExtremity(angle)
-            ExtremityType.COMPOSITE -> DiamondExtremity(angle)
+            ExtremityType.NONCOMPOSITE -> DiamondExtremity(false, angle)
+            ExtremityType.COMPOSITE -> DiamondExtremity(true, angle)
             ExtremityType.SUBCLASSIFICATION -> TriangleExtremity(angle)
             ExtremityType.DEFINITION -> DefExtremity(angle)
+            ExtremityType.REF_SUBSETTING -> RefExtremity(angle)
             ExtremityType.REDEFINITION -> ReDefExtremity(angle)
+            ExtremityType.UNOWNED ->  UnownedExtremity(angle)
             ExtremityType.OWNED -> OwnedExtremity(angle)
-            else -> DiamondExtremity(angle)
+            else -> DiamondExtremity(true, angle)
         }
     }
 

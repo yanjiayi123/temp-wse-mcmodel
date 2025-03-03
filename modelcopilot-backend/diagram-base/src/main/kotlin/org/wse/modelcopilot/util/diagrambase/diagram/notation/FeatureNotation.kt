@@ -58,6 +58,7 @@ class FeatureNotation(compartmentName: String, attributes: MutableList<String>) 
      */
     fun addAttribute(string: String) {
         features.add(AtomicText(string))
+        setPosition()
     }
 
     /**
@@ -65,6 +66,19 @@ class FeatureNotation(compartmentName: String, attributes: MutableList<String>) 
      */
     private fun setPosition() {
         elements.clear()
+        if (this.compartmentName != null){
+            if (this.width != 0.0){
+                this.width = this.width.coerceAtLeast(this.compartmentName!!.calculateDimension().width)
+            } else{
+                this.width = this.compartmentName!!.calculateDimension().width
+            }
+            this.height = this.compartmentName!!.calculateDimension().height
+        }
+        for(i in this.features) {
+            this.width = this.width.coerceAtLeast(i.calculateDimension().width)
+            this.height += i.calculateDimension().height
+        }
+
         this.compartmentLine = CompartmentLineNotation(this.width)
         compartmentLine.setTitle(compartmentString)
         compartmentLine.setPosition(ypos)

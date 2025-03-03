@@ -72,7 +72,7 @@ class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bod
         this.dimension.width += 8.0
 
         // Create the outer border of the notation
-        val border = Rectangle(this.dimension.width,this.dimension.height,25.0)
+        val border = Rectangle(this.dimension.width,this.dimension.height,.0)
         border.style = Style(Color.BLACK,Color.WHITE)
         elements.add(border)
 
@@ -120,3 +120,4 @@ class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bod
         }
     }
 }
+

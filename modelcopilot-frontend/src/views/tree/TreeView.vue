@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, computed } from 'vue'
+import { ref, onMounted, onUnmounted, nextTick, computed } from 'vue'
+import { ElDropdown, ElDropdownMenu, ElDropdownItem } from 'element-plus'
 import { ElTree } from 'element-plus'
 import { treeSolve } from '@/views/tree/TreeSolve'
 import { fileSolve } from "@/components/file/FileSolve";
@@ -9,6 +10,42 @@ const tree = treeSolve()
 const file = fileSolve()
 const splitterY = ref(50) // 上树高度所占比例
 let isDragging = false // 开始拖动边界
+const buttonContainer = ref<HTMLElement>() // 小按钮栏容器
+const visibleButtons = ref<any[]>([]) // 可见按钮
+const hiddenButtons = ref<any[]>([]) // 隐藏按钮
+// 顶部栏按钮数组
+const topBarButtons = [
+  {
+    title: 'Upload File',
+    action: () => tree.uploadFile(),
+    icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 17l-5-5-5 5" stroke="currentColor" stroke-width="2"/>'
+  },
+  {
+    title: 'Upload Folder',
+    action: () => tree.uploadFolder(),
+    icon: '<path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2zM12 11v6m-3-3h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M17 17l-5-5-5 5" stroke="currentColor" stroke-width="2"/>'
+  },
+  {
+    title: 'New File',
+    action: () => tree.newFile(),
+    icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 2v6h6M12 15v-3m-1.5 1.5H14" stroke-width="2" stroke-linecap="round"/>'
+  },
+  {
+    title: 'New Folder',
+    action: () => tree.newFolder(),
+    icon: '<path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2zM12 11v6m-3-3h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+  },
+  {
+    title: 'History Project',
+    action: () => tree.showHistory(),
+    icon: '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+  },
+  {
+    title: 'Save Project',
+    action: () => tree.saveProject(),
+    icon: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 21v-8H7v8M7 3v5h8" stroke-width="2" stroke-linecap="round"/>'
+  }
+]
 
 // 上下树分割线拖动逻辑
 const startDrag = () => {
@@ -47,14 +84,47 @@ const closeContextMenu = () => {
   currentMenuNode.value = null
 }
 
+// 动态计算可见按钮
+const updateButtonVisibility = () => {
+  nextTick(() => {
+    if (!buttonContainer.value) return
+    const containerWidth = buttonContainer.value.offsetWidth
+    const buttons = buttonContainer.value.querySelectorAll('button')
+    let totalWidth = 0
+    const visible = []
+    const hidden = []
+    // 主按钮宽度
+    const mainButton = buttons[0]
+    totalWidth += mainButton.offsetWidth
+    // 遍历小按钮
+    for (let i = 1; i <= topBarButtons.length; i++) {
+      const btnWidth = 30 // 小按钮宽度
+      if (totalWidth + btnWidth <= containerWidth - 30) { // 保留扩展按钮空间
+        totalWidth += btnWidth
+        visible.push(topBarButtons[i - 1])
+      } else {
+        hidden.push(topBarButtons[i - 1])
+      }
+    }
+    visibleButtons.value = visible
+    hiddenButtons.value = hidden
+  })
+}
+
+// 监听工具(调用可见按钮数量计算)
+const resizeObserver = new ResizeObserver(updateButtonVisibility)
+
 // 初始化样例数据
 onMounted(() => {
   tree.initSampleData()
   document.addEventListener('click', closeContextMenu)
+  resizeObserver.observe(buttonContainer.value!)
+  updateButtonVisibility()
 })
 
 onUnmounted(() => {
   document.removeEventListener('click', closeContextMenu)
+  resizeObserver.disconnect()
 })
 
 const getElementPath = (node: any): string[] => {
@@ -102,69 +172,34 @@ const handleNodeCollapse = (node) => {
 <template>
   <div class="tree-view">
     <!-- 顶部栏框 -->
-    <div class="top-bar">
+    <div class="top-bar" >
       <!-- 左侧按钮 -->
-      <div class="top-bar-side">
+      <div class="top-bar-side" ref="buttonContainer">
         <button class="main-button" @click="tree.compileProject()">Compile Project</button>
-        <!-- 上传文件按钮 -->
-        <button class="small-button" title="Upload File" @click="tree.uploadFile()">
-          <svg class="small-button-icon" viewBox="0 0 24 24" fill="none">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z"
-                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M17 17l-5-5-5 5" stroke="currentColor" stroke-width="2"/>
-          </svg>
-        </button>
-        <!-- 上传文件夹按钮 -->
-        <button class="small-button" title="Upload Folder" @click="tree.uploadFolder()">
-          <svg class="small-button-icon" viewBox="0 0 24 24" fill="none">
-            <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2zM12 11v6m-3-3h6"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            <path d="M17 17l-5-5-5 5" stroke="currentColor" stroke-width="2"/>
-          </svg>
-        </button>
-        <!-- 新建文件按钮 -->
-        <button class="small-button" title="New File" @click="tree.newFile()">
-          <svg class="small-button-icon" viewBox="0 0 24 24" fill="none">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" 
-                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M14 2v6h6M12 15v-3m-1.5 1.5H14" 
-                  stroke-width="2" stroke-linecap="round"/>
-          </svg>
-        </button>
-        <!-- 新建文件夹按钮 -->
-        <button class="small-button" title="New Folder" @click="tree.newFolder()">
-          <svg class="small-button-icon" viewBox="0 0 24 24" fill="none">
-            <path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2zM12 11v6m-3-3h6"
-                  stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-        </button>
-        <!-- 历史记录按钮 -->
-        <button class="small-button" title="History Project" @click="tree.showHistory()">
-          <svg class="small-button-icon" viewBox="0 0 24 24" fill="none">
-            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
-            <path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-          </svg>
-        </button>
-        <!-- 保存项目按钮 -->
-        <button class="small-button" title="Save Project" @click="tree.saveProject()">
-          <svg class="small-button-icon" viewBox="0 0 24 24"  fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" 
-                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M17 21v-8H7v8M7 3v5h8" 
-                  stroke-width="2" stroke-linecap="round"/>
-          </svg>
-        </button>
-      </div>
-      <!-- 右侧按钮 -->
-      <div class="top-bar-side">
+        <template v-for="(btn, index) in topBarButtons" :key="index">
+          <button
+              v-if="index < visibleButtons.length"
+              class="small-button"
+              :title="btn.title"
+              @click="btn.action"
+          >
+            <svg class="small-button-icon" viewBox="0 0 24 24" fill="none" v-html="btn.icon"></svg>
+          </button>
+        </template>
         <!-- 额外扩展按钮 -->
-        <button class="small-button">
-          <svg class="small-button-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <el-dropdown v-if="hiddenButtons.length > 0" class="small-button" trigger="click" >
+          <svg class="small-button-icon" viewBox="0 0 24 24" fill="none">
             <circle cx="12" cy="5" r="2"/>
             <circle cx="12" cy="12" r="2"/>
             <circle cx="12" cy="19" r="2"/>
           </svg>
-        </button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item v-for="(btn, index) in topBarButtons.slice(visibleButtons.length)"
+                                :key="index" @click="btn.action" > {{ btn.title }} </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
       </div>
     </div>
 
@@ -289,15 +324,11 @@ const handleNodeCollapse = (node) => {
 @import "@/components/style/base.css";
 .tree-view {
   position: relative;
-  /* 根据内容扩展宽度 */
-  min-width: max-content;
   width: 100%;
   height: 100%;
 }
 
 .top-bar {
-  /* 保持相对定位但扩展宽度 */
-  min-width: max-content;
   background-color: var(--topbar-background-grey-1);
   color: var(--topbar-text-white);
   height: 32px;
@@ -307,6 +338,7 @@ const handleNodeCollapse = (node) => {
   justify-content: space-between;
   align-items: center;
   position: relative;
+  overflow: hidden;
 }
 
 /* 统一top bar的图标颜色，以下svg与circle定义了下载与menu图标的填充色 */
@@ -321,8 +353,9 @@ const handleNodeCollapse = (node) => {
 
 .top-bar-side {
   display: flex;
-  flex-shrink: 0;
   gap: 6px;
+  flex: 1; /* 弹性布局 */
+  min-width: 0;
 }
 
 /* Visualize按钮样式 */
@@ -335,7 +368,7 @@ const handleNodeCollapse = (node) => {
   height: 28px; /* 固定高度 */
   margin-right: auto;
   cursor: pointer; /* 鼠标悬停时显示指针 */
-
+  flex-shrink: 0; /* 不可收缩 */
 }
 
 .main-button:hover {
@@ -374,8 +407,8 @@ const handleNodeCollapse = (node) => {
 
 .tree-container {
   position: relative;
-  overflow: auto;
   padding: 8px;
+  overflow: hidden;
 }
 
 .tree-self {

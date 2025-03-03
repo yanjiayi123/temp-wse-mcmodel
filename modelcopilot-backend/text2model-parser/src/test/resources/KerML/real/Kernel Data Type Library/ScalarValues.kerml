@@ -7,7 +7,6 @@ standard library package ScalarValues {
 	 */
 
 	private import Base::DataValue;
-	abstract datatype DataValue;
 	
 	abstract datatype ScalarValue specializes DataValue;
 	datatype Boolean specializes ScalarValue;

@@ -1,4 +1,4 @@
-package org.wse.modelcopilot.util.text2modelparser.sysmlv2.kerML_real
+package org.wse.modelcopilot.util.text2modelparser.kerml.real
 
 import org.antlr.v4.runtime.*
 import org.junit.jupiter.api.Test
@@ -36,7 +36,7 @@ class RealExampleTest {
 
 //    @Test
 //    fun ast2modelTest() {
-//        val resource = javaClass.classLoader.getResource("KerML/real/Kernel Data Type Library/ScalarValues.kerml")
+//        val resource = javaClass.classLoader.getResource("KerML/real/Kernel Semantic Library/Base.kerml")
 //        val file = Paths.get(resource!!.toURI())
 //        val text = Files.readString(file)
 //

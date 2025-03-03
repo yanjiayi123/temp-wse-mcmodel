@@ -750,16 +750,25 @@ class KerMLVisitor : BaseVisitor() {
         if (ctx.SEMI() != null) return
         else {
             registry.enterNamespace(type)
-            ctx.children.forEach {
-                ParseUtil.addRelationship(
-                    type, when (it) {
-                        is NonFeatureMemberContext -> visitNonFeatureMember(it)
-                        is FeatureMemberContext -> visitFeatureMember(it)
-                        is AliasMemberContext -> visitAliasMember(it)
-                        is ImportRuleContext -> visitImportRule(it)
-                        else -> throw ParsingException("TypeBody", ctx, registry.fileName)
-                    } as Relationship
-                )
+            ctx.nonFeatureMember()?.forEach { nonFeatureMemberContext ->
+                visitNonFeatureMember(nonFeatureMemberContext).let {
+                    ParseUtil.addRelationship(type, it as Relationship)
+                }
+            }
+            ctx.featureMember()?.forEach { featureMemberContext ->
+                visitFeatureMember(featureMemberContext).let {
+                    ParseUtil.addRelationship(type, it as Relationship)
+                }
+            }
+            ctx.aliasMember()?.forEach { aliasMemberContext ->
+                visitAliasMember(aliasMemberContext).let {
+                    ParseUtil.addRelationship(type, it as Relationship)
+                }
+            }
+            ctx.importRule()?.forEach { importRuleContext ->
+                visitImportRule(importRuleContext).let {
+                    ParseUtil.addRelationship(type, it as Relationship)
+                }
             }
             registry.exitNamespace(ctx)
         }

@@ -6,9 +6,18 @@ import java.io.*
 import java.nio.file.Files
 import java.nio.file.Paths
 
+/**
+ * The `Instance2Diagram` class is responsible for converting SysML v2 model text
+ * into a graphical representation and saving it as an SVG image.
+ */
 class Instance2Diagram {
     companion object {
-        private const val OUTPUT_PATH = "target/pic"
+        const val OUTPUT_PATH = "target/pic"
+        /**
+         * Translates SysML v2 model text into a diagram and saves it as an SVG file.
+         * @param text The SysML v2 model in text format.
+         * @param filePath The output file name for the generated SVG.
+         */
         private fun trans(text : String,filePath : String) {
             val targetDir = File(OUTPUT_PATH)
             targetDir.mkdirs()
@@ -47,6 +56,10 @@ class Instance2Diagram {
 //            return Base64.getEncoder().encodeToString(byteArray)
 //        }
 
+        /**
+         * Main method for testing the SysML v2 text-to-diagram conversion.
+         * Parses a sample SysML v2 model and generates an SVG diagram.
+         */
         @JvmStatic
         fun main(args: Array<String>) {
             val text = "package ModelCopilot{\n" +

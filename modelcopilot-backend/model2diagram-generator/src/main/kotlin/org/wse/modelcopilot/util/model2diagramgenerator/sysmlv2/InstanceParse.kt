@@ -15,11 +15,21 @@ import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.Link
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.InnerDiagram
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.PackageNotation
 
+/**
+ * The `InstanceParse` class is responsible for parsing SysML v2 model elements
+ * and transforming them into a graphical diagram representation.
+ */
 class InstanceParse {
     companion object {
         private val innerDiagram = InnerDiagram()
         private val nodeMap : MutableMap<String?, GeneralViewNotation> = mutableMapOf()
 
+        /**
+         * Parses the root element and generates a composite graphical representation.
+         * @param instance The root element to parse.
+         * @param defaultPackageDiagram The default package diagram.
+         * @return A composite graphical element representing the parsed diagram.
+         */
         fun parseRoot(instance: Element, defaultPackageDiagram: PackageNotation): CompositeGraphicalElement {
             var packageDiagram = defaultPackageDiagram
 
@@ -36,6 +46,12 @@ class InstanceParse {
             return packageDiagram
         }
 
+        /**
+         * Recursively parses a model element and constructs its graphical representation.
+         * @param element The element to be parsed.
+         * @param defaultPackageDiagram The default package diagram.
+         * @param father The parent graphical element (if any).
+         */
         private fun parseElement(element: Element, defaultPackageDiagram: PackageNotation, father: CompositeGraphicalElement? = null) {
             var type = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
             if (type.contains("Usage")) {
@@ -69,14 +85,10 @@ class InstanceParse {
             }
             else if (element.declaredName != null && element !is Usage) {
                 val cur = GeneralViewNotation(mutableListOf(type) , element.declaredName)
-//                defaultPackageDiagram.elements.add(cur)
                 innerDiagram.elements.add(cur)
                 nodeMap[element.declaredName] = cur
                 if (father != null) {
-//                    innerDiagram.elements.add(cur)
                     innerDiagram.elements.add(Link(father,cur,ExtremityType.SolidDiamond))
-//                    father.innerDiagram.add(cur)
-//                    father.innerDiagram.add(Link(father,cur,OwnedExtremity(0.0)))
                 }
                 element.ownedRelationship.forEach {
                     parseElement(it, defaultPackageDiagram, cur)
@@ -109,7 +121,11 @@ class InstanceParse {
             }
         }
 
-
+        /**
+         * Parses a package implementation and returns a corresponding package notation.
+         * @param element The package element to be parsed.
+         * @return A `PackageNotation` representing the parsed package.
+         */
         private fun parsePackageImpl(element: PackageImpl): PackageNotation {
             val tmpPackageDiagram = PackageNotation(element.declaredName!!)
             val packageNotation : PackageNotation = parseRoot(element, tmpPackageDiagram) as PackageNotation
@@ -117,6 +133,11 @@ class InstanceParse {
             return packageNotation
         }
 
+        /**
+         * Converts an element into its corresponding stereotype.
+         * @param element The element whose stereotype needs to be determined.
+         * @return The stereotype as a string.
+         */
         private fun transFeatureStereo(element: Element) : String {
             return when(element){
                 is AttributeUsageImpl -> "attributes"

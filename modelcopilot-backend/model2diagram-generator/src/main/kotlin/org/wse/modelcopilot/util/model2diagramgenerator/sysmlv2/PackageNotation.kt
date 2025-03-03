@@ -41,6 +41,10 @@ class PackageNotation(packageNameString: String) : CompositeGraphicalElement() {
         elements.add(innerDiagram)
     }
 
+    fun getInnerDiagram() : InnerDiagram?{
+        return innerDiagram
+    }
+
     /**
      * Builds the visual elements of the package, including the header and body.
      *

@@ -55,7 +55,7 @@ class HierarchicalLayoutEngine {
         sb.append("digraph unix {\n")
         sb.append("remincross=true;\n")
         sb.append("searchsize=500;\n")
-        sb.append("rankdir=BT;\n")
+        sb.append("rankdir=TB;\n")
         sb.append("graph [splines=line];\n")
 
         for (child in node.elements) {

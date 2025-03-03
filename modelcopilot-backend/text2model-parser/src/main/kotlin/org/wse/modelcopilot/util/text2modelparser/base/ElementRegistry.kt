@@ -296,13 +296,13 @@ class ElementRegistry {
     }
 
     fun registerConjugatedPortDefinition(ctx: ParserRuleContext) : ConjugatedPortDefinition {
-        lateinit var conjugatedPortDefinition: ConjugatedPortDefinition 
-        conjugatedPortDefinition.originalPortDefinition=PortDefinitionImpl()
-        conjugatedPortDefinition.ownedPortConjugator=PortConjugationImpl(
-            conjugatedPortDefinition = conjugatedPortDefinition,
-            conjugatedType = TypeImpl(),
+        val conjugatedPortDefinition : ConjugatedPortDefinition = ConjugatedPortDefinitionImpl(
             originalPortDefinition = PortDefinitionImpl(),
-            originalType = TypeImpl()
+            ownedPortConjugator = PortConjugationImpl(
+                conjugatedType = TypeImpl(),
+                originalPortDefinition = PortDefinitionImpl(),
+                originalType = TypeImpl()
+            )
         )
         register(conjugatedPortDefinition, ctx)
         return conjugatedPortDefinition
@@ -1065,10 +1065,17 @@ class ElementRegistry {
 
     fun registerPortConjugation(ctx: ParserRuleContext) : PortConjugation {
         val portConjugation: PortConjugation = PortConjugationImpl(
-            conjugatedPortDefinition = TODO(),
-            conjugatedType = TODO(),
-            originalPortDefinition = TODO(),
-            originalType = TODO()
+            conjugatedPortDefinition = ConjugatedPortDefinitionImpl(
+                originalPortDefinition = PortDefinitionImpl(),
+                ownedPortConjugator = PortConjugationImpl(
+                    conjugatedType = TypeImpl(),
+                    originalPortDefinition = PortDefinitionImpl(),
+                    originalType = TypeImpl()
+                )
+            ),
+            conjugatedType = TypeImpl(),
+            originalPortDefinition = PortDefinitionImpl(),
+            originalType = TypeImpl()
         )
         register(portConjugation, ctx)
         return portConjugation

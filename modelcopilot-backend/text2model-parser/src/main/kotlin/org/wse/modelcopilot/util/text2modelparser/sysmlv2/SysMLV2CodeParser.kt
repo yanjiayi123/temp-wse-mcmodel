@@ -7,6 +7,7 @@ import org.wse.modelcopilot.util.text2modelparser.base.*
 import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLFile
 import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLVisitor
 import java.io.File
+import java.util.*
 
 /**
  * 提供SysMLV2代码的解析接口
@@ -33,7 +34,9 @@ class SysMLV2CodeParser {
         globalScope.merge(primaryFile.rootScope)
 
         // 处理import
-        processImport(primaryFile, globalScope, otherFiles.toMutableList().apply { add(primaryFile) })
+        val visitedFile = TreeSet<SysMLV2File>()
+        visitedFile.add(primaryFile)
+        processImport(primaryFile, globalScope, otherFiles.toMutableList().apply { add(primaryFile) }, visitedFile)
 
         // 设置派生属性
         if (rootNamespace != null) SysMLV2ParseUtil.processElement(rootNamespace)
@@ -52,8 +55,9 @@ class SysMLV2CodeParser {
      * @param file 要处理的sysml文件
      * @param globalScope 全局作用域，维护项目中的所有元素
      * @param fileList 项目中的所有文件
+     * @param visitedFile 已经访问过的文件列表，保证每个文件只访问一次，避免循环导入
      */
-    private fun processImport(file: SysMLV2File, globalScope: Scope, fileList: MutableList<SysMLV2File>) {
+    fun processImport(file: SysMLV2File, globalScope: Scope, fileList: MutableList<SysMLV2File>, visitedFile: TreeSet<SysMLV2File>) {
         file.importList.forEach { importDecl ->
             val importElement = importDecl.element
             // import的qualifiedName
@@ -74,26 +78,30 @@ class SysMLV2CodeParser {
                 ?: throw ModelConstraintViolationException("Import not found.", importDecl)
             val importedFile = fileList.first { it.name == importedDecl.fileName } // 要import的元素所在的文件 //TODO 这样无法获取系统库文件
             if (importedFile != file && !importedFile.isProcessImport) { // 若该文件还没有完成import，递归处理
-                processImport(importedFile, globalScope, fileList) //TODO 循环导入判断
+                if (visitedFile.contains(importedFile)) {
+                    // 发生了循环导入
+                    throw ModelConstraintViolationException("A circular import occurred. Please check the import dependencies.", importDecl)
+                }
+                visitedFile.add(importedFile)
+                processImport(importedFile, globalScope, fileList, visitedFile) // 递归处理import
+                visitedFile.remove(importedFile)
             }
 
             // 在importElement中保存正确的要导入的元素 并把要导入的内容添加进该importElement所在的scope
-            //TODO recursive
             if (importElement is MembershipImport) {
                 importElement.importedMembership = importedDecl.element.owningRelationship as Membership
-                importDecl.scope.importMembership(importedDecl)
+                importDecl.scope.importMembership(importedDecl, importElement.isRecursive)
             } else if (importElement is NamespaceImport) {
                 importElement.importedNamespace = importedDecl.element as Namespace
-                importDecl.scope.importNamespace(importedDecl)
+                importDecl.scope.importNamespace(importedDecl, importElement.isRecursive)
             }
         }
 
         //TODO 是否需要设置好派生属性
 
         // 完成referenceAssignment
-        file.referenceList.forEach { referenceAssignment ->
-            referenceAssignment.setProperty()
-        }
+        file.processReference()
+
         file.isProcessImport = true
     }
 

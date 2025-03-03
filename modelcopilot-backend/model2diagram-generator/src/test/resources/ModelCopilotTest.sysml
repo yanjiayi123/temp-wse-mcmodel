@@ -1,0 +1,32 @@
+package ModelCopilot{
+
+    part def Universe;
+
+    enum def ModelType{
+        Modelica;
+        SysML;
+        UML;
+    }
+
+    part def Model{
+        attribute type : ModelType;
+    }
+
+
+    part def ModelEnsemble{
+        part models : Model[1..*];
+    }
+
+    part def ModelUniverse :> Universe{
+        part modelEnsemble : ModelEnsemble[1..*];
+    }
+
+    part def Capability;
+    part def ApplicationCapability :> Capability;
+    part def AssessmentCapability :> Capability;
+    part def ModelHandlingCapability :> Capability;
+
+    part def DecisionMaking :> ApplicationCapability;
+    part def Uncertainty :> AssessmentCapability;
+
+}

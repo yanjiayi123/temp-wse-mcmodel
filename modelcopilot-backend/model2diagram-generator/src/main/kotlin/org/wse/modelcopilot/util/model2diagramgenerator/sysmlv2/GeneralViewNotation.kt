@@ -56,17 +56,10 @@ class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bod
                     this.dimension.height += body.height
                 }
             }
-//            if (bodies == null) {
-//                this.bodies = arrayListOf(FeatureNotation("", arrayListOf("")))
-//            }
-//            for(body in bodies!!){
-//                this.width = this.width.coerceAtLeast(body.width)
-//                this.height += body.height
-//            }
         }
         this.dimension.width += 8.0
 
-        val border = Rectangle(this.dimension.width,this.dimension.height,25.0)
+        val border = Rectangle(this.dimension.width,this.dimension.height,.0)
         border.style = Style(Color.BLACK,Color.WHITE)
         elements.add(border)
 

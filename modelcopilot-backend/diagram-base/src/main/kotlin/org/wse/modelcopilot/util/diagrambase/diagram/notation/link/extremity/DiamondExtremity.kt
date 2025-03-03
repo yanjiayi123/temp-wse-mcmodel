@@ -7,7 +7,7 @@ import org.wse.modelcopilot.util.diagrambase.diagram.atom.atomicShape.Polygon
  *
  * @param angle the angle of the extremity.
  */
-class DiamondExtremity(angle: Double) : Extremity(angle) {
+class DiamondExtremity(fill : Boolean, angle: Double) : Extremity(angle) {
     private val xWing = 6
     private val yAperture = 4
 
@@ -28,6 +28,10 @@ class DiamondExtremity(angle: Double) : Extremity(angle) {
 
         // Translate the polygon to the starting point
         polygon = polygon.translate(startingPoint.x, startingPoint.y)
+
+        if(fill) {
+            polygon.style.backgroundColor = polygon.style.color
+        }
 
         // Add the polygon to the elements list
         elements.add(polygon)

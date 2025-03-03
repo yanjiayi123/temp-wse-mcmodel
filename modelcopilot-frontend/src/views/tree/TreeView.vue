@@ -433,6 +433,6 @@ const handleNodeCollapse = (node) => {
   padding: 20px;
   text-align: left;
   color: var(--el-text-color-secondary);
-  font-size: 14px;
+  font-size: 16px;
 }
 </style>

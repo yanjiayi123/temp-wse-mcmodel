@@ -72,6 +72,7 @@
         @mouseleave="diagramStore.stopDrag"
       >
         <img
+          v-if="diagramStore.svgData != ''"
           :src="diagramStore.safeSVGData"
           :style="{
             width: `${diagramStore.scaledWidth}px`,
@@ -83,6 +84,7 @@
           ref="image"
           @load="onImageLoad"
         />
+        <div v-else class="empty-tip">Wait for visualization.</div>
       </div>
     </div>
   </div>
@@ -466,5 +468,12 @@ onMounted(() => {
   transition: transform 0.2s ease;
   transform-origin: 0 0;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); /* 图片阴影 */
+}
+
+.empty-tip {
+  padding: 20px;
+  text-align: left;
+  color: var(--el-text-color-secondary);
+  font-size: 16px;
 }
 </style>

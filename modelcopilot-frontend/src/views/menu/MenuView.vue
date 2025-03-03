@@ -27,8 +27,8 @@ const menuStore = menuSolve()
         <div class="setting-item">
           <label>Language:</label>
           <select @change="menuStore.setLanguage($event.target.value)">
-            <option value="sysmlv2">SysmlV2</option>
-            <option value="kerml">Kerml</option>
+            <option value="sysmlv2">SysML V2</option>
+            <option value="kerml">KerML</option>
           </select>
         </div>
       </div>

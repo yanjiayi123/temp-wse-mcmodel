@@ -179,16 +179,9 @@ export const menuSolve = defineStore('menu', {
       }
     },
 
-    // 获取import相关文件
+    // 获取目标文件以外的其他所有文件
     async findImportedFiles(path: string): Promise<TextModelDto[]> {
-      // 实现完整的import解析逻辑(可以考虑直接将target依次与其他文件内容比较，也可以从target提取出import行循环与其他文件比较)
-      // 此部分由后端完成
-      //const fileSolve() = fileSolve()
-      // 搜索结果
-      //const imports: TextModelDto[] = []
-      // 核心文件内容
-      //const target = await fileSolve().readFileContent(path)
-      // 临时实现：返回所有其他文件
+      // 完整的import文件寻找逻辑由后端完成
       const allFiles = await this.getAllProjectFiles()
       return allFiles.filter(f => f.path !== path)
     },
@@ -321,7 +314,7 @@ export const menuSolve = defineStore('menu', {
       treeSolve().updateOutlineTree([])
       outputSolve().setOutputLogs([])
       outputSolve().setProblems([])
-      diagramSolve().updateSVGData(this.defaultDiagram, '', Date.now())
+      diagramSolve().updateSVGData('', '', Date.now())
       codeEditorSolve().setFile('', '')
     },
 
@@ -441,6 +434,8 @@ export const menuSolve = defineStore('menu', {
       codeEditorSolve().setFile('', '')
       if (node?.type === 'file') {
         codeEditorSolve().setFile(path, await fileSolve().readFileContent(node.path) || '')
+        console.log(codeEditorSolve().filePath)
+        console.log(codeEditorSolve().fileContent)
         // TODO: 生成大纲
       }
     },
@@ -468,7 +463,7 @@ export const menuSolve = defineStore('menu', {
       if (!this.selectedImage.timestamp || !this.selectedImage.path) return
       try {
         const imageData = fileSolve().getImage(this.selectedImage.path, this.selectedImage.timestamp)
-        diagramSolve().updateSVGData(imageData?imageData.svgData:this.defaultDiagram, this.selectedImage.path, this.selectedImage.timestamp)
+        diagramSolve().updateSVGData(imageData?imageData.svgData:'', this.selectedImage.path, this.selectedImage.timestamp)
         this.imageDialogVisible = false
       } catch (error) {
         console.error('diagram loading error:', error)
@@ -540,7 +535,7 @@ export const menuSolve = defineStore('menu', {
           treeSolve().updateOutlineTree([])
           outputSolve().setOutputLogs([])
           outputSolve().setProblems([])
-          diagramSolve().updateSVGData(this.defaultDiagram, '', Date.now())
+          diagramSolve().updateSVGData('', '', Date.now())
           codeEditorSolve().setFile('', '')
         }
         this.historyDialogVisible = false

@@ -1,9 +1,6 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureChaining
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.Membership
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 
 /**
@@ -11,8 +8,9 @@ import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViol
  * @param element featureChain对象
  */
 class FeatureChainAssignment<T: Element>(
-    element: T
-): ReferenceAssignment<T>(element, "chainingFeature", "featureChaining", Feature::class) {
+    element: T,
+    targetScopeName: String? = null
+): ReferenceAssignment<T>(element, "chainingFeature", "featureChaining", Feature::class, targetScopeName) {
     override fun setProperty() {
         // 按顺序处理ownedRelationship中的FeatureChaining
         // 先获取所有FeatureChaining
@@ -56,6 +54,15 @@ class FeatureChainAssignment<T: Element>(
                     featureChainingList[i].chainingFeature = membership.ownedRelatedElement[0] as Feature
                     curFeature = featureChainingList[i].chainingFeature
                     continue@outer
+                }
+                if (membership is FeatureTyping) {
+                    for (it in membership.type.ownedRelationship) {
+                        if (it.ownedRelatedElement[0].declaredName == featureChainingList[i].chainingFeature.declaredName) {
+                            featureChainingList[i].chainingFeature = it.ownedRelatedElement[0] as Feature
+                            curFeature = featureChainingList[i].chainingFeature
+                            continue@outer
+                        }
+                    }
                 }
             }
             throw ModelConstraintViolationException("Use undefined feature chain: '$parsedFeatureChain'", decl!!)

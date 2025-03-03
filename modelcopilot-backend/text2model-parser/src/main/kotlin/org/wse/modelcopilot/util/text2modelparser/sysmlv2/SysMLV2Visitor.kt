@@ -685,7 +685,7 @@ class SysMLV2Visitor {
     private fun visitOwnedReferenceSubsetting(ctx: OwnedReferenceSubsettingContext?): Element? {
         if (ctx == null) return null
         val referenceSubsetting = registry.registerReferenceSubsetting(ctx)
-        if (ctx.qualifiedName() != null) {
+        if (ctx.qualifiedName() != null) { //TODO 状态机中的"done"找不到
             registry.addReferenceAssignment(
                 ReferenceAssignment(
                     referenceSubsetting,
@@ -2480,18 +2480,18 @@ class SysMLV2Visitor {
                 ), ctx
             )
         } else {
-            return visitOwnedFeatureChainMember(ctx.ownedFeatureChainMember())
+            return visitOwnedFeatureChainMember(ctx.ownedFeatureChainMember(), targetCtx)
         }
 
         return membership
     }
 
-    private fun visitOwnedFeatureChainMember(ctx: OwnedFeatureChainMemberContext?): Element? {
+    private fun visitOwnedFeatureChainMember(ctx: OwnedFeatureChainMemberContext?, targetCtx: ParserRuleContext? = null): Element? {
         if (ctx == null) return null
 
         val owningMembership = registry.registerOwningMembership(ctx)
 
-        visitOwnedFeatureChain(ctx.ownedFeatureChain())?.let { SysMLV2ParseUtil.addRelatedElement(owningMembership, it) }
+        visitOwnedFeatureChain(ctx.ownedFeatureChain(), targetCtx)?.let { SysMLV2ParseUtil.addRelatedElement(owningMembership, it) }
 
         return owningMembership
     }
@@ -3204,6 +3204,8 @@ class SysMLV2Visitor {
         if (ctx.FIRST() != null) {
             visitUsageDeclaration(ctx.usageDeclaration(), transitionUsage)
         }
+        registry.enterNamespace(transitionUsage)
+
         visitTransitionSourceMember(ctx.transitionSourceMember())?.let { SysMLV2ParseUtil.addRelationship(transitionUsage, it as Relationship) }
         visitTriggerActionMember(ctx.triggerActionMember())?.let { SysMLV2ParseUtil.addRelationship(transitionUsage, it as Relationship) }
         visitGuardExpressionMember(ctx.guardExpressionMember())?.let { SysMLV2ParseUtil.addRelationship(transitionUsage, it as Relationship) }
@@ -3214,6 +3216,7 @@ class SysMLV2Visitor {
             )
         }
         visitActionBody(ctx.actionBody(), transitionUsage)
+        registry.exitNamespace(ctx)
 
         return transitionUsage
     }
@@ -4816,10 +4819,10 @@ class SysMLV2Visitor {
         return featureTyping
     }
 
-    private fun visitOwnedFeatureChain(ctx: OwnedFeatureChainContext?): Element? {
+    private fun visitOwnedFeatureChain(ctx: OwnedFeatureChainContext?, targetCtx: ParserRuleContext? = null): Element? {
         if (ctx == null) return null
         val feature = registry.registerFeature(ctx)
-        registry.addReferenceAssignment(FeatureChainAssignment(feature), ctx)
+        registry.addReferenceAssignment(FeatureChainAssignment(feature, targetCtx?.text?.removeSuffix(".")), ctx)
         visitFeatureChain(ctx.featureChain(), feature)
         return feature
     }

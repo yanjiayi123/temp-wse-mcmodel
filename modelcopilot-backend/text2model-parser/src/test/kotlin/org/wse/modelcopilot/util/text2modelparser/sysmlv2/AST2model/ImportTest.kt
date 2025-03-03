@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureTyping
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.MembershipImport
+import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
 import java.nio.file.Files
@@ -42,6 +43,17 @@ class ImportTest {
         val rootNamespace = parser.loadProject(primaryFile, otherFiles)
         val featureTyping = rootNamespace!!.ownedRelationship[1].ownedRelatedElement[0].ownedRelationship[0] as FeatureTyping
         assertEquals("A", featureTyping.type.declaredName)
+    }
+
+    @Test
+    fun circularImportTest() {
+        val primaryFile = SysMLV2File("package a{import b::*;}", "")
+        val otherFiles = mutableListOf<SysMLV2File>()
+        otherFiles.add(SysMLV2File("package b{import a::*;}", ""))
+        val parser = SysMLV2CodeParser()
+        assertThrows(ModelConstraintViolationException::class.java) {
+            parser.loadProject(primaryFile, otherFiles)
+        }
     }
 
     @Test

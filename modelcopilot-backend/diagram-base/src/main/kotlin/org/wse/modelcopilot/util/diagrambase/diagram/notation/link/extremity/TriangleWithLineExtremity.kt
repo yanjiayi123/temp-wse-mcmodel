@@ -12,7 +12,7 @@ import java.awt.geom.AffineTransform
  *
  * @property angle The angle at which the extremity is oriented.
  */
-class ReDefExtremity(angle: Double) : Extremity(angle) {
+class TriangleWithLineExtremity(angle: Double) : Extremity(angle) {
     private var polygon = Polygon()
     private var linePoints = ArrayList<MCPoint>()
     private val xWing = 12.0

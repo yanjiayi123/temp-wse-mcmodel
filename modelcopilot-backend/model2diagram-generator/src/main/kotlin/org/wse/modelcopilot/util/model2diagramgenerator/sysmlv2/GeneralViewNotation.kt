@@ -24,31 +24,43 @@ class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bod
     var isSimple : Boolean
 
     init {
+        // Convert stereotypes into a formatted string representation
         for(stereo in stereos){
             this.stereos.add(Char(171) + stereo + Char(187))
         }
 
+        // Assign name, or default to an empty string
         if (name != null) {
             this.name = name
         }else{
             this.name = ""
         }
+
+        // Initialize the header notation with stereotypes and name
         this.header = HeaderNotation(this.stereos,this.name)
+
+        // Assign body compartments if provided
         if (bodies != null) {
             this.bodies = bodies
         }
         else{
             this.bodies = null
         }
+
         this.isSimple = false
 
         setPosition()
     }
 
+    /**
+     * Configures the graphical position and dimensions of the notation.
+     * Ensures that the notation properly adjusts based on header and body elements.
+     */
     private fun setPosition(){
         elements.clear()
         this.dimension.width = this.header.width
         this.dimension.height = this.header.height
+
         if (!isSimple){
             if (bodies != null){
                 for(body in bodies!!){
@@ -56,23 +68,19 @@ class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bod
                     this.dimension.height += body.height
                 }
             }
-//            if (bodies == null) {
-//                this.bodies = arrayListOf(FeatureNotation("", arrayListOf("")))
-//            }
-//            for(body in bodies!!){
-//                this.width = this.width.coerceAtLeast(body.width)
-//                this.height += body.height
-//            }
         }
         this.dimension.width += 8.0
 
+        // Create the outer border of the notation
         val border = Rectangle(this.dimension.width,this.dimension.height,25.0)
         border.style = Style(Color.BLACK,Color.WHITE)
         elements.add(border)
 
+        // Set header dimensions and add it to the elements
         header.setWidthAndHeight(this.dimension.width,header.height)
         elements.add(header)
 
+        // If not in simple mode, add body compartments
         if (!isSimple) {
             var ypos = 0.0
             if(this.bodies != null){
@@ -101,15 +109,14 @@ class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bod
         else{
             val existingBody = this.bodies!!.find { it.compartmentString == compartmentType }
             if (existingBody != null) {
-                // 如果找到对应的 Feature，向其添加属性
+                // If a matching compartment exists, add attributes to it
                 list.forEach { attribute -> existingBody.addAttribute(attribute) }
                 setPosition()
             } else {
-                // 如果没有找到对应的 Feature，创建新的 Feature 并插入到 bodies 中
+                // If no matching compartment is found, create and add a new one
                 bodies!!.add(FeatureNotation(compartmentType, list))
                 setPosition()
             }
         }
     }
 }
-

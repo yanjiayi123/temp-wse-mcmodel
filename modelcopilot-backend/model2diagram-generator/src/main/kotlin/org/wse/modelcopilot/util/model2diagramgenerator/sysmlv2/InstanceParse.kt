@@ -6,8 +6,6 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.OwningMembership
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.PackageImpl
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Usage
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
-import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.Link
-import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.extremity.OwnedExtremity
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.PackageNotation
 
 class InstanceParse {
@@ -51,7 +49,7 @@ class InstanceParse {
                 defaultPackageDiagram.elements.add(cur)
                 if (father != null) {
 //                    father.innerDiagram.add(cur)
-//                    father.innerDiagram.add(Link(father,cur,OwnedExtremity(0.0)))
+//                    father.innerDiagram.add(Link(father,cur,CircleWithCrossExtremity(0.0)))
                 }
                 element.ownedRelationship.forEach {
                     parseElement(it, defaultPackageDiagram, cur)

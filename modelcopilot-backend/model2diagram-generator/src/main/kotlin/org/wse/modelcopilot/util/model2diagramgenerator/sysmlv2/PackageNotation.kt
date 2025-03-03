@@ -5,6 +5,7 @@ import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.Dimension
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.text.AtomicText
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.InnerDiagram
 
 class PackageNotation(packageNameString : String) : CompositeGraphicalElement() {
     val packageName : AtomicText

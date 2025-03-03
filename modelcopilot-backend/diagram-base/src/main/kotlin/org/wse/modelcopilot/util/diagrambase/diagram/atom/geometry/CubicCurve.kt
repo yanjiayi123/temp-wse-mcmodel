@@ -1,6 +1,8 @@
 package org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry
 
 /**
- * A cubic curve defined by a start point, end point, and two control points.
+ * Represents a cubic curve defined by control points.
+ *
+ * @property list List of [MCPoint] control points defining the curve.
  */
 class CubicCurve(var list: List<MCPoint>)

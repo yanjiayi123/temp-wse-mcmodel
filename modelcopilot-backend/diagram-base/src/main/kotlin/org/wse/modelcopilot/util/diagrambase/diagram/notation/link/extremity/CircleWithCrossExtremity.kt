@@ -12,7 +12,7 @@ import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
  *
  * @property angle The angle at which the extremity is oriented.
  */
-class OwnedExtremity(angle: Double) : Extremity(angle) {
+class CircleWithCrossExtremity(angle: Double) : Extremity(angle) {
     private var ellipsesPoint: MCPoint
     private val dia = 10.0
 

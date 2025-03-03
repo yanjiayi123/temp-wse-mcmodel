@@ -9,7 +9,7 @@ import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
  *
  * @param angle the angle of the extremity.
  */
-class DefExtremity(angle: Double) : Extremity(angle) {
+class TriangleWithTwoPointsExtremity(angle: Double) : Extremity(angle) {
     private val dia = 2.5 // Diameter of the circles
     private val xWing = 12 // Horizontal offset for the polygon
     private val yAperture = 5 // Vertical offset for the polygon

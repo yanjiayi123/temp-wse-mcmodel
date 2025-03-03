@@ -1,6 +1,7 @@
-package org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation
+package org.wse.modelcopilot.util.diagrambase.diagram.notation
 
-import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
-
-class InnerDiagram : CompositeGraphicalElement() {
-}
+/**
+ * Represents an inner diagram within a larger diagram.
+ * This class is used to group graphical elements into a nested structure.
+ */
+class InnerDiagram : CompositeGraphicalElement()

@@ -9,30 +9,30 @@ import java.awt.FontMetrics
 import java.awt.image.BufferedImage
 
 /**
- * all text in diagram
+ * Represents text in a diagram with configurable font settings.
+ *
+ * @param text The text content.
+ * @param fontConfig The font configuration (default is [FontConfiguration.default]).
  */
-class AtomicText(var text: String,
-                 var fontConfig: FontConfiguration = FontConfiguration.default()
-) : Shape(){
-    fun calculateDimension() : Dimension {
-        // 获取 Font 对象
-        val font: Font = fontConfig.font
+class AtomicText(var text: String, var fontConfig: FontConfiguration = FontConfiguration.default()) : Shape() {
 
-        // 创建一个虚拟的 Graphics 对象，通常可以通过继承 JPanel 或 Canvas 获得
+    /**
+     * Calculates the dimensions (width and height) of the text based on its font configuration.
+     *
+     * @return A [Dimension] object representing the text's width and height.
+     */
+    fun calculateDimension(): Dimension {
+        val font: Font = fontConfig.font
         val image = BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB)
-        val graphics: Graphics2D = image.createGraphics() // 获取 Graphics2D 对象
+        val graphics: Graphics2D = image.createGraphics()
         graphics.font = font
 
-        // 获取 FontMetrics
         val fontMetrics: FontMetrics = graphics.fontMetrics
-
-        // 获取文本的宽度和高度
         val width = fontMetrics.stringWidth(text).toDouble()
         val height = fontMetrics.height.toDouble()
 
-        // 释放资源
         graphics.dispose()
 
-        return Dimension(width,height)
+        return Dimension(width, height)
     }
 }

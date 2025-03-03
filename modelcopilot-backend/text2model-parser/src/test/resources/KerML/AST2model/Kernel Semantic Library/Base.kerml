@@ -53,8 +53,9 @@ standard library package Base {
 		 * dataValues is a specialization of things restricted to type DataValue.
 		 */
 	}
-		 
-	abstract feature naturals: ScalarValues::Natural[0..*] subsets dataValues {
+
+	datatype Natural;
+	abstract feature naturals: Natural[0..*] subsets dataValues {
 		doc
 		/*
 		 * naturals is a specialization of dataValues restricted to type Natural. 

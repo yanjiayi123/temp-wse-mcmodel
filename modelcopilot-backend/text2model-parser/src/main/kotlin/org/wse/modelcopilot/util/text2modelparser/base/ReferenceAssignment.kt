@@ -43,9 +43,14 @@ open class ReferenceAssignment<T : Element>(
             element::class.memberProperties.find { it.name == propertyName } as KProperty1<T, *>? // 找到element需要赋值的属性
         if (property != null && property is KMutableProperty1) {
             if (targetScope == null) targetScope = decl!!.scope // 没有feature chain，从当前作用域查找
-            val targetElement =
-                targetScope!!.lookup(elementName).firstOrNull { type.isInstance(it.element) }?.element // 查找目标元素
-            if (targetElement != null) {
+            val targetElement = if (!elementName.contains("::")) {
+                targetScope!!.lookup(elementName).firstOrNull { type.isInstance(it.element) }?.element
+            } else {
+                targetScope!!.lookupQualified(elementName)?.element?.takeIf { type.isInstance(it) }
+            }
+// 这里可以访问 targetElement
+
+            if (targetElement != null ) {
                 property.setter.call(element, targetElement) // 将对应属性赋值为查找到的元素
             } else { // 找不到
                 throw ModelConstraintViolationException(

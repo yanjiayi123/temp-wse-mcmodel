@@ -24,7 +24,7 @@ class ModelConstraintViolationException(
     constructor(message: String, decl: Decl, constraint: String? = null) : this(
         message,
         decl.lineNumber,
-        decl.fileName,
+        decl.file.name,
         constraint
     )
 }

@@ -687,7 +687,7 @@ abstract class BaseVisitor {
             ctx.invocationExpression() != null -> visitInvocationExpression(ctx.invocationExpression())
             ctx.bodyExpression() != null -> visitBodyExpression(ctx.bodyExpression())
             ctx.sequenceExpression() != null -> visitSequenceExpression(ctx.sequenceExpression())
-            else -> throw ParsingException("visitBaseExpression", ctx, registry.fileName)
+            else -> throw ParsingException("visitBaseExpression", ctx, registry.file.name)
         }
     }
 
@@ -925,7 +925,7 @@ abstract class BaseVisitor {
             ctx.literalInteger() != null -> visitLiteralInteger(ctx.literalInteger())
             ctx.literalReal() != null -> visitLiteralReal(ctx.literalReal())
             ctx.literalInfinity() != null -> visitLiteralInfinity(ctx.literalInfinity())
-            else -> throw ParsingException("visitLiteralExpression", ctx, registry.fileName)
+            else -> throw ParsingException("visitLiteralExpression", ctx, registry.file.name)
         }
     }
 

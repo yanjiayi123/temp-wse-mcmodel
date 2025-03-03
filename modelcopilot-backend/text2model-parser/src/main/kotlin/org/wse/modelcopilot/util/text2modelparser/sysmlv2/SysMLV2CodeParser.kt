@@ -42,10 +42,7 @@ class SysMLV2CodeParser {
         if (rootNamespace != null) SysMLV2ParseUtil.processElement(rootNamespace)
 
         // 处理引用
-        val referenceList = primaryVisitor.getReferenceAssignments()
-        referenceList.forEach { referenceAssignment ->
-            referenceAssignment.setProperty()
-        }
+        primaryFile.processReference()
 
         return rootNamespace
     }
@@ -76,7 +73,7 @@ class SysMLV2CodeParser {
             // 根据名称从全局scope中找到要import的元素
             val importedDecl: Decl = findImportElement(globalScope, name, fileList)
                 ?: throw ModelConstraintViolationException("Import not found.", importDecl)
-            val importedFile = fileList.first { it.name == importedDecl.fileName } // 要import的元素所在的文件 //TODO 这样无法获取系统库文件
+            val importedFile = importedDecl.file as SysMLV2File // 要import的元素所在的文件
             if (importedFile != file && !importedFile.isProcessImport) { // 若该文件还没有完成import，递归处理
                 if (visitedFile.contains(importedFile)) {
                     // 发生了循环导入

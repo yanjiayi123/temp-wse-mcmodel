@@ -39,7 +39,7 @@ class SysMLV2Visitor : BaseVisitor() {
             throw Exception(errorListener.errors.joinToString("\n"))
         }
 
-        registry.fileName = file.name
+        registry.file = file
         val rootNamespace = visitRootNamespace(root.rootNamespace())
         file.isParsed = true
         registry.importList.forEach {
@@ -47,6 +47,7 @@ class SysMLV2Visitor : BaseVisitor() {
         }
         file.referenceList.addAll(registry.getReferenceAssignments())
         file.rootScope = registry.rootScope
+        file.globalSymbolTable.putAll(registry.globalSymbolTable)
 
         return rootNamespace
     }
@@ -172,7 +173,7 @@ class SysMLV2Visitor : BaseVisitor() {
             ctx.documentation() != null -> visitDocumentation(ctx.documentation())
             ctx.textualRepresentation() != null -> visitTextualRepresentation(ctx.textualRepresentation())
             ctx.metadataUsage() != null -> visitMetadataUsage(ctx.metadataUsage())
-            else -> throw ParsingException("AnnotatingElement", ctx, registry.fileName)
+            else -> throw ParsingException("AnnotatingElement", ctx, registry.file.name)
         }
     }
 
@@ -266,7 +267,7 @@ class SysMLV2Visitor : BaseVisitor() {
                     is MetadataBodyUsageMemberContext -> visitMetadataBodyUsageMember(it)
                     is AliasMemberContext -> visitAliasMember(it)
                     is ImportRuleContext -> visitImportRule(it)
-                    else -> throw ParsingException("MetadataBody", ctx, registry.fileName)
+                    else -> throw ParsingException("MetadataBody", ctx, registry.file.name)
                 } as Relationship)
             }
             registry.exitNamespace(ctx)
@@ -369,7 +370,7 @@ class SysMLV2Visitor : BaseVisitor() {
             ctx.elementFilterMember() != null -> visitElementFilterMember(ctx.elementFilterMember())
             ctx.aliasMember() != null -> visitAliasMember(ctx.aliasMember())
             ctx.importRule() != null -> visitImportRule(ctx.importRule())
-            else -> throw ParsingException("PackageBodyElement", ctx, registry.fileName)
+            else -> throw ParsingException("PackageBodyElement", ctx, registry.file.name)
         }
     }
 
@@ -536,7 +537,7 @@ class SysMLV2Visitor : BaseVisitor() {
             ctx.viewpointDefinition() != null -> visitViewpointDefinition(ctx.viewpointDefinition())
             ctx.renderingDefinition() != null -> visitRenderingDefinition(ctx.renderingDefinition())
             ctx.extendedDefinition() != null -> visitExtendedDefinition(ctx.extendedDefinition())
-            else -> throw ParsingException("DefinitionElement", ctx, registry.fileName)
+            else -> throw ParsingException("DefinitionElement", ctx, registry.file.name)
         }
     }
 
@@ -545,7 +546,7 @@ class SysMLV2Visitor : BaseVisitor() {
         return when {
             ctx.nonOccurrenceUsageElement() != null -> visitNonOccurrenceUsageElement(ctx.nonOccurrenceUsageElement())
             ctx.occurrenceUsageElement() != null -> visitOccurrenceUsageElement(ctx.occurrenceUsageElement())
-            else -> throw ParsingException("UsageElement", ctx, registry.fileName)
+            else -> throw ParsingException("UsageElement", ctx, registry.file.name)
         }
     }
 
@@ -991,7 +992,7 @@ class SysMLV2Visitor : BaseVisitor() {
             ctx.bindingConnectorAsUsage() != null -> visitBindingConnectorAsUsage(ctx.bindingConnectorAsUsage())
             ctx.successionAsUsage() != null -> visitSuccessionAsUsage(ctx.successionAsUsage())
             ctx.extendedUsage() != null -> visitExtendedUsage(ctx.extendedUsage())
-            else -> throw ParsingException("NonOccurrenceUsageElement", ctx, registry.fileName)
+            else -> throw ParsingException("NonOccurrenceUsageElement", ctx, registry.file.name)
         }
     }
 
@@ -1000,7 +1001,7 @@ class SysMLV2Visitor : BaseVisitor() {
         return when {
             ctx.structureUsageElement() != null -> visitStructureUsageElement(ctx.structureUsageElement())
             ctx.behaviorUsageElement() != null -> visitBehaviorUsageElement(ctx.behaviorUsageElement())
-            else -> throw ParsingException("OccurrenceUsageElement", ctx, registry.fileName)
+            else -> throw ParsingException("OccurrenceUsageElement", ctx, registry.file.name)
         }
     }
 
@@ -1022,7 +1023,7 @@ class SysMLV2Visitor : BaseVisitor() {
             ctx.message() != null -> return visitMessage(ctx.message())
             ctx.flowConnectionUsage() != null -> return visitFlowConnectionUsage(ctx.flowConnectionUsage())
             ctx.successionFlowConnectionUsage() != null -> return visitSuccessionFlowConnectionUsage(ctx.successionFlowConnectionUsage())
-            else -> throw ParsingException("StructureUsageElement", ctx, registry.fileName)
+            else -> throw ParsingException("StructureUsageElement", ctx, registry.file.name)
         }
     }
 
@@ -1045,7 +1046,7 @@ class SysMLV2Visitor : BaseVisitor() {
             ctx.includeUseCaseUsage() != null -> return visitIncludeUseCaseUsage(ctx.includeUseCaseUsage())
             ctx.assertConstraintUsage() != null -> return visitAssertConstraintUsage(ctx.assertConstraintUsage())
             ctx.satisfyRequirementUsage() != null -> return visitSatisfyRequirementUsage(ctx.satisfyRequirementUsage())
-            else -> throw ParsingException("BehaviorUsageElement", ctx, registry.fileName)
+            else -> throw ParsingException("BehaviorUsageElement", ctx, registry.file.name)
         }
     }
 
@@ -1073,7 +1074,7 @@ class SysMLV2Visitor : BaseVisitor() {
             ctx.flowConnectionUsage() != null -> visitFlowConnectionUsage(ctx.flowConnectionUsage())
             ctx.successionAsUsage() != null -> visitSuccessionAsUsage(ctx.successionAsUsage())
             ctx.behaviorUsageElement() != null -> visitBehaviorUsageElement(ctx.behaviorUsageElement())
-            else -> throw ParsingException("VariantUsageElement", ctx, registry.fileName)
+            else -> throw ParsingException("VariantUsageElement", ctx, registry.file.name)
         }
     }
 
@@ -1904,7 +1905,7 @@ class SysMLV2Visitor : BaseVisitor() {
             ctx.enumerationUsage() != null -> visitEnumerationUsage(ctx.enumerationUsage())
             ctx.bindingConnectorAsUsage() != null -> visitBindingConnectorAsUsage(ctx.bindingConnectorAsUsage())
             ctx.successionAsUsage() != null -> visitSuccessionAsUsage(ctx.successionAsUsage())
-            else -> throw ParsingException("InterfaceNonOccurrenceUsageElement", ctx, registry.fileName)
+            else -> throw ParsingException("InterfaceNonOccurrenceUsageElement", ctx, registry.file.name)
         }
     }
 
@@ -1930,7 +1931,7 @@ class SysMLV2Visitor : BaseVisitor() {
             ctx.defaultInterfaceEnd() != null -> visitDefaultInterfaceEnd(ctx.defaultInterfaceEnd())
             ctx.structureUsageElement() != null -> visitStructureUsageElement(ctx.structureUsageElement())
             ctx.behaviorUsageElement() != null -> visitBehaviorUsageElement(ctx.behaviorUsageElement())
-            else -> throw ParsingException("InterfaceOccurrenceUsageElement", ctx, registry.fileName)
+            else -> throw ParsingException("InterfaceOccurrenceUsageElement", ctx, registry.file.name)
         }
     }
 
@@ -2223,7 +2224,7 @@ class SysMLV2Visitor : BaseVisitor() {
             ctx.whileLoopNode() != null -> visitWhileLoopNode(ctx.whileLoopNode())
             ctx.forLoopNode() != null -> visitForLoopNode(ctx.forLoopNode())
             ctx.controlNode() != null -> visitControlNode(ctx.controlNode())
-            else -> throw ParsingException("ActionNode", ctx, registry.fileName)
+            else -> throw ParsingException("ActionNode", ctx, registry.file.name)
         }
     }
 
@@ -2730,7 +2731,7 @@ class SysMLV2Visitor : BaseVisitor() {
             ctx.decisionNode() != null -> return visitDecisionNode(ctx.decisionNode())
             ctx.joinNode() != null -> return visitJoinNode(ctx.joinNode())
             ctx.forkNode() != null -> return visitForkNode(ctx.forkNode())
-            else -> throw ParsingException("ControlNode", ctx, registry.fileName)
+            else -> throw ParsingException("ControlNode", ctx, registry.file.name)
         }
     }
 
@@ -3086,7 +3087,7 @@ class SysMLV2Visitor : BaseVisitor() {
                 return assignmentActionUsage
             }
 
-            else -> throw ParsingException("PerformedActionUsage", ctx, registry.fileName)
+            else -> throw ParsingException("PerformedActionUsage", ctx, registry.file.name)
         }
     }
 
@@ -3718,7 +3719,7 @@ class SysMLV2Visitor : BaseVisitor() {
             ctx.subjectMember() != null -> ParseUtil.addRelationship(type, visitSubjectMember(ctx.subjectMember()) as Relationship)
             ctx.actorMember() != null -> ParseUtil.addRelationship(type, visitActorMember(ctx.actorMember()) as Relationship)
             ctx.objectiveMember() != null -> ParseUtil.addRelationship(type, visitObjectiveMember(ctx.objectiveMember()) as Relationship)
-            else -> throw ParsingException("CaseBodyItem", ctx, registry.fileName)
+            else -> throw ParsingException("CaseBodyItem", ctx, registry.file.name)
         }
     }
 

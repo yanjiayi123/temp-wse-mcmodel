@@ -11,7 +11,7 @@ class FeatureChainAssignment<T: Element>(
     element: T,
     targetScopeName: String? = null
 ): ReferenceAssignment<T>(element, "chainingFeature", "featureChaining", Feature::class, targetScopeName) {
-    override fun setProperty() {
+    override fun setProperty(symbolTable: Map<Element, Decl>) {
         // 按顺序处理ownedRelationship中的FeatureChaining
         // 先获取所有FeatureChaining
         val featureChainingList = mutableListOf<FeatureChaining>()
@@ -24,7 +24,7 @@ class FeatureChainAssignment<T: Element>(
 
         // 该featureChain是否是一个featureChainMember
         if (!targetScopeName.isNullOrEmpty()) {
-            val targetDecl = decl!!.scope.lookup(targetScopeName).firstOrNull()
+            val targetDecl = decl!!.scope.lookup(targetScopeName, symbolTable).firstOrNull()
                 ?: throw ModelConstraintViolationException("Feature chain member can't find target feature: $targetScopeName", decl!!)
             targetScope = targetDecl.scope.children.firstOrNull{ it.name == targetScopeName }
         }
@@ -33,7 +33,7 @@ class FeatureChainAssignment<T: Element>(
         val name = featureChainingList[0].chainingFeature.declaredName
         if (name != null) {
             if (targetScope == null) targetScope = decl!!.scope
-            val results = targetScope!!.lookup(name).mapNotNull { it.element as? Feature }
+            val results = targetScope!!.lookup(name, symbolTable).mapNotNull { it.element as? Feature }
             if (results.isNotEmpty()) {
                 featureChainingList[0].chainingFeature = results.first()
             } else {

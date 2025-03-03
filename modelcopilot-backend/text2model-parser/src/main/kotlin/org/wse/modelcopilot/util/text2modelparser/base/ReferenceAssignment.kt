@@ -28,13 +28,13 @@ open class ReferenceAssignment<T : Element>(
     /**
      * 在element的作用域内查找对应名称和类型的元素，并赋值给指定的属性
      */
-    open fun setProperty() {
+    open fun setProperty(symbolTable: Map<Element, Decl>) {
         val property =
             element::class.memberProperties.find { it.name == propertyName } as KProperty1<T, *>? // 找到element需要赋值的属性
         if (property != null && property is KMutableProperty1) {
             if (targetScope == null) targetScope = decl!!.scope // 没有feature chain，从当前作用域查找
-            val targetElement = if (!elementName.contains("::")) {
-                targetScope!!.lookup(elementName).firstOrNull { type.isInstance(it.element) }?.element
+            val targetElement = if (!elementName.contains(NAMESPACE_OPERATOR)) {
+                targetScope!!.lookup(elementName, symbolTable).firstOrNull { type.isInstance(it.element) }?.element
             } else {
                 targetScope!!.lookupQualified(elementName)?.element?.takeIf { type.isInstance(it) }
             }

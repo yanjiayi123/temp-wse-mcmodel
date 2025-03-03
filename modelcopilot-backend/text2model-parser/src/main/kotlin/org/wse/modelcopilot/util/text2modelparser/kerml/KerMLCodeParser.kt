@@ -30,10 +30,7 @@ class KerMLCodeParser {
         processImport(primaryFile, globalScope, otherFiles.toMutableList().apply { add(primaryFile) })
 
         // 处理引用
-        val referenceList = primaryVisitor.getReferenceAssignments()
-        referenceList.forEach { referenceAssignment ->
-            referenceAssignment.setProperty()
-        }
+        primaryFile.processReference()
 
         return rootNamespace
     }
@@ -63,7 +60,7 @@ class KerMLCodeParser {
             // 根据名称从全局scope中找到要import的元素
             val importedDecl: Decl = findImportElement(globalScope, name, fileList)
                 ?: throw ModelConstraintViolationException("Import not found.", importDecl)
-            val importedFile = fileList.first { it.name == importedDecl.fileName } // 要import的元素所在的文件 //TODO 这样无法获取系统库文件
+            val importedFile = importedDecl.file as KerMLFile // 要import的元素所在的文件 //TODO 这样无法获取系统库文件
             if (importedFile != file && !importedFile.isProcessImport) { // 若该文件还没有完成import，递归处理
                 processImport(importedFile, globalScope, fileList) //TODO 循环导入判断
             }
@@ -82,9 +79,7 @@ class KerMLCodeParser {
         //TODO 是否需要设置好派生属性
 
         // 完成referenceAssignment
-        file.referenceList.forEach { referenceAssignment ->
-            referenceAssignment.setProperty()
-        }
+        file.processReference()
         file.isProcessImport = true
     }
 

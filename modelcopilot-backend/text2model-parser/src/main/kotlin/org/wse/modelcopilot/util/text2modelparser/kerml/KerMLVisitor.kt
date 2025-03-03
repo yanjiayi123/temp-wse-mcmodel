@@ -37,7 +37,7 @@ class KerMLVisitor : BaseVisitor() {
             throw Exception(errorListener.errors.joinToString("\n"))
         }
 
-        registry.fileName = file.name
+        registry.file = file
         val rootNamespace = visitRootNamespace(root.rootNamespace())
         file.isParsed = true
         registry.importList.forEach {
@@ -122,7 +122,7 @@ class KerMLVisitor : BaseVisitor() {
         return when {
             ctx.nonFeatureElement() != null -> visitNonFeatureElement(ctx.nonFeatureElement())
             ctx.featureElement() != null -> visitFeatureElement(ctx.featureElement())
-            else -> throw ParsingException("OwnedRelatedElements", ctx, registry.fileName)
+            else -> throw ParsingException("OwnedRelatedElements", ctx, registry.file.name)
         }
     }
 
@@ -195,7 +195,7 @@ class KerMLVisitor : BaseVisitor() {
             ctx.documentation() != null -> visitDocumentation(ctx.documentation())
             ctx.textualRepresentation() != null -> visitTextualRepresentation(ctx.textualRepresentation())
             ctx.metadataFeature() != null -> visitMetadataFeature(ctx.metadataFeature())
-            else -> throw ParsingException("AnnotatingElement", ctx, registry.fileName)
+            else -> throw ParsingException("AnnotatingElement", ctx, registry.file.name)
         }
     }
 
@@ -316,7 +316,7 @@ class KerMLVisitor : BaseVisitor() {
         return when {
             ctx.nonFeatureMember() != null -> visitNonFeatureMember(ctx.nonFeatureMember())
             ctx.namespaceFeatureMember() != null -> visitNamespaceFeatureMember(ctx.namespaceFeatureMember())
-            else -> throw ParsingException("NamespaceMember", ctx, registry.fileName)
+            else -> throw ParsingException("NamespaceMember", ctx, registry.file.name)
         }
     }
 
@@ -454,7 +454,7 @@ class KerMLVisitor : BaseVisitor() {
         return when {
             ctx.filterPackageMembershipImport() != null -> visitFilterPackageMembershipImport(ctx.filterPackageMembershipImport())
             ctx.filterPackageNamespaceImport() != null -> visitFilterPackageNamespaceImport(ctx.filterPackageNamespaceImport())
-            else -> throw ParsingException("FilterPackageImport", ctx, registry.fileName)
+            else -> throw ParsingException("FilterPackageImport", ctx, registry.file.name)
         }
     }
 
@@ -505,7 +505,7 @@ class KerMLVisitor : BaseVisitor() {
         return when {
             ctx.annotatingElement() != null -> visitAnnotatingElement(ctx.annotatingElement())
             ctx.nonFeatureElement() != null -> visitNonFeatureElement(ctx.nonFeatureElement())
-            else -> throw ParsingException("MemberElement", ctx, registry.fileName)
+            else -> throw ParsingException("MemberElement", ctx, registry.file.name)
         }
     }
 
@@ -539,7 +539,7 @@ class KerMLVisitor : BaseVisitor() {
             ctx.subsetting() != null -> visitSubsetting(ctx.subsetting())
             ctx.redefinition() != null -> visitRedefinition(ctx.redefinition())
             ctx.typeFeaturing() != null -> visitTypeFeaturing(ctx.typeFeaturing())
-            else -> throw ParsingException("NonFeatureElement", ctx, registry.fileName)
+            else -> throw ParsingException("NonFeatureElement", ctx, registry.file.name)
         }
     }
 
@@ -557,7 +557,7 @@ class KerMLVisitor : BaseVisitor() {
             ctx.succession() != null -> visitSuccession(ctx.succession())
             ctx.itemFlow() != null -> visitItemFlow(ctx.itemFlow())
             ctx.successionItemFlow() != null -> visitSuccessionItemFlow(ctx.successionItemFlow())
-            else -> throw ParsingException("FeatureElement", ctx, registry.fileName)
+            else -> throw ParsingException("FeatureElement", ctx, registry.file.name)
         }
     }
 
@@ -1135,7 +1135,7 @@ class KerMLVisitor : BaseVisitor() {
             ctx.OUT() != null -> FeatureDirectionKind.OUT
             ctx.INOUT() != null -> FeatureDirectionKind.INOUT
             else -> {
-                throw ParsingException("featureDirection", ctx, registry.fileName)
+                throw ParsingException("featureDirection", ctx, registry.file.name)
             }
         }
     }
@@ -1823,7 +1823,7 @@ class KerMLVisitor : BaseVisitor() {
                     is AliasMemberContext -> visitAliasMember(it)
                     is ImportRuleContext -> visitImportRule(it)
                     is ReturnFeatureMemberContext -> visitReturnFeatureMember(it)
-                    else -> throw ParsingException("TypeBody", ctx, registry.fileName)
+                    else -> throw ParsingException("TypeBody", ctx, registry.file.name)
                 } as Relationship
             )
         }
@@ -2080,7 +2080,7 @@ class KerMLVisitor : BaseVisitor() {
                     is AliasMemberContext -> visitAliasMember(it)
                     is ImportRuleContext -> visitImportRule(it)
                     else -> {
-                        throw ParsingException("metadataBody", ctx, registry.fileName)
+                        throw ParsingException("metadataBody", ctx, registry.file.name)
                     }
                 } as Relationship
             )
@@ -2769,7 +2769,7 @@ class KerMLVisitor : BaseVisitor() {
             ctx.invocationExpression() != null -> visitInvocationExpression(ctx.invocationExpression())
             ctx.bodyExpression() != null -> visitBodyExpression(ctx.bodyExpression())
             ctx.sequenceExpression() != null -> visitSequenceExpression(ctx.sequenceExpression())
-            else -> throw ParsingException("visitBaseExpression", ctx, registry.fileName)
+            else -> throw ParsingException("visitBaseExpression", ctx, registry.file.name)
         }
     }
 
@@ -2985,7 +2985,7 @@ class KerMLVisitor : BaseVisitor() {
             ctx.literalInteger() != null -> visitLiteralInteger(ctx.literalInteger())
             ctx.literalReal() != null -> visitLiteralReal(ctx.literalReal())
             ctx.literalInfinity() != null -> visitLiteralInfinity(ctx.literalInfinity())
-            else -> throw ParsingException("visitLiteralExpression", ctx, registry.fileName)
+            else -> throw ParsingException("visitLiteralExpression", ctx, registry.file.name)
         }
     }
 

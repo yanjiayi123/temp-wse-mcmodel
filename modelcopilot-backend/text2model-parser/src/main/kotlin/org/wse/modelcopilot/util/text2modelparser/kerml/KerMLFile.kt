@@ -1,5 +1,6 @@
 package org.wse.modelcopilot.util.text2modelparser.kerml
 
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.util.text2modelparser.base.*
 
 data class KerMLFile(
@@ -10,5 +11,6 @@ data class KerMLFile(
     override var isProcessImport: Boolean = false,
     override val importList: MutableList<Decl> = mutableListOf(),
     override val referenceList: MutableList<ReferenceAssignment<*>> = mutableListOf(),
-    override var rootScope: Scope = Scope()
+    override var rootScope: Scope = Scope(),
+    override val globalSymbolTable: MutableMap<Element, Decl> = mutableMapOf()
 ) : CodeFile

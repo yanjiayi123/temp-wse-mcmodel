@@ -1,5 +1,6 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 
 import org.wse.modelcopilot.util.text2modelparser.base.*
@@ -12,7 +13,8 @@ data class SysMLV2File(
     override var isProcessImport: Boolean = false,
     override val importList: MutableList<Decl> = mutableListOf(),
     override val referenceList: MutableList<ReferenceAssignment<*>> = mutableListOf(),
-    override var rootScope: Scope = Scope()
+    override var rootScope: Scope = Scope(),
+    override val globalSymbolTable: MutableMap<Element, Decl> = mutableMapOf()
 ) :CodeFile, Comparable<SysMLV2File> {
     override fun compareTo(other: SysMLV2File): Int {
         val nameCompare = this.name.compareTo(other.name)
@@ -21,34 +23,5 @@ data class SysMLV2File(
         }
         // 文件名相同，以文件内容作为比较结果
         return this.content.compareTo(other.content)
-    }
-
-    /**
-     * 处理引用
-     */
-    fun processReference() {
-        referenceList.forEach { referenceAssignment ->
-            // featureChain最后处理
-            if (referenceAssignment !is FeatureChainAssignment && !referenceAssignment.processed) {
-                // 如果指定了feature chain的前一个元素，将这个元素设为目标作用域
-                if (!referenceAssignment.targetScopeName.isNullOrEmpty()) {
-                    val targetDecl = referenceAssignment.decl!!.scope.lookup(referenceAssignment.targetScopeName).firstOrNull()
-                        ?: throw ModelConstraintViolationException(
-                            "Feature chain member can't find target feature: $referenceAssignment.targetScopeName",
-                            referenceAssignment.decl!!
-                        )
-                    referenceAssignment.targetScope = targetDecl.scope.children.firstOrNull { it.name == referenceAssignment.targetScopeName }
-
-                    // 如果目标作用域的元素有引用需要处理，先处理它
-                    referenceList.find { it.element == targetDecl.element && !it.processed}?.setProperty()
-                }
-                referenceAssignment.setProperty()
-            }
-        }
-        referenceList.forEach { referenceAssignment ->
-            if (referenceAssignment is FeatureChainAssignment) {
-                referenceAssignment.setProperty()
-            }
-        }
     }
 }

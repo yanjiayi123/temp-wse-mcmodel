@@ -37,9 +37,11 @@ class Scope(val parent: Scope? = null) {
 
     // 按名称查找所有元素
     //TODO 合并到lookupQualified
-    fun lookup(name: String): List<Decl> {
-        val currentResults = nameMap[name] ?: emptyList()
-        val parentResults = parent?.lookup(name) ?: emptyList() // 如果有，递归查找父作用域
+    fun lookup(name: String, symbolTable: Map<Element, Decl>): List<Decl> {
+        val currentResults = nameMap[name] ?: ParseUtil.findDeclForScope(this)?.element?.let {
+            ParseUtil.getParentClassScope(it, symbolTable)?.nameMap
+        }?.get(name) ?: emptyList()
+        val parentResults = parent?.lookup(name, symbolTable) ?: emptyList() // 如果有，递归查找父作用域
 
         return currentResults + parentResults
     }
@@ -98,6 +100,13 @@ class Scope(val parent: Scope? = null) {
                 children.add(child)
             }
         }
+    }
+
+    /**
+     * 是否为空
+     */
+    fun isEmpty(): Boolean {
+        return symbols.isEmpty() && children.isEmpty()
     }
 
     /**

@@ -15,9 +15,9 @@ import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViol
 //TODO this class can be optimized
 class ElementRegistry {
     val rootScope : Scope = Scope()
-    var fileName : String = ""
+    lateinit var file : CodeFile
     private var curScope : Scope = rootScope
-    private val globalSymbolTable = mutableMapOf<Element, Decl>()
+    val globalSymbolTable = mutableMapOf<Element, Decl>()
 
     private val referenceAssignmentList = mutableListOf<ReferenceAssignment<*>>() // 用于设置引用对象
     val importList = mutableListOf<Import>()
@@ -39,7 +39,7 @@ class ElementRegistry {
         createMapForScope() // 离开作用域时为其建立索引
         curScope.parent?.let {
             curScope = it
-        } ?: throw ModelConstraintViolationException("Exited to a non-existent scope", ctx.start.line, fileName)
+        } ?: throw ModelConstraintViolationException("Exited to a non-existent scope", ctx.start.line, file.name)
     }
 
     fun createMapForScope() {
@@ -49,7 +49,7 @@ class ElementRegistry {
     fun addReferenceAssignment(referenceAssignment: ReferenceAssignment<*>, ctx: ParserRuleContext) {
         referenceAssignment.decl = getDecl(referenceAssignment.element)
         if (referenceAssignment.decl == null) {
-            throw ModelConstraintViolationException("Element can't found: ${referenceAssignment.element.declaredName}", ctx.start.line, fileName)
+            throw ModelConstraintViolationException("Element can't found: ${referenceAssignment.element.declaredName}", ctx.start.line, file.name)
         }
         referenceAssignmentList.add(referenceAssignment)
     }
@@ -59,7 +59,7 @@ class ElementRegistry {
     fun getReferenceAssignments(): List<ReferenceAssignment<*>> = referenceAssignmentList
 
     private fun register(element: Element, ctx: ParserRuleContext) {
-        val decl = Decl(element = element, scope = curScope, fileName = fileName, lineNumber = ctx.start.line)
+        val decl = Decl(element = element, scope = curScope, file = file, lineNumber = ctx.start.line)
         curScope.addSymbol(element, decl)
         globalSymbolTable[element] = decl
 

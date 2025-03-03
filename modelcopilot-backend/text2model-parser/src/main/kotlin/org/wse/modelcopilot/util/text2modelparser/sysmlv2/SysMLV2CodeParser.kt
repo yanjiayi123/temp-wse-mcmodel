@@ -92,9 +92,8 @@ class SysMLV2CodeParser {
         //TODO 是否需要设置好派生属性
 
         // 完成referenceAssignment
-        file.referenceList.forEach { referenceAssignment ->
-            referenceAssignment.setProperty()
-        }
+        file.processReference()
+
         file.isProcessImport = true
     }
 

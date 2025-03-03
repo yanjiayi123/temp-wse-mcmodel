@@ -23,21 +23,12 @@ open class ReferenceAssignment<T : Element>(
 ) {
     var decl: Decl? = null
     var targetScope: Scope? = null
+    var processed: Boolean = false
 
     /**
      * 在element的作用域内查找对应名称和类型的元素，并赋值给指定的属性
      */
     open fun setProperty() {
-        // 如果指定了feature chain的前一个元素，以这个元素作为目标作用域查找
-        if (!targetScopeName.isNullOrEmpty()) {
-            val targetDecl = decl!!.scope.lookup(targetScopeName).firstOrNull()
-                ?: throw ModelConstraintViolationException(
-                    "Feature chain member can't find target feature: $targetScopeName",
-                    decl!!
-                )
-            targetScope = targetDecl.scope.children.firstOrNull { it.name == targetScopeName }
-        }
-
         val property =
             element::class.memberProperties.find { it.name == propertyName } as KProperty1<T, *>? // 找到element需要赋值的属性
         if (property != null && property is KMutableProperty1) {
@@ -55,6 +46,6 @@ open class ReferenceAssignment<T : Element>(
         } else { // 指定了无法赋值的属性
             throw ModelConstraintViolationException("Element ${element::class.simpleName} property $propertyName set failed.", decl!!)
         }
-
+        processed = true
     }
 }

@@ -5,12 +5,13 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.fail
 import org.wse.modelcopilot.text2modelparser.KerMLParserLexer
 import org.wse.modelcopilot.text2modelparser.KerMLParserParser
+import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLCodeParser
 import java.nio.file.Files
 import java.nio.file.Paths
 
 class RealExampleTest {
     @Test
-    fun main() {
+    fun parserTest() {
         val resourcePath = Paths.get(javaClass.classLoader.getResource("KerML/real")!!.toURI())
         Files.walk(resourcePath).use { paths ->
             paths.filter { Files.isRegularFile(it) }.forEach { filePath ->
@@ -32,6 +33,18 @@ class RealExampleTest {
             }
         }
     }
+
+//    @Test
+//    fun ast2modelTest() {
+//        val resource = javaClass.classLoader.getResource("KerML/real/Kernel Data Type Library/ScalarValues.kerml")
+//        val file = Paths.get(resource!!.toURI())
+//        val text = Files.readString(file)
+//
+//        val parser = KerMLCodeParser()
+//        val namespace = parser.parse(text)
+//        println(namespace)
+//    }
+
     class MyErrorListener : BaseErrorListener() {
         override fun syntaxError(
             recognizer: Recognizer<*, *>?,

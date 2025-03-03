@@ -383,58 +383,52 @@ class KerMLVisitor : BaseVisitor() {
     private fun visitImportRule(ctx: ImportRuleContext?): Element? {
         if (ctx == null) return null
 
-        val import = registry.registerImport(ctx)
-
-        visitMembershipImport(ctx.membershipImport(), import)
-        visitNamespaceImport(ctx.namespaceImport(), import)
-        visitRelationshipBody(ctx.relationshipBody(), import)
-
-        return import
-    }
-
-    private fun visitMembershipImport(ctx: MembershipImportContext?, import: Import) {
-        if (ctx == null) return
-
-        visitImportPrefix(ctx.importPrefix(), import)
-        visitImportedMembership(ctx.importedMembership(), import)
-    }
-
-    private fun visitImportedMembership(ctx: ImportedMembershipContext?, import: Import) {
-        if (ctx == null) return
-
-        registry.addReferenceAssignment(
-            ReferenceAssignment(
-                import,
-                "importedMembership",
-                ctx.qualifiedName().text,
-                Membership::class
-            ), ctx
-        )
-        import.isRecursive = ctx.DOUBLE_STAR() != null
-    }
-
-    private fun visitNamespaceImport(ctx: NamespaceImportContext?, import: Import) {
-        if (ctx == null) return
-
-        visitImportPrefix(ctx.importPrefix(), import)
-        visitImportedNamespace(ctx.importedNamespace(), import)
-        visitFilterPackage(ctx.filterPackage)?.let {
-            ParseUtil.addRelatedElement(import, it)
+        val importElement = if (ctx.membershipImport() != null) {
+            visitMembershipImport(ctx.membershipImport())
+        } else {
+            visitNamespaceImport(ctx.namespaceImport())
         }
+        visitRelationshipBody(ctx.relationshipBody(), importElement as Import)
+
+        return importElement
     }
 
-    private fun visitImportedNamespace(ctx: ImportedNamespaceContext?, import: Import) {
+    private fun visitMembershipImport(ctx: MembershipImportContext?): Element? {
+        if (ctx == null) return null
+
+        val membershipImport = registry.registerMembershipImport(ctx)
+        visitImportPrefix(ctx.importPrefix(), membershipImport)
+        visitImportedMembership(ctx.importedMembership(), membershipImport)
+
+        return membershipImport
+    }
+
+    private fun visitImportedMembership(ctx: ImportedMembershipContext?, membershipImport: MembershipImport) {
         if (ctx == null) return
 
-        registry.addReferenceAssignment(
-            ReferenceAssignment(
-                import,
-                "importedNamespace",
-                ctx.qualifiedName().text,
-                Namespace::class
-            ), ctx
-        )
-        import.isRecursive = ctx.DOUBLE_STAR() != null
+        membershipImport.importedMembership.declaredName = ctx.qualifiedName().text
+        membershipImport.isRecursive = ctx.DOUBLE_STAR() != null
+    }
+
+    private fun visitNamespaceImport(ctx: NamespaceImportContext?): Element? {
+        if (ctx == null) return null
+
+        val namespaceImport = registry.registerNamespaceImport(ctx)
+        visitImportPrefix(ctx.importPrefix(), namespaceImport)
+        if (ctx.importedNamespace() != null) {
+            visitImportedNamespace(ctx.importedNamespace(), namespaceImport)
+        } else {
+            ParseUtil.addRelatedElement(namespaceImport, visitFilterPackage(ctx.filterPackage())!!)
+        }
+
+        return namespaceImport
+    }
+
+    private fun visitImportedNamespace(ctx: ImportedNamespaceContext?, namespaceImport: NamespaceImport) {
+        if (ctx == null) return
+
+        namespaceImport.importedNamespace.declaredName = ctx.qualifiedName().text
+        namespaceImport.isRecursive = ctx.DOUBLE_STAR() != null
     }
 
     private fun visitFilterPackage(ctx: FilterPackageContext?): Element? {
@@ -3027,5 +3021,9 @@ class KerMLVisitor : BaseVisitor() {
     override fun visitExpressionBody(ctx: SysmlParserParser.ExpressionBodyContext?): Element? {
         val expression = registry.registerExpression(ctx!!)
         TODO()
+    }
+
+    fun getReferenceAssignments(): List<ReferenceAssignment<*>>{
+        return registry.getReferenceAssignments()
     }
 }

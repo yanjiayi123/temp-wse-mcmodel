@@ -124,12 +124,12 @@ standard library package ControlPerformances {
 		
 		step whileDecision : IfThenPerformance[1..*];
 		step untilDecision : IfElsePerformance[0..*];
-		
+
 		binding whileDecision.ifTest[1] = whileTest[1];
 		binding whileDecision.thenClause[1] = body[1];
 		
 		succession body then untilDecision;
-		
+
 		binding untilDecision.ifTest[1] = untilTest[1];
 		binding loopBack of untilDecision.elseClause[0..1] = whileDecision[1];
 		

@@ -10,6 +10,15 @@ standard library package Clocks {
     abstract class Occurrence;
 	abstract class Life;
 	abstract function forAll;
+
+	feature self;
+    portion feature all snapshots;
+    portion feature startShot;
+    portion feature endShot;
+    feature localClock;
+    feature predecessors;
+    feature immediatePredecessors;
+
 	
 	private struct UniversalClockLife[1] :> Clock, Life {
 	    doc
@@ -35,7 +44,10 @@ standard library package Clocks {
 		 * time, continuous time, time with units, etc.).
 		 */
 
-		
+
+
+		private thisClock : Clock :>> self;
+
 		feature currentTime : NumericalValue[1] {
 			doc
 			/*

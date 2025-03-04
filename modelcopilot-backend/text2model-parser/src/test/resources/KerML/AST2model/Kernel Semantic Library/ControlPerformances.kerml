@@ -5,14 +5,17 @@ standard library package ControlPerformances {
 	 * of other Steps. 
 	 */
 
-	private import ScalarValues::Boolean;
-	private import SequenceFunctions::size;
-	private import SequenceFunctions::notEmpty;
-	private import Occurrences::Occurrence;
-	private import Occurrences::HappensBefore;
-	private import Occurrences::SelfSameLifeLink;
-	private import Performances::Performance;
-	private import Performances::BooleanEvaluation;
+    datatype Boolean;
+    function size;
+    function notEmpty;
+    abstract class Occurrence;
+    assoc all HappensBefore;
+    assoc all SelfSameLifeLink;
+    abstract behavior Performance;
+    abstract predicate BooleanEvaluation;
+    feature earlierOccurrence;
+    feature laterOccurrence;
+    feature that;
 	
 	behavior DecisionPerformance specializes Performance {
 		doc

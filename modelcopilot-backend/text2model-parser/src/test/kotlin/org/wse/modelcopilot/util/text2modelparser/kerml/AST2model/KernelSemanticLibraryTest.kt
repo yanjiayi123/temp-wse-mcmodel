@@ -20,16 +20,28 @@ class KernelSemanticLibraryTest {
         assertEquals("Base", libraryPackage.declaredName)
     }
 
+    @Test
+    fun clocksTest() {
+        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/Clocks.kerml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = KerMLCodeParser()
+        val namespace = parser.parse(text)
+        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+        assertEquals("Clocks", libraryPackage.declaredName)
+    }
+
 //    @Test
-//    fun clocksTest() {
-//        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/Clocks.kerml")
+//    fun controlPerformancesTest(){
+//        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/ControlPerformances.kerml")
 //        val file = Paths.get(resource!!.toURI())
 //        val text = Files.readString(file)
 //
 //        val parser = KerMLCodeParser()
 //        val namespace = parser.parse(text)
-//        val library = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
-//        assertEquals("Clocks", library.name)
-//        // TODO: private thisClock : Clock :>> self;
+//        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+//        assertEquals("ControlPerformances", libraryPackage.declaredName)
 //    }
+
 }

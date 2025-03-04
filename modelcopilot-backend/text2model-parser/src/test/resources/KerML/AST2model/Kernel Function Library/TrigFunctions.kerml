@@ -4,10 +4,12 @@ standard library package TrigFunctions {
 	 * This package defines basic trigonometric functions on real numbers.
 	 */
 
-	public import ScalarValues::Real;
+	datatype Real;
+	function round;
 	
 	feature pi : Real;
-	inv piPrecision { RealFunctions::round(pi * 1E20) == 314159265358979323846.0 }
+	feature that;
+	inv piPrecision { round(pi * 1E20) == 314159265358979323846.0 }
 	
 	function deg { in theta_rad : Real[1];
 		return : Real[1] = theta_rad * 180 / pi;

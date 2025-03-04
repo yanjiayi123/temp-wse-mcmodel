@@ -6,17 +6,23 @@ standard library package VectorFunctions {
 	 * functions specifically for CartesianVectorValues.
 	 */
 
-	private import ScalarValues::NumericalValue;
-	private import ScalarValues::Positive;
-	private import ScalarValues::Real;
-	private import ScalarValues::Boolean;
-	private import NumericalFunctions::*;
-	private import RealFunctions::sqrt;
-	private import TrigFunctions::arccos;
-	private import SequenceFunctions::size;
-	private import ControlFunctions::*;
-	
-	public import VectorValues::*;
+	datatype NumericalValue;
+	datatype Positive;
+	datatype Real;
+	datatype Boolean;
+	function sqrt;
+	function arccos;
+	function size;
+	function VectorValue;
+	function reduce;
+	datatype NumericalVectorValue;
+	feature dimension;
+	feature elements;
+	datatype isZero;
+	datatype CartesianVectorValue;
+	datatype CartesianThreeVectorValue;
+	datatype forAll;
+	datatype collect;
 	
 	/* Generic arithmetic functions for all VectorValues. */
 	
@@ -30,7 +36,7 @@ standard library package VectorFunctions {
 		return : Boolean[1]; 
 	}
 	
-	abstract function '+' specializes DataFunctions::'+' {
+	abstract function '+'  {
 		doc
 		/*
 		 * With two arguments, returns the sum of two VectorValues. With one argument, returns that VectorValue.
@@ -43,7 +49,7 @@ standard library package VectorFunctions {
 		inv commutivity { w != null implies u == w + v }
 	}
 	
-	abstract function '-' specializes DataFunctions::'-' {
+	abstract function '-'  {
 		doc
 		/*
 		 * With two arguments, returns the difference of two VectorValues. With one arguments, returns the inverse
@@ -86,7 +92,7 @@ standard library package VectorFunctions {
 		}
 	}
 	
-	abstract function scalarVectorMult specializes DataFunctions::'*' {
+	abstract function scalarVectorMult  {
 		doc
 		/*
 		 * Scalar product of a NumericalValue and a NumericalVectorValue.
@@ -100,7 +106,7 @@ standard library package VectorFunctions {
 	}
 	alias '*' for scalarVectorMult;
 	
-	abstract function vectorScalarMult specializes DataFunctions::'*' {
+	abstract function vectorScalarMult  {
 		doc
 		/*
 		 * Scalar product of a NumericalVectorValue and a NumericalValue, which has the same value as the scalar product of the
@@ -112,7 +118,7 @@ standard library package VectorFunctions {
 		return w: NumericalVectorValue[1] default scalarVectorMult(x, v);
 	}
 	
-	abstract function vectorScalarDiv specializes DataFunctions::'/' {
+	abstract function vectorScalarDiv  {
 		doc
 		/*
 		 * Scalar quotient of a NumericalVectorValue and a NumericalValue, defined as the scalar product of the inverse of the 
@@ -124,7 +130,7 @@ standard library package VectorFunctions {
 		return w: NumericalVectorValue[1] = scalarVectorMult(1.0 / x, v);
 	}
 
-	abstract function inner specializes DataFunctions::'*' {
+	abstract function inner  {
 		doc
 		/*
 		 * Inner product of two NumericalVectorValues.
@@ -177,7 +183,7 @@ standard library package VectorFunctions {
 			:>> elements = components;
 		}
 	}
-	function CartesianThreeVectorOf specializes CartesianVectorOf { 
+	function CartesianThreeVectorOf  {
 		in components: Real[3] ordered nonunique;
 		return : CartesianThreeVectorValue[1];
 	}
@@ -196,7 +202,7 @@ standard library package VectorFunctions {
 	feature cartesian3DZeroVector: CartesianThreeVectorValue[1] =
 		cartesianZeroVector#(3);
 	
-	function isCartesianZeroVector specializes isZeroVector {
+	function isCartesianZeroVector  {
 		doc
 		/*
 		 * A CartesianVectorValue is a zero vector if all its elements are zero.
@@ -206,7 +212,7 @@ standard library package VectorFunctions {
 		return : Boolean[1] = v.elements->forAll{in x; x == 0.0};
 	}
 	
-	function 'cartesian+' specializes '+' { 
+	function 'cartesian+' specializes '+' {
 		in v: CartesianVectorValue[1]; 
 		in w: CartesianVectorValue[0..1];
 		inv precondition { w != null implies v.dimension == w.dimension }
@@ -249,7 +255,7 @@ standard library package VectorFunctions {
 		in w : CartesianVectorValue[1];
 		inv precondition { v.dimension == w.dimension }
 		return x: Real[1] =
-			(1..v.dimension)->collect{in i : Positive; v#(i) * w#(i)}->reduce RealFunctions::'+';
+			(1..v.dimension)->collect{in i : Positive; v#(i) * w#(i)}->reduce '+';
 	}
 	
 	function cartesianNorm specializes norm { 

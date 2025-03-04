@@ -967,7 +967,7 @@ class ElementRegistry {
 
     fun registerNullExpression(ctx: ParserRuleContext) : NullExpression {
         val nullExpression: NullExpression = NullExpressionImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(nullExpression, ctx)
         return nullExpression

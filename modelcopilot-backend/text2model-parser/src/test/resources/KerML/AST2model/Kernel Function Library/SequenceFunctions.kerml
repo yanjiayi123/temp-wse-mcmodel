@@ -5,12 +5,22 @@ standard library package SequenceFunctions {
 	 * operate on Collection values, see CollectionFunctions.)
 	 */
 
-	private import Base::Anything;
-	private import Occurrences::SelfSameLifeLink;
-	private import ScalarValues::*;
-	private import ControlFunctions::*;
-	
-	function '#' specializes BaseFunctions::'#' { in seq: Anything[0..*] ordered nonunique; in index: Positive[1];
+    datatype Integer;
+    datatype Rational;
+    datatype Boolean;
+    datatype String;
+    datatype Positive;
+    datatype Natural;
+    abstract function exists;
+    abstract function select;
+    abstract function reject;
+    abstract function collect;
+    assoc all SelfSameLifeLink;
+    abstract classifier Anything;
+    abstract function forAll;
+    portion feature endShot;
+
+	function '#'  { in seq: Anything[0..*] ordered nonunique; in index: Positive[1];
 		return : Anything[0..1];
 	}
 	

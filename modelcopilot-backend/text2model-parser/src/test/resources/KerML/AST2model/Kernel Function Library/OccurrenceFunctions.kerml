@@ -5,19 +5,24 @@ standard library package OccurrenceFunctions {
 	 * time during which those occurrences exist.
 	 */
 	
-	private import Occurrences::Occurrence;
-	private import Occurrences::HappensDuring;
-	private import ScalarValues::Boolean;
-	private import ScalarValues::Positive;
-	private import SequenceFunctions::notEmpty;
-	private import SequenceFunctions::size;
-	private import SequenceFunctions::add;
-	private import SequenceFunctions::addAt;
-	private import SequenceFunctions::remove;
-	private import SequenceFunctions::removeAt;
-	private import ControlFunctions::forAll;
+	class Occurrence{
+        feature portionOfLife;
+	}
+	assoc all HappensDuring{
+	    end feature shorterOccurrence;
+        end feature longerOccurrence;
+	}
+	datatype Boolean;
+	datatype Positive;
+	function notEmpty;
+	function size;
+	function add;
+	function addAt;
+	function remove;
+	function removeAt;
+	function forAll;
 	 
-	function '==='  specializes BaseFunctions::'===' { 
+	function '==='   {
 		doc
 		/*
 		 * Test whether two occurrences are portions of the same life. That is, whether they 
@@ -38,9 +43,9 @@ standard library package OccurrenceFunctions {
 		 */
 		
 		in occ: Occurrence[1];
-		
+
 		private connector all during: HappensDuring[0..1] from self to occ;
-		
+
 		return : Boolean[1] = notEmpty(during);
 	}
 	

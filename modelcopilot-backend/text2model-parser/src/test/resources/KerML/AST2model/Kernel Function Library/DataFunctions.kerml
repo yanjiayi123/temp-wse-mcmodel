@@ -5,14 +5,16 @@ standard library package DataFunctions {
 	 * in the KerML expression notation that might be defined on various kinds of DataValues.
 	 */
 
-	private import Base::DataValue;
-	private import ScalarValues::Boolean;
-	private import ControlFunctions::reduce;	
+	datatype DataValue;
+	datatype Boolean;
+	datatype reduce;
+	abstract function '==';
+	abstract function '===';
 	
-	abstract function '==' specializes BaseFunctions::'==' { in x: DataValue[0..1]; in y: DataValue[0..1]; 
+	abstract function '==' specializes '==' { in x: DataValue[0..1]; in y: DataValue[0..1];
 		return : Boolean[1];
 	}
-	function '===' specializes BaseFunctions::'==='{ in x: DataValue[0..1]; in y: DataValue[0..1]; 
+	function '===' specializes '==='{ in x: DataValue[0..1]; in y: DataValue[0..1];
 		return : Boolean[1] = x == y;
 	}
 	

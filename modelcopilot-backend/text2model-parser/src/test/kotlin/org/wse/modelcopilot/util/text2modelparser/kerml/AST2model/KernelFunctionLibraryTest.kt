@@ -152,7 +152,7 @@ class KernelFunctionLibraryTest {
         assertEquals("ScalarFunctions",libraryPackage.declaredName)
     }
 
-    @Test
+//    @Test
 //    fun sequenceFunctionsTest(){
 //        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Function Library/SequenceFunctions.kerml")
 //        val file = Paths.get(resource!!.toURI())

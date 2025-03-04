@@ -7,7 +7,7 @@ import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViol
  * 作用域
  */
 //TODO 实现namespace相关的派生属性和约束后需要重构
-class Scope(val parent: Scope? = null) {
+class Scope(val parent: Scope? = null, val element: Element? = null) {
     val symbols = mutableMapOf<Element, Decl>() // 符号表
 
     var name: String? = null // 作用域的名称
@@ -57,7 +57,7 @@ class Scope(val parent: Scope? = null) {
      */
     fun lookupCur(name: String, symbolTable: Map<Element, Decl>) : List<Decl> {
         val results = nameMap[name] // 从当前作用域查找
-            ?: ParseUtil.findDeclForScope(this)?.element?.let {
+            ?: element?.let {
                 ParseUtil.getParentClassScope(it, symbolTable)?.lookupCur(name, symbolTable)} // 否则从当前作用域对应的元素的父类查找
             ?: emptyList()
         return results

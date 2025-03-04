@@ -38,7 +38,7 @@ interface CodeFile {
             }
         }
         referenceList.forEach { referenceAssignment ->
-            if (referenceAssignment is FeatureChainAssignment) {
+            if (referenceAssignment is FeatureChainAssignment && !referenceAssignment.processed) {
                 referenceAssignment.setProperty(globalSymbolTable)
             }
         }

@@ -29,8 +29,7 @@ class KerMLCodeParser {
         // 处理import
         processImport(primaryFile, globalScope, otherFiles.toMutableList().apply { add(primaryFile) })
 
-        // 处理引用
-        primaryFile.processReference()
+        // 处理import时已处理引用
 
         return rootNamespace
     }

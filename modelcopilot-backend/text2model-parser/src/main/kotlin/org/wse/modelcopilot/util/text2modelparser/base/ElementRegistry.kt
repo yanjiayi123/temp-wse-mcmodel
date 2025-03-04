@@ -27,7 +27,7 @@ class ElementRegistry {
     fun enterNamespace(namespace: Namespace) {
         curNamespace = namespace
         // 进入作用域
-        val newScope = Scope(curScope)
+        val newScope = Scope(curScope, namespace)
         curScope.children.add(newScope)
         namespace.declaredName?.let { newScope.name = namespace.declaredName }
         curScope = newScope

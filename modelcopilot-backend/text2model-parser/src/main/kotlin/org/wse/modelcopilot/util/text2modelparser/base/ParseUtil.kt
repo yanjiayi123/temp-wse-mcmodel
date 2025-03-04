@@ -23,15 +23,15 @@ object ParseUtil {
     /**
      * Find the decl corresponding to the scope
      */
-    fun findDeclForScope(scope: Scope) : Decl? {
-        return scope.parent?.nameMap?.get(scope.name)?.firstOrNull()
+    fun findDeclForScope(scope: Scope, symbolTable: Map<Element, Decl>) : Decl? {
+        return symbolTable[scope.element]
     }
 
     /**
      * Find the scope corresponding to the decl
      */
     fun findScopeForDecl(decl: Decl): Scope? {
-        return decl.scope.children.firstOrNull{it.name == decl.element.declaredName}
+        return decl.scope.children.firstOrNull{it.element == decl.element}
     }
 
     /**
@@ -57,8 +57,8 @@ object ParseUtil {
             val targetElement = when (relationShip) {
                 is FeatureTyping -> relationShip.type
                 is Subclassification -> relationShip.superclassifier
+                is Redefinition -> relationShip.redefinedFeature
                 is Subsetting -> relationShip.subsettedFeature
-                is Redefinition -> relationShip.redefinedFeature //TODO Redefinition是Subsetting的子类 不知道怎么处理
                 else -> null
             }
             targetElement?.let { element -> // 存在父类元素

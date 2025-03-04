@@ -41,8 +41,7 @@ class SysMLV2CodeParser {
         // 设置派生属性
         if (rootNamespace != null) SysMLV2ParseUtil.processElement(rootNamespace)
 
-        // 处理引用
-        primaryFile.processReference()
+        // 处理import时已处理引用
 
         return rootNamespace
     }

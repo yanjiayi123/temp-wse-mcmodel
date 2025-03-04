@@ -61,5 +61,6 @@ class FeatureChainAssignment<T: Element>(
                 throw ModelConstraintViolationException("Use undefined feature chain: '$parsedFeatureChain'", decl!!)
             }
         }
+        processed = true
     }
 }

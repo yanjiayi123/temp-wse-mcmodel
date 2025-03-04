@@ -7,7 +7,7 @@ standard library package ScalarValues {
 	 */
 
 	abstract datatype DataValue;
-	
+
 	abstract datatype ScalarValue specializes DataValue;
 	datatype Boolean specializes ScalarValue;
 	datatype String specializes ScalarValue;

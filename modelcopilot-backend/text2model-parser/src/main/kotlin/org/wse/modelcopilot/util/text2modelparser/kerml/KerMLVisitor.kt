@@ -2343,7 +2343,7 @@ class KerMLVisitor : BaseVisitor() {
         if (ctx == null) return null
 
         val featureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
-        featureReferenceExpression.ownedRelationship.add(ctx.equalityExpressionMember() as Relationship)
+        ParseUtil.addRelationship(featureReferenceExpression,visitEqualityExpressionMember(ctx.equalityExpressionMember()) as Relationship)
 
         return featureReferenceExpression
     }
@@ -2352,7 +2352,7 @@ class KerMLVisitor : BaseVisitor() {
         if (ctx == null) return null
 
         val featureMembership = registry.registerFeatureMembership(ctx)
-        featureMembership.ownedRelatedElement.add(ctx.equalityExpression() as Element)
+        ParseUtil.addRelatedElement(featureMembership,visitEqualityExpression(ctx.equalityExpression()) as Element)
 
         return featureMembership
     }

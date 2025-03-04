@@ -5,7 +5,10 @@ standard library package ComplexFunctions {
 	 * general arithmetic and comparison operations.
 	 */
 
-	public import ScalarValues::*;
+    datatype Complex;
+    datatype Boolean;
+    datatype Real;
+    datatype String;
 		
 	feature i: Complex[1] = rect(0.0, 1.0);
 	
@@ -14,34 +17,41 @@ standard library package ComplexFunctions {
 	
 	function re { in x: Complex[1]; return : Real[1]; }
 	function im { in x: Complex[1]; return : Real[1]; }
+
+	abstract function isZero;
+	abstract function isUnit;
+	abstract function abs;
 	
-	function isZero specializes NumericalFunctions::isZero { in x : Complex[1];
+	function isZero specializes isZero { in x : Complex[1];
 		return : Boolean[1] = re(x) == 0.0 and im(x) == 0.0;
 	}
-	function isUnit specializes NumericalFunctions::isUnit { in x : Complex[1];
+	function isUnit  { in x : Complex[1];
 		return : Boolean[1] = re(x) == 1.0 and im(x) == 0.0;
 	}
 	
-	function abs specializes NumericalFunctions::abs { in x: Complex[1]; return : Real[1]; }
+	function abs  { in x: Complex[1]; return : Real[1]; }
 	function arg { in x: Complex[1]; return : Real[1]; }
 	
-	function '+' specializes NumericalFunctions::'+' { in x: Complex[1]; in y: Complex[0..1]; return : Complex[1]; }
-	function '-' specializes NumericalFunctions::'-' { in x: Complex[1]; in y: Complex[0..1]; return : Complex[1]; }
-	function '*' specializes NumericalFunctions::'*' { in x: Complex[1]; in y: Complex[1]; return : Complex[1]; }
-	function '/' specializes NumericalFunctions::'/' { in x: Complex[1]; in y: Complex[1]; return : Complex[1]; }
-	function '**' specializes NumericalFunctions::'**' { in x: Complex[1]; in y: Complex[1]; return : Complex[1]; }
-	function '^' specializes NumericalFunctions::'^' { in x: Complex[1]; in y: Complex[1]; return : Complex[1]; }
+	function '+'  { in x: Complex[1]; in y: Complex[0..1]; return : Complex[1]; }
+	function '-'  { in x: Complex[1]; in y: Complex[0..1]; return : Complex[1]; }
+	function '*'  { in x: Complex[1]; in y: Complex[1]; return : Complex[1]; }
+	function '/'  { in x: Complex[1]; in y: Complex[1]; return : Complex[1]; }
+	function '**'  { in x: Complex[1]; in y: Complex[1]; return : Complex[1]; }
+	function '^'  { in x: Complex[1]; in y: Complex[1]; return : Complex[1]; }
 	
-	function '==' specializes DataFunctions::'==' { in x: Complex[0..1]; in y: Complex[0..1]; return : Boolean[1]; }
+	function '=='  { in x: Complex[0..1]; in y: Complex[0..1]; return : Boolean[1]; }
 	
-	function ToString specializes BaseFunctions::ToString { in x: Complex[1]; return : String[1]; }
+	function ToString  { in x: Complex[1]; return : String[1]; }
 	function ToComplex { in x: String[1]; return : Complex[1]; }
+
+	function sum0;
+	function product1;
 	
-	function sum specializes NumericalFunctions::sum { in collection: Complex[0..*];
-		return : Complex[1] default NumericalFunctions::sum0(collection, rect(0.0, 0.0));
+	function sum  { in collection: Complex[0..*];
+		return : Complex[1] default sum0(collection, rect(0.0, 0.0));
 	}
 	
-	function product specializes NumericalFunctions::product { in collection: Complex[0..*];
-		return : Complex[1] default NumericalFunctions::product1(collection, rect(1.0, 0.0));
+	function product  { in collection: Complex[0..*];
+		return : Complex[1] default product1(collection, rect(1.0, 0.0));
 	}	
 }

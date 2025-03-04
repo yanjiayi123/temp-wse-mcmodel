@@ -5,11 +5,13 @@ standard library package BaseFunctions {
 	 * Most correspond to similarly named operators in the KerML expression syntax.
 	 */
 
-	private import Base::Anything;
-	private import Objects::Object;
-	private import Metaobjects::Metaobject;
-	private import KerML::Metaclass;
-	private import ScalarValues::*;
+	abstract classifier Anything;
+	abstract struct Object;
+	metaclass Metaclass;
+    abstract metaclass Metaobject;
+    datatype Boolean;
+    datatype String;
+    datatype Positive;
 	
 	abstract function '=='{ in x: Anything[0..1]; in y: Anything[0..1]; 
 		return : Boolean[1];

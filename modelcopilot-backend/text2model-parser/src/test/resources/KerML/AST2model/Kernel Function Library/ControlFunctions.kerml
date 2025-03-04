@@ -5,11 +5,11 @@ standard library package ControlFunctions {
 	 * for which one or more operands are expressions whose evaluation is determined by another operand.
 	 */
 
-	private import Base::Anything;
-	private import ScalarValues::ScalarValue;
-	private import ScalarValues::Boolean;
-	private import ScalarFunctions::min;
-	private import ScalarFunctions::max;
+	abstract classifier Anything;
+	datatype ScalarValue;
+	datatype Boolean;
+	datatype min;
+	datatype max;
 	
 	abstract function '.' {
 		in feature source : Anything[0..*] nonunique {

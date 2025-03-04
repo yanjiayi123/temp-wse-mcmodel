@@ -5,17 +5,27 @@ standard library package BooleanFunctions {
 	 * (non-conditional) logical operators in the KerML expression notation.
 	 */
 
-	public import ScalarValues::*;
+	datatype Boolean;
+    datatype String;
+	abstract function 'not';
+    abstract function 'xor';
+    abstract function '|' ;
+    abstract function '&';
+    abstract function '==';
+    abstract function ToString;
+
+
+
 	
-	function 'not' specializes ScalarFunctions::'not' { in x: Boolean[1]; return : Boolean[1]; }
-	function 'xor' specializes ScalarFunctions::'xor' { in x: Boolean[1]; in y: Boolean[1]; return : Boolean[1]; }
+	function 'not' specializes 'not' { in x: Boolean[1]; return : Boolean[1]; }
+	function 'xor' specializes 'xor' { in x: Boolean[1]; in y: Boolean[1]; return : Boolean[1]; }
 	
-	function '|' specializes ScalarFunctions::'|' { in x: Boolean[1]; in y: Boolean[1]; return : Boolean[1]; }
-	function '&' specializes ScalarFunctions::'&' { in x: Boolean[1]; in y: Boolean[1]; return : Boolean[1]; }
+	function '|' specializes '|' { in x: Boolean[1]; in y: Boolean[1]; return : Boolean[1]; }
+	function '&' specializes '&' { in x: Boolean[1]; in y: Boolean[1]; return : Boolean[1]; }
 	
-	function '==' specializes DataFunctions::'==' { in x: Boolean[0..1]; in y: Boolean[0..1]; return : Boolean[1]; }
+	function '==' specializes '==' { in x: Boolean[0..1]; in y: Boolean[0..1]; return : Boolean[1]; }
 	
-	function ToString specializes BaseFunctions::ToString { in x: Boolean[1]; return : String[1]; }
+	function ToString specializes ToString { in x: Boolean[1]; return : String[1]; }
 	function ToBoolean { in x: String[1]; return : Boolean[1]; }
 	
 }

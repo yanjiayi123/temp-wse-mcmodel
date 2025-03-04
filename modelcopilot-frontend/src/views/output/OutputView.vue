@@ -20,7 +20,7 @@
     </div>
 
     <!-- 内容显示区域 -->
-    <div class="panel-content">
+    <div class="scroll-container">
       <!-- 问题列表 -->
       <ul v-if="outputStore.activeTab === 'problems'" class="problem-list">
         <li
@@ -33,8 +33,8 @@
           <span class="message">{{ problem.message }}</span>
           <span class="location">[{{ problem.line }}:{{ problem.column }}]</span>
         </li>
-        <li v-if="outputStore.problems.length === 0" class="problem-item">
-          No problems found.
+        <li v-if="outputStore.problems.length === 0" class="problem-item no-problems">
+            No problems found.
         </li>
       </ul>
 
@@ -47,7 +47,7 @@
             :class="log.type"
         >{{ log.timestamp }} [{{ log.type }}] {{ log.message }}
         </pre>
-        <pre v-if="outputStore.outputLogs.length === 0" class="log-entry">No logs available.</pre>
+        <pre v-if="outputStore.outputLogs.length === 0" class="log-entry no-logs">No logs available.</pre>
       </div>
     </div>
   </div>
@@ -71,17 +71,34 @@ const getSeveritySymbol = (severity: string) => {
 
 <style scoped>
 
+:root {
+  --error-color: #ff6666;
+  --warning-color: #ffcc00;
+  --info-color: #66b3ff;
+}
+
 /* 底部面板样式 */
 .bottom-panel {
+  display: flex;
+  flex-direction: column;
   height: 100%;
   border-top: 1px solid #333;
   background: #252526;
 }
 
 .tab-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
   display: flex;
   background: #2d2d2d;
   border-bottom: 1px solid #333;
+}
+
+.scroll-container {
+  flex: 1;
+  overflow: auto;
+  background: #333; /* 内容区域背景 */
 }
 
 .tab-button {
@@ -91,7 +108,7 @@ const getSeveritySymbol = (severity: string) => {
   color: #858585;
   cursor: pointer;
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-  font-size: 12px;
+  font-size: 14px;
   -webkit-transition: all 0.2s;
   transition: all 0.2s;
 }
@@ -104,31 +121,6 @@ const getSeveritySymbol = (severity: string) => {
   color: #d4d4d4;
 }
 
-/* 内容区域 */
-.panel-content {
-  height: calc(100% - 35px);
-  overflow: auto;
-  color: #d4d4d4;
-  font-family: 'Consolas', monospace;
-  font-size: 13px;
-
-  scrollbar-width: thin;
-  scrollbar-color: #333 #252526;
-
-  &::-webkit-scrollbar {
-    width: 8px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: #252526;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background-color: #333;
-    border-radius: 4px;
-  }
-}
-
 /* 问题列表样式 */
 .problem-list {
   list-style: none;
@@ -136,50 +128,79 @@ const getSeveritySymbol = (severity: string) => {
   margin: 0;
 }
 
-.problem-item {
-  padding: 6px 12px;
-  display: flex;
-  align-items: center;
-  border-bottom: 1px solid #333;
-
-  &:hover {
-    background: #2a2d2e;
-  }
-
-  &.error .severity-icon { color: #f48771; }
-  &.warning .severity-icon { color: #ffcc66; }
-  &.info .severity-icon { color: #75beff; }
+/* 输出控制台样式 */
+.output-console {
+  padding: 0;
+  width: 100%; /* 确保宽度占满容器 */
+  box-sizing: border-box; /* 包含padding在宽度内 */
+  overflow-x: hidden; /* 隐藏横向滚动条 */
 }
 
 .severity-icon {
-  margin-right: 8px;
-  width: 16px;
+  width: 18px;
   text-align: center;
+  margin-right: 8px;
 }
 
-.message {
-  flex: 1;
+
+.problem-item, .log-entry {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0 8px;
+  margin: 2px 0;
+  font-size: 14px;
+  color: white;
+  background: rgba(255,255,255,0.05); /* 统一背景 */
+  border-radius: 3px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  transition: background 0.2s ease;
+}
+
+/* 统一悬停效果 */
+.problem-item:hover, .log-entry:hover {
+  background: rgba(255,255,255,0.08);
 }
 
 .location {
+  margin-left: auto;
+  padding-left: 16px;
   color: #858585;
-  margin-left: 16px;
-}
-
-/* 输出控制台样式 */
-.output-console {
-  padding: 8px;
+  font-size: 12px;
+  white-space: nowrap;
 }
 
 .log-entry {
-  margin: 0;
-  padding: 6px 12px; /* 与 problem-item 的 padding 一致 */
-  text-align: left; /* 强制居左 */
-  font-size: 13px; /* 与 problem-item 的字体大小一致 */
+  margin: 4px 8px; /* 增加垂直间距 */
+  white-space: pre-wrap;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent ; /* 移除单独设置的背景 */
+}
 
-  &.error { color: #f48771; }
-  &.warn { color: #ffcc66; }
-  &.info { color: #75beff; }
-  &.debug { color: #888; }
+.log-entry::after {
+  color: #858585;
+  font-size: 12px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.no-problems,
+.no-logs {
+  background: transparent;
+  color: #888;
+  justify-content: left;
+}
+
+.scroll-container::-webkit-scrollbar {
+  width: 8px;
+}
+.scroll-container::-webkit-scrollbar-track {
+  background: #2d2d2d;
+}
+.scroll-container::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 4px;
 }
 </style>

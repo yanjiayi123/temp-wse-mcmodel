@@ -116,11 +116,13 @@ const switchEditor = (type: 'code' | 'diagram') => {
 }
 
 .tab-button:hover {
-  color: var(--button-background-green-1);
+  color: var(--button-background-green-3);
+  background-color: var(--button-background-grey-2);
 }
 
 .tab-button.active {
-  color: var(--button-background-green-1);
+  color: var(--button-background-green-3);
+  background-color: var(--button-background-grey-2);
 }
 
 .tab-button.active::after {

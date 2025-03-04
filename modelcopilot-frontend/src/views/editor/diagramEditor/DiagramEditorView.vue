@@ -7,9 +7,24 @@
 </script>
 
 <template>
-  <div> diagramEditor </div>
+  <div class="placeholder">
+    <img src="@/assets/logo_white.png" alt="Placeholder Image" />
+  </div>
 </template>
 
 <style scoped>
+.placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #fff;
+}
 
+.placeholder img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
 </style>

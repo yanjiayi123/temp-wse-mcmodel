@@ -53,13 +53,13 @@
               <path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             </svg>
           </button>
-          <button class="menu-button">
-            <svg class="menu-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="12" cy="5" r="2"/>
-              <circle cx="12" cy="12" r="2"/>
-              <circle cx="12" cy="19" r="2"/>
-            </svg>
-          </button>
+<!--          <button class="menu-button">-->
+<!--            <svg class="menu-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">-->
+<!--              <circle cx="12" cy="5" r="2"/>-->
+<!--              <circle cx="12" cy="12" r="2"/>-->
+<!--              <circle cx="12" cy="19" r="2"/>-->
+<!--            </svg>-->
+<!--          </button>-->
         </div>
       </div>
       <!-- 图片展示 -->
@@ -200,8 +200,8 @@ onMounted(() => {
 
 .diagram-view {
   position: relative;
-  display: inline-flex; /* 行内弹性布局 */
-  min-width: 100%;     /* 保持最小宽度 */
+  display: inline-flex;
+  min-width: 100%;
   height: 100%;
 }
 
@@ -213,10 +213,10 @@ onMounted(() => {
 }
 
 .top-bar {
-  position: sticky;    /* 保持可见 */
+  position: sticky;
   left: 0;
-  width: max-content;  /* 宽度跟随内容 */
-  min-width: 100%;     /* 最小宽度铺满容器 */
+  width: max-content;
+  min-width: 100%;
   background-color: var(--topbar-background-grey-1);
   color: var(--topbar-text-white);
   height: 32px;
@@ -252,19 +252,19 @@ onMounted(() => {
 
 /* Visualize按钮样式 */
 .visualize-button {
-  background-color: var(--button-background-green-1); /* 绿色背景 */
-  color: var(--button-text-white); /* 白色文字 */
-  font-weight: bold; /* 粗体 */
+  background-color: var(--button-background-green-1);
+  color: var(--button-text-white);
+  font-weight: bold;
   font-size: 14px;
-  border: none; /* 无边框 */
-  height: 28px; /* 固定高度 */
+  border: none;
+  height: 28px;
   margin-right: auto;
-  cursor: pointer; /* 鼠标悬停时显示指针 */
+  cursor: pointer;
 
 }
 
 .visualize-button:hover {
-  background-color: var(--button-background-green-2); /* 鼠标悬停时的背景颜色 */
+  background-color: var(--button-background-green-2);
 }
 
 .menu-button {
@@ -298,7 +298,7 @@ onMounted(() => {
   width: 31px;
   height: 31px;
   padding: 6px;
-  margin: 0; /* 调整边距 */
+  margin: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -306,13 +306,13 @@ onMounted(() => {
 }
 
 .download-button:hover {
-  background-color: var(--button-background-grey-2); /* 鼠标悬停时的背景颜色 */
+  background-color: var(--button-background-grey-2);
 }
 
 .download-icon {
   width: 18px;
   height: 18px;
-  color: var(--button-icon-white); /* 确保图标是浅色的 */
+  color: var(--button-icon-white);
 }
 
 .history-button {
@@ -332,7 +332,7 @@ onMounted(() => {
 .history-icon {
   width: 18px;
   height: 18px;
-  color: var(--button-icon-white); /* 确保图标是浅色的 */
+  color: var(--button-icon-white);
 }
 
 .history-button:hover {
@@ -342,7 +342,7 @@ onMounted(() => {
 .zoom-controls {
   display: flex;
   align-items: center;
-  gap: 6px; /* 按钮间距 */
+  gap: 6px;
   height: 31px;
 }
 
@@ -358,15 +358,15 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 16px; /* 默认字体大小 */
+  font-size: 16px;
   line-height: 1;
   border-radius: 4px;
 }
 
 .zoom-controls button:hover {
-  background-color: var(--button-background-grey-2); /* 鼠标悬停时的背景颜色 */
-  color: var(--button-icon-white); /* 鼠标悬停时的图标颜色 */
-  font-size: 16px; /* 鼠标悬停时的字体大小 */
+  background-color: var(--button-background-grey-2);
+  color: var(--button-icon-white);
+  font-size: 16px;
 }
 
 .dropdown {
@@ -435,28 +435,28 @@ onMounted(() => {
 }
 
 .dropdown-menu li input {
-  width: calc(100% - 20px); /* Adjust width as needed */
+  width: calc(100% - 20px);
   padding: 5px;
   border: 1px solid var(--dropdown-menu-li-input-border-white);
   border-radius: 4px;
-  text-align: left; /* 文本靠左对齐 */
-  color: var(--dropdown-menu-li-input-cursor-black); /* 光标颜色变为黑色 */
-  outline: none; /* 移除聚焦时的默认外框线 */
+  text-align: left;
+  color: var(--dropdown-menu-li-input-cursor-black);
+  outline: none;
 }
 
 .image-display {
   flex: 1;
-  overflow: auto;      /* 允许滚动 */
+  overflow: auto;
   /* 隐藏滚动条 */
   scrollbar-width: none; /* Firefox */
   -ms-overflow-style: none; /* IE/Edge */
 
-  min-width: fit-content; /* 宽度随内容扩展 */
+  min-width: fit-content;
   position: relative;
-  cursor: grab; /* 拖动时显示抓取光标 */
-  background-color: var(--diagram-background-white-1); /* 纸张背景色 */
-  padding: 20px; /* 增加内边距 */
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); /* 纸张阴影 */
+  cursor: grab;
+  background-color: var(--diagram-background-white-1);
+  padding: 20px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
 .image-display::-webkit-scrollbar {

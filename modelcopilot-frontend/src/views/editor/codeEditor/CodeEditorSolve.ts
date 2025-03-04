@@ -6,6 +6,7 @@ import { registerFormattingProvider } from '@/views/editor/codeEditor/languages/
 import { registerTheme } from '@/views/editor/codeEditor/languages/sysml-v2/theme'
 import { registerCompletionProvider } from '@/views/editor/codeEditor/languages/sysml-v2/autoComplete'
 import { registerLanguageConfiguration } from '@/views/editor/codeEditor/languages/sysml-v2/config'
+import { registerImportValidator } from '@/views/editor/codeEditor/languages/sysml-v2/checkImportFilePath'
 import { menuSolve } from '@/views/menu/MenuSolve';
 
 export const codeEditorSolve = defineStore('codeEditor',{
@@ -17,6 +18,7 @@ export const codeEditorSolve = defineStore('codeEditor',{
     saveTimer: null as ReturnType<typeof setTimeout> | null,
     isEditorInitialized: false, // 标志位，记录编辑器是否已初始化
     isLanguageInitialized: false, //语言是否注册
+    isSaving: false, // 标志位，记录是否正在保存
   }),
   actions: {
     // 初始化编辑器
@@ -43,12 +45,13 @@ export const codeEditorSolve = defineStore('codeEditor',{
         formatOnPaste: true,
         formatOnType: true
       });
-
+      registerImportValidator();
       // 设置标志位为已初始化
       this.isEditorInitialized = true;
 
       // 添加内容变化监听
       this.setupAutoSave();
+
     },
     // 新增自动保存逻辑
     setupAutoSave() {
@@ -70,19 +73,26 @@ export const codeEditorSolve = defineStore('codeEditor',{
       if (this.saveTimer) clearTimeout(this.saveTimer);
       this.saveTimer = setTimeout(() => {
         this.saveCurrentContent();
-      }, 500); // 500ms防抖间隔
+      }, 300); // 300ms防抖间隔
     },
 
     // 保存当前内容
     async saveCurrentContent() {
-      if (!this.editorInstance) return;
+      if (!this.editorInstance || this.isSaving) return;
+      this.isSaving = true; // 设置标志位为正在保存
       const newContent = toRaw(this.editorInstance).getValue();
+      if (newContent === this.fileContent) {
+        this.isSaving = false; // 如果内容未变化，重置标志位
+        return; // 如果内容未变化，直接返回
+      }
       const menuStore = menuSolve();
       try {
         await menuStore.updateFile(this.filePath, newContent);
         this.fileContent = newContent; // 更新本地状态
       } catch (error) {
         console.error('保存失败:', error);
+      } finally {
+        this.isSaving = false; // 保存完成后重置标志位
       }
     },
     // 修改销毁方法
@@ -111,13 +121,32 @@ export const codeEditorSolve = defineStore('codeEditor',{
       return this.fileContent; // 返回文件内容
     },
     // 设置文件路径和内容
-    setFile(path: string, content: string) {
+    async setFile(path: string, content: string) {
+      // 强制等待当前保存完成
+      if (this.isSaving) {
+        await new Promise(resolve => {
+          const check = () => {
+            if (!this.isSaving) return resolve(true);
+            setTimeout(check, 10);
+          };
+          check();
+        });
+      }
       if (path != this.filePath) {
         this.isEditorInitialized = false;
       }
       this.filePath = path;
       this.fileContent = content;
 
+      // 设置内容后手动触发验证
+      if (this.editorInstance) {
+        const model = this.editorInstance.getModel();
+        if (model) {
+          toRaw(model).setValue(content);
+          // 强制触发内容变化事件
+          model.onDidChangeContent(() => {});
+        }
+      }
     },
   },
 

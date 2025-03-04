@@ -58,7 +58,7 @@ class KerMLCodeParser {
 
             // 根据名称从全局scope中找到要import的元素
             val importedDecl: Decl = findImportElement(globalScope, name, fileList)
-                ?: throw ModelConstraintViolationException("Import not found.", importDecl)
+                ?: throw ModelConstraintViolationException("Import not found: $name.", importDecl)
             val importedFile = importedDecl.file as KerMLFile // 要import的元素所在的文件 //TODO 这样无法获取系统库文件
             if (importedFile != file && !importedFile.isProcessImport) { // 若该文件还没有完成import，递归处理
                 processImport(importedFile, globalScope, fileList) //TODO 循环导入判断

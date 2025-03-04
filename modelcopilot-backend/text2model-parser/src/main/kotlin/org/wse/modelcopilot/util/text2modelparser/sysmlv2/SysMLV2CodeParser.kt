@@ -23,18 +23,20 @@ class SysMLV2CodeParser {
      * @param otherFiles 项目中的所有其他文件
      */
     fun loadProject(primaryFile: SysMLV2File, otherFiles: List<SysMLV2File>): Element? {
+        val globalScope = Scope()
         // 加载系统库
         buildLibraryFileMap()
+        // 解析系统库
+        //parseLibrary(globalScope)
 
         // 解析primary file
         val primaryVisitor = SysMLV2Visitor()
         val rootNamespace = primaryVisitor.parse(primaryFile, errorListener)
 
-        val globalScope = Scope()
         globalScope.merge(primaryFile.rootScope)
 
         // 处理import
-        val visitedFile = TreeSet<SysMLV2File>()
+        val visitedFile = TreeSet<CodeFile>()
         visitedFile.add(primaryFile)
         processImport(primaryFile, globalScope, otherFiles.toMutableList().apply { add(primaryFile) }, visitedFile)
 
@@ -53,7 +55,7 @@ class SysMLV2CodeParser {
      * @param fileList 项目中的所有文件
      * @param visitedFile 已经访问过的文件列表，保证每个文件只访问一次，避免循环导入
      */
-    fun processImport(file: SysMLV2File, globalScope: Scope, fileList: MutableList<SysMLV2File>, visitedFile: TreeSet<SysMLV2File>) {
+    fun processImport(file: CodeFile, globalScope: Scope, fileList: MutableList<SysMLV2File>, visitedFile: TreeSet<CodeFile>) {
         file.importList.forEach { importDecl ->
             val importElement = importDecl.element
             // import的qualifiedName
@@ -72,7 +74,7 @@ class SysMLV2CodeParser {
             // 根据名称从全局scope中找到要import的元素
             val importedDecl: Decl = findImportElement(globalScope, name, fileList)
                 ?: throw ModelConstraintViolationException("Import not found.", importDecl)
-            val importedFile = importedDecl.file as SysMLV2File // 要import的元素所在的文件
+            val importedFile = importedDecl.file // 要import的元素所在的文件
             if (importedFile != file && !importedFile.isProcessImport) { // 若该文件还没有完成import，递归处理
                 if (visitedFile.contains(importedFile)) {
                     // 发生了循环导入
@@ -191,6 +193,13 @@ class SysMLV2CodeParser {
             }
         }
         return jsonPaths
+    }
+
+    /**
+     * 解析所有系统库
+     */
+    fun parseLibrary(globalScope: Scope) {
+        TODO()
     }
 
     /**

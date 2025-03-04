@@ -1170,7 +1170,7 @@ class KerMLVisitor : BaseVisitor() {
         ctx.identification()?.let { visitIdentification(it, feature) }
         ctx.featureSpecializationPart()?.let { visitFeatureSpecializationPart(it, feature) }
         ctx.featureConjugationPart()?.let { visitFeatureConjugationPart(it, feature) }
-        ctx.featureRelationshipPart().forEach { visitFeatureRelationshipPart(it, feature) }
+        ctx.featureRelationshipPart()?.forEach { visitFeatureRelationshipPart(it, feature) }
     }
 
     private fun visitFeatureRelationshipPart(ctx: FeatureRelationshipPartContext?, feature: Feature) {
@@ -1763,7 +1763,8 @@ class KerMLVisitor : BaseVisitor() {
         ctx: BindingConnectorDeclarationContext?,
         bindingConnector: BindingConnector
     ) {
-        visitFeatureDeclaration(ctx!!.featureDeclaration(), bindingConnector)
+        if (ctx == null) return
+        ctx.featureDeclaration()?.let { visitFeatureDeclaration(it, bindingConnector) }
         bindingConnector.isSufficient = ctx.isSufficient != null
         ctx.connectorEndMember().forEach {
             ParseUtil.addRelationship(bindingConnector, visitConnectorEndMember(it) as Relationship)
@@ -1779,7 +1780,8 @@ class KerMLVisitor : BaseVisitor() {
     }
 
     private fun visitSuccessionDeclaration(ctx: SuccessionDeclarationContext?, succession: Succession) {
-        visitFeatureDeclaration(ctx!!.featureDeclaration(), succession)
+        if (ctx == null) return
+        ctx.featureDeclaration()?.let { visitFeatureDeclaration(it, succession) }
         succession.isSufficient = ctx.isSufficient != null
         ctx.connectorEndMember().forEach {
             ParseUtil.addRelationship(succession, visitConnectorEndMember(it) as Relationship)

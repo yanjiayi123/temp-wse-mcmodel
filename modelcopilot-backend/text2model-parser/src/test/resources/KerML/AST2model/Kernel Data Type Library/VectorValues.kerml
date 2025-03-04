@@ -6,9 +6,12 @@ standard library package VectorValues {
 	 * corresponding vector-space functions.
 	 */
 
-	private import ScalarValues::NumericalValue;
-	private import ScalarValues::Real;
-	private import Collections::Array;
+    abstract datatype NumericalValue;
+    datatype Real;
+    datatype Array {
+        feature elements;
+        feature dimensions;
+    }
 	
 	abstract datatype VectorValue {
 		doc

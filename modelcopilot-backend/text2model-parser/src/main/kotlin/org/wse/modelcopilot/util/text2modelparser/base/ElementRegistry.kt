@@ -1095,7 +1095,7 @@ class ElementRegistry {
 
     fun registerPredicate(ctx: ParserRuleContext) : Predicate {
         val predicate: Predicate = PredicateImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(predicate, ctx)
         return predicate

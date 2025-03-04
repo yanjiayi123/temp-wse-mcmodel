@@ -35,7 +35,8 @@ object ParseUtil {
     }
 
     /**
-     * Find the scope corresponding to the decl, and merge scope of all parent of the decl
+     * Find the scope corresponding to the decl, and merge scope of all parent class of the decl
+     * 返回包含所有父类的作用域 不是父作用域
      */
     fun findScopeForDeclWithParent(decl: Decl, symbolTable: Map<Element, Decl>): Scope? {
         val scope = decl.scope.children.firstOrNull{it.name == decl.element.declaredName} ?: Scope()
@@ -48,7 +49,7 @@ object ParseUtil {
     }
 
     /**
-     * Get the scope of the parent class of an element
+     * Get the scope of all parent class of an element
      */
     fun getParentClassScope(element: Element, symbolTable: Map<Element, Decl>) : Scope? {
         val scope = Scope()

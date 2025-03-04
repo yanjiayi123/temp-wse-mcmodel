@@ -4,9 +4,11 @@ standard library package OccurrenceFunctions {
 	 * This package defines utility functions that operate on occurrences, primarily related to 
 	 * time during which those occurrences exist.
 	 */
-	
+	feature self;
 	class Occurrence{
         feature portionOfLife;
+        portion startShot;
+        portion endShot;
 	}
 	assoc all HappensDuring{
 	    end feature shorterOccurrence;

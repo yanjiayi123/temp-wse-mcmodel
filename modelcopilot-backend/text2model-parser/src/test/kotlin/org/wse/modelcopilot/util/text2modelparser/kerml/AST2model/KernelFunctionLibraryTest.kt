@@ -116,17 +116,17 @@ class KernelFunctionLibraryTest {
         assertEquals("NumericalFunctions",libraryPackage.declaredName)
     }
 
-//    @Test
-//    fun occurrenceFunctionsTest(){
-//        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Function Library/OccurrenceFunctions.kerml")
-//        val file = Paths.get(resource!!.toURI())
-//        val text = Files.readString(file)
-//
-//        val parser = KerMLCodeParser()
-//        val namespace = parser.parse(text)
-//        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
-//        assertEquals("OccurrenceFunctions",libraryPackage.declaredName)
-//    }
+    @Test
+    fun occurrenceFunctionsTest(){
+        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Function Library/OccurrenceFunctions.kerml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = KerMLCodeParser()
+        val namespace = parser.parse(text)
+        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+        assertEquals("OccurrenceFunctions",libraryPackage.declaredName)
+    }
 
     @Test
     fun rationalFunctionsTest(){
@@ -152,17 +152,17 @@ class KernelFunctionLibraryTest {
         assertEquals("ScalarFunctions",libraryPackage.declaredName)
     }
 
-//    @Test
-//    fun sequenceFunctionsTest(){
-//        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Function Library/SequenceFunctions.kerml")
-//        val file = Paths.get(resource!!.toURI())
-//        val text = Files.readString(file)
-//
-//        val parser = KerMLCodeParser()
-//        val namespace = parser.parse(text)
-//        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
-//        assertEquals("SequenceFunctions",libraryPackage.declaredName)
-//    }
+    @Test
+    fun sequenceFunctionsTest(){
+        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Function Library/SequenceFunctions.kerml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = KerMLCodeParser()
+        val namespace = parser.parse(text)
+        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+        assertEquals("SequenceFunctions",libraryPackage.declaredName)
+    }
 
     @Test
     fun stringFunctionsTest(){

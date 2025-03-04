@@ -1475,7 +1475,7 @@ class KerMLVisitor : BaseVisitor() {
     }
 
     private fun visitOwnedReferenceSubsetting(ctx: OwnedReferenceSubsettingContext?): Element {
-        val ownedReferenceSubsetting = registry.registerSubsetting(ctx!!)
+        val ownedReferenceSubsetting = registry.registerReferenceSubsetting(ctx!!)
         if (ctx.ownedFeatureChain() != null) {
             visitOwnedFeatureChain(ctx.ownedFeatureChain())?.let {
                 ParseUtil.addRelatedElement(

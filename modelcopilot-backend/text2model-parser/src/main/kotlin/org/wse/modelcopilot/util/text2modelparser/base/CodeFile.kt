@@ -29,14 +29,7 @@ interface CodeFile {
                             "Feature chain member can't find target feature: $referenceAssignment.targetScopeName",
                             referenceAssignment.decl!!
                         )
-                    referenceAssignment.targetScope = ParseUtil.findScopeForDecl(targetDecl)
-
-                    // 如果targetDecl有父类，把它父类的作用域也加入
-                    val parentClassScope = ParseUtil.getParentClassScope(targetDecl.element, globalSymbolTable)
-                    if (parentClassScope != null) { // 存在父类作用域
-                        referenceAssignment.targetScope = referenceAssignment.targetScope ?: Scope()
-                        referenceAssignment.targetScope!!.merge(parentClassScope)
-                    }
+                    referenceAssignment.targetScope = ParseUtil.findScopeForDeclWithParent(targetDecl, globalSymbolTable)
 
                     // 如果目标作用域的元素有引用需要处理，先处理它
                     referenceList.find { it.element == targetDecl.element && !it.processed}?.setProperty(globalSymbolTable)

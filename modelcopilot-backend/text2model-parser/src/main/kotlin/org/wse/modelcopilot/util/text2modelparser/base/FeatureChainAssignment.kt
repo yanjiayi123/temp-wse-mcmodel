@@ -44,28 +44,22 @@ class FeatureChainAssignment<T: Element>(
         //处理后面的元素
         var parsedFeatureChain : String = featureChainingList[0].chainingFeature.declaredName!!
         var curFeature = featureChainingList[0].chainingFeature
-        outer@ for (i in 1 until featureChainingList.size) {
+        for (i in 1 until featureChainingList.size) {
             parsedFeatureChain = parsedFeatureChain + '.' + featureChainingList[i].chainingFeature.declaredName
-            // 遍历上一个feature的所有membership
-            for (membership in curFeature.ownedRelationship) {
-                if (membership is Membership &&
-                    membership.ownedRelatedElement.isNotEmpty() &&
-                    membership.ownedRelatedElement[0].declaredName == featureChainingList[i].chainingFeature.declaredName) {
-                    featureChainingList[i].chainingFeature = membership.ownedRelatedElement[0] as Feature
-                    curFeature = featureChainingList[i].chainingFeature
-                    continue@outer
-                }
-                if (membership is FeatureTyping) {
-                    for (it in membership.type.ownedRelationship) {
-                        if (it.ownedRelatedElement[0].declaredName == featureChainingList[i].chainingFeature.declaredName) {
-                            featureChainingList[i].chainingFeature = it.ownedRelatedElement[0] as Feature
-                            curFeature = featureChainingList[i].chainingFeature
-                            continue@outer
-                        }
-                    }
+            // 从curFeature的作用域及其所有父类的作用域查找
+            val targetDecl = symbolTable[curFeature]?.let {curFeatureDecl ->
+                featureChainingList[i].chainingFeature.declaredName?.let { targetName ->
+                    ParseUtil.findScopeForDeclWithParent(curFeatureDecl, symbolTable)
+                        ?.lookupCur(targetName, symbolTable)
+                        ?.firstOrNull()
                 }
             }
-            throw ModelConstraintViolationException("Use undefined feature chain: '$parsedFeatureChain'", decl!!)
+            if (targetDecl != null) {
+                featureChainingList[i].chainingFeature = targetDecl.element as Feature
+                curFeature = featureChainingList[i].chainingFeature
+            } else {
+                throw ModelConstraintViolationException("Use undefined feature chain: '$parsedFeatureChain'", decl!!)
+            }
         }
     }
 }

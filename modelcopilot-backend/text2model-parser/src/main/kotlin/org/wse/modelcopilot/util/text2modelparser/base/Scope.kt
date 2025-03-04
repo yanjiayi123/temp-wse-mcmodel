@@ -35,25 +35,42 @@ class Scope(val parent: Scope? = null) {
         }
     }
 
-    // 按名称查找所有元素
-    //TODO 合并到lookupQualified
+    /**
+     * 按名称查找当前作用域能访问的元素 范围包含当前作用域及其所有父作用域，和它们的父类的作用域
+     * @param name 要查找的元素的名称
+     * @param symbolTable 全局符号表，用来获取可能找到的父类元素对应的decl，以获取父类元素的作用域
+     * @return 所有符合条件的decl //TODO 对于重名元素怎么处理？ 目前允许重名元素所以返回列表
+     */
+    //TODO 支持查找qualified name
     fun lookup(name: String, symbolTable: Map<Element, Decl>): List<Decl> {
-        val currentResults = nameMap[name] ?: ParseUtil.findDeclForScope(this)?.element?.let {
-            ParseUtil.getParentClassScope(it, symbolTable)?.nameMap
-        }?.get(name) ?: emptyList()
+        val currentResults = lookupCur(name, symbolTable) // 先查找当前作用域直接持有或父类持有的元素
         val parentResults = parent?.lookup(name, symbolTable) ?: emptyList() // 如果有，递归查找父作用域
 
         return currentResults + parentResults
     }
 
     /**
+     * 在当前作用域查找
+     * @note 在当前作用域及其所有的父类中查找，而不在父作用域查找
+     * @param name 要查找的元素的名称
+     * @param symbolTable 全局符号表，用来获取可能找到的父类元素对应的decl，以获取父类元素的作用域
+     */
+    fun lookupCur(name: String, symbolTable: Map<Element, Decl>) : List<Decl> {
+        val results = nameMap[name] // 从当前作用域查找
+            ?: ParseUtil.findDeclForScope(this)?.element?.let {
+                ParseUtil.getParentClassScope(it, symbolTable)?.lookupCur(name, symbolTable)} // 否则从当前作用域对应的元素的父类查找
+            ?: emptyList()
+        return results
+    }
+
+    /**
      * 按qualified name查找
      */
     fun lookupQualified(name: String): Decl? {
-        val names = name.split("::")
+        val names = name.split(NAMESPACE_OPERATOR)
         if (names.size > 1) {
             val childScope = children.find { it.name == names[0] } ?: return parent?.lookupQualified(name)
-            return childScope.lookupQualified(names.drop(1).joinToString("::"))
+            return childScope.lookupQualified(names.drop(1).joinToString(NAMESPACE_OPERATOR))
         } else {
             return nameMap[name]?.first() ?: parent?.lookupQualified(name)
         }

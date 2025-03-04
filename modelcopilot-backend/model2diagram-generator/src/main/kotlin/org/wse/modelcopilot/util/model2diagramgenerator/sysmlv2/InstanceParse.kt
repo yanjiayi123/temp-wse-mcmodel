@@ -6,9 +6,7 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.OwningMembership
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.PackageImpl
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.SubclassificationImpl
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Usage
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.AttributeUsageImpl
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.EnumerationDefinitionImpl
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.PerformActionUsageImpl
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.util.diagrambase.diagram.enum.ExtremityType
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.Link
@@ -43,6 +41,7 @@ class InstanceParse {
                     }
                 }
             }
+            packageDiagram.setInnerDiagram(innerDiagram)
             return packageDiagram
         }
 
@@ -129,7 +128,6 @@ class InstanceParse {
         private fun parsePackageImpl(element: PackageImpl): PackageNotation {
             val tmpPackageDiagram = PackageNotation(element.declaredName!!)
             val packageNotation : PackageNotation = parseRoot(element, tmpPackageDiagram) as PackageNotation
-            packageNotation.setInnerDiagram(innerDiagram)
             return packageNotation
         }
 
@@ -142,6 +140,9 @@ class InstanceParse {
             return when(element){
                 is AttributeUsageImpl -> "attributes"
                 is PerformActionUsageImpl -> "actions"
+                is TransitionUsageImpl -> "transitions"
+                is StateUsageImpl -> "states"
+                is ExhibitStateUsageImpl -> "exhibit states"
                 else -> "feature memberships"
             }
         }

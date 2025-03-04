@@ -11,7 +11,8 @@ class FeatureChainAssignment<T: Element>(
     element: T,
     targetScopeName: String? = null
 ): ReferenceAssignment<T>(element, "chainingFeature", "featureChaining", Feature::class, targetScopeName) {
-    override fun setProperty(symbolTable: Map<Element, Decl>) {
+    override fun setProperty(symbolTable: Map<Element, Decl>, referenceAssignmentList: List<ReferenceAssignment<*>>) {
+        processed = true
         // 按顺序处理ownedRelationship中的FeatureChaining
         // 先获取所有FeatureChaining
         val featureChainingList = mutableListOf<FeatureChaining>()
@@ -24,7 +25,7 @@ class FeatureChainAssignment<T: Element>(
 
         // 该featureChain是否是一个featureChainMember
         if (!targetScopeName.isNullOrEmpty()) {
-            val targetDecl = decl!!.scope.lookup(targetScopeName, symbolTable).firstOrNull()
+            val targetDecl = decl!!.scope.lookup(targetScopeName, symbolTable, referenceAssignmentList).firstOrNull()
                 ?: throw ModelConstraintViolationException("Feature chain member can't find target feature: $targetScopeName", decl!!)
             targetScope = targetDecl.scope.children.firstOrNull{ it.name == targetScopeName }
         }
@@ -33,7 +34,7 @@ class FeatureChainAssignment<T: Element>(
         val name = featureChainingList[0].chainingFeature.declaredName
         if (name != null) {
             if (targetScope == null) targetScope = decl!!.scope
-            val results = targetScope!!.lookup(name, symbolTable).mapNotNull { it.element as? Feature }
+            val results = targetScope!!.lookup(name, symbolTable, referenceAssignmentList).mapNotNull { it.element as? Feature }
             if (results.isNotEmpty()) {
                 featureChainingList[0].chainingFeature = results.first()
             } else {
@@ -49,8 +50,8 @@ class FeatureChainAssignment<T: Element>(
             // 从curFeature的作用域及其所有父类的作用域查找
             val targetDecl = symbolTable[curFeature]?.let {curFeatureDecl ->
                 featureChainingList[i].chainingFeature.declaredName?.let { targetName ->
-                    ParseUtil.findScopeForDeclWithParent(curFeatureDecl, symbolTable)
-                        ?.lookupCur(targetName, symbolTable)
+                    ParseUtil.findScopeForDeclWithParent(curFeatureDecl, symbolTable, referenceAssignmentList)
+                        ?.lookupCur(targetName, symbolTable, referenceAssignmentList)
                         ?.firstOrNull()
                 }
             }
@@ -61,6 +62,5 @@ class FeatureChainAssignment<T: Element>(
                 throw ModelConstraintViolationException("Use undefined feature chain: '$parsedFeatureChain'", decl!!)
             }
         }
-        processed = true
     }
 }

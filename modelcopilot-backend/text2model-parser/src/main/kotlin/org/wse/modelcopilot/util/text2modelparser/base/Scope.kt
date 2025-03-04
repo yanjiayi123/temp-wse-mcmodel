@@ -39,12 +39,13 @@ class Scope(val parent: Scope? = null, val element: Element? = null) {
      * 按名称查找当前作用域能访问的元素 范围包含当前作用域及其所有父作用域，和它们的父类的作用域
      * @param name 要查找的元素的名称
      * @param symbolTable 全局符号表，用来获取可能找到的父类元素对应的decl，以获取父类元素的作用域
+     * @param referenceAssignmentList 所有待赋值的引用，查找中遇到还未完成完成赋值的元素要先处理引用赋值
      * @return 所有符合条件的decl //TODO 对于重名元素怎么处理？ 目前允许重名元素所以返回列表
      */
     //TODO 支持查找qualified name
-    fun lookup(name: String, symbolTable: Map<Element, Decl>): List<Decl> {
-        val currentResults = lookupCur(name, symbolTable) // 先查找当前作用域直接持有或父类持有的元素
-        val parentResults = parent?.lookup(name, symbolTable) ?: emptyList() // 如果有，递归查找父作用域
+    fun lookup(name: String, symbolTable: Map<Element, Decl>, referenceAssignmentList: List<ReferenceAssignment<*>>): List<Decl> {
+        val currentResults = lookupCur(name, symbolTable, referenceAssignmentList) // 先查找当前作用域直接持有或父类持有的元素
+        val parentResults = parent?.lookup(name, symbolTable, referenceAssignmentList) ?: emptyList() // 如果有，递归查找父作用域
 
         return currentResults + parentResults
     }
@@ -54,11 +55,12 @@ class Scope(val parent: Scope? = null, val element: Element? = null) {
      * @note 在当前作用域及其所有的父类中查找，而不在父作用域查找
      * @param name 要查找的元素的名称
      * @param symbolTable 全局符号表，用来获取可能找到的父类元素对应的decl，以获取父类元素的作用域
+     * @param referenceAssignmentList 所有待赋值的引用，查找中遇到还未完成完成赋值的元素要先处理引用赋值
      */
-    fun lookupCur(name: String, symbolTable: Map<Element, Decl>) : List<Decl> {
+    fun lookupCur(name: String, symbolTable: Map<Element, Decl>, referenceAssignmentList: List<ReferenceAssignment<*>>) : List<Decl> {
         val results = nameMap[name] // 从当前作用域查找
             ?: element?.let {
-                ParseUtil.getParentClassScope(it, symbolTable)?.lookupCur(name, symbolTable)} // 否则从当前作用域对应的元素的父类查找
+                ParseUtil.getParentClassScope(it, symbolTable, referenceAssignmentList)?.lookupCur(name, symbolTable, referenceAssignmentList)} // 否则从当前作用域对应的元素的父类查找
             ?: emptyList()
         return results
     }

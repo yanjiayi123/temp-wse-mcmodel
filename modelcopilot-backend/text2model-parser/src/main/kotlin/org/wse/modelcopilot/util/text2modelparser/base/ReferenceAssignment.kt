@@ -28,13 +28,14 @@ open class ReferenceAssignment<T : Element>(
     /**
      * 在element的作用域内查找对应名称和类型的元素，并赋值给指定的属性
      */
-    open fun setProperty(symbolTable: Map<Element, Decl>) {
+    open fun setProperty(symbolTable: Map<Element, Decl>, referenceAssignmentList: List<ReferenceAssignment<*>>) {
+        processed = true
         val property =
             element::class.memberProperties.find { it.name == propertyName } as KProperty1<T, *>? // 找到element需要赋值的属性
         if (property != null && property is KMutableProperty1) {
             if (targetScope == null) targetScope = decl!!.scope // 没有feature chain，从当前作用域查找
             val targetElement = if (!elementName.contains(NAMESPACE_OPERATOR)) {
-                targetScope!!.lookup(elementName, symbolTable).firstOrNull { type.isInstance(it.element) }?.element
+                targetScope!!.lookup(elementName, symbolTable, referenceAssignmentList).firstOrNull { type.isInstance(it.element) }?.element
             } else {
                 targetScope!!.lookupQualified(elementName)?.element?.takeIf { type.isInstance(it) }
             }
@@ -51,6 +52,5 @@ open class ReferenceAssignment<T : Element>(
         } else { // 指定了无法赋值的属性
             throw ModelConstraintViolationException("Element ${element::class.simpleName} property $propertyName set failed.", decl!!)
         }
-        processed = true
     }
 }

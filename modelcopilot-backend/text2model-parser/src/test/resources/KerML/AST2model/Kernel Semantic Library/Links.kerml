@@ -4,8 +4,14 @@ standard library package Links {
      * This package defines associations and features that are related to the typing of links.
      */
 
-    private import Base::Anything;
-    private import Base::things;
+    abstract classifier Anything {
+        feature self: Anything[1] subsets things chains things.that;
+    }
+
+    abstract feature things: Anything [1..*] nonunique {
+        feature that : Anything[1];
+    }
+
     
     abstract assoc Link specializes Anything {
         doc

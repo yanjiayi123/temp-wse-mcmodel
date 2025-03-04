@@ -4,22 +4,68 @@ standard library package Objects {
 	 * This package defines classifiers and features that are related to the typing of objects, including link objects.
 	 */
 
-	private import Base::Anything;
-	private import Base::things;
-	private import Links::*;
-	private import Occurrences::Occurrence;
-	private import Occurrences::occurrences;
-	private import Occurrences::HappensLink;
-	private import Occurrences::SelfSameLifeLink;
-	private import Occurrences::WithinBoth;	       
-	private import Performances::Performance;
-	private import Performances::performances;
-	private import SequenceFunctions::isEmpty;
-	private import SequenceFunctions::notEmpty;
-	private import SequenceFunctions::union;
-	private import CollectionFunctions::contains;
-	private import ScalarValues::Integer;
-	private import ScalarValues::Natural;
+    abstract classifier Anything {
+        feature self: Anything[1] subsets things chains things.that;
+    }
+
+    abstract feature things: Anything [1..*] nonunique {
+        feature that : Anything[1];
+    }
+
+    abstract assoc Link specializes Anything {
+        doc
+        /*
+         * Link is the most general association between two or more things.
+         */
+
+        readonly feature participant: Anything[2..*] nonunique ordered;
+    }
+
+    assoc all BinaryLink specializes Link {
+        doc
+        /*
+         * BinaryLink is the most general binary association between exactly two things,
+         * nominally directed from source to target.
+         */
+
+        feature participant: Anything[2] nonunique ordered redefines Link::participant;
+
+        readonly end feature source: Anything[0..*] nonunique subsets participant;
+        readonly end feature target: Anything[0..*] nonunique subsets participant;
+    }
+
+    assoc all SelfLink specializes BinaryLink;
+
+    abstract feature links: Link[0..*] nonunique subsets things;
+
+    abstract feature binaryLinks: BinaryLink[0..*] nonunique subsets links;
+
+    abstract feature selfLinks: SelfLink[0..*] nonunique subsets binaryLinks;
+
+	abstract class Occurrence{
+	    feature self;
+	    feature this;
+	    feature that;
+	    composite feature suboccurrences;
+	    feature timeEnclosedOccurrences;
+	    portion feature spaceBoundary;
+	    feature innerSpaceDimension;
+	    feature isClosed;
+        portion feature spaceSlices;
+        feature unionsOf;
+	}
+	abstract feature occurrences;
+	assoc HappensLink;
+	assoc SelfSameLifeLink;
+	assoc all WithinBoth;
+	abstract behavior Performance;
+	abstract step performances;
+	function isEmpty;
+	function notEmpty;
+	function union;
+	function contains;
+	datatype Integer;
+	datatype Natural;
 	
 	abstract struct Object specializes Occurrence {
 		doc

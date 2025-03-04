@@ -38,22 +38,29 @@ class Scope(val parent: Scope? = null) {
     // 按名称查找所有元素
     //TODO 合并到lookupQualified
     fun lookup(name: String, symbolTable: Map<Element, Decl>): List<Decl> {
-        val currentResults = nameMap[name] ?: ParseUtil.findDeclForScope(this)?.element?.let {
-            ParseUtil.getParentClassScope(it, symbolTable)?.nameMap
-        }?.get(name) ?: emptyList()
+        val currentResults = lookupCur(name, symbolTable)
         val parentResults = parent?.lookup(name, symbolTable) ?: emptyList() // 如果有，递归查找父作用域
 
         return currentResults + parentResults
+    }
+
+    // 不递归，仅在当前作用域查找
+    fun lookupCur(name: String, symbolTable: Map<Element, Decl>) : List<Decl> {
+        val results = nameMap[name] // 从当前作用域查找
+            ?: ParseUtil.findDeclForScope(this)?.element?.let {
+                ParseUtil.getParentClassScope(it, symbolTable)?.lookupCur(name, symbolTable)} // 否则从当前作用域对应的元素的父类查找
+            ?: emptyList()
+        return results
     }
 
     /**
      * 按qualified name查找
      */
     fun lookupQualified(name: String): Decl? {
-        val names = name.split("::")
+        val names = name.split(NAMESPACE_OPERATOR)
         if (names.size > 1) {
             val childScope = children.find { it.name == names[0] } ?: return parent?.lookupQualified(name)
-            return childScope.lookupQualified(names.drop(1).joinToString("::"))
+            return childScope.lookupQualified(names.drop(1).joinToString(NAMESPACE_OPERATOR))
         } else {
             return nameMap[name]?.first() ?: parent?.lookupQualified(name)
         }

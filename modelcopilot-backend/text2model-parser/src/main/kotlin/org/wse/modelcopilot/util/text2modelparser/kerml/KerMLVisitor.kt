@@ -1591,22 +1591,29 @@ class KerMLVisitor : BaseVisitor() {
     }
 
     private fun visitMultiplicity(ctx: MultiplicityContext?): Element {
+        return when{
+            ctx!!.multiplicitySubset()!=null ->visitMultiplicitySubset(ctx.multiplicitySubset())
+            ctx.multiplicityRange()!=null->visitMultiplicityRange(ctx.multiplicityRange())
+            else -> {
+                throw ParsingException("Multiplicity",ctx,registry.file.name)
+            }
+        }
+    }
+
+    private fun visitMultiplicitySubset(ctx: MultiplicitySubsetContext?):Element {
         val multiplicity = registry.registerMultiplicity(ctx!!)
-        if (ctx.multiplicitySubset() != null) visitMultiplicitySubset(ctx.multiplicitySubset(), multiplicity)
-        if (ctx.multiplicityRange() != null) visitMultiplicityRange(ctx.multiplicityRange(), multiplicity)
+        ctx.identification()?.let { visitIdentification(it, multiplicity) }
+        visitSubsets(ctx.subsets(), multiplicity)
+        visitTypeBody(ctx.typeBody(), multiplicity)
         return multiplicity
     }
 
-    private fun visitMultiplicitySubset(ctx: MultiplicitySubsetContext?, multiplicity: Multiplicity) {
-        ctx!!.identification()?.let { visitIdentification(it, multiplicity) }
-        visitSubsets(ctx.subsets(), multiplicity)
-        visitTypeBody(ctx.typeBody(), multiplicity)
-    }
-
-    private fun visitMultiplicityRange(ctx: MultiplicityRangeContext?, multiplicity: Multiplicity) {
-        ctx!!.identification()?.let { visitIdentification(it, multiplicity) }
-        //todo visitMultiplicityBounds(ctx.multiplicityBounds(), multiplicity)
-        visitTypeBody(ctx.typeBody(), multiplicity)
+    private fun visitMultiplicityRange(ctx: MultiplicityRangeContext?) :Element {
+        val multiplicityRange = registry.registerMultiplicityRange(ctx!!)
+        ctx.identification()?.let { visitIdentification(it, multiplicityRange) }
+        visitMultiplicityBounds(ctx.multiplicityBounds(), multiplicityRange)
+        visitTypeBody(ctx.typeBody(), multiplicityRange)
+        return multiplicityRange
     }
 
     private fun visitOwnedMultiplicity(ctx: OwnedMultiplicityContext?): Element {

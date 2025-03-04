@@ -42,12 +42,18 @@ class Scope(val parent: Scope? = null, val element: Element? = null) {
      * @param referenceAssignmentList 所有待赋值的引用，查找中遇到还未完成完成赋值的元素要先处理引用赋值
      * @return 所有符合条件的decl //TODO 对于重名元素怎么处理？ 目前允许重名元素所以返回列表
      */
-    //TODO 支持查找qualified name
     fun lookup(name: String, symbolTable: Map<Element, Decl>, referenceAssignmentList: List<ReferenceAssignment<*>>): List<Decl> {
-        val currentResults = lookupCur(name, symbolTable, referenceAssignmentList) // 先查找当前作用域直接持有或父类持有的元素
-        val parentResults = parent?.lookup(name, symbolTable, referenceAssignmentList) ?: emptyList() // 如果有，递归查找父作用域
+        val names = name.split(NAMESPACE_OPERATOR) // 判断是否是qualified name
+        if (names.size > 1) { // 是qualified
+            val namespaceDecl = lookup(names[0], symbolTable, referenceAssignmentList).firstOrNull() ?: return emptyList()
+            val namespaceScope = ParseUtil.findScopeForDeclWithParent(namespaceDecl, symbolTable, referenceAssignmentList) ?: return emptyList() // 找到第一层命名空间对应的scope
+            return namespaceScope.lookup(names.drop(1).joinToString(NAMESPACE_OPERATOR), symbolTable, referenceAssignmentList) // 去掉第一层命名空间 递归查找
+        } else { // 不是qualified
+            val currentResults = lookupCur(name, symbolTable, referenceAssignmentList) // 先查找当前作用域直接持有或父类持有的元素
+            val parentResults = parent?.lookup(name, symbolTable, referenceAssignmentList) ?: emptyList() // 如果有，递归查找父作用域
 
-        return currentResults + parentResults
+            return currentResults + parentResults
+        }
     }
 
     /**
@@ -125,7 +131,7 @@ class Scope(val parent: Scope? = null, val element: Element? = null) {
      * 是否为空
      */
     fun isEmpty(): Boolean {
-        return symbols.isEmpty() && children.isEmpty()
+        return symbols.isEmpty() && children.isEmpty() && nameMap.isEmpty()
     }
 
     /**

@@ -57,7 +57,8 @@ class FeatureChainAssignment<T: Element>(
                 }
                 if (membership is FeatureTyping) {
                     for (it in membership.type.ownedRelationship) {
-                        if (it.ownedRelatedElement[0].declaredName == featureChainingList[i].chainingFeature.declaredName) {
+                        if (it.ownedRelatedElement.isNotEmpty() &&
+                            it.ownedRelatedElement[0].declaredName == featureChainingList[i].chainingFeature.declaredName) {
                             featureChainingList[i].chainingFeature = it.ownedRelatedElement[0] as Feature
                             curFeature = featureChainingList[i].chainingFeature
                             continue@outer

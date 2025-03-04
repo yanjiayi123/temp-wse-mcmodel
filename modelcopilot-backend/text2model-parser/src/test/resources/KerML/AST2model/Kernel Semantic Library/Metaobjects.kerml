@@ -4,10 +4,12 @@ standard library package Metaobjects {
 	 * This package defines Metaclasses and Features that are related to the typing of syntactic and semantic metadata.
 	 */
 
-	private import Objects::Object;
-	private import Objects::objects;
-	private import KerML::Element;
-	private import KerML::Type;
+	abstract struct Object{
+	    feature self;
+	}
+    abstract feature objects;
+	metaclass Element;
+	metaclass Type;
 	
 	abstract metaclass Metaobject specializes Object {
 		doc

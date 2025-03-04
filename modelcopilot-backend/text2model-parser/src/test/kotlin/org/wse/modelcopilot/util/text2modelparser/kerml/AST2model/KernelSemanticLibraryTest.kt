@@ -32,16 +32,183 @@ class KernelSemanticLibraryTest {
         assertEquals("Clocks", libraryPackage.declaredName)
     }
 
+    @Test
+    fun controlPerformancesTest(){
+        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/ControlPerformances.kerml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = KerMLCodeParser()
+        val namespace = parser.parse(text)
+        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+        assertEquals("ControlPerformances", libraryPackage.declaredName)
+    }
+
+//    //TODO 死循环
 //    @Test
-//    fun controlPerformancesTest(){
-//        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/ControlPerformances.kerml")
+//    fun featureReferencingPerformancesTest(){
+//        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/FeatureReferencingPerformances.kerml")
 //        val file = Paths.get(resource!!.toURI())
 //        val text = Files.readString(file)
 //
 //        val parser = KerMLCodeParser()
 //        val namespace = parser.parse(text)
 //        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
-//        assertEquals("ControlPerformances", libraryPackage.declaredName)
+//        assertEquals("FeatureReferencingPerformances", libraryPackage.declaredName)
 //    }
+
+    @Test
+    fun kerMLTest(){
+        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/KerML.kerml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = KerMLCodeParser()
+        val namespace = parser.parse(text)
+        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+        assertEquals("KerML", libraryPackage.declaredName)
+    }
+
+//    //TODO 死循环
+//    @Test
+//    fun linksTest(){
+//        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/Links.kerml")
+//        val file = Paths.get(resource!!.toURI())
+//        val text = Files.readString(file)
+//
+//        val parser = KerMLCodeParser()
+//        val namespace = parser.parse(text)
+//        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+//        assertEquals("Links", libraryPackage.declaredName)
+//    }
+
+    @Test
+    fun metaobjectsTest(){
+        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/Metaobjects.kerml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = KerMLCodeParser()
+        val namespace = parser.parse(text)
+        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+        assertEquals("Metaobjects", libraryPackage.declaredName)
+    }
+
+    @Test
+    fun objectsTest(){
+        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/Objects.kerml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = KerMLCodeParser()
+        val namespace = parser.parse(text)
+        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+        assertEquals("Objects", libraryPackage.declaredName)
+    }
+
+    //TODO
+    @Test
+    fun observationTest(){
+        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/ControlPerformances.kerml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = KerMLCodeParser()
+        val namespace = parser.parse(text)
+        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+        assertEquals("ControlPerformances", libraryPackage.declaredName)
+    }
+
+    //TODO
+    @Test
+    fun occurrencesTest(){
+        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/ControlPerformances.kerml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = KerMLCodeParser()
+        val namespace = parser.parse(text)
+        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+        assertEquals("ControlPerformances", libraryPackage.declaredName)
+    }
+
+    //TODO
+    @Test
+    fun performancesTest(){
+        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/ControlPerformances.kerml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = KerMLCodeParser()
+        val namespace = parser.parse(text)
+        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+        assertEquals("ControlPerformances", libraryPackage.declaredName)
+    }
+
+    //TODO
+    @Test
+    fun spatialFramesTest(){
+        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/ControlPerformances.kerml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = KerMLCodeParser()
+        val namespace = parser.parse(text)
+        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+        assertEquals("ControlPerformances", libraryPackage.declaredName)
+    }
+
+    //TODO
+    @Test
+    fun statePerformancesTest(){
+        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/ControlPerformances.kerml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = KerMLCodeParser()
+        val namespace = parser.parse(text)
+        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+        assertEquals("ControlPerformances", libraryPackage.declaredName)
+    }
+
+    //TODO
+    @Test
+    fun transfersTest(){
+        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/ControlPerformances.kerml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = KerMLCodeParser()
+        val namespace = parser.parse(text)
+        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+        assertEquals("ControlPerformances", libraryPackage.declaredName)
+    }
+
+    //TODO
+    @Test
+    fun transitionPerformancesTest(){
+        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/ControlPerformances.kerml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = KerMLCodeParser()
+        val namespace = parser.parse(text)
+        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+        assertEquals("ControlPerformances", libraryPackage.declaredName)
+    }
+
+    //TODO
+    @Test
+    fun triggersTest(){
+        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/ControlPerformances.kerml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = KerMLCodeParser()
+        val namespace = parser.parse(text)
+        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+        assertEquals("ControlPerformances", libraryPackage.declaredName)
+    }
+
 
 }

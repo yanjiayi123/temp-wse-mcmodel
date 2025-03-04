@@ -209,7 +209,7 @@ class ElementRegistry {
 
     fun registerBooleanExpression(ctx: ParserRuleContext) : BooleanExpression {
         val booleanExpression: BooleanExpression = BooleanExpressionImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(booleanExpression, ctx)
         return booleanExpression

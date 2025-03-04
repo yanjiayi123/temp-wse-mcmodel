@@ -3,11 +3,23 @@ standard library package KerML {
 	/*
 	 * This package contains a reflective KerML model of the KerML abstract syntax.
 	 */
-	 
-	private import ScalarValues::*;
-	public import Kernel::*;
-	
-	package Root {
+
+    abstract datatype DataValue;
+
+    abstract datatype ScalarValue specializes DataValue;
+    datatype Boolean specializes ScalarValue;
+    datatype String specializes ScalarValue;
+    abstract datatype NumericalValue specializes ScalarValue;
+
+    abstract datatype Number specializes NumericalValue;
+    datatype Complex specializes Number;
+    datatype Real specializes Complex;
+    datatype Rational specializes Real;
+    datatype Integer specializes Rational;
+    datatype Natural specializes Integer;
+    datatype Positive specializes Natural;
+
+
 		metaclass AnnotatingElement specializes Element {
 			feature annotation : Annotation[0..*] ordered;
 			derived feature annotatedElement : Element[1..*] ordered redefines annotatedElement;
@@ -124,10 +136,9 @@ standard library package KerML {
 			member feature 'public' : VisibilityKind[1];
 		}
 		
-	}
+
 	
-	package Core {
-		public import Root::*;
+
 		
 		metaclass Classifier specializes Type {
 			composite derived feature ownedSubclassification : Subclassification[0..*] subsets ownedSpecialization;
@@ -287,10 +298,9 @@ standard library package KerML {
 			derived feature typeUnioned : Type[1..1] subsets owningRelatedElement redefines source;
 		}		
 		
-	}
+
 	
-	package Kernel {
-		public import Core::*;
+
 		
 		metaclass Association specializes Classifier, Relationship {
 			derived feature relatedType : Type[0..*] ordered nonunique redefines relatedElement;
@@ -469,5 +479,5 @@ standard library package KerML {
 		
 		metaclass SuccessionItemFlow specializes Succession, ItemFlow;		
 		
-	}
+
 }

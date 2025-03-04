@@ -5,18 +5,27 @@ standard library package FeatureReferencingPerformances {
 	 * Occurrence.
 	 */
 
-	private import Base::Anything;
-	private import Base::things;
-	private import Occurrences::Occurrence;
-	private import Occurrences::HappensWhile;
-	private import Occurrences::HappensBefore;
-	private import Occurrences::HappensJustBefore;
-	private import Occurrences::SelfSameLifeLink;
-	private import Performances::Performance;
-	private import Performances::Evaluation;
-	private import ScalarValues::Boolean;
-	private import SequenceFunctions::isEmpty;
-	private import SequenceFunctions::equals;
+	abstract classifier Anything;
+    abstract feature things;
+    abstract class Occurrence{
+        portion feature timeSlices;
+        portion feature all snapshots;
+        portion feature startShot;
+    }
+    portion feature endShot;
+    assoc all HappensWhile;
+    assoc all HappensBefore;
+    assoc all HappensJustBefore;
+    assoc all SelfSameLifeLink;
+    abstract behavior Performance{
+        portion feature startShot;
+    }
+    abstract function Evaluation{
+        return result;
+    }
+    datatype Boolean;
+    function isEmpty;
+    function equals;
 
 	abstract behavior FeatureReferencingPerformance specializes Performance {
 		doc

@@ -68,10 +68,10 @@ class KerMLCodeParser {
             //TODO recursive
             if (importElement is MembershipImport) {
                 importElement.importedMembership = importedDecl.element.owningRelationship as Membership
-                importDecl.scope.importMembership(importedDecl)
+                importDecl.owningScope.importMembership(importedDecl)
             } else if (importElement is NamespaceImport) {
                 importElement.importedNamespace = importedDecl.element as Namespace
-                importDecl.scope.importNamespace(importedDecl)
+                importDecl.owningScope.importNamespace(importedDecl)
             }
         }
 

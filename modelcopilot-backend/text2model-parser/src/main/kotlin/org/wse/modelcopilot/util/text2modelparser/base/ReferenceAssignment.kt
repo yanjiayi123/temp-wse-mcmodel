@@ -33,8 +33,8 @@ open class ReferenceAssignment<T : Element>(
         val property =
             element::class.memberProperties.find { it.name == propertyName } as KProperty1<T, *>? // 找到element需要赋值的属性
         if (property != null && property is KMutableProperty1) {
-            if (targetScope == null) targetScope = decl!!.scope // 没有feature chain，从当前作用域查找
-            val targetElement = targetScope!!.lookup(elementName, symbolTable, referenceAssignmentList).firstOrNull { type.isInstance(it.element) }?.element
+            if (targetScope == null) targetScope = decl!!.owningScope // 没有feature chain，从当前作用域查找
+            val targetElement = targetScope!!.lookup(elementName, symbolTable, referenceAssignmentList)?.takeIf { type.isInstance(it.element) }?.element
 
             if (targetElement != null ) {
                 property.setter.call(element, targetElement) // 将对应属性赋值为查找到的元素

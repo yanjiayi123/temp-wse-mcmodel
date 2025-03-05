@@ -29,26 +29,20 @@ interface CodeFile : Comparable<CodeFile> {
      */
     fun processReference() {
         referenceList.forEach { referenceAssignment ->
-            // featureChain最后处理
-            if (referenceAssignment !is FeatureChainAssignment && !referenceAssignment.processed) {
+            if (!referenceAssignment.processed) {
                 // 如果指定了feature chain的前一个元素，将这个元素设为目标作用域
                 if (!referenceAssignment.targetScopeName.isNullOrEmpty()) {
                     // 先找到targetScope对应的decl
-                    val targetDecl = referenceAssignment.decl!!.scope.lookup(referenceAssignment.targetScopeName, globalSymbolTable, referenceList).firstOrNull()
+                    val targetDecl = referenceAssignment.decl!!.owningScope.lookup(referenceAssignment.targetScopeName, globalSymbolTable, referenceList)
                         ?: throw ModelConstraintViolationException(
                             "Feature chain member can't find target feature: $referenceAssignment.targetScopeName",
                             referenceAssignment.decl!!
                         )
-                    referenceAssignment.targetScope = ParseUtil.findScopeForDeclWithParent(targetDecl, globalSymbolTable, referenceList)
+                    referenceAssignment.targetScope = targetDecl.ownedScope
 
                     // 如果目标作用域的元素有引用需要处理，先处理它
                     referenceList.find { (it.element as? Relationship)?.owningRelatedElement == targetDecl.element && !it.processed}?.setProperty(globalSymbolTable, referenceList)
                 }
-                referenceAssignment.setProperty(globalSymbolTable, referenceList)
-            }
-        }
-        referenceList.forEach { referenceAssignment ->
-            if (referenceAssignment is FeatureChainAssignment && !referenceAssignment.processed) {
                 referenceAssignment.setProperty(globalSymbolTable, referenceList)
             }
         }

@@ -27,17 +27,15 @@ class ElementRegistry {
     fun enterNamespace(namespace: Namespace) {
         curNamespace = namespace
         // 进入作用域
-        val newScope = Scope(curScope, namespace)
-        curScope.children.add(newScope)
-        namespace.declaredName?.let { newScope.name = namespace.declaredName }
-        curScope = newScope
+        curScope = globalSymbolTable[namespace]!!.ownedScope
+        namespace.declaredName?.let { curScope.name = namespace.declaredName }
     }
 
     fun exitNamespace(ctx: ParserRuleContext) {
         curNamespace = curNamespace!!.owningNamespace
         // 退出当前作用域
-        createMapForScope() // 离开作用域时为其建立索引
-        curScope.parent?.let {
+        curScope.createNameMap() // 离开作用域时为其建立索引
+        curScope.owningDecl?.owningScope?.let {
             curScope = it
         } ?: throw ModelConstraintViolationException("Exited to a non-existent scope", ctx.start.line, file.name)
     }
@@ -59,8 +57,8 @@ class ElementRegistry {
     fun getReferenceAssignments(): List<ReferenceAssignment<*>> = referenceAssignmentList
 
     private fun register(element: Element, ctx: ParserRuleContext) {
-        val decl = Decl(element = element, scope = curScope, file = file, lineNumber = ctx.start.line)
-        curScope.addSymbol(element, decl)
+        val decl = Decl(element = element, owningScope = curScope, file = file, lineNumber = ctx.start.line)
+        curScope.addDecl(decl)
         globalSymbolTable[element] = decl
 
         element.owningNamespace = curNamespace

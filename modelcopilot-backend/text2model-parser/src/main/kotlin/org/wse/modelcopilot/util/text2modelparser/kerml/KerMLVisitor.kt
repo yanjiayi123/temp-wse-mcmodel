@@ -1199,9 +1199,8 @@ class KerMLVisitor : BaseVisitor() {
     }
 
     private fun visitFeatureSpecializationPart(ctx: FeatureSpecializationPartContext?, feature: Feature) {
-        ctx!!.featureSpecialization().forEach { visitFeatureSpecialization(it, feature) }
+        ctx!!.featureSpecialization()?.forEach { visitFeatureSpecialization(it, feature) }
         ctx.multiplicityPart()?.let { visitMultiplicityPart(it, feature) }
-        ctx.featureSpecialization().forEach { visitFeatureSpecialization(it, feature) }
     }
 
     private fun visitMultiplicityPart(ctx: MultiplicityPartContext?, feature: Feature) {

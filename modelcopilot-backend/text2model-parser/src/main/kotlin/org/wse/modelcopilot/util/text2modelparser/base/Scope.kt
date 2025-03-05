@@ -90,13 +90,13 @@ class Scope() {
         findDecl(name)?.let { return it }
 
         // 从作用域的父类元素的作用域中查找
+        // 如果父类元素有 reference 的属性未赋值，先赋值
+        referenceAssignmentList.filter { (it.element as? Relationship)?.owningRelatedElement == owningDecl?.element && !it.processed }
+            .forEach {
+                it.setProperty(symbolTable, referenceAssignmentList)
+            }
         owningDecl?.let { decl ->
             ParseUtil.findParentClass(decl.element).forEach { parentElement ->
-                // 如果父类元素有 reference 的属性未赋值，先赋值
-                referenceAssignmentList.filter { (it.element as? Relationship)?.owningRelatedElement == parentElement && !it.processed }
-                    .forEach {
-                        it.setProperty(symbolTable, referenceAssignmentList)
-                    }
                 // 从父类元素的作用域中查找
                 symbolTable[parentElement]?.ownedScope?.lookupCur(
                     name,

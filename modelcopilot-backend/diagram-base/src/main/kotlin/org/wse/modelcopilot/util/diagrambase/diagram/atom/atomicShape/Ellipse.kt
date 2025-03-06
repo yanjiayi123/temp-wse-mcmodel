@@ -23,4 +23,6 @@ open class Ellipse(
         val point = MCPoint(-0.5, height/2 - 0.5)
         return point.rotate(angle)
     }
+
+    override fun build() {}
 }

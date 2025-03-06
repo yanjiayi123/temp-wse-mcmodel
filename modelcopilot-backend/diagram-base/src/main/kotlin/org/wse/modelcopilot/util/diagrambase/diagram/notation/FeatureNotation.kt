@@ -10,10 +10,9 @@ import org.wse.modelcopilot.util.diagrambase.diagram.atom.text.AtomicText
  * @param compartmentName The name of the compartment.
  * @param attributes A list of attribute strings contained within the compartment.
  */
-class FeatureNotation(compartmentName: String, attributes: MutableList<String>) : CompositeGraphicalElement() {
+class FeatureNotation(val compartmentString: String, val attributes: MutableList<String>) : CompositeGraphicalElement() {
     var compartmentName: AtomicText? = null
-    var compartmentString: String
-    var features: MutableList<AtomicText>
+    var features: MutableList<AtomicText> = mutableListOf()
     var compartmentLine: CompartmentLineNotation = CompartmentLineNotation(0.0)
 
     var width: Double = 0.0
@@ -21,22 +20,7 @@ class FeatureNotation(compartmentName: String, attributes: MutableList<String>) 
     var ypos: Double = 0.0
 
     init {
-        this.compartmentString = compartmentName
-        this.compartmentName = AtomicText(compartmentName, FontConfiguration.italic(12))
-        this.features = arrayListOf()
-        for (str in attributes) {
-            this.features.add(AtomicText(str))
-        }
-
-        // Calculate initial width and height based on compartment name and attributes
-        this.compartmentName?.let {
-            this.width = it.calculateDimension().width
-            this.height = it.calculateDimension().height
-        }
-        for (feature in this.features) {
-            this.width = this.width.coerceAtLeast(feature.calculateDimension().width)
-            this.height += feature.calculateDimension().height
-        }
+        build()
     }
 
     /**
@@ -66,40 +50,58 @@ class FeatureNotation(compartmentName: String, attributes: MutableList<String>) 
      */
     private fun setPosition() {
         elements.clear()
-        if (this.compartmentName != null){
-            if (this.width != 0.0){
-                this.width = this.width.coerceAtLeast(this.compartmentName!!.calculateDimension().width)
+        if (compartmentName != null){
+            if (width != 0.0){
+                width = width.coerceAtLeast(compartmentName!!.calculateDimension().width)
             } else{
-                this.width = this.compartmentName!!.calculateDimension().width
+                width = compartmentName!!.calculateDimension().width
             }
-            this.height = this.compartmentName!!.calculateDimension().height
+            height = compartmentName!!.calculateDimension().height
         }
-        for(i in this.features) {
-            this.width = this.width.coerceAtLeast(i.calculateDimension().width)
-            this.height += i.calculateDimension().height
+        for(i in features) {
+            width = width.coerceAtLeast(i.calculateDimension().width)
+            height += i.calculateDimension().height
         }
 
-        this.compartmentLine = CompartmentLineNotation(this.width)
+        compartmentLine = CompartmentLineNotation(width)
         compartmentLine.setTitle(compartmentString)
         compartmentLine.setPosition(ypos)
         elements.add(compartmentLine)
 
         val x = 4.0
-        var y = this.features[0].calculateDimension().height + 1.0
-        this.compartmentName?.let {
+        var y = features[0].calculateDimension().height + 1.0
+        compartmentName?.let {
             y += it.calculateDimension().height + 10.0
         }
         y /= 2
 
         var bodyWidth = 0.0
-        for (feature in this.features) {
+        for (feature in features) {
             bodyWidth = bodyWidth.coerceAtLeast(feature.calculateDimension().width)
         }
 
-        for (feature in this.features) {
+        for (feature in features) {
             feature.startingPoint = MCPoint(x, y + ypos)
             elements.add(feature)
             y += feature.calculateDimension().height
+        }
+    }
+
+    override fun build() {
+        compartmentName = AtomicText(compartmentString, FontConfiguration.italic(12))
+        features = arrayListOf()
+        for (str in attributes) {
+            features.add(AtomicText(str))
+        }
+
+        // Calculate initial width and height based on compartment name and attributes
+        compartmentName?.let {
+            width = it.calculateDimension().width
+            height = it.calculateDimension().height
+        }
+        for (feature in features) {
+            width = width.coerceAtLeast(feature.calculateDimension().width)
+            height += feature.calculateDimension().height
         }
     }
 }

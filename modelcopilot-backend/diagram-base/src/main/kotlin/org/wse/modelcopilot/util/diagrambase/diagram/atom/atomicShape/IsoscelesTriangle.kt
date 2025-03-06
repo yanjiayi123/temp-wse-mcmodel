@@ -10,14 +10,15 @@ import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
  * @throws IllegalArgumentException if base or height is non-positive.
  */
 class IsoscelesTriangle(
-    base: Double,
-    height: Double
+    val base: Double,
+    val height: Double
 ) : Polygon() {
 
-    /**
-     * Initializes the triangle by calculating its vertices from the base and height.
-     */
     init {
+        build()
+    }
+
+    override fun build() {
         if (base <= 0 || height <= 0) {
             throw IllegalArgumentException("Base and height must be positive numbers.")
         }

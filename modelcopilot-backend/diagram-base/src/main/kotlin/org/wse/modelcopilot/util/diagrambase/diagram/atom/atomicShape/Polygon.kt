@@ -47,4 +47,6 @@ open class Polygon(val points: ArrayList<MCPoint> = arrayListOf()) : Shape() {
         for (pt in points) result.addPoint(pt.x + dx, pt.y + dy)
         return result
     }
+
+    override fun build() {}
 }

@@ -23,10 +23,11 @@ class SmilingFace : CompositeGraphicalElement() {
     // Mouth (isosceles triangle)
     val isoscelesTriangle = IsoscelesTriangle(10.0, 10.0)
 
-    /**
-     * Initializes the smiling face by setting styles, positions, and adding elements to the composite.
-     */
     init {
+        build()
+    }
+
+    override fun build() {
         // Configure the head
         circle.style = Style(Color.PINK, Color.PINK, MCStroke.default())
         circle.startingPoint = MCPoint(10.0, 10.0)

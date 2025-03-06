@@ -9,11 +9,5 @@ import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
  * @param endingPoint the ending point of the line (default is MCPoint.zero()).
  */
 class Line(var endingPoint: MCPoint = MCPoint.zero()) : AtomicGraphicalElement() {
-
-    /**
-     * Calculates the length of the line.
-     */
-    fun getLength(): Double {
-        return endingPoint.distanceTo(this.startingPoint)
-    }
+    override fun build() {}
 }

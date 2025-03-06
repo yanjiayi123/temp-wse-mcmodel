@@ -11,4 +11,6 @@ class Circle(
     half: Double,
     start: Double = 0.0,
     extend: Double = 0.0
-) : Ellipse(half, half, start, extend)
+) : Ellipse(half, half, start, extend) {
+    override fun build() {}
+}

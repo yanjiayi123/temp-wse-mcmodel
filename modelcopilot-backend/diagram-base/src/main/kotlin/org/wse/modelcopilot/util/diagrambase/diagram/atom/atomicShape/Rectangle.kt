@@ -8,7 +8,9 @@ package org.wse.modelcopilot.util.diagrambase.diagram.atom.atomicShape
  * @param rounded the radius of the rounded corners (default is 0.0, no rounding).
  */
 class Rectangle(
-    var width: Double,
-    var height: Double,
-    var rounded: Double = 0.0
-) : Shape()
+    val width: Double,
+    val height: Double,
+    val rounded: Double = 0.0
+) : Shape() {
+    override fun build() {}
+}

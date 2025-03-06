@@ -117,7 +117,7 @@ const resizeObserver = new ResizeObserver(updateButtonVisibility)
 
 // 初始化样例数据
 onMounted(() => {
-  tree.initSampleData()
+  //tree.initSampleData()
   document.addEventListener('click', closeContextMenu)
   resizeObserver.observe(buttonContainer.value!)
   updateButtonVisibility()

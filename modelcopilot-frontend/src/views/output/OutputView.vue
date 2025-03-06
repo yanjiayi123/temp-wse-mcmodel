@@ -15,7 +15,7 @@
           :class="{ 'active': outputStore.activeTab === 'output' }"
           @click="outputStore.activeTab = 'output'"
       >
-        Output
+        Message
       </button>
     </div>
 

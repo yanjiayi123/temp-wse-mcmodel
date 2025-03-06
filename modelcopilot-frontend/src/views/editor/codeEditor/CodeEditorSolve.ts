@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref, toRaw } from 'vue'
+import { ref, toRaw, reactive } from 'vue'
 import * as monaco from 'monaco-editor';
 import { registerSysMLLanguage } from '@/views/editor/codeEditor/languages/sysml-v2/syntax';
 import { registerFormattingProvider } from '@/views/editor/codeEditor/languages/sysml-v2/formatter';
@@ -8,6 +8,7 @@ import { registerCompletionProvider } from '@/views/editor/codeEditor/languages/
 import { registerLanguageConfiguration } from '@/views/editor/codeEditor/languages/sysml-v2/config'
 import { registerImportValidator } from '@/views/editor/codeEditor/languages/sysml-v2/checkImportFilePath'
 import { menuSolve } from '@/views/menu/MenuSolve';
+import {type TreeNode} from '@/components/file/FileSolve'
 
 export const codeEditorSolve = defineStore('codeEditor',{
   state: () => ({
@@ -19,6 +20,9 @@ export const codeEditorSolve = defineStore('codeEditor',{
     isEditorInitialized: false, // 标志位，记录编辑器是否已初始化
     isLanguageInitialized: false, //语言是否注册
     isSaving: false, // 标志位，记录是否正在保存
+    pendingValidations: new Set<Function>(),
+    //打开的文件
+    openedFilesNode: [] as TreeNode[]
   }),
   actions: {
     // 初始化编辑器
@@ -121,7 +125,7 @@ export const codeEditorSolve = defineStore('codeEditor',{
       return this.fileContent; // 返回文件内容
     },
     // 设置文件路径和内容
-    async setFile(path: string, content: string) {
+    async setFile(path: string, content: string, node: TreeNode) {
       // 强制等待当前保存完成
       if (this.isSaving) {
         await new Promise(resolve => {
@@ -137,6 +141,11 @@ export const codeEditorSolve = defineStore('codeEditor',{
       }
       this.filePath = path;
       this.fileContent = content;
+      if (node != null) {
+        if (!this.openedFilesNode.includes(node)) {
+          this.openedFilesNode.push(node);
+        }
+      }
 
       // 设置内容后手动触发验证
       if (this.editorInstance) {
@@ -148,6 +157,36 @@ export const codeEditorSolve = defineStore('codeEditor',{
         }
       }
     },
+    disposeEditor() {
+      return new Promise<void>((resolve) => {
+        if (this.editorInstance) {
+          // 取消所有挂起验证
+          this.pendingValidations.forEach(cancelFn => {
+            if (typeof cancelFn === 'function') {
+              cancelFn()
+            }
+          })
+          this.pendingValidations.clear();
+
+          // 强制清除防抖计时器
+          if (this.saveTimer) {
+            clearTimeout(this.saveTimer);
+            this.saveTimer = null;
+          }
+          // 先取消所有挂起的异步操作
+          const editor = toRaw(this.editorInstance);
+
+          // 延迟销毁确保异步操作完成
+          setTimeout(() => {
+            editor.dispose();
+            this.editorInstance = null;
+            resolve();
+          }, 100);
+        } else {
+          resolve();
+        }
+      });
+    }
   },
 
 })

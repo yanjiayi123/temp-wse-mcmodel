@@ -22,26 +22,57 @@ export function registerImportValidator() {
 
     // 提取模型验证
     const setupModelValidation = (model: monaco.editor.ITextModel) => {
-        const updateMarkers = debounce(async () => {
-            const markers = await validateImports(model);
-            monaco.editor.setModelMarkers(model, 'sysml-import', markers);
+        // 创建防抖验证函数
+        const debouncedUpdate = debounce(async () => {
+            if (model.isDisposed()) return;
+            try {
+                const markers = await validateImports(model);
+                monaco.editor.setModelMarkers(model, 'sysml-import', markers);
+            } catch (error) {
+                console.error('Validation error:', error);
+            }
         }, 300);
 
+        // 获取存储实例
+        const codeEditorStore = codeEditorSolve();
+
+        // 创建明确的取消函数
+        const cancelFn = () => {
+            debouncedUpdate.cancel();       // 取消待处理的验证
+            model.onDidChangeContent(()=>{}); // 强制清理监听器
+        };
+
+        // 注册取消函数到全局集合
+        codeEditorStore.pendingValidations.add(cancelFn);
+
         // 初始化立即验证
-        updateMarkers();
+        debouncedUpdate();
 
         // 监听内容变化
-        const disposable = model.onDidChangeContent(updateMarkers);
+        const disposable = model.onDidChangeContent(debouncedUpdate);
 
         // 模型销毁时清理
         model.onWillDispose(() => {
+            // 移除监听器
             disposable.dispose();
+
+            // 清除验证标记
             monaco.editor.setModelMarkers(model, 'sysml-import', []);
+
+            // 从待清理集合移除
+            codeEditorStore.pendingValidations.delete(cancelFn);
+
+            // 立即执行取消操作
+            cancelFn();
         });
     };
 
     // 统一验证
     const validateImports = async (model: monaco.editor.ITextModel) => {
+        if (model.isDisposed()) {
+            console.warn('Model already disposed, skip validation');
+            return [];
+        }
         const markers: monaco.editor.IMarkerData[] = [];
         const outputStore = outputSolve();
         const codeEditorStore = codeEditorSolve();
@@ -51,7 +82,6 @@ export function registerImportValidator() {
                 path: codeEditorStore.getFilePath(),
                 content: codeEditorStore.getFileContent()
             };
-
             const menuStore = menuSolve();
             const otherFiles = await menuStore.findImportedFiles(currentFile.path);
             const currentFilePath = currentFile.path;
@@ -131,7 +161,6 @@ export function registerImportValidator() {
                 line: marker.startLineNumber,
                 column: marker.startColumn
             }));
-            console.log(problems);
             outputStore.setProblems(problems);
         }
 
@@ -253,8 +282,10 @@ function resolvePath(baseDir: string, importPath: string): string {
 
 const debounce = (fn: Function, delay: number) => {
     let timer: number;
-    return (...args: any[]) => {
+    const wrappedFn = (...args: any[]) => {
         clearTimeout(timer);
         timer = setTimeout(() => fn(...args), delay);
     };
+    wrappedFn.cancel = () => clearTimeout(timer); // 暴露取消方法
+    return wrappedFn;
 };

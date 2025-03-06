@@ -7,6 +7,7 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Function
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.*
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 
 /**

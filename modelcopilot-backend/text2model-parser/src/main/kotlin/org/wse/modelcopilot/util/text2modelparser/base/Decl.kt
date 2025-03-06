@@ -7,4 +7,14 @@ class Decl(val element: Element, val owningScope: Scope, val file: CodeFile, val
     init {
         ownedScope.owningDecl = this
     }
+
+    override fun equals(other: Any?): Boolean {
+        if (this === other) return true
+        if (other !is Decl) return false
+        return element == other.element
+    }
+
+    override fun hashCode(): Int {
+        return element.hashCode()
+    }
 }

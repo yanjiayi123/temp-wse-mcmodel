@@ -10,6 +10,9 @@ import org.wse.modelcopilot.text2modelparser.KerMLParserParser
 import org.wse.modelcopilot.text2modelparser.KerMLParserParser.*
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser
 import org.wse.modelcopilot.util.text2modelparser.base.*
+import org.wse.modelcopilot.util.text2modelparser.base.finder.FeatureChainAssignment
+import org.wse.modelcopilot.util.text2modelparser.base.finder.RedefineAssignment
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 
 /**
@@ -1499,44 +1502,22 @@ class KerMLVisitor : BaseVisitor() {
         val redefinition = registry.registerRedefinition(ctx!!)
         ctx.identification()?.let { visitIdentification(it, redefinition) }
 
-        val chidren = ctx.children
-        var specIndex = 0
-        while ("::>" != chidren[specIndex].text && "redefines" != chidren[specIndex].text) {
-            ++specIndex
+        if (ctx.redefiningFeature != null || ctx.redefinedFeature != null) {
+            registry.addReferenceAssignment(
+                RedefineAssignment(
+                    redefinition,
+                    redefinedFeatureName = ctx.redefinedFeature?.text,
+                    redefiningFeatureName = ctx.redefiningFeature?.text
+                ), ctx
+            )
         }
-        if (chidren[specIndex - 1] is OwnedFeatureChainContext) {
-            visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext)?.let {
+        ctx.ownedRelatedElement.forEach { ownedFeatureChainCtx ->
+            visitOwnedFeatureChain(ownedFeatureChainCtx)?.let {
                 ParseUtil.addRelatedElement(
                     redefinition,
                     it
                 )
             }
-        } else {
-            registry.addReferenceAssignment(
-                ReferenceAssignment(
-                    redefinition,
-                    "redefiningFeature",
-                    chidren[specIndex - 1].text,
-                    Feature::class
-                ), ctx
-            )
-        }
-        if (chidren[specIndex + 1] is OwnedFeatureChainContext) {
-            visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext)?.let {
-                ParseUtil.addRelatedElement(
-                    redefinition,
-                    it
-                )
-            }
-        } else {
-            registry.addReferenceAssignment(
-                ReferenceAssignment(
-                    redefinition,
-                    "redefinedFeature",
-                    chidren[specIndex + 1].text,
-                    Feature::class
-                ), ctx
-            )
         }
 
         visitRelationshipBody(ctx.relationshipBody(), redefinition)
@@ -1549,11 +1530,9 @@ class KerMLVisitor : BaseVisitor() {
             visitOwnedFeatureChain(ctx.ownedFeatureChain())?.let { ParseUtil.addRelatedElement(ownedRedefinition, it) }
         } else {
             registry.addReferenceAssignment(
-                ReferenceAssignment(
+                RedefineAssignment(
                     ownedRedefinition,
-                    "redefinedFeature",
-                    ctx.qualifiedName().text,
-                    Feature::class
+                    redefinedFeatureName = ctx.qualifiedName().text
                 ), ctx
             )
         }
@@ -2025,11 +2004,9 @@ class KerMLVisitor : BaseVisitor() {
     private fun visitItemFlowRedefinition(ctx: ItemFlowRedefinitionContext?): Element {
         val redefinition = registry.registerRedefinition(ctx!!)
         registry.addReferenceAssignment(
-            ReferenceAssignment(
+            RedefineAssignment(
                 redefinition,
-                "redefinedFeature",
-                ctx.qualifiedName().text,
-                Feature::class
+                redefinedFeatureName = ctx.qualifiedName().text
             ),ctx
         )
         return  redefinition
@@ -2977,11 +2954,9 @@ class KerMLVisitor : BaseVisitor() {
 
         val redefinition = registry.registerRedefinition(ctx)
         registry.addReferenceAssignment(
-            ReferenceAssignment(
+            RedefineAssignment(
                 redefinition,
-                "redefinedFeature",
-                ctx.qualifiedName().text,
-                Feature::class
+                redefinedFeatureName = ctx.qualifiedName().text
             ), ctx
         )
 

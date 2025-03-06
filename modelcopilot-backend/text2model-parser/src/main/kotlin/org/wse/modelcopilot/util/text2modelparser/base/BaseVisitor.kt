@@ -4,6 +4,9 @@ import org.antlr.v4.runtime.ParserRuleContext
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser
+import org.wse.modelcopilot.util.text2modelparser.base.finder.FeatureChainAssignment
+import org.wse.modelcopilot.util.text2modelparser.base.finder.RedefineAssignment
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 
 /**
@@ -892,11 +895,9 @@ abstract class BaseVisitor {
 
         val redefinition = registry.registerRedefinition(ctx)
         registry.addReferenceAssignment(
-            ReferenceAssignment(
+            RedefineAssignment(
                 redefinition,
-                "redefinedFeature",
-                ctx.qualifiedName().text,
-                Feature::class
+                redefinedFeatureName = ctx.qualifiedName().text
             ), ctx
         )
 

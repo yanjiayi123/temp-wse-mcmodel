@@ -1,9 +1,9 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
-import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 
 import org.wse.modelcopilot.util.text2modelparser.base.*
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 
 data class SysMLV2File(
     override val content: String,

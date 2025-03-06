@@ -2,8 +2,10 @@ package org.wse.modelcopilot.util.text2modelparser.base
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 import java.util.*
+import kotlin.reflect.jvm.internal.impl.load.kotlin.JvmType
 
 /**
  * 作用域
@@ -28,6 +30,10 @@ class Scope() {
 
     fun findDecl(name: String): Decl? {
         return nameMap[name] ?: importedDecl.find { it.element.declaredName == name }
+    }
+
+    fun findDeclExcept(name: String, exceptDecl: Decl): Decl? {
+        return nameMap[name]?.takeIf { it != exceptDecl } ?: importedDecl.find { it.element.declaredName == name && it != exceptDecl }
     }
 
     fun findDecl(element: Element): Decl? {
@@ -91,18 +97,70 @@ class Scope() {
         findDecl(name)?.let { return it }
 
         // 从作用域的父类元素的作用域中查找
-        // 如果父类元素有 reference 的属性未赋值，先赋值
-        referenceAssignmentList.filter { (it.element as? Relationship)?.owningRelatedElement == owningDecl?.element && !it.processed }
-            .forEach {
-                it.setProperty(symbolTable, referenceAssignmentList)
-            }
+        // 先确保所有父类元素都已找到
+        owningDecl?.element?.let {
+            referenceAssignmentList.filter { (it.element as? Relationship)?.owningRelatedElement == owningDecl?.element && !it.isProcessed }
+                .forEach {
+                    it.process(symbolTable, referenceAssignmentList)
+                }
+        }
+        // 从所有父类元素的作用域中查找
         owningDecl?.let { decl ->
             ParseUtil.findParentClass(decl.element).forEach { parentElement ->
-                // 从父类元素的作用域中查找
                 symbolTable[parentElement]?.ownedScope?.lookupCur(
                     name,
                     symbolTable,
                     referenceAssignmentList,
+                    visitedScopes
+                )?.let { return it }
+            }
+        }
+
+        // 找不到
+        return null
+    }
+
+    /**
+     * 搜索指定元素以外的元素
+     */
+    fun lookupExcept(name: String, symbolTable: Map<Element, Decl>, referenceAssignmentList: List<ReferenceAssignment<*>>, exceptDecl: Decl): Decl? {
+        // 在当前作用域查找
+        lookupCurExcept(name, symbolTable, referenceAssignmentList, exceptDecl)?.let { return it }
+        // 递归在父作用域查找
+        owningDecl?.owningScope?.lookupExcept(name, symbolTable, referenceAssignmentList, exceptDecl)?.let { return it }
+        return null
+    }
+
+    private fun lookupCurExcept(
+        name: String,
+        symbolTable: Map<Element, Decl>,
+        referenceAssignmentList: List<ReferenceAssignment<*>>,
+        exceptDecl: Decl,
+        visitedScopes: MutableSet<Scope> = mutableSetOf(),
+    ): Decl? {
+        // 如果当前作用域已经处理过，直接返回 null，避免循环
+        if (this in visitedScopes) return null
+        visitedScopes.add(this)
+
+        // 从作用域直接持有的元素中查找
+        findDeclExcept(name,exceptDecl)?.let { return it }
+
+        // 从作用域的父类元素的作用域中查找
+        // 先确保所有父类元素都已找到
+        owningDecl?.element?.let {
+            referenceAssignmentList.filter { (it.element as? Relationship)?.owningRelatedElement == owningDecl?.element && !it.isProcessed }
+                .forEach {
+                    it.process(symbolTable, referenceAssignmentList)
+                }
+        }
+        // 从所有父类元素的作用域中查找
+        owningDecl?.let { decl ->
+            ParseUtil.findParentClass(decl.element).forEach { parentElement ->
+                symbolTable[parentElement]?.ownedScope?.lookupCurExcept(
+                    name,
+                    symbolTable,
+                    referenceAssignmentList,
+                    exceptDecl,
                     visitedScopes
                 )?.let { return it }
             }

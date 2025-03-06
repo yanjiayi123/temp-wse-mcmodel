@@ -1,6 +1,8 @@
 package org.wse.modelcopilot.util.text2modelparser.base
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
+import org.wse.modelcopilot.util.text2modelparser.base.finder.RedefineAssignment
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 
 object ParseUtil {
     /**
@@ -37,6 +39,19 @@ object ParseUtil {
             }
         }
         return list
+    }
+
+    fun processReferenceAssignment(symbolTable: Map<Element, Decl>, referenceAssignmentList: List<ReferenceAssignment<*>>) {
+        referenceAssignmentList.forEach {
+            if (it is RedefineAssignment) {
+                it.nameAnonymous(symbolTable)
+            }
+        }
+        referenceAssignmentList.forEach {
+            if (!it.isProcessed) {
+                it.process(symbolTable, referenceAssignmentList)
+            }
+        }
     }
 
 }

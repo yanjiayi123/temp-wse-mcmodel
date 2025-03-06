@@ -1,6 +1,7 @@
-package org.wse.modelcopilot.util.text2modelparser.base
+package org.wse.modelcopilot.util.text2modelparser.base.finder
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
+import org.wse.modelcopilot.util.text2modelparser.base.Decl
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 
 /**
@@ -12,7 +13,6 @@ class FeatureChainAssignment<T: Element>(
     targetScopeName: String? = null
 ): ReferenceAssignment<T>(element, "chainingFeature", "featureChaining", Feature::class, targetScopeName) {
     override fun setProperty(symbolTable: Map<Element, Decl>, referenceAssignmentList: List<ReferenceAssignment<*>>) {
-        processed = true
         // 按顺序处理ownedRelationship中的FeatureChaining
         // 先获取所有FeatureChaining
         val featureChainingList = mutableListOf<FeatureChaining>()

@@ -2,6 +2,7 @@ package org.wse.modelcopilot.util.text2modelparser.kerml
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.util.text2modelparser.base.*
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 
 data class KerMLFile(
     override val content: String,

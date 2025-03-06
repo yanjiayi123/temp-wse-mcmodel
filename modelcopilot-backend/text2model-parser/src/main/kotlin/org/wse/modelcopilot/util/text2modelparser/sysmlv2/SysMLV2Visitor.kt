@@ -11,6 +11,8 @@ import org.wse.modelcopilot.text2modelparser.SysmlParserLexer
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
 import org.wse.modelcopilot.util.text2modelparser.base.*
+import org.wse.modelcopilot.util.text2modelparser.base.finder.RedefineAssignment
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 
 /**
@@ -705,11 +707,9 @@ class SysMLV2Visitor : BaseVisitor() {
         val redefinition = registry.registerRedefinition(ctx)
         if (ctx.qualifiedName() != null) {
             registry.addReferenceAssignment(
-                ReferenceAssignment(
+                RedefineAssignment(
                     redefinition,
-                    "redefinedFeature",
-                    ctx.qualifiedName().text,
-                    Feature::class
+                    redefinedFeatureName = ctx.qualifiedName().text
                 ), ctx
             )
         } else {
@@ -1809,12 +1809,10 @@ class SysMLV2Visitor : BaseVisitor() {
 
         if (ctx.qualifiedName() != null) {
             registry.addReferenceAssignment(
-                ReferenceAssignment(
+                RedefineAssignment(
                     redefinition,
-                    "redefinedFeature",
-                    ctx.qualifiedName().text,
-                    Feature::class,
-                    targetCtx?.text?.removeSuffix(".")
+                    redefinedFeatureName = ctx.qualifiedName().text,
+                    targetScopeName = targetCtx?.text?.removeSuffix(".")
                 ), ctx
             )
         }

@@ -30,10 +30,15 @@ export const treeSolve = defineStore('tree', {
           }
         })
       }
-      // TODO: 增加根节点
-
+      // 创建根节点（路径为''，名称为项目名）
+      const rootNode: TreeNode = {
+        name: fileSolve().currentProject?.name || 'project',
+        path: '',
+        type: 'directory',
+        children: newTree
+      }
       const oldTree = this.directoryTree
-      this.directoryTree = newTree
+      this.directoryTree = [rootNode]
       preserveExpansion(oldTree, newTree)
     },
     // 结构树更新
@@ -142,7 +147,7 @@ export const treeSolve = defineStore('tree', {
     },
 
     closeCurrentFile() {
-      this.outlineTree = null
+      this.outlineTree = []
       this.currentDirectoryNode = null
     },
 

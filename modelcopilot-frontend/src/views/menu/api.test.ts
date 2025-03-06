@@ -5,7 +5,7 @@ const mockTextModelsDto: TextModelsDto = {
   files: [
     { path: 'src/main.sysml', content: 'package main {}' }
   ],
-  root: 'myProject'
+  struPath: 'main'
 };
 
 const mockTreeDto: TreeDto = {
@@ -13,6 +13,7 @@ const mockTreeDto: TreeDto = {
   images: [{
     imageData: 'base64',
     imageFilePath: 'src/main.sysml',
+    imageStruPath: 'main',
   }],
   root: {
     name: 'main',

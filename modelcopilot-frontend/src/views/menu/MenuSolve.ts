@@ -81,6 +81,9 @@ export const menuSolve = defineStore('menu', {
           struPath: ''
         }
         const response = await apiCompileProject(payload)
+        response.root.name = fileSolve().currentProject?.name || 'project'
+        response.root.type = 'project'
+        response.root.filePath = ''
         this.handleTreeResponse(response)
       } catch (error) {
         console.error('Project compile error:', error)
@@ -109,6 +112,9 @@ export const menuSolve = defineStore('menu', {
         console.log(payload)
         const response = await apiCompileFile(payload)
         console.log(response)
+        response.root.name = currentFile.path || 'file'
+        response.root.type = 'file'
+        response.root.filePath = currentFile.path||''
         this.handleTreeResponse(response)
       } catch (error) {
         console.error('File compile error:', error)
@@ -217,12 +223,17 @@ export const menuSolve = defineStore('menu', {
 
     // 将后端树结构转换为前端树结构
     convertDtoToTree(dto: SysMLV2ModelDto): TreeNode[] {
-      return dto.children.map(child => ({
-        name: child.name,
-        type: child.type,
-        path: child.filePath,
-        children: this.convertDtoToTree(child)
-      }))
+      return [{
+        name: dto.name,
+        type: dto.type,
+        path: dto.filePath,
+        children: dto.children.map(child => ({
+          name: child.name,
+          type: child.type,
+          path: child.filePath,
+          children: this.convertDtoToTree(child)
+        }))
+      }]
     },
 
     // 从后端更新图片
@@ -410,7 +421,6 @@ export const menuSolve = defineStore('menu', {
         }
       }
       const node = findNode(fileSolve().directoryTree)
-      treeSolve().updateStructureTree([])
       treeSolve().updateOutlineTree([])
       outputSolve().setProblems([])
       await codeEditorSolve().setFile('', '', null)
@@ -446,6 +456,7 @@ export const menuSolve = defineStore('menu', {
       try {
         const imageData = fileSolve().getImage(
             this.selectedImage.filePath, this.selectedImage.struPath, this.selectedImage.timestamp)
+        // TODO: 给图片模块赋值
         diagramSolve().updateSVGData(imageData?imageData.svgData:'',
             this.selectedImage.filePath, this.selectedImage.timestamp)
         this.imageDialogVisible = false

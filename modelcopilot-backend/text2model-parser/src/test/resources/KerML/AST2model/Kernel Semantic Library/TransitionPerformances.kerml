@@ -5,18 +5,25 @@ standard library package TransitionPerformances {
 	 * including the performance of specified Behaviors when the transition occurs.
 	 */
 
-	private import ScalarValues::Boolean;
-	private import ScalarValues::Natural;
-	private import SequenceFunctions::isEmpty;
-	private import Occurrences::Occurrence;
-	private import Occurrences::HappensBefore;
-	private import Performances::Performance;
-	private import Performances::Evaluation;
-	private import Transfers::MessageTransfer;
-	private import Transfers::AcceptPerformance;
-	private import Transfers::acceptPerformances;
-	private import ControlFunctions::allTrue;
-	private import SequenceFunctions::size;
+	datatype Boolean;
+	datatype Natural;
+	function isEmpty;
+    abstract class Occurrence{
+        portion feature endShot;
+    }
+	assoc all HappensBefore {
+		end feature earlierOccurrence: Occurrence[0..*];
+		end feature laterOccurrence: Occurrence[0..*];
+	}
+	abstract behavior Performance specializes Occurrence;
+	abstract function Evaluation specializes Performance {
+		return result;
+	}
+	interaction MessageTransfer specializes Occurrence;
+	behavior AcceptPerformance;
+    abstract step acceptPerformances: AcceptPerformance[0..*];
+    function allTrue;
+    function size;
 	
 	abstract behavior TransitionPerformance {
 		in feature transitionLinkSource: Performance[1];

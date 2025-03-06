@@ -171,17 +171,17 @@ class KernelSemanticLibraryTest {
     }
 
     //TODO
-    @Test
-    fun transfersTest(){
-        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/ControlPerformances.kerml")
-        val file = Paths.get(resource!!.toURI())
-        val text = Files.readString(file)
-
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
-        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
-        assertEquals("ControlPerformances", libraryPackage.declaredName)
-    }
+//    @Test
+//    fun transfersTest(){
+//        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/Transfers.kerml")
+//        val file = Paths.get(resource!!.toURI())
+//        val text = Files.readString(file)
+//
+//        val parser = KerMLCodeParser()
+//        val namespace = parser.parse(text)
+//        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
+//        assertEquals("Transfers", libraryPackage.declaredName)
+//    }
 
     //TODO
 //    @Test

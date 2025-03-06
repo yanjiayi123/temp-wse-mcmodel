@@ -10,6 +10,7 @@ standard library package TransitionPerformances {
 	function isEmpty;
     abstract class Occurrence{
         portion feature endShot;
+        feature timeEnclosedOccurrences;
     }
 	assoc all HappensBefore {
 		end feature earlierOccurrence: Occurrence[0..*];

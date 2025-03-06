@@ -400,8 +400,8 @@ class ElementRegistry {
 
     fun registerDifferencing(ctx: ParserRuleContext) : Differencing {
         val differencing: Differencing = DifferencingImpl(
-            differencingType = TODO(),
-            typeDifferenced = TODO()
+            differencingType = TypeImpl(),
+            typeDifferenced = TypeImpl()
         )
         register(differencing, ctx)
         return differencing
@@ -409,8 +409,8 @@ class ElementRegistry {
 
     fun registerDisjoining(ctx: ParserRuleContext) : Disjoining {
         val disjoining: Disjoining = DisjoiningImpl(
-            disjoiningType = TODO(),
-            typeDisjoined = TODO()
+            disjoiningType = TypeImpl(),
+            typeDisjoined = TypeImpl()
         )
         register(disjoining, ctx)
         return disjoining

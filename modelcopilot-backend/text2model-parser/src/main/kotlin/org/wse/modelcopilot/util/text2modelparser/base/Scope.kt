@@ -3,6 +3,7 @@ package org.wse.modelcopilot.util.text2modelparser.base
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
+import java.util.*
 
 /**
  * 作用域
@@ -164,10 +165,10 @@ class Scope() {
 
     override fun equals(other: Any?): Boolean {
         if (other !is Scope) return false
-        return name == other.name && declList == other.declList
+        return owningDecl == other.owningDecl && declList == other.declList
     }
 
     override fun hashCode(): Int {
-        return declList.hashCode()
+        return Objects.hash(owningDecl, declList)
     }
 }

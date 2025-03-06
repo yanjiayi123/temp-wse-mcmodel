@@ -9,6 +9,13 @@ interface fileInfo {
     content: string; // 文件内容
 }
 
+type SysMLType =
+    'package' | 'block' | 'item' | 'part' | 'interface' | 'enum' | 'actor' |
+    'valueType' | 'port' | 'connector' | 'constraint' | 'analysis' | 'event' |
+    'state' | 'transition' | 'view' | 'viewpoint' | 'requirement' | 'case' |
+    'objective' | 'metadata' | 'render' | 'exhibit' | 'attribute' | 'action' |
+    'occurrence' | 'flow' | 'message' | 'verify' | 'variant' | null;
+
 // 注册SysML导入路径验证诊断程序
 export function registerImportValidator() {
     // 立即处理现有模型
@@ -83,87 +90,65 @@ export function registerImportValidator() {
                 content: codeEditorStore.getFileContent()
             };
             const menuStore = menuSolve();
-            const otherFiles = await menuStore.findImportedFiles(currentFile.path);
-            const currentFilePath = currentFile.path;
-            //const otherFilesPath = otherFiles.map(file => file.path);
+            const allFiles = await menuStore.getAllProjectFiles(); // 获取所有项目文件
+
+            // 构建所有文件的结构树
+            const fileStructures = new Map<string, NamespaceStructure>();
+            for (const file of [currentFile, ...allFiles]) {
+                fileStructures.set(file.path, parseStructure(file.content));
+                console.log(fileStructures)
+            }
+
             const content = toRaw(model).getValue();
 
-            // 匹配所有导入语句
-            const importRegex = /import\s+([\w<>]+?)\s+from\s+['"](.*?)['"]/g;
+            // 匹配SysML v2导入语句（支持通配符和别名）
+            const importRegex = /import\s+((?:['"][^'"]*['"]|[\w*]+)(?:::((?:['"][^'"]*['"]|[\w*]+)))*)\s*(?:as\s+\w+)?\s*;/g;
             let match;
 
             while ((match = importRegex.exec(content))) {
-                const importName = match[1];
-                const importPath = match[2];
-                const importStr = match[0];
+                console.log(match[0])
+                const fullImport = match[0];
+                const importPath = match[1];
 
-                // 计算对象名在内容中的位置
-                const importKeywordLen = 'import '.length;
-                const fromIndexInImportStr = importStr.indexOf(' from ');
-                if (fromIndexInImportStr === -1) continue;
+                // 解析路径部分（支持带引号的每个段）
+                const pathParts = parseImportPath(importPath);
 
-                const namePart = importStr.substring(importKeywordLen, fromIndexInImportStr).trim();
-                const nameStartInMatch = importKeywordLen;
-                const nameEndInMatch = nameStartInMatch + namePart.length;
+                // 计算错误位置（需要更精确的位置计算）
+                const pathStart = match.index + fullImport.indexOf(importPath);
+                const pathEnd = pathStart + importPath.length;
 
-                const nameStartOffset = match.index + nameStartInMatch;
-                const nameEndOffset = match.index + nameEndInMatch;
+                const foundIn = [
+                    currentFile.path,
+                    ...allFiles.filter(f => !f.path.startsWith('/sysml-stdlib/')).map(f => f.path),
+                    ...allFiles.filter(f => f.path.startsWith('/sysml-stdlib/')).map(f => f.path)
+                ].find(filePath =>
+                    checkPathInStructure(fileStructures.get(filePath)!, pathParts)
+                );
 
-                // 计算路径在内容中的位置
-                const pathStartInMatch = importStr.indexOf(importPath);
-                const pathStartOffset = match.index + pathStartInMatch;
-                const pathEndOffset = pathStartOffset + importPath.length;
-
-                // 解析路径并查找文件
-                const resolvedPath = resolveSysMLPath(importPath, currentFilePath);
-                const possiblePaths = [
-                    resolvedPath,
-                    `${resolvedPath}.sysml`,
-                    `${resolvedPath}/index.sysml`
-                ];
-                const importedFile = otherFiles.find(file => possiblePaths.includes(file.path));
-
-                if (!importedFile) {
-                    // 路径错误
-                    const startPos = model.getPositionAt(pathStartOffset);
-                    const endPos = model.getPositionAt(pathEndOffset);
+                if (!foundIn) {
+                    const startPos = model.getPositionAt(pathStart);
+                    const endPos = model.getPositionAt(pathEnd);
                     markers.push({
-                        message: `无法解析SysML模块路径: ${importPath}`,
+                        message: `Couldn't resolve reference to Membership ${importPath}`,
                         severity: monaco.MarkerSeverity.Error,
                         startLineNumber: startPos.lineNumber,
                         startColumn: startPos.column,
                         endLineNumber: endPos.lineNumber,
                         endColumn: endPos.column
                     });
-                } else {
-                    // 检查对象存在性
-                    if (!checkObjectExists(importedFile.content, importName)) {
-                        const startPos = model.getPositionAt(nameStartOffset);
-                        const endPos = model.getPositionAt(nameEndOffset);
-                        markers.push({
-                            message: `模块中不存在对象: ${importName}`,
-                            severity: monaco.MarkerSeverity.Error,
-                            startLineNumber: startPos.lineNumber,
-                            startColumn: startPos.column,
-                            endLineNumber: endPos.lineNumber,
-                            endColumn: endPos.column
-                        });
-                    }
                 }
             }
         } catch (error) {
             console.error('路径验证失败:', error);
         } finally {
             // 将验证结果同步到输出面板
-            const problems = markers.map(marker => ({
+            outputStore.setProblems(markers.map(marker => ({
                 severity: convertSeverity(marker.severity),
                 message: marker.message,
                 line: marker.startLineNumber,
                 column: marker.startColumn
-            }));
-            outputStore.setProblems(problems);
+            })));
         }
-
         return markers;
     };
 
@@ -197,52 +182,141 @@ export function registerImportValidator() {
     });
 }
 
-// 路径验证
-function isValidSysMLImport(importPath: string, currentFile: string | null, otherFiles: string[]): boolean {
-    const resolvedPath = resolveSysMLPath(importPath, currentFile);
-    return otherFiles.some(file =>
-        file === resolvedPath ||
-        file === `${resolvedPath}.sysml` ||
-        file === `${resolvedPath}/index.sysml`
-    );
+// 命名空间结构表示
+interface NamespaceStructure {
+    children: Map<string, NamespaceStructure>;
+    type: SysMLType; // 元素类型
+}
+
+function parseImportPath(importPath: string): string[] {
+    const parts: string[] = [];
+    let current = '';
+    let inQuote = false;
+    let quoteChar = '';
+    let escape = false;
+
+    for (let i = 0; i < importPath.length; i++) {
+        const char = importPath[i];
+
+        if (escape) {
+            current += char;
+            escape = false;
+            continue;
+        }
+
+        if (char === '\\') {
+            escape = true;
+            continue;
+        }
+
+        if (inQuote) {
+            if (char === quoteChar) {
+                inQuote = false;
+                parts.push(current);
+                current = '';
+                i++; // 跳过接下来的::分隔符
+                continue;
+            }
+            current += char;
+        } else {
+            if (char === '"' || char === "'") {
+                inQuote = true;
+                quoteChar = char;
+                continue;
+            }
+
+            if (char === ':' && importPath[i+1] === ':') {
+                parts.push(current.trim());
+                current = '';
+                i++; // 跳过第二个:
+                continue;
+            }
+
+            current += char;
+        }
+    }
+
+    if (current) parts.push(current.trim());
+    return parts.filter(p => p.length > 0);
+}
+
+// 解析文件结构
+function parseStructure(content: string): NamespaceStructure {
+    const root: NamespaceStructure = { children: new Map(), type: null };
+    const stack: NamespaceStructure[] = [root];
+
+    // 匹配嵌套结构
+    const combinedRegex = /({)|(})|(?<!\w)(?<type>package|block|item|part|interface|enum|actor|valueType|port|connector|constraint|analysis|event|state|transition|view|viewpoint|requirement|case|objective|metadata|render|exhibit|attribute|action|occurrence|flow|message|verify|variant)\b\s*(?:def\s+)?(?:(?<quote>["'])(?<nameQuoted>(?:\\\k<quote>|.)*?)\k<quote>|(?<name>[\w-]+))(?:[^;{]*?)(?<terminator>[;{])/g;
+    let match;
+
+    while ((match = combinedRegex.exec(content)) !== null) {
+        // 处理结构闭合
+        if (match[1]) { // 匹配到 {
+            continue; // 已经在元素处理中处理过
+        } else if (match[2]) { // 匹配到 }
+            if (stack.length > 1) stack.pop();
+            continue;
+        }
+
+        // 处理元素定义
+        const type = match.groups?.type as SysMLType;
+        const rawName = match.groups?.nameQuoted || match.groups?.name;
+        const terminator = match.groups?.terminator;
+
+        if (!type || !rawName) continue;
+
+        // 处理转义字符
+        const name = rawName
+            .replace(/\\"/g, '"')
+            .replace(/\\'/g, "'");
+
+        const current = stack[stack.length - 1];
+        const newNode: NamespaceStructure = {
+            children: new Map(),
+            type: type
+        };
+        current.children.set(name, newNode);
+
+        // 处理结构开始
+        if (terminator === '{') {
+            stack.push(newNode);
+        }
+    }
+
+    return root;
+}
+
+// 检查路径是否存在结构树中
+function checkPathInStructure(
+    structure: NamespaceStructure,
+    pathParts: string[]
+): boolean {
+    let current = structure;
+
+    for (const part of pathParts) {
+
+        if (!current.children.has(part)) {
+            console.groupEnd();
+            return false;
+        }
+        current = current.children.get(part)!;
+    }
+    return true;
 }
 
 // 检查文件内容是否包含对象定义
 function checkObjectExists(content: string, objectName: string): boolean {
-    const regex = /(package|block|enum|interface|part|port|connector|constraint|item|actor|valueType)\s+(\w+)/g;
+    // 匹配SysML v2元素定义（包含命名空间）
+    const regex = /(package|block|enum|interface|part|port|connector|constraint|item|actor|valueType)\s+((?:[\w]+::)*[\w]+)/g;
     let match;
     while ((match = regex.exec(content)) !== null) {
-        if (match[2] === objectName) return true;
+        console.log(match[2]);
+        const fullName = match[2];
+        const baseName = fullName.split('::').pop()!;
+        console.log(baseName);
+        if (baseName === objectName) return true;
     }
     return false;
-}
-
-// 路径解析
-function resolveSysMLPath(importPath: string, currentFile: string | null): string {
-    // 处理Windows路径
-    const normalize = (path: string) => path.replace(/\\/g, '/');
-
-    // 标准库路径
-    if (importPath.startsWith('@sysml/')) {
-        return normalize(`/sysml-stdlib/${importPath.slice(7)}`);
-    }
-
-    // 相对路径解析
-    if (currentFile && importPath.startsWith('.')) {
-        const baseDir = dirname(normalize(currentFile));
-        let resolved = resolvePath(baseDir, normalize(importPath));
-
-        // 自动尝试添加扩展名
-        if (!resolved.endsWith('.sysml') && !resolved.includes('/')) {
-            resolved = `${resolved}.sysml`;
-        }
-
-        return resolved;
-    }
-
-    // 绝对路径处理
-    console.log("absolute")
-    return normalize(importPath);
 }
 
 // 严重级别转换函数
@@ -253,31 +327,6 @@ function convertSeverity(severity: monaco.MarkerSeverity): string {
         case monaco.MarkerSeverity.Info: return 'info';
         default: return 'error';
     }
-}
-
-// 工具函数
-function dirname(filePath: string): string {
-    const lastSlashIndex = filePath.lastIndexOf('/');
-    if (lastSlashIndex === -1) return '.'; // 如果没有斜杠，返回当前目录
-    return filePath.slice(0, lastSlashIndex); // 返回最后一个斜杠之前的部分
-}
-
-function resolvePath(baseDir: string, importPath: string): string {
-    // 处理相对路径（./ 或 ../）
-    if (importPath.startsWith('./')) {
-        return `${baseDir}/${importPath.slice(2)}`; // 去掉 './' 后拼接
-    }
-    if (importPath.startsWith('../')) {
-        const segments = baseDir.split('/');
-        let level = 0;
-        while (importPath.startsWith('../')) {
-            importPath = importPath.slice(3); // 去掉 '../'
-            level++;
-        }
-        return `${segments.slice(0, -level).join('/')}/${importPath}`; // 返回上级目录并拼接
-    }
-    // 处理绝对路径
-    return importPath;
 }
 
 const debounce = (fn: Function, delay: number) => {

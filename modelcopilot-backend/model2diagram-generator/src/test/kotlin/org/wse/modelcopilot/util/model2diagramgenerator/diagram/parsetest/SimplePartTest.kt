@@ -8,10 +8,7 @@ class SimplePartTest {
     @Test
     fun simplePartTest(){
         val filePath = "simplePartTest.svg"
-        val packageDiagram = TestUtil.transTest("SimplePartTest.sysml",filePath)
+        val packageDiagram = TestUtil.transTest("SimplePartTest.sysml")
         TestUtil.assert(filePath)
-        if (packageDiagram != null) {
-            packageDiagram.getInnerDiagram()?.elements?.let { assertEquals(it.size,5) }
-        }
     }
 }

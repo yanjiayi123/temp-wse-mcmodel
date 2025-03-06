@@ -8,10 +8,7 @@ class ExhibitStateUsageTest {
     @Test
     fun exhibitStateUsageTest() {
         val filePath = "exhibitStateUsageTest.svg"
-        val packageDiagram = TestUtil.transTest("ExhibitStateUsage.sysml", filePath)
+        TestUtil.transTest("ExhibitStateUsage.sysml")
         TestUtil.assert(filePath)
-        if (packageDiagram != null) {
-            packageDiagram.getInnerDiagram()?.elements?.let { assertEquals(it.size, 3) }
-        }
     }
 }

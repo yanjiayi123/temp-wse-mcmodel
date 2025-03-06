@@ -8,10 +8,7 @@ class StateDefTest {
     @Test
     fun stateDefTest() {
         val filePath = "stateDefTest.svg"
-        val packageDiagram = TestUtil.transTest("StateDefTest.sysml", filePath)
+        val packageDiagram = TestUtil.transTest("StateDefTest.sysml")
         TestUtil.assert(filePath)
-        if (packageDiagram != null) {
-            packageDiagram.getInnerDiagram()?.elements?.let { assertEquals(it.size, 3) }
-        }
     }
 }

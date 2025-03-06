@@ -1,7 +1,6 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.diagram
 
 import junit.framework.Assert.assertTrue
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.PackageNotation
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.ImageGenerator
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.InstanceParse
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
@@ -35,7 +34,7 @@ class TestUtil {
             }
         }
 
-        fun transTest(path : String,filePath : String) : PackageNotation?{
+        fun transTest(path : String){
             //READ FILE
             val resource = TestUtil::class.java.classLoader.getResource(path)
             val sysmlText : String
@@ -45,31 +44,33 @@ class TestUtil {
                     sysmlText = Files.readString(file)
                 } catch (e: Exception) {
                     println("Error reading file: ${e.message}")
-                    return null
+                    return
                 }
             } else {
                 println("Resource not found: $path")
-                return null
+                return
             }
             val targetDir = File(OUTPUT_PATH)
             targetDir.mkdirs()
             try {
-                val resourcePath = Paths.get("${OUTPUT_PATH}/$filePath")
-                // 创建文件
-                if (!Files.exists(resourcePath)) {
-                    Files.createFile(resourcePath)
-                    println("File created at: $resourcePath")
-                }
                 val sysMLV2CodeParser = SysMLV2CodeParser()
-                val instance = sysMLV2CodeParser.parse(sysmlText) ?: return null
-                var packageDiagram = PackageNotation("Model Copilot")
-                packageDiagram = InstanceParse.parseRoot(instance, packageDiagram) as PackageNotation
-                ImageGenerator().generateSvg(packageDiagram,resourcePath.toFile())
-                return packageDiagram
+                val instance = sysMLV2CodeParser.parse(sysmlText) ?: return
+                val packageNotationList = InstanceParse.parseInstance(instance)
+                for(packageNotation in packageNotationList){
+                    val filePath = packageNotation.first + ".svg"
+                    val resourcePath = Paths.get("${OUTPUT_PATH}/$filePath")
+                    // 创建文件
+                    if (!Files.exists(resourcePath)) {
+                        Files.createFile(resourcePath)
+                        println("File created at: $resourcePath")
+                    }
+                    ImageGenerator().generateSvg(packageNotation.second,resourcePath.toFile())
+                }
+                return
             } catch (e: IOException) {
                 println("Failed to create file: ${e.message}")
             }
-            return null
+            return
         }
 
         fun assert(filePath : String) {

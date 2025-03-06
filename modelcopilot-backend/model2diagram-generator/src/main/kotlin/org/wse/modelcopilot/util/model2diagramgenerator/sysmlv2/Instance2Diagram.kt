@@ -1,5 +1,6 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.PackageNotation
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import java.io.*
@@ -30,9 +31,9 @@ class Instance2Diagram {
                 }
                 val sysMLV2CodeParser = SysMLV2CodeParser()
                 val instance = sysMLV2CodeParser.parse(text) ?: return
-                var packageDiagram = PackageNotation("Model Copilot")
-                packageDiagram = InstanceParse.parseRoot(instance, packageDiagram) as PackageNotation
-                ImageGenerator().generateSvg(packageDiagram,resourcePath.toFile())
+//                var packageDiagram = PackageNotation("Model Copilot")
+//                packageDiagram = InstanceParse.parseDiagram(instance, packageDiagram) as PackageNotation
+//                ImageGenerator().generateSvg(packageDiagram,resourcePath.toFile())
             } catch (e: IOException) {
                 println("Failed to create file: ${e.message}")
             }

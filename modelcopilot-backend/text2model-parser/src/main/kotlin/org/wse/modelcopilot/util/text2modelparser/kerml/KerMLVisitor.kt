@@ -24,8 +24,9 @@ class KerMLVisitor : BaseVisitor() {
      * 入口函数
      * @param file 要解析的文件
      * @param errorListener 解析的错误监听器，保存解析遇到的错误
+     * @param scope 顶层作用域
      */
-    override fun parse(file: CodeFile, errorListener: ErrorListener): Element? {
+    override fun parse(file: CodeFile, errorListener: ErrorListener, scope: Scope): Element? {
         val lexer = KerMLParserLexer(CharStreams.fromString(file.content))
         val tokens = CommonTokenStream(lexer)
         val parser = KerMLParserParser(tokens)
@@ -41,13 +42,13 @@ class KerMLVisitor : BaseVisitor() {
         }
 
         registry.file = file
+        registry.setScope(scope)
         val rootNamespace = visitRootNamespace(root.rootNamespace())
         file.isParsed = true
         registry.importList.forEach {
             file.importList.add(registry.getDecl(it)!!)
         }
         file.referenceList.addAll(registry.getReferenceAssignments())
-        file.rootScope = registry.rootScope
         file.globalSymbolTable.putAll(registry.globalSymbolTable)
 
         return rootNamespace
@@ -1398,7 +1399,7 @@ class KerMLVisitor : BaseVisitor() {
 
     private fun visitFeatureType(ctx: FeatureTypeContext?, featureTyping: FeatureTyping) {
         if (ctx!!.ownedFeatureChain() != null) {
-            ParseUtil.addRelatedElement(featureTyping, visitOwnedFeatureChain(ctx.ownedFeatureChain()) as Relationship)
+            ParseUtil.addRelatedElement(featureTyping, visitOwnedFeatureChain(ctx.ownedFeatureChain()) as Element)
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(

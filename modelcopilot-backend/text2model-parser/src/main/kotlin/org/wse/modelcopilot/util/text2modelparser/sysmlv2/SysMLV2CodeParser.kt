@@ -31,9 +31,7 @@ class SysMLV2CodeParser {
 
         // 解析primary file
         val primaryVisitor = SysMLV2Visitor()
-        val rootNamespace = primaryVisitor.parse(primaryFile, errorListener)
-
-        globalScope.merge(primaryFile.rootScope)
+        val rootNamespace = primaryVisitor.parse(primaryFile, errorListener, globalScope)
 
         // 处理import
         val visitedFile = TreeSet<CodeFile>()
@@ -110,7 +108,7 @@ class SysMLV2CodeParser {
      * @param fileList 项目中的文件列表
      */
     private fun findImportElement(globalScope: Scope, name: String, fileList: List<SysMLV2File>): Decl? {
-        var decl: Decl? = globalScope.lookupQualified(name)  // 查找结果
+        var decl: Decl? = globalScope.lookupImport(name)  // 查找结果
         if (decl != null) return decl // 已解析到 直接返回
 
         // 还未解析到 先从系统库中查找
@@ -119,9 +117,8 @@ class SysMLV2CodeParser {
                 CodeFileType.KERML -> KerMLVisitor()
                 CodeFileType.SYSMLV2 -> SysMLV2Visitor()
             }
-            visitor.parse(libraryCodeFile, errorListener)
-            globalScope.merge(libraryCodeFile.rootScope)
-            return globalScope.lookupQualified(name)
+            visitor.parse(libraryCodeFile, errorListener, globalScope)
+            return globalScope.lookupImport(name)
         }
 
         // 不在系统库中 逐个文件查找
@@ -133,21 +130,64 @@ class SysMLV2CodeParser {
             }
 
             val visitor = SysMLV2Visitor()
-            visitor.parse(newFile, errorListener)
-            globalScope.merge(newFile.rootScope)
-            decl = globalScope.lookupQualified(name)
+            visitor.parse(newFile, errorListener, globalScope)
+            decl = globalScope.lookupImport(name)
             if (decl != null) break
         }
         return decl
     }
 
     /**
-     * 构造系统库的索引，方便后续import时直接获取库文件
+     * 解析所有系统库
      */
-    //TODO 待改进为直接加载系统库的model instance
-    internal fun buildLibraryFileMap() {
-        libraryFileMap.clear()
-        val classLoader = Thread.currentThread().contextClassLoader
+    fun parseLibrary(libraryScope: Scope, symbolTable: MutableMap<Element, Decl>) {
+        val libraryFileMap = buildLibraryFileMap()
+        // 解析所有文件
+        libraryFileMap.values.forEach{ codeFile ->
+            val visitor = when (codeFile.type) {
+                CodeFileType.KERML -> KerMLVisitor()
+                CodeFileType.SYSMLV2 -> SysMLV2Visitor()
+            }
+            visitor.parse(codeFile, errorListener, libraryScope)
+
+            symbolTable.putAll(codeFile.globalSymbolTable)
+        }
+        // 逐个文件处理import
+        libraryFileMap.values.forEach{ codeFile ->
+            codeFile.importList.forEach { importDecl ->
+                val importElement = importDecl.element
+                val name : String = when (importElement) {
+                    is MembershipImport -> {
+                        importElement.importedMembership.declaredName!!
+                    }
+                    is NamespaceImport -> {
+                        importElement.importedNamespace.declaredName!!
+                    }
+                    else -> {throw ModelConstraintViolationException("Import isn't MembershipImport or NamespaceImport.", importDecl)}
+                }
+                val importedDecl = libraryScope.lookupImport(name)
+                    ?: throw ModelConstraintViolationException("Import $name isn't found.", importDecl)
+                if (importElement is MembershipImport) {
+                    importElement.importedMembership = importedDecl.element.owningRelationship as Membership
+                    importDecl.owningScope.importMembership(importedDecl, importElement.isRecursive)
+                } else if (importElement is NamespaceImport) {
+                    importElement.importedNamespace = importedDecl.element as Namespace
+                    importDecl.owningScope.importNamespace(importedDecl, importElement.isRecursive)
+                }
+            }
+        }
+        // 逐个文件处理referenceAssignment
+        libraryFileMap.values.forEach{ codeFile ->
+            ParseUtil.processReferenceAssignment(symbolTable, codeFile.referenceList)
+        }
+    }
+
+    /**
+     * 构造系统库的索引
+     */
+    fun buildLibraryFileMap(): Map<String, CodeFile> {
+        val libraryFileMap = mutableMapOf<String, CodeFile>()
+        val classLoader = javaClass.classLoader
         // 遍历所有json文件获取索引
         findJsonPaths(classLoader).forEach { jsonPath ->
             val jsonContent = classLoader.getResourceAsStream(jsonPath)?.use { it.bufferedReader().readText()}
@@ -162,13 +202,19 @@ class SysMLV2CodeParser {
                 val codeContent = classLoader.getResourceAsStream(libraryFilePath)?.use {it.bufferedReader().readText()}
                 if (codeContent != null) {
                     if (libraryFileName.endsWith("sysml")) {
-                        libraryFileMap[entry.key]=SysMLV2File(codeContent, libraryFileName.split('/').last())
+                        libraryFileMap[entry.key]= SysMLV2File(codeContent, libraryFileName.split('/').last())
                     } else if (libraryFileName.endsWith("kerml")) {
-                        libraryFileMap[entry.key]=KerMLFile(codeContent, libraryFileName.split('/').last())
+                        libraryFileMap[entry.key]= KerMLFile(codeContent, libraryFileName.split('/').last())
                     }
                 }
             }
         }
+
+        // 只保留支持的系统库
+        //TODO 删除
+        val filterMap = libraryFileMap.filterKeys { SUPPORTED_LIBRARIES.contains(it) }
+
+        return filterMap
     }
 
     /**
@@ -193,13 +239,6 @@ class SysMLV2CodeParser {
             }
         }
         return jsonPaths
-    }
-
-    /**
-     * 解析所有系统库
-     */
-    fun parseLibrary(globalScope: Scope) {
-        TODO()
     }
 
     /**

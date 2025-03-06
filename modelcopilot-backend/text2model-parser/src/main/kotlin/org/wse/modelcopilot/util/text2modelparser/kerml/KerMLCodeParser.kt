@@ -19,12 +19,10 @@ class KerMLCodeParser {
      * @param otherFiles 项目中的所有其他文件
      */
     fun loadProject(primaryFile: KerMLFile, otherFiles: List<KerMLFile>): Element? {
+        val globalScope = Scope()
         // 解析primary file
         val primaryVisitor = KerMLVisitor()
-        val rootNamespace = primaryVisitor.parse(primaryFile, errorListener)
-
-        val globalScope = Scope()
-        globalScope.merge(primaryFile.rootScope)
+        val rootNamespace = primaryVisitor.parse(primaryFile, errorListener, globalScope)
 
         // 处理import
         processImport(primaryFile, globalScope, otherFiles.toMutableList().apply { add(primaryFile) })
@@ -89,7 +87,7 @@ class KerMLCodeParser {
      * @param fileList 项目中的文件列表
      */
     private fun findImportElement(globalScope: Scope, name: String, fileList: List<KerMLFile>): Decl? {
-        var decl: Decl? = globalScope.lookupQualified(name)  // 查找结果
+        var decl: Decl? = globalScope.lookupImport(name)  // 查找结果
         if (decl != null) return decl // 已解析到 直接返回
 
         // 还未解析到 先从系统库中查找
@@ -98,9 +96,8 @@ class KerMLCodeParser {
                 CodeFileType.KERML -> KerMLVisitor()
                 CodeFileType.SYSMLV2 -> SysMLV2Visitor()
             }
-            visitor.parse(libraryCodeFile, errorListener)
-            globalScope.merge(libraryCodeFile.rootScope)
-            return globalScope.lookupQualified(name)
+            visitor.parse(libraryCodeFile, errorListener, globalScope)
+            return globalScope.lookupImport(name)
         }
 
         // 不在系统库中 逐个文件查找
@@ -112,9 +109,8 @@ class KerMLCodeParser {
             }
 
             val visitor = SysMLV2Visitor()
-            visitor.parse(newFile, errorListener)
-            globalScope.merge(newFile.rootScope)
-            decl = globalScope.lookupQualified(name)
+            visitor.parse(newFile, errorListener, globalScope)
+            decl = globalScope.lookupImport(name)
             if (decl != null) break
         }
         return decl

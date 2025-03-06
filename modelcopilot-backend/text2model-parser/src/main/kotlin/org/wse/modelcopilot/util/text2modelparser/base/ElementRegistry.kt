@@ -15,15 +15,19 @@ import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViol
  */
 //TODO this class can be optimized
 class ElementRegistry {
-    val rootScope : Scope = Scope()
+    val rootScope : Scope = Scope()//TODO delete
     lateinit var file : CodeFile
-    private var curScope : Scope = rootScope
+    private var curScope : Scope = Scope()
     val globalSymbolTable = mutableMapOf<Element, Decl>()
 
     private val referenceAssignmentList = mutableListOf<ReferenceAssignment<*>>() // 用于设置引用对象
     val importList = mutableListOf<Import>()
 
     var curNamespace: Namespace? = null
+
+    fun setScope(scope: Scope) {
+        curScope = scope
+    }
 
     fun enterNamespace(namespace: Namespace) {
         curNamespace = namespace
@@ -149,8 +153,10 @@ class ElementRegistry {
 
     fun registerAssertConstraintUsage(ctx: ParserRuleContext) : AssertConstraintUsage {
         val assertConstraintUsage: AssertConstraintUsage = AssertConstraintUsageImpl(
-            assertedConstraint = TODO(),
-            result = TODO()
+            assertedConstraint = ConstraintUsageImpl(
+                result = FeatureImpl()
+            ),
+            result = FeatureImpl()
         )
         register(assertConstraintUsage, ctx)
         return assertConstraintUsage
@@ -896,8 +902,8 @@ class ElementRegistry {
 
     fun registerMetadataAccessExpression(ctx: ParserRuleContext) : MetadataAccessExpression {
         val metadataAccessExpression: MetadataAccessExpression = MetadataAccessExpressionImpl(
-            referencedElement = TODO(),
-            result = TODO()
+            referencedElement = ElementImpl(),
+            result = FeatureImpl()
         )
         register(metadataAccessExpression, ctx)
         return metadataAccessExpression

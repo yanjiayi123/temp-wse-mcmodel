@@ -5,7 +5,6 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
 import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 import java.util.*
-import kotlin.reflect.jvm.internal.impl.load.kotlin.JvmType
 
 /**
  * 作用域
@@ -171,14 +170,14 @@ class Scope() {
     }
 
     /**
-     * 按qualified name查找
+     * 查找import的qualified name
      */
-    fun lookupQualified(name: String): Decl? {
+    fun lookupImport(name: String): Decl? {
         val names = name.split(NAMESPACE_OPERATOR)
         if (names.size > 1) {
-            findDecl(names[0])?.let { return it.ownedScope.lookupQualified(names.drop(1).joinToString(NAMESPACE_OPERATOR)) } ?: return owningDecl?.owningScope?.lookupQualified(name)
+            findDecl(names[0])?.let { return it.ownedScope.lookupImport(names.drop(1).joinToString(NAMESPACE_OPERATOR)) } ?: return owningDecl?.owningScope?.lookupImport(name)
         } else {
-            return findDecl(name) ?: owningDecl?.owningScope?.lookupQualified(name)
+            return findDecl(name) ?: owningDecl?.owningScope?.lookupImport(name)
         }
     }
 

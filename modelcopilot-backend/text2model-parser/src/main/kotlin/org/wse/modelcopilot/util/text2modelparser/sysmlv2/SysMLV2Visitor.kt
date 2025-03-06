@@ -25,8 +25,9 @@ class SysMLV2Visitor : BaseVisitor() {
      * 入口函数
      * @param file 要解析的文件
      * @param errorListener 解析的错误监听器，保存解析遇到的错误
+     * @param scope 顶层作用域
      */
-    override fun parse(file: CodeFile, errorListener: ErrorListener): Element? {
+    override fun parse(file: CodeFile, errorListener: ErrorListener, scope: Scope): Element? {
         val lexer = SysmlParserLexer(CharStreams.fromString(file.content))
         val tokens = CommonTokenStream(lexer)
         val parser = SysmlParserParser(tokens)
@@ -42,13 +43,14 @@ class SysMLV2Visitor : BaseVisitor() {
         }
 
         registry.file = file
+        registry.setScope(scope)
         val rootNamespace = visitRootNamespace(root.rootNamespace())
         file.isParsed = true
         registry.importList.forEach {
             file.importList.add(registry.getDecl(it)!!)
         }
         file.referenceList.addAll(registry.getReferenceAssignments())
-        file.rootScope = registry.rootScope
+        //file.rootScope = registry.rootScope
         file.globalSymbolTable.putAll(registry.globalSymbolTable)
 
         return rootNamespace
@@ -531,6 +533,8 @@ class SysMLV2Visitor : BaseVisitor() {
             ctx.calculationDefinition() != null -> visitCalculationDefinition(ctx.calculationDefinition())
             ctx.stateDefinition() != null -> visitStateDefinition(ctx.stateDefinition())
             ctx.constraintDefinition() != null -> visitConstraintDefinition(ctx.constraintDefinition())
+            ctx.requirementDefinition() != null -> visitRequirementDefinition(ctx.requirementDefinition())
+            ctx.concernDefinition() != null -> visitConcernDefinition(ctx.concernDefinition())
             ctx.caseDefinition() != null -> visitCaseDefinition(ctx.caseDefinition())
             ctx.analysisCaseDefinition() != null -> visitAnalysisCaseDefinition(ctx.analysisCaseDefinition())
             ctx.verificationCaseDefinition() != null -> visitVerificationCaseDefinition(ctx.verificationCaseDefinition())

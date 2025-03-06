@@ -21,8 +21,9 @@ abstract class BaseVisitor {
      * 入口函数，实现对单个文件的解析
      * @param file 要解析的文件
      * @param errorListener 解析的错误监听器，保存解析遇到的错误
+     * @param scope 顶层作用域
      */
-    abstract fun parse(file: CodeFile, errorListener: ErrorListener): Element?
+    abstract fun parse(file: CodeFile, errorListener: ErrorListener, scope: Scope): Element?
 
 
     /// 以下是KermlExpression的解析
@@ -247,7 +248,7 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val featureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
-        featureReferenceExpression.ownedRelationship.add(ctx.equalityExpressionMember() as Relationship)
+        ParseUtil.addRelationship(featureReferenceExpression, visitEqualityExpressionMember(ctx.equalityExpressionMember()) as Relationship)
 
         return featureReferenceExpression
     }
@@ -256,7 +257,7 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val featureMembership = registry.registerFeatureMembership(ctx)
-        featureMembership.ownedRelatedElement.add(ctx.equalityExpression() as Element)
+        visitEqualityExpression(ctx.equalityExpression())?.let { ParseUtil.addRelatedElement(featureMembership, it) }
 
         return featureMembership
     }

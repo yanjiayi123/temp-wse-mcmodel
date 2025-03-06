@@ -3,6 +3,10 @@ package org.wse.modelcopilot.util.text2modelparser.base
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.util.text2modelparser.base.finder.RedefineAssignment
 import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
+import com.google.gson.JsonParser
+import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLFile
+import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
+import java.io.File
 
 object ParseUtil {
     /**
@@ -41,6 +45,9 @@ object ParseUtil {
         return list
     }
 
+    /**
+     * 处理一组referenceAssignment 需要提供相关的所有元素到Decl的map
+     */
     fun processReferenceAssignment(symbolTable: Map<Element, Decl>, referenceAssignmentList: List<ReferenceAssignment<*>>) {
         referenceAssignmentList.forEach {
             if (it is RedefineAssignment) {

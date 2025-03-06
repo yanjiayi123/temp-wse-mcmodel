@@ -1,11 +1,11 @@
 package org.wse.modelcopilot.metamodel.generated.sysmlv2.elements
 
 /**
- *  This class namely PerformActionUsage is automatically generated at 2024-12-12T10:08:45.879623
+ *  This class namely PerformActionUsage is automatically generated at 2025-02-21T14:15:47.276545
  *  More info can be conducted with https://www.omg.org/spec/SysML/20240201/PerformActionUsage
  */
 
 
-interface PerformActionUsage : EventOccurrenceUsage, ActionUsage {
+interface PerformActionUsage : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ActionUsage, org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.EventOccurrenceUsage {
     var performedAction : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ActionUsage
 }

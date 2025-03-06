@@ -34,7 +34,7 @@ package 'Turbojet Stage Analysis' {
 	    part def 'Ideal Gas Parcel' {
 	        comment
 	            /*
-	            The parcel is an infinitesimal volume used to analyze points in a flow
+	            The parcel is an infinitesimal volume used to analyze MCPoints in a flow
 	            */
 	        attribute 'Molar Mass';
 	        attribute 'Density';

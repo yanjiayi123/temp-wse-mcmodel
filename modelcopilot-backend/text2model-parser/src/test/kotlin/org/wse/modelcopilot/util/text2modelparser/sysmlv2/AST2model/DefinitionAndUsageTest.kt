@@ -17,9 +17,15 @@ class DefinitionAndUsageTest {
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
         assertEquals(1, namespace!!.ownedRelationship.size)
-        val partDefinition = namespace.ownedRelationship[0].relatedElement[0]
-        assertEquals("a", partDefinition.declaredName)
-        assertEquals("b", partDefinition.ownedRelationship[0].ownedRelatedElement[0].declaredName)
+        val partDefinitionA = namespace.ownedRelationship[0].ownedRelatedElement[0]
+        assertEquals("a", partDefinitionA.declaredName)
+        val partDefinitionB = partDefinitionA.ownedRelationship[0].ownedRelatedElement[0]
+        assertEquals("b", partDefinitionB.declaredName)
+        assertSame(partDefinitionA.ownedElement[0], partDefinitionB)
+        assertSame(partDefinitionA.owner, namespace)
+        assertSame(partDefinitionA.owningRelationship, namespace.ownedRelationship[0])
+        assertSame(partDefinitionA.owningMembership, namespace.ownedRelationship[0])
+        // assertSame(partDefinitionA.owningNamespace, namespace) // 未实现
     }
 
     @Test
@@ -30,8 +36,19 @@ class DefinitionAndUsageTest {
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val partUsage = namespace!!.ownedRelationship[0].relatedElement[0]
+        val partUsage = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
         assertTrue(partUsage is PartUsage)
         assertEquals("a", partUsage.declaredName)
+    }
+
+    @Test
+    fun structureUsageTest() {
+        val resource = javaClass.classLoader.getResource("AST2model/DefinitionAndUsage/structureUsage.sysml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val parser = SysMLV2CodeParser()
+        val namespace = parser.parse(text)
+        assertEquals(5, namespace!!.ownedRelationship.size)
     }
 }

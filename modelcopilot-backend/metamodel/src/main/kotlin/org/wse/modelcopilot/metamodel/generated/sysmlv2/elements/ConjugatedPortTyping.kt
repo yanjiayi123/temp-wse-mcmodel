@@ -1,12 +1,12 @@
 package org.wse.modelcopilot.metamodel.generated.sysmlv2.elements
 
 /**
- *  This class namely ConjugatedPortTyping is automatically generated at 2024-12-12T10:08:45.854923
+ *  This class namely ConjugatedPortTyping is automatically generated at 2025-02-21T14:15:47.253010
  *  More info can be conducted with https://www.omg.org/spec/SysML/20240201/ConjugatedPortTyping
  */
 
 
-interface ConjugatedPortTyping : FeatureTyping {
+interface ConjugatedPortTyping : org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureTyping {
     var conjugatedPortDefinition : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ConjugatedPortDefinition
     var portDefinition : org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.PortDefinition
 }

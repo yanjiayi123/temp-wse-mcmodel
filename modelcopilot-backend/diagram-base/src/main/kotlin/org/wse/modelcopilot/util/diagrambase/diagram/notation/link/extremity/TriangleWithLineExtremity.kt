@@ -19,6 +19,10 @@ class TriangleWithLineExtremity(angle: Double) : Extremity(angle) {
     private val yAperture = 5.0
 
     init {
+        build()
+    }
+
+    override fun build() {
         // Calculate the adjusted angle and initialize the extremity's graphical elements.
         val angle = manageRound()
 

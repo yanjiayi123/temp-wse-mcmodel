@@ -15,6 +15,10 @@ class TriangleWithFourPointsExtremity(angle: Double) : Extremity(angle) {
     private val yAperture = 5
 
     init {
+        build()
+    }
+
+    override fun build() {
         // Round the angle to the nearest cardinal direction
         val angle = manageRound()
 
@@ -41,4 +45,6 @@ class TriangleWithFourPointsExtremity(angle: Double) : Extremity(angle) {
             elements.add(circle)
         }
     }
+
+
 }

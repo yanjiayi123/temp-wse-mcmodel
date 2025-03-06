@@ -15,6 +15,10 @@ class TriangleWithTwoPointsExtremity(angle: Double) : Extremity(angle) {
     private val yAperture = 5 // Vertical offset for the polygon
 
     init {
+        build()
+    }
+
+    override fun build() {
         // Round the angle to the nearest cardinal direction
         val angle = manageRound()
 

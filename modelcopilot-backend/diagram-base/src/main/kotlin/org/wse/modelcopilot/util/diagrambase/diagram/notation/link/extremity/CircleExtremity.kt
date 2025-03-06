@@ -12,6 +12,10 @@ class CircleExtremity(angle: Double) : Extremity(angle) {
     private val dia = 10.0
 
     init {
+        build()
+    }
+
+    override fun build() {
         // Round the angle to the nearest cardinal direction
         val angle = manageRound()
 

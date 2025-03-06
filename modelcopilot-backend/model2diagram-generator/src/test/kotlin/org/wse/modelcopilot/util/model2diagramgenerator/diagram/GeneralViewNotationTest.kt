@@ -5,7 +5,7 @@ import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.FeatureNotation
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.GeneralViewNotation
 
-class GeneralViewNotaionTest {
+class GeneralViewNotationTest {
     @Test
     fun test() {
         val filePath = "nativeTest.svg"

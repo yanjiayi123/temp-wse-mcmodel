@@ -45,6 +45,12 @@
   --dropdown-menu-li-text-grey: #333;
   --dropdown-menu-li-input-border-white: #ccc;
   --dropdown-menu-li-input-cursor-black: #000;
+
+  --tab-background: rgba(255,255,255,0.08);
+  --tab-active-background: rgba(255,255,255,0.2);
+  --tab-text: #d4d4d4;
+  --tab-close: #858585;
+  --tab-close-hover: #fff;
 }
 
 /* semantic color variables for this project */

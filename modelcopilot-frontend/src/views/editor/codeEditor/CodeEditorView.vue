@@ -10,7 +10,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch, nextTick } from 'vue';
+import { ref, watch, nextTick } from 'vue';
 import { codeEditorSolve } from '@/views/editor/codeEditor/CodeEditorSolve'
 
 const editorEl = ref<HTMLElement>();

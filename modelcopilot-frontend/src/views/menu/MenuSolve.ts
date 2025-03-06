@@ -315,7 +315,7 @@ export const menuSolve = defineStore('menu', {
       outputSolve().setOutputLogs([])
       outputSolve().setProblems([])
       diagramSolve().updateSVGData('', '', Date.now())
-      codeEditorSolve().setFile('', '')
+      codeEditorSolve().setFile('', '', null)
     },
 
     // 新建文件
@@ -361,7 +361,7 @@ export const menuSolve = defineStore('menu', {
           treeSolve().updateStructureTree([])
           treeSolve().updateOutlineTree([])
           outputSolve().setProblems([])
-          codeEditorSolve().setFile('', '')
+          codeEditorSolve().setFile('', '', null)
         }
       } catch (error) {
         console.error('删除操作失败:', error)
@@ -431,11 +431,11 @@ export const menuSolve = defineStore('menu', {
       treeSolve().updateStructureTree([])
       treeSolve().updateOutlineTree([])
       outputSolve().setProblems([])
-      codeEditorSolve().setFile('', '')
+      codeEditorSolve().setFile('', '', null)
       if (node?.type === 'file') {
-        codeEditorSolve().setFile(path, await fileSolve().readFileContent(node.path) || '')
-        console.log(codeEditorSolve().filePath)
-        console.log(codeEditorSolve().fileContent)
+        codeEditorSolve().setFile(path, await fileSolve().readFileContent(node.path) || '', node)
+        //console.log(codeEditorSolve().filePath)
+        //console.log(codeEditorSolve().fileContent)
         // TODO: 生成大纲
       }
     },
@@ -536,7 +536,7 @@ export const menuSolve = defineStore('menu', {
           outputSolve().setOutputLogs([])
           outputSolve().setProblems([])
           diagramSolve().updateSVGData('', '', Date.now())
-          codeEditorSolve().setFile('', '')
+          codeEditorSolve().setFile('', '', null)
         }
         this.historyDialogVisible = false
       } catch (error) {

@@ -1,20 +1,52 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { toRaw, computed } from 'vue'
 import CodeEditorView from '@/views/editor/codeEditor/CodeEditorView.vue'
-import DiagramEditorView from '@/views/editor/diagramEditor/DiagramEditorView.vue'
 import { codeEditorSolve } from '@/views/editor/codeEditor/CodeEditorSolve'
 import { menuSolve } from '@/views/menu/MenuSolve'
+import { fileSolve } from '@/components/file/FileSolve'
+import { treeSolve } from '@/views/tree/TreeSolve'
+import {type TreeNode} from '@/components/file/FileSolve'
 
 // 调用codeEditor中实现的formatter功能
 const codeEditorStore = codeEditorSolve();
 const menuStore = menuSolve();
+const fileStore = fileSolve();
+const treeStore = treeSolve();
 
-// 当前选中的编辑器类型
-const activeEditor = ref<'code' | 'diagram'>('code')
+// 关闭当前文件
+const closeFile = async (node: TreeNode) => {
+  try {
+    console.log(node)
+    console.log(codeEditorStore.openedFilesNode);
+    const realNode = codeEditorStore.openedFilesNode
+        .find(n => n.path === node.path); // 关键修改
+    console.log(realNode)
+    if (realNode) {
+      await codeEditorStore.$patch(state => {
+        state.openedFilesNode = state.openedFilesNode
+            .filter(n => n.path !== realNode.path); // 使用实际引用
+      });
+    }
+    console.log(codeEditorStore.openedFilesNode);
 
-// 标签切换处理
-const switchEditor = (type: 'code' | 'diagram') => {
-  activeEditor.value = type
+    if (node.path === codeEditorStore.filePath) {
+      codeEditorStore.saveTimer = null;
+      await codeEditorStore.disposeEditor(); // 清理方法
+
+      if (codeEditorStore.openedFilesNode.length === 0) {
+        codeEditorStore.setFile('', '', null);
+        fileStore.setCurrentFile('');
+        treeStore.closeCurrentFile();
+      } else {
+        console.log(codeEditorStore.openedFilesNode);
+        treeStore.handleDirectoryClick(codeEditorStore.openedFilesNode[0]);
+      }
+    }
+
+    console.log('Editor shutdown successfully');
+  } catch (error) {
+    console.warn('Graceful shutdown error:', error);
+  }
 }
 </script>
 
@@ -22,27 +54,25 @@ const switchEditor = (type: 'code' | 'diagram') => {
   <div class="editor-container">
     <!-- 顶部栏 -->
     <div class="top-bar">
-      <div class="tabs">
-        <button
-          class="tab-button"
-          :class="{ active: activeEditor === 'code' }"
-          @click="switchEditor('code')"
-        >
-          Code Editor
-        </button>
-        <button
-          class="tab-button"
-          :class="{ active: activeEditor === 'diagram' }"
-          @click="switchEditor('diagram')"
-        >
-          Diagram Editor
-        </button>
+      <!-- 文件标签容器 -->
+      <div class="tabs-container">
+        <div class="tabs-scroll">
+          <div
+              v-for="node in codeEditorStore.openedFilesNode"
+              :key="node.path"
+              class="file-tab"
+              :class="{ 'active': node.path === codeEditorStore.filePath }"
+              @click="treeStore.handleDirectoryClick(node)">
+          >
+            <span class="file-name">{{ node.name }}</span>
+            <button class="close-button" @click.stop="closeFile(node)">×</button>
+          </div>
+        </div>
       </div>
 
       <!-- 右侧不同按钮 -->
       <div class="right-controls">
         <button
-          v-if="activeEditor === 'code'"
           title="Format"
           class="format-button"
           @click="codeEditorStore.formatDocument"
@@ -61,7 +91,6 @@ const switchEditor = (type: 'code' | 'diagram') => {
           </svg>
         </button>
         <button
-            v-if="activeEditor === 'code'"
             class="compile-button"
             @click="menuStore.compileModel"
         >
@@ -69,16 +98,67 @@ const switchEditor = (type: 'code' | 'diagram') => {
         </button>
       </div>
     </div>
-
     <!-- 编辑器内容区域 -->
     <div class="editor-content">
-      <CodeEditorView v-show="activeEditor === 'code'" />
-      <DiagramEditorView v-show="activeEditor === 'diagram'" />
+      <CodeEditorView/>
     </div>
   </div>
 </template>
 
 <style scoped>
+@import "@/components/style/base.css";
+
+.file-tab {
+  flex-shrink: 0;
+  min-width: 120px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 28px;
+  background: var(--tab-background);
+  border-radius: 4px;
+  padding: 0 28px 0 12px;
+  transition: all 0.2s ease;
+}
+
+.file-tab:hover {
+  background: var(--tab-active-background);
+}
+
+.file-tab.active {
+  background: var(--tab-active-background);
+}
+
+.file-name {
+  font-size: 13px;
+  color: var(--tab-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.close-button {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  border: none; /* 移除边框 */
+  padding: 0; /* 移除内边距 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--tab-close);
+  background: transparent; /* 新增透明背景 */
+  cursor: pointer;
+}
+
+.close-button:hover {
+  background: var(--tab-background);
+  color: var(--tab-close-hover);
+}
+
 .editor-container {
   width: 100%; /* 确保容器宽度随父元素变化 */
   height: 100%;
@@ -88,57 +168,56 @@ const switchEditor = (type: 'code' | 'diagram') => {
 
 .top-bar {
   width: 100%; /* 宽度随容器变化 */
+  position: relative;
   height: 32px;
   padding: 0 12px;
   background-color: var(--topbar-background-grey-1);
   display: flex;
   justify-content: space-between;
+  z-index: 1000;
   align-items: center;
   gap: 20px;
   overflow: hidden; /* 防止内容溢出 */
 }
 
-.tabs {
-  display: flex;
-  gap: 8px;
-}
-
-.tab-button {
-  height: 28px;
-  padding: 0 16px;
-  border: none;
-  background: none;
-  color: var(--topbar-text-white);
-  cursor: pointer;
+.tabs-container {
+  flex: 1;
+  overflow: hidden;
   position: relative;
-  font-weight: bold;
-  transition: all 0.2s ease;
+  margin-right: 6px;
 }
 
-.tab-button:hover {
-  color: var(--button-background-green-3);
-  background-color: var(--button-background-grey-2);
+.tabs-scroll {
+  cursor: pointer;
+  display: flex;
+  gap: 1px;
+  overflow-x: auto;
+  scrollbar-width: none; /* Firefox */
+  padding: 2px 0; /* 给滚动条留空间 */
+  mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 20px,
+      black calc(100% - 60px),
+      transparent
+  ); /* 边缘渐变效果 */
 }
 
-.tab-button.active {
-  color: var(--button-background-green-3);
-  background-color: var(--button-background-grey-2);
-}
-
-.tab-button.active::after {
-  content: '';
-  position: absolute;
-  bottom: -4px;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background-color: var(--button-background-green-1);
+.tabs-scroll::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
 }
 
 .right-controls {
+  flex-shrink: 0;
   display: flex;
   gap: 8px;
   align-items: center;
+  background: var(--topbar-background-grey-1);
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  padding-left: 10px; /* 防止标签覆盖 */
+  margin-left: auto;
 }
 
 .format-button {
@@ -187,6 +266,5 @@ const switchEditor = (type: 'code' | 'diagram') => {
   position: relative;
   overflow: hidden;
 }
-
 
 </style>

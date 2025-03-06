@@ -114,6 +114,7 @@ export const treeSolve = defineStore('tree', {
       if (!this.currentDirectoryNode || node != this.currentDirectoryNode) {
         menuSolve().openFile(node.path)
         this.currentDirectoryNode = node
+
       }
     },
     handleStructureClick(node: TreeNode) {
@@ -137,6 +138,11 @@ export const treeSolve = defineStore('tree', {
     },
     handleOutlineClick(node: TreeNode) {
       menuSolve().jumpTo(Number(node.path))
+    },
+
+    closeCurrentFile() {
+      this.outlineTree = null
+      this.currentDirectoryNode = null
     },
 
     // 顶部菜单按钮操作

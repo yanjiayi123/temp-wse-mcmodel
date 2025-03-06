@@ -1,34 +1,61 @@
 <script setup lang="ts">
 import { menuSolve } from './MenuSolve'
 import { ElDropdown, ElDropdownMenu, ElDropdownItem } from 'element-plus'
+import { onMounted, onBeforeUnmount, ref } from 'vue'
 
 const menuStore = menuSolve()
+const settingsPanelRef = ref<HTMLElement>()
+const logoContainerRef = ref<HTMLElement>()
 
+const openGitHub = () => {
+  window.open('https://github.com/WSE-Lab/WSE-ModelCopilot', '_blank')
+}
+
+// 点击外部关闭设置栏
+const handleClickOutside = (event: MouseEvent) => {
+  if (
+    settingsPanelRef.value &&
+    !settingsPanelRef.value.contains(event.target as Node) &&
+    !logoContainerRef.value?.contains(event.target as Node)
+  ) {
+    menuStore.showSettings = false
+  }
+}
+
+onMounted(() => {
+  document.addEventListener('click', handleClickOutside)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', handleClickOutside)
+})
 </script>
 
 <template>
   <div class="menu-bar">
     <!-- 左侧logo和设置栏 -->
-    <div class="logo-container">
-      <img 
+    <div class="logo-container" ref="logoContainerRef">
+      <img
         :src=menuStore.logoUrl
-        class="logo" 
+        class="logo"
         @click="menuStore.showSettings = !menuStore.showSettings"
       />
-      <div v-if="menuStore.showSettings" class="settings-panel">
+      <div
+        v-if="menuStore.showSettings"
+        class="settings-panel"
+        ref="settingsPanelRef"
+      >
         <h3>Settings</h3>
         <div class="setting-item">
           <label>Theme Color:</label>
           <select @change="menuStore.setThemeColor($event.target.value)">
             <option value="dark">Dark</option>
-            <option value="light">Light</option>
           </select>
         </div>
         <div class="setting-item">
           <label>Language:</label>
           <select @change="menuStore.setLanguage($event.target.value)">
             <option value="sysmlv2">SysML V2</option>
-            <option value="kerml">KerML</option>
           </select>
         </div>
       </div>
@@ -62,9 +89,17 @@ const menuStore = menuSolve()
       </el-dropdown>
     </div>
 
-    <!-- 测试用的Test按钮 -->
-    <div class="test-container">
-      <div class="test-button" @click="menuStore.menuTest()">Test</div>
+    <!-- github跳转按钮 -->
+    <div class="github-container">
+      <div class="github-button" @click="openGitHub">
+        <svg
+            viewBox="0 0 1024 1024"
+            xmlns="http://www.w3.org/2000/svg"
+            style="width: 24px; height: 24px; fill: #fff;"
+        >
+          <path d="M511.6 76.3C264.3 76.2 64 276.4 64 523.5 64 718.9 189.3 885 363.8 946c23.5 5.9 19.9-10.8 19.9-22.2v-77.5c-135.7 15.9-141.2-73.9-150.3-88.9C215 726 171.5 718 184.5 703c30.9-15.9 62.4 4 98.9 57.9 26.4 39.1 77.9 32.5 104 26 5.7-23.5 17.9-44.5 34.7-60.8-140.6-25.2-199.2-111-199.2-213 0-49.5 16.3-95 48.3-131.7-20.4-60.5 1.9-112.3 4.9-120 58.1-5.2 118.5 41.6 123.2 45.3 33-8.9 70.7-13.6 112.9-13.6 42.4 0 80.2 4.9 113.5 13.9 11.3-8.1 67.3-48.8 121.3-43.9 2.9 7.7 24.7 58.3 5.5 118 32.4 36.8 48.9 82.7 48.9 132.3 0 102.2-59 188-200.2 213 45.2 25.2 81.5 61 81.5 124.4 0 91.8-52.4 126.2-101.4 133.6 9.6 8.6 18.1 25.1 18.1 50.5v93.9c0 14.3 9.3 26.5 22.1 26.5C847.7 886 960 744.1 960 523.5 960 276.4 759.7 76.3 511.6 76.3z"/>
+        </svg>
+      </div>
     </div>
   </div>
 
@@ -102,14 +137,14 @@ const menuStore = menuSolve()
     :title="menuStore.createDialog.type === 'file' ? 'New File' : 'New Folder'"
     width="400px"
   >
-    <el-input 
+    <el-input
       v-model="menuStore.createDialog.name"
       :placeholder="`Please input ${menuStore.createDialog.type === 'file' ? 'file' : 'folder'} name`"
       clearable
     />
     <template #footer>
       <el-button @click="menuStore.createDialog.visible = false">Cancel</el-button>
-      <el-button 
+      <el-button
         type="primary"
         @click="menuStore.confirmCreate"
         :disabled="!menuStore.createDialog.name"
@@ -150,10 +185,6 @@ const menuStore = menuSolve()
 <style scoped>
 @import "@/components/style/base.css";
 .menu-bar {
-  --menu-primary: #388E3C;
-  --menu-secondary: #2E7D32;
-  --menu-bg: #333333;
-  
   display: flex;
   align-items: center;
   background-color: var(--vt-c-black-mute);
@@ -172,6 +203,7 @@ const menuStore = menuSolve()
   transition: transform 0.2s;
   margin-right: 20px;
   margin-left: 20px;
+  overflow: hidden;
 }
 
 .logo:hover {
@@ -214,22 +246,16 @@ const menuStore = menuSolve()
   background-color: var(--button-background-green-1);
 }
 
-.test-container {
+.github-container {
   margin-left: auto;
 }
 
-.test-button {
-  background-color: var(--button-background-green-2);
-  color: var(--button-text-white);
+.github-button {
   padding: 8px 20px;
   border-radius: 20px;
   cursor: pointer;
   transition: background 0.3s;
+  display: flex;
+  align-items: center;
 }
-
-.test-button:hover {
-  background-color: var(--button-background-green-1);
-}
-
-/* 原有弹窗样式保持不变... */
 </style>

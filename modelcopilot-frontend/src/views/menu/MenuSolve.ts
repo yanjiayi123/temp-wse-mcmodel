@@ -32,17 +32,8 @@ export const menuSolve = defineStore('menu', {
     selectedImage: { timestamp: 0, path: '' },
     showSettings: false as Boolean,
     logoUrl: new URL('@/assets/logo_white.png', import.meta.url).href,
-    defaultDiagram: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" width="100%" height="auto"> ' +
-        '<rect width="100%" height="100%" fill="white"/> <text x="50%" y="50%" font-family="Arial" font-size="24" ' +
-        'fill="black" text-anchor="middle" dominant-baseline="middle"> Wait for Visualization </text> </svg>'
   }),
   actions: {
-    async menuTest() {
-      console.log("begin test")
-      this.addOutput('test error', 'now is testing')
-      console.log("end test")
-    },
-
     // 增加输出栏内容
     addOutput(type: string, message: string) {
       outputSolve().setOutputLogs([

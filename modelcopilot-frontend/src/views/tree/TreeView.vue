@@ -15,15 +15,16 @@ const visibleButtons = ref<any[]>([]) // 可见按钮
 const hiddenButtons = ref<any[]>([]) // 隐藏按钮
 // 顶部栏按钮数组
 const topBarButtons = [
-  {
+  /*{
     title: 'Upload File',
     action: () => tree.uploadFile(),
     icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 17l-5-5-5 5" stroke="currentColor" stroke-width="2"/>'
-  },
+  },*/
   {
     title: 'Upload Folder',
     action: () => tree.uploadFolder(),
-    icon: '<path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2zM12 11v6m-3-3h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M17 17l-5-5-5 5" stroke="currentColor" stroke-width="2"/>'
+    icon: '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" stroke="currentColor" stroke-width="2" fill="none"/>' +
+          '<path d="M12 16v-6m0 0l2.5 2.5M12 10l-2.5 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
   },
   {
     title: 'New File',
@@ -35,7 +36,7 @@ const topBarButtons = [
     action: () => tree.newFolder(),
     icon: '<path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2zM12 11v6m-3-3h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
   },
-  {
+  /*{
     title: 'History Project',
     action: () => tree.showHistory(),
     icon: '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
@@ -44,7 +45,7 @@ const topBarButtons = [
     title: 'Save Project',
     action: () => tree.saveProject(),
     icon: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 21v-8H7v8M7 3v5h8" stroke-width="2" stroke-linecap="round"/>'
-  }
+  },*/
 ]
 
 // 上下树分割线拖动逻辑
@@ -428,11 +429,21 @@ const handleNodeCollapse = (node) => {
   display: flex;
   gap: 8px;
 }
-/* 覆盖element默认样式 */
+
+/* 覆盖element按钮样式 */
 :deep(.el-button--primary) {
   background-color: var(--button-background-green-1) !important;
   border-color: var(--button-background-green-1) !important;
 }
+
+/* 覆盖当前树节点样式 */
+:deep(.el-tree) {
+  .is-current > .el-tree-node__content {
+    background-color: rgba(135, 206, 235, 0.2) !important;
+    color: #409eff !important;
+  }
+}
+
 .switch-button:hover{
   background-color: var(--button-background-green-2);
   border-color: var(--button-background-green-2);

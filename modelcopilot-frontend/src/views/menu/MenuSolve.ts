@@ -28,8 +28,8 @@ export const menuSolve = defineStore('menu', {
       name: ''
     },
     imageDialogVisible: false,
-    imageList: [] as Array<{timestamp: number; path: string}>,
-    selectedImage: { timestamp: 0, path: '' },
+    imageList: [] as Array<{timestamp: number; filePath: string; struPath: string}>,
+    selectedImage: { timestamp: 0, filePath: '', struPath:'' },
     showSettings: false as Boolean,
     logoUrl: new URL('@/assets/logo_white.png', import.meta.url).href,
   }),
@@ -76,15 +76,9 @@ export const menuSolve = defineStore('menu', {
       }
       try {
         const files = await this.getAllProjectFiles()
-        let name = ''
-        if (fileSolve().currentProject?.name) {
-          name = fileSolve().currentProject?.name||''
-        } else {
-          name = fileSolve().currentProject?.path||''
-        }
         const payload: TextModelsDto = {
           files,
-          root: name
+          struPath: ''
         }
         const response = await apiCompileProject(payload)
         this.handleTreeResponse(response)
@@ -110,7 +104,7 @@ export const menuSolve = defineStore('menu', {
         ]
         const payload: TextModelsDto = {
           files,
-          root: currentFile.path||''
+          struPath: ''
         }
         console.log(payload)
         const response = await apiCompileFile(payload)
@@ -138,10 +132,10 @@ export const menuSolve = defineStore('menu', {
         ]
         const payload: TextModelsDto = {
           files,
-          root: currentFile.path||''
+          struPath: ''
         }
         const response = await apiVisualizeFile(payload)
-        this.handleVisualResponse(response, null)
+        this.handleVisualResponse(response)
       } catch (error) {
         console.error('Visualize error:', error)
         this.addOutput('visualize error', this.formatError(error))
@@ -160,10 +154,10 @@ export const menuSolve = defineStore('menu', {
         console.log(elementPath)
         const payload: TextModelsDto = {
           files,
-          root: elementPath.join('/')
+          struPath: elementPath.slice(1).join('/') // 去除第一个项目/文件名称元素
         }
         const response = await apiVisualizePartial(payload)
-        this.handleVisualResponse(response, elementPath.join('/'))
+        this.handleVisualResponse(response)
       } catch (error) {
         console.error('Structure visualize error:', error)
         this.addOutput('visualize error', this.formatError(error))
@@ -232,22 +226,19 @@ export const menuSolve = defineStore('menu', {
     },
 
     // 从后端更新图片
-    handleVisualResponse(data: TreeDto, structurePath: string | null) {
+    handleVisualResponse(data: TreeDto) {
       if (data.message) {
         console.error('visualize error:', data.message)
         this.addOutput('visualize error', data.message)
       }
-      if (data.images.length > 0) {
-        const firstImage = data.images[0]
-        // 解码base64字符串
-        const svgString = this.base64ToSvg(firstImage.imageData)
-        diagramSolve().updateSVGData(svgString, firstImage.imageFilePath, Date.now())
-        if (!structurePath) {
-          fileSolve().addFileImage(firstImage.imageFilePath, svgString)
-        } else {
-          fileSolve().addStructureImage(firstImage.imageFilePath, structurePath, svgString)
-        }
-      }
+      data.images.forEach((image) => {
+        const svgString = this.base64ToSvg(image.imageData)
+        const filePath = image.imageFilePath
+        const struPath = image.imageStruPath
+        // TODO 赋值给图片模块
+        diagramSolve().updateSVGData(svgString, filePath, Date.now())
+        fileSolve().addImage(filePath, struPath, svgString)
+      })
     },
 
     // svg图片由去前缀的base64字符串转化为svg字符串
@@ -352,7 +343,7 @@ export const menuSolve = defineStore('menu', {
           treeSolve().updateStructureTree([])
           treeSolve().updateOutlineTree([])
           outputSolve().setProblems([])
-          codeEditorSolve().setFile('', '', null)
+          await codeEditorSolve().setFile('', '', null)
         }
       } catch (error) {
         console.error('删除操作失败:', error)
@@ -422,9 +413,9 @@ export const menuSolve = defineStore('menu', {
       treeSolve().updateStructureTree([])
       treeSolve().updateOutlineTree([])
       outputSolve().setProblems([])
-      codeEditorSolve().setFile('', '', null)
+      await codeEditorSolve().setFile('', '', null)
       if (node?.type === 'file') {
-        codeEditorSolve().setFile(path, await fileSolve().readFileContent(node.path) || '', node)
+        await codeEditorSolve().setFile(path, await fileSolve().readFileContent(node.path) || '', node)
         //console.log(codeEditorSolve().filePath)
         //console.log(codeEditorSolve().fileContent)
         // TODO: 生成大纲
@@ -446,15 +437,17 @@ export const menuSolve = defineStore('menu', {
     async takeDiagrams() {
       this.imageList = fileSolve().getImageList()
       this.imageDialogVisible = true
-      this.selectedImage = { timestamp: 0, path: '' }
+      this.selectedImage = { timestamp: 0, filePath: '', struPath: '' }
     },
 
     // 确认选择图片
     async confirmSelectImage() {
-      if (!this.selectedImage.timestamp || !this.selectedImage.path) return
+      if (!this.selectedImage.timestamp || !this.selectedImage.filePath || !this.selectedImage.struPath) return
       try {
-        const imageData = fileSolve().getImage(this.selectedImage.path, this.selectedImage.timestamp)
-        diagramSolve().updateSVGData(imageData?imageData.svgData:'', this.selectedImage.path, this.selectedImage.timestamp)
+        const imageData = fileSolve().getImage(
+            this.selectedImage.filePath, this.selectedImage.struPath, this.selectedImage.timestamp)
+        diagramSolve().updateSVGData(imageData?imageData.svgData:'',
+            this.selectedImage.filePath, this.selectedImage.timestamp)
         this.imageDialogVisible = false
       } catch (error) {
         console.error('diagram loading error:', error)
@@ -479,8 +472,7 @@ export const menuSolve = defineStore('menu', {
         project: historySolve().sanitizeObject(fileSolve().currentProject),
         directoryTree: historySolve().sanitizeTree(fileSolve().directoryTree),
         fileCache: Array.from(fileSolve().fileCache.entries()),
-        fileImages: fileSolve().fileImages.map(img => historySolve().sanitizeObject(img)),
-        structureImages: fileSolve().structureImages.map(img => historySolve().sanitizeObject(img)),
+        images: fileSolve().images.map(img => historySolve().sanitizeObject(img)),
         permission: historySolve().sanitizeObject(fileSolve().permission),
       }
       // 生成项目名称
@@ -527,7 +519,7 @@ export const menuSolve = defineStore('menu', {
           outputSolve().setOutputLogs([])
           outputSolve().setProblems([])
           diagramSolve().updateSVGData('', '', Date.now())
-          codeEditorSolve().setFile('', '', null)
+          await codeEditorSolve().setFile('', '', null)
         }
         this.historyDialogVisible = false
       } catch (error) {

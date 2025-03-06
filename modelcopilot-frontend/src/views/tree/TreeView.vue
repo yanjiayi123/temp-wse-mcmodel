@@ -245,8 +245,8 @@ const handleNodeCollapse = (node) => {
         <div class="tabs">
           <el-button class="switch-button" size="small" :type="tree.activeLowerTree === 'structure' ? 'primary' : 'default'"
                      @click="tree.activeLowerTree = 'structure'">Structure</el-button>
-          <el-button class="switch-button" size="small" :type="tree.activeLowerTree === 'outline' ? 'primary' : 'default'"
-                     @click="tree.activeLowerTree = 'outline'">Outline</el-button>
+          <!-- <el-button class="switch-button" size="small" :type="tree.activeLowerTree === 'outline' ? 'primary' : 'default'"
+                     @click="tree.activeLowerTree = 'outline'">Outline</el-button> -->
         </div>
 
       </div>

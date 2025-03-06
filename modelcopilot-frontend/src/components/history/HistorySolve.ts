@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import CryptoJS from 'crypto-js'
-import type {ProjectInfo, TreeNode, FileImage, StructureImage, FilePermission } from '@/components/file/FileSolve'
+import type {ProjectInfo, TreeNode, Image, FilePermission } from '@/components/file/FileSolve'
 
 export interface HistoryProject {
   id: string;                   // 唯一标识（时间戳+项目名哈希）
@@ -9,9 +9,8 @@ export interface HistoryProject {
   snapshot: {
     project: ProjectInfo
     directoryTree: TreeNode[]
-    fileCache: Array<[string, string]> 
-    fileImages: FileImage[]
-    structureImages: StructureImage[]
+    fileCache: Array<[string, string]>
+    images: Image[]
     permission: FilePermission
   };
 }

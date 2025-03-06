@@ -125,7 +125,7 @@ export const codeEditorSolve = defineStore('codeEditor',{
       return this.fileContent; // 返回文件内容
     },
     // 设置文件路径和内容
-    async setFile(path: string, content: string, node: TreeNode) {
+    async setFile(path: string, content: string, node: TreeNode | null) {
       // 强制等待当前保存完成
       if (this.isSaving) {
         await new Promise(resolve => {

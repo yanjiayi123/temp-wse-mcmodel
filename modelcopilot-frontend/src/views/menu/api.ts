@@ -45,32 +45,60 @@ export const visualizePartial = async (data: TextModelsDto) => {
   }
 }
 
-// DTO 类型定义
+/**
+ * 单个文件的数据结构
+ * @property path 文件路径，包含完整的目录结构
+ * @property content 文件内容
+ */
 export interface TextModelDto {
-  path: string // 文件路径
-  content: string // 文件内容
+  path: string
+  content: string
 }
 
+/**
+ * 树图接口的请求体
+ * @property files 文件列表，包含所有需要解析的文件(解析单个文件或部分结构时第一个文件为目标文件)
+ * @property struPath 结构路径(仅在解析部分结构时使用，从上一次返回的结构树根节点开始到目标节点，使用'/'分割)
+ */
 export interface TextModelsDto {
   files: TextModelDto[]
-  root: string // 项目名
+  struPath: string
 }
 
+/**
+ * 图片接口的返回体
+ * @property imageData Base64编码的svg图片数据
+ * @property imageFilePath 图片对应文件的路径
+ * @property imageStruPath 图片对应文件内的结构路径(至少包含一个元素，用/分割)
+ */
 export interface ImageDto {
-  imageData: string // 图片数据(base64)
-  imageFilePath: string // 图片对应文件路径
-  message?: string // 报错信息，正确则为空
+  imageData: string
+  imageFilePath: string
+  imageStruPath: string
 }
 
+/**
+ * 树图数据的节点
+ * @property name 节点名称
+ * @property type 节点类型 (sysml中的类别)
+ * @property children 子节点列表
+ * @property filePath 该节点所属文件的路径
+ */
 export interface SysMLV2ModelDto {
-  name: string // 节点名称
-  type: string // 节点类型
+  name: string
+  type: string
   children: SysMLV2ModelDto[]
-  filePath: string // 节点所在文件路径
+  filePath: string
 }
 
+/**
+ * 树图数据的返回体
+ * @property message 处理结果消息，如果为空则表示处理成功
+ * @property images 每个文件返回一个图片，包含其对应文件的相对路径
+ * @property root 解析后的结构树，因为会解析出多棵树，故第一层的name/type/filePath均可以为空，只需要保证其子节点正确即可
+ */
 export interface TreeDto {
-  message?: string // 报错信息，正确则为空
+  message?: string
   images: ImageDto[]
   root: SysMLV2ModelDto
 }

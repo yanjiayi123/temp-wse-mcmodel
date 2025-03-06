@@ -20,18 +20,11 @@ export interface TreeNode {
   children?: TreeNode[]
 }
 
-// 文件解析图片接口
-export interface FileImage {
-  timestamp: number // 生成时间戳
-  filePath: string // 关联文件路径
-  svgData: string // SVG base64数据
-}
-
 // 结构解析图片接口
-export interface StructureImage {
+export interface Image {
   timestamp: number     // 生成时间戳
-  filePath: string | null // 关联文件路径（null表示项目整体）
-  structurePath: string // 结构路径数组
+  filePath: string      // 关联文件路径
+  struPath: string      // 结构路径数组
   svgData: string       // SVG base64数据
 }
 
@@ -46,8 +39,7 @@ export interface HistorySnapshot {
   project: ProjectInfo
   directoryTree: TreeNode[]
   fileCache: Map<string, string>
-  fileImages: FileImage[]
-  structureImages: StructureImage[]
+  images: Image[]
   permission: FilePermission
 }
 
@@ -57,8 +49,7 @@ export const fileSolve = defineStore('file', {
     currentFilePath: null as string | null, // 当前打开的文件
     directoryTree: [] as TreeNode[], // 目录树结构
     fileCache: new Map<string, string>(), // 文件内容缓存
-    fileImages: [] as FileImage[], // 文件解析图片集合
-    structureImages: [] as StructureImage[], // 结构解析图片集合
+    images: [] as Image[], // 文件/结构解析图片集合
     fileHandle: null as FileSystemFileHandle | null, // 文件句柄(单文件项目)
     directoryHandle: null as FileSystemDirectoryHandle | null, // 目录句柄(文件夹项目)
     permission: { // 当前权限状态
@@ -316,85 +307,38 @@ export const fileSolve = defineStore('file', {
     },
 
     /**
-     * 添加文件可视化图片
-     * @param filePath - 文件路径
-     * @param svgData - SVG数据
-     */
-    addFileImage(filePath: string, svgData: string) {
-      this.fileImages.push({
-        timestamp: Date.now(),
-        filePath,
-        svgData
-      })
-      // 按时间倒序排列
-      this.fileImages.sort((a, b) => b.timestamp - a.timestamp)
-    },
-
-    /**
      * 添加结构解析图片
      * @param filePath - 文件路径(null表示项目整体结构)
-     * @param structurePath - 结构路径
+     * @param struPath - 结构路径
      * @param svgData - SVG数据
      */
-    addStructureImage(filePath: string | null, structurePath: string, svgData: string) {
-      this.structureImages.push({
+    addImage(filePath: string, struPath: string, svgData: string) {
+      this.images.push({
         timestamp: Date.now(),
         filePath,
-        structurePath,
+        struPath: struPath,
         svgData
       })
       // 按时间倒序排列
-      this.structureImages.sort((a, b) => b.timestamp - a.timestamp)
+      this.images.sort((a, b) => b.timestamp - a.timestamp)
     },
 
     /* 获取图片菜单 */
     getImageList() {
-      return [...this.fileImages, ...this.structureImages]
+      return [...this.images]
           .sort((a, b) => b.timestamp - a.timestamp)
           .map(img => ({
             timestamp: img.timestamp,
-            path: 'structurePath' in img ? img.structurePath : img.filePath
+            filePath: img.struPath,
+            struPath: img.filePath,
           }));
     },
 
-    /* 通过文件路径或结构路径和时间戳获取文件图片 */
-    getImage(path: string, timestamp: number) {
-      const fileImage =  this.fileImages.find(
-          img => img.filePath === path && img.timestamp === timestamp)
-      if (fileImage) return fileImage
-      const strucImage = this.structureImages.find(
-          img => img.structurePath === path && img.timestamp === timestamp)
-      if (strucImage) return strucImage
-    },
-
-    /* 获取所有文件(区分当前文件与其他文件)，用于import检查 */
-    async getImportFiles() {
-      // 获取目录树中所有文件路径
-      const getAllFilePaths = (items: TreeNode[]): string[] => {
-        return items.flatMap(item => {
-          if (item.type === 'file') return [item.path]
-          if (item.children) return getAllFilePaths(item.children)
-          return []
-        })
-      }
-      const allPaths = getAllFilePaths(this.directoryTree)
-      const currentPath = this.currentFilePath
-      // 并行读取所有文件内容
-      const allContents = await Promise.all(
-          allPaths.map(async path => ({
-            path,
-            content: await this.readFileContent(path)
-          }))
-      )
-      // 分离当前文件和其他文件
-      const currentFile = allContents.find(f => f.path === currentPath)?.content || null
-      const otherFiles = allContents
-          .filter(f => f.path !== currentPath)
-          .map(f => f.content)
-      return {
-        currentFile,
-        otherFiles
-      }
+    /* 通过文件路径、结构路径和时间戳获取文件图片 */
+    getImage(filePath: string, struPath: string, timestamp: number) {
+      const image = this.images.find(
+          img => img.filePath === filePath && img.struPath === struPath && img.timestamp === timestamp)
+      if (image) return image
     },
 
     /**

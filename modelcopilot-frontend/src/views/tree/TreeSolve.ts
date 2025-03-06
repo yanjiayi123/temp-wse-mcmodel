@@ -30,7 +30,8 @@ export const treeSolve = defineStore('tree', {
           }
         })
       }
-      
+      // TODO: 增加根节点
+
       const oldTree = this.directoryTree
       this.directoryTree = newTree
       preserveExpansion(oldTree, newTree)

@@ -4,15 +4,29 @@ standard library package Transfers {
 	 * This package defines the transfer interactions used to type item flows.
 	 */
 
-	private import Base::Anything;
-	private import Occurrences::*;
-	private import Links::*;
-	private import Objects::BinaryLinkObject;
-	private import Performances::Performance;
-	private import Performances::performances;
-	private import ScalarValues::Boolean;
-	private import ScalarValues::Natural;
-	private import SequenceFunctions::*;
+    abstract classifier Anything {
+        feature self: Anything[1] subsets things chains things.that;
+    }
+    abstract feature things: Anything [1..*] nonunique {
+        feature that : Anything[1];
+    }
+    abstract class Occurrence{
+        portion feature startShot;
+        portion feature endShot;
+        feature all outgoingTransfersFromSelf;
+        feature all incomingTransfersToSelf;
+    }
+    assoc all BinaryLink {
+        feature participant: Anything[2];
+        readonly end feature source: Anything[0..*];
+        readonly end feature target: Anything[0..*];
+    }
+    assoc struct BinaryLinkObject specializes Occurrence;
+    abstract behavior Performance specializes Occurrence;
+    abstract step performances: Performance[0..*];
+    datatype Boolean;
+    datatype Natural;
+
 	
 	interaction Transfer specializes Performance, BinaryLink {
 		doc

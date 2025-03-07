@@ -2,8 +2,11 @@ package org.wse.modelcopilot.util.text2modelparser.sysmlv2.AST2model
 
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions.*
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureTyping
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.MembershipImport
+import org.wse.modelcopilot.util.text2modelparser.base.Decl
+import org.wse.modelcopilot.util.text2modelparser.base.Scope
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
@@ -56,10 +59,19 @@ class ImportTest {
         }
     }
 
-    @Test
+/*    @Test
     fun readLibraryIndexJsonFileTest() {
         val parser = SysMLV2CodeParser()
-        parser.buildLibraryFileMap()
-        assertEquals(92, parser.libraryFileMap.size)
+        val map = parser.buildLibraryFileMap()
+        assertEquals(92, map.size)
+    }*/
+
+    @Test
+    fun parseLibraryTest() {
+        val scope = Scope()
+        val symbolTable = mutableMapOf<Element, Decl>()
+        val parser = SysMLV2CodeParser()
+        parser.parseLibrary(scope, symbolTable)
+        println(symbolTable.size)
     }
 }

@@ -14,3 +14,37 @@ const val NAMESPACE_OPERATOR = "::"
 enum class CodeFileType {
     KERML, SYSMLV2
 }
+
+// 目前支持的系统库
+//TODO 删除
+val SUPPORTED_LIBRARIES : Set<String> = setOf("Base", "ScalarValues",
+    "Collections", "VectorValues",
+    "BaseFunctions",
+    "BooleanFunctions",
+    "CollectionFunctions",
+    "ComplexFunctions",
+    "ControlFunctions",
+    "DataFunctions",
+    "IntegerFunctions",
+    "NaturalFunctions",
+    "NumericalFunctions",
+    "OccurrenceFunctions",
+    "RationalFunctions",
+    "RealFunctions",
+    "ScalarFunctions",
+    "Clocks",
+    "ControlPerformances",
+    "FeatureReferencingPerformances",
+    "KerML",
+    "Links",
+    "Metaobjects",
+    "Objects",
+    "Observation",
+    "Occurrences",
+    "Performances",
+    "SpatialFrames",
+    "StatePerformances",
+    "Transfers",
+    "TransitionPerformances",
+    "Triggers"
+)

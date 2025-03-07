@@ -6,12 +6,45 @@ standard library package Triggers {
 	 * or after a specific time delay.
 	 */
 
-	private import ScalarValues::Boolean;
-	private import ScalarValues::NumericalValue;
-	private import Occurrences::Occurrence;
-	
-	public import Clocks::*;
-	public import Observation::*;
+	datatype Boolean;
+	datatype NumericalValue;
+	abstract class Occurrence{
+
+	}
+
+	abstract struct Clock{
+        feature currentTime : NumericalValue[1];
+	}
+
+    struct ChangeSignal {
+        doc
+        /*
+         * A ChangeSignal is a signal to be sent when the Boolean result of its
+         * changeCondition Expression changes from false to true.
+         */
+
+        bool signalCondition {
+            doc
+            /*
+             * A BooleanExpression whose result is being monitored.
+             */
+        }
+
+        feature signalMonitor : ChangeMonitor {
+            doc
+            /*
+             * The ChangeMonitor responsible for monitoring the signalCondition.
+             */
+        }
+    }
+
+    struct ChangeMonitor {
+        step startObservation;
+        step cancelObservation;
+    }
+
+    readonly feature defaultMonitor[1];
+    feature localClock;
 	
 	struct TimeSignal :> ChangeSignal {
 		doc

@@ -7,6 +7,7 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Function
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.*
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 
 /**
@@ -14,9 +15,9 @@ import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViol
  */
 //TODO this class can be optimized
 class ElementRegistry {
-    val rootScope : Scope = Scope()
+    val rootScope : Scope = Scope()//TODO delete
     lateinit var file : CodeFile
-    private var curScope : Scope = rootScope
+    private var curScope : Scope = Scope()
     val globalSymbolTable = mutableMapOf<Element, Decl>()
 
     private val referenceAssignmentList = mutableListOf<ReferenceAssignment<*>>() // 用于设置引用对象
@@ -24,20 +25,22 @@ class ElementRegistry {
 
     var curNamespace: Namespace? = null
 
+    fun setScope(scope: Scope) {
+        curScope = scope
+    }
+
     fun enterNamespace(namespace: Namespace) {
         curNamespace = namespace
         // 进入作用域
-        val newScope = Scope(curScope, namespace)
-        curScope.children.add(newScope)
-        namespace.declaredName?.let { newScope.name = namespace.declaredName }
-        curScope = newScope
+        curScope = globalSymbolTable[namespace]!!.ownedScope
+        namespace.declaredName?.let { curScope.name = namespace.declaredName }
     }
 
     fun exitNamespace(ctx: ParserRuleContext) {
         curNamespace = curNamespace!!.owningNamespace
         // 退出当前作用域
-        createMapForScope() // 离开作用域时为其建立索引
-        curScope.parent?.let {
+        curScope.createNameMap() // 离开作用域时为其建立索引
+        curScope.owningDecl?.owningScope?.let {
             curScope = it
         } ?: throw ModelConstraintViolationException("Exited to a non-existent scope", ctx.start.line, file.name)
     }
@@ -59,8 +62,8 @@ class ElementRegistry {
     fun getReferenceAssignments(): List<ReferenceAssignment<*>> = referenceAssignmentList
 
     private fun register(element: Element, ctx: ParserRuleContext) {
-        val decl = Decl(element = element, scope = curScope, file = file, lineNumber = ctx.start.line)
-        curScope.addSymbol(element, decl)
+        val decl = Decl(element = element, owningScope = curScope, file = file, lineNumber = ctx.start.line)
+        curScope.addDecl(decl)
         globalSymbolTable[element] = decl
 
         element.owningNamespace = curNamespace
@@ -150,8 +153,10 @@ class ElementRegistry {
 
     fun registerAssertConstraintUsage(ctx: ParserRuleContext) : AssertConstraintUsage {
         val assertConstraintUsage: AssertConstraintUsage = AssertConstraintUsageImpl(
-            assertedConstraint = TODO(),
-            result = TODO()
+            assertedConstraint = ConstraintUsageImpl(
+                result = FeatureImpl()
+            ),
+            result = FeatureImpl()
         )
         register(assertConstraintUsage, ctx)
         return assertConstraintUsage
@@ -402,8 +407,8 @@ class ElementRegistry {
 
     fun registerDifferencing(ctx: ParserRuleContext) : Differencing {
         val differencing: Differencing = DifferencingImpl(
-            differencingType = TODO(),
-            typeDifferenced = TODO()
+            differencingType = TypeImpl(),
+            typeDifferenced = TypeImpl()
         )
         register(differencing, ctx)
         return differencing
@@ -897,8 +902,8 @@ class ElementRegistry {
 
     fun registerMetadataAccessExpression(ctx: ParserRuleContext) : MetadataAccessExpression {
         val metadataAccessExpression: MetadataAccessExpression = MetadataAccessExpressionImpl(
-            referencedElement = TODO(),
-            result = TODO()
+            referencedElement = ElementImpl(),
+            result = FeatureImpl()
         )
         register(metadataAccessExpression, ctx)
         return metadataAccessExpression

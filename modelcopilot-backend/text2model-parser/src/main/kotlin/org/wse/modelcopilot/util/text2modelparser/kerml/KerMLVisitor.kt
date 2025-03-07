@@ -10,6 +10,9 @@ import org.wse.modelcopilot.text2modelparser.KerMLParserParser
 import org.wse.modelcopilot.text2modelparser.KerMLParserParser.*
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser
 import org.wse.modelcopilot.util.text2modelparser.base.*
+import org.wse.modelcopilot.util.text2modelparser.base.finder.FeatureChainAssignment
+import org.wse.modelcopilot.util.text2modelparser.base.finder.RedefineAssignment
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 
 /**
@@ -21,8 +24,9 @@ class KerMLVisitor : BaseVisitor() {
      * 入口函数
      * @param file 要解析的文件
      * @param errorListener 解析的错误监听器，保存解析遇到的错误
+     * @param scope 顶层作用域
      */
-    override fun parse(file: CodeFile, errorListener: ErrorListener): Element? {
+    override fun parse(file: CodeFile, errorListener: ErrorListener, scope: Scope): Element? {
         val lexer = KerMLParserLexer(CharStreams.fromString(file.content))
         val tokens = CommonTokenStream(lexer)
         val parser = KerMLParserParser(tokens)
@@ -38,13 +42,13 @@ class KerMLVisitor : BaseVisitor() {
         }
 
         registry.file = file
+        registry.setScope(scope)
         val rootNamespace = visitRootNamespace(root.rootNamespace())
         file.isParsed = true
         registry.importList.forEach {
             file.importList.add(registry.getDecl(it)!!)
         }
         file.referenceList.addAll(registry.getReferenceAssignments())
-        file.rootScope = registry.rootScope
         file.globalSymbolTable.putAll(registry.globalSymbolTable)
 
         return rootNamespace
@@ -1199,9 +1203,8 @@ class KerMLVisitor : BaseVisitor() {
     }
 
     private fun visitFeatureSpecializationPart(ctx: FeatureSpecializationPartContext?, feature: Feature) {
-        ctx!!.featureSpecialization().forEach { visitFeatureSpecialization(it, feature) }
+        ctx!!.featureSpecialization()?.forEach { visitFeatureSpecialization(it, feature) }
         ctx.multiplicityPart()?.let { visitMultiplicityPart(it, feature) }
-        ctx.featureSpecialization().forEach { visitFeatureSpecialization(it, feature) }
     }
 
     private fun visitMultiplicityPart(ctx: MultiplicityPartContext?, feature: Feature) {
@@ -1396,7 +1399,7 @@ class KerMLVisitor : BaseVisitor() {
 
     private fun visitFeatureType(ctx: FeatureTypeContext?, featureTyping: FeatureTyping) {
         if (ctx!!.ownedFeatureChain() != null) {
-            ParseUtil.addRelatedElement(featureTyping, visitOwnedFeatureChain(ctx.ownedFeatureChain()) as Relationship)
+            ParseUtil.addRelatedElement(featureTyping, visitOwnedFeatureChain(ctx.ownedFeatureChain()) as Element)
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
@@ -1500,44 +1503,22 @@ class KerMLVisitor : BaseVisitor() {
         val redefinition = registry.registerRedefinition(ctx!!)
         ctx.identification()?.let { visitIdentification(it, redefinition) }
 
-        val chidren = ctx.children
-        var specIndex = 0
-        while ("::>" != chidren[specIndex].text && "redefines" != chidren[specIndex].text) {
-            ++specIndex
+        if (ctx.redefiningFeature != null || ctx.redefinedFeature != null) {
+            registry.addReferenceAssignment(
+                RedefineAssignment(
+                    redefinition,
+                    redefinedFeatureName = ctx.redefinedFeature?.text,
+                    redefiningFeatureName = ctx.redefiningFeature?.text
+                ), ctx
+            )
         }
-        if (chidren[specIndex - 1] is OwnedFeatureChainContext) {
-            visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext)?.let {
+        ctx.ownedRelatedElement.forEach { ownedFeatureChainCtx ->
+            visitOwnedFeatureChain(ownedFeatureChainCtx)?.let {
                 ParseUtil.addRelatedElement(
                     redefinition,
                     it
                 )
             }
-        } else {
-            registry.addReferenceAssignment(
-                ReferenceAssignment(
-                    redefinition,
-                    "redefiningFeature",
-                    chidren[specIndex - 1].text,
-                    Feature::class
-                ), ctx
-            )
-        }
-        if (chidren[specIndex + 1] is OwnedFeatureChainContext) {
-            visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext)?.let {
-                ParseUtil.addRelatedElement(
-                    redefinition,
-                    it
-                )
-            }
-        } else {
-            registry.addReferenceAssignment(
-                ReferenceAssignment(
-                    redefinition,
-                    "redefinedFeature",
-                    chidren[specIndex + 1].text,
-                    Feature::class
-                ), ctx
-            )
         }
 
         visitRelationshipBody(ctx.relationshipBody(), redefinition)
@@ -1550,11 +1531,9 @@ class KerMLVisitor : BaseVisitor() {
             visitOwnedFeatureChain(ctx.ownedFeatureChain())?.let { ParseUtil.addRelatedElement(ownedRedefinition, it) }
         } else {
             registry.addReferenceAssignment(
-                ReferenceAssignment(
+                RedefineAssignment(
                     ownedRedefinition,
-                    "redefinedFeature",
-                    ctx.qualifiedName().text,
-                    Feature::class
+                    redefinedFeatureName = ctx.qualifiedName().text
                 ), ctx
             )
         }
@@ -2026,11 +2005,9 @@ class KerMLVisitor : BaseVisitor() {
     private fun visitItemFlowRedefinition(ctx: ItemFlowRedefinitionContext?): Element {
         val redefinition = registry.registerRedefinition(ctx!!)
         registry.addReferenceAssignment(
-            ReferenceAssignment(
+            RedefineAssignment(
                 redefinition,
-                "redefinedFeature",
-                ctx.qualifiedName().text,
-                Feature::class
+                redefinedFeatureName = ctx.qualifiedName().text
             ),ctx
         )
         return  redefinition
@@ -2986,11 +2963,9 @@ class KerMLVisitor : BaseVisitor() {
 
         val redefinition = registry.registerRedefinition(ctx)
         registry.addReferenceAssignment(
-            ReferenceAssignment(
+            RedefineAssignment(
                 redefinition,
-                "redefinedFeature",
-                ctx.qualifiedName().text,
-                Feature::class
+                redefinedFeatureName = ctx.qualifiedName().text
             ), ctx
         )
 

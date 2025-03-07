@@ -259,8 +259,25 @@ export const fileSolve = defineStore('file', {
         for (const segment of parentPath) {
           parentHandle = await parentHandle.getDirectoryHandle(segment)
         }
+
+        // 删除前获取节点类型
+        const targetNode = this.directoryTree.find(node => node.path === path)
+        const isDirectory = targetNode?.type === 'directory'
+
         await parentHandle.removeEntry(name, { recursive: true })
         await this.buildDirectoryTree()
+
+        // 清理缓存
+        this.clearFileCache(path)
+        if (isDirectory) {
+          const dirPath = path.endsWith('/') ? path : `${path}/`
+          this.fileCache.forEach((_, key) => {
+            if (key.startsWith(dirPath)) {
+              this.fileCache.delete(key)
+            }
+          })
+        }
+
         return true
       } catch (error) {
         console.error('删除失败:', error)
@@ -454,6 +471,11 @@ export const fileSolve = defineStore('file', {
         await writable.write(fileCache.values().next().value || '')
         await writable.close()
       }
+    },
+    
+    // 清理缓存
+    clearFileCache(path: string) {
+      this.fileCache.delete(path)
     }
   }
 })

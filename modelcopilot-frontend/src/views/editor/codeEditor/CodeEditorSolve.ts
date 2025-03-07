@@ -142,7 +142,7 @@ export const codeEditorSolve = defineStore('codeEditor',{
       this.filePath = path;
       this.fileContent = content;
       if (node != null) {
-        if (!this.openedFilesNode.includes(node)) {
+        if (!this.openedFilesNode.some(existingNode => existingNode.path === node.path)) {
           this.openedFilesNode.push(node);
         }
       }
@@ -186,6 +186,29 @@ export const codeEditorSolve = defineStore('codeEditor',{
           resolve();
         }
       });
+    },
+
+    // 关闭已打开文件
+    closeFile(path: string) {
+      // 保存当前关闭的是否为正在编辑的文件
+      const wasCurrentFile = this.filePath === path;
+      
+      // 过滤掉指定路径的文件
+      this.openedFilesNode = this.openedFilesNode.filter(node => node.path !== path);
+      
+      // 如果关闭的是当前正在编辑的文件
+      if (wasCurrentFile) {
+          this.filePath = '';
+          this.fileContent = '';
+      }
+    },
+
+    // 所有打开文件
+    clearAllOpenedFiles() {
+      this.openedFilesNode = [];
+      // 同时清空当前编辑状态
+      this.filePath = '';
+      this.fileContent = '';
     }
   },
 

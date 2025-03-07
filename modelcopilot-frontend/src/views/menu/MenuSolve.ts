@@ -112,7 +112,7 @@ export const menuSolve = defineStore('menu', {
         console.log(payload)
         const response = await apiCompileFile(payload)
         console.log(response)
-        response.root.name = currentFile.path || 'file'
+        response.root.name = currentFile.path?.split('/').pop()?.split('.')[0] || 'file' // 从路径提取文件名
         response.root.type = 'file'
         response.root.filePath = currentFile.path||''
         this.handleTreeResponse(response)
@@ -308,7 +308,7 @@ export const menuSolve = defineStore('menu', {
       outputSolve().setOutputLogs([])
       outputSolve().setProblems([])
       diagramSolve().updateSVGData('', '', Date.now())
-      codeEditorSolve().setFile('', '', null)
+      codeEditorSolve().clearAllOpenedFiles()
     },
 
     // 新建文件
@@ -342,6 +342,12 @@ export const menuSolve = defineStore('menu', {
       if (!path || fileSolve().currentProject?.type !== 'directory') return
       try {
         await fileSolve().deleteItem(path.toString())
+        // 关闭所有被删除路径下的文件
+        codeEditorSolve().openedFilesNode
+        .filter(node => node.path.startsWith(path.toString() + '/'))
+        .forEach(node => codeEditorSolve().closeFile(node.path))
+        // 关闭当前文件
+        codeEditorSolve().closeFile(path.toString())
         const direTree = fileSolve().getFormattedTree()
         if (direTree.children) {
           treeSolve().updateDirectoryTree(direTree.children)
@@ -351,10 +357,8 @@ export const menuSolve = defineStore('menu', {
           (treeSolve().currentDirectoryNode &&
             treeSolve().currentDirectoryNode?.path === path.toString())) {
           treeSolve().currentDirectoryNode = null
-          treeSolve().updateStructureTree([])
           treeSolve().updateOutlineTree([])
           outputSolve().setProblems([])
-          await codeEditorSolve().setFile('', '', null)
         }
       } catch (error) {
         console.error('删除操作失败:', error)
@@ -426,8 +430,6 @@ export const menuSolve = defineStore('menu', {
       await codeEditorSolve().setFile('', '', null)
       if (node?.type === 'file') {
         await codeEditorSolve().setFile(path, await fileSolve().readFileContent(node.path) || '', node)
-        //console.log(codeEditorSolve().filePath)
-        //console.log(codeEditorSolve().fileContent)
         // TODO: 生成大纲
       }
     },

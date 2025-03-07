@@ -96,7 +96,7 @@ export function registerImportValidator() {
             const fileStructures = new Map<string, NamespaceStructure>();
             for (const file of [currentFile, ...allFiles]) {
                 fileStructures.set(file.path, parseStructure(file.content));
-                console.log(fileStructures)
+                //console.log(fileStructures)
             }
 
             const content = toRaw(model).getValue();

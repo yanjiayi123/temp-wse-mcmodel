@@ -5,17 +5,27 @@ standard library package SpatialFrames {
      * in a three-dimensional space. 
      */
 
-    private import Clocks::*;
-    private import ScalarValues::NumericalValue;
-    private import VectorValues::ThreeVectorValue;
-    private import VectorValues::CartesianThreeVectorValue;
-    private import VectorFunctions::isZeroVector;
-    private import Occurrences::Life;
-    private import Objects::Body;
-    private import Objects::Point;
-    private import ControlFunctions::forAll;
-    private import SequenceFunctions::includes;
-    
+    datatype NumericalValue;
+    function forAll;
+    function includes;
+    abstract class all Life;
+    abstract struct Object{
+        feature localClock : Clock[1];
+        portion feature startShot;
+        portion feature endShot;
+        portion feature spaceShots;
+        feature spaceTimeCoincidentOccurrences;
+        feature spaceTimeEnclosedOccurrences;
+    }
+    datatype ThreeVectorValue;
+    struct all Body specializes Object;
+    struct all Point specializes Object;
+    abstract struct Clock{
+        feature currentTime;
+    }
+    abstract function TimeOf;
+    datatype isZeroVector;
+    datatype CartesianThreeVectorValue;
     private struct DefaultFrameLife[1] :> SpatialFrame, Life {
         doc
         /*

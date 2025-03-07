@@ -151,7 +151,9 @@ standard library package Observation {
     			 * it to become true.
     			 */
 
-    			in bool redefines ifTest;
+    			in bool redefines ifTest {
+                				not changeSignal.signalCondition()
+                			}
     			in step redefines thenClause : BooleanEvaluationResultToMonitorPerformance {
     				in bool onOccurrence = changeSignal.signalCondition;
     			}

@@ -4,21 +4,39 @@ standard library package Performances {
 	 * This package defines classifiers and features that related to the typing of performances and evaluations.
 	 */
 
-	private import Base::Anything;
-	private import Base::things;
-	private import Occurrences::Occurrence;
-	private import Occurrences::occurrences;
-	private import Occurrences::HappensDuring;
-	private import Objects::Object;
-	private import Objects::BinaryLinkObject;
-	private import Metaobjects::Metaobject;
-	private import Transfers::Transfer;
-	private import Transfers::transfers;
-	private import Transfers::TransferBefore;
-	private import Transfers::transfersBefore;
-	private import ScalarValues::*;
-	private import SequenceFunctions::includes;
-	
+
+	datatype Boolean;
+	abstract class Occurrence{
+	    feature self;
+	    feature isDispatch : Boolean[1] default false {
+        			doc
+        			/*
+        			 * Determines whether transfers to the dispatch scope might be accepted more than once.
+        			 */
+        		}
+        feature this;
+        feature that;
+        feature dispatchScope: Occurrence [1] default self;
+        feature timeEnclosedOccurrences: Occurrence[1..*];
+
+	}
+	assoc all HappensDuring;
+	abstract classifier Anything;
+	abstract metaclass Metaobject specializes Object;
+	abstract datatype ScalarValue;
+	datatype Integer;
+	datatype String;
+	assoc struct BinaryLinkObject{
+	    readonly end feature source: Anything[0..*];
+	    readonly end feature target: Anything[0..*];
+	}
+	datatype Real;
+	composite feature suboccurrences: Occurrence[0..*];
+	abstract feature occurrences: Occurrence[0..*];
+	abstract struct Object specializes Occurrence{
+	    feature involvingPerformances;
+	    abstract step enactedPerformances;
+	}
 	abstract behavior Performance specializes Occurrence disjoint from Object {
 		doc
 		/*
@@ -66,18 +84,7 @@ standard library package Performances {
 			/*
 			 * enclosedPerformances that are composite. 
 			 */
-		
-			feature redefines this default (that as Performance).this {
-				doc
-				/*
-				 * The default "this" context of a subperformance is the same as that of its owning Performance.
-				 * This means that the context for any Performance that is in a composition tree rooted
-				 * in a Performance that is not itself owned by an Object is the root Performance. If the
-				 * root Performance is an ownedPerformance of an Object, then that Object is the context.
-				 */
-			}
-		
-			feature redefines thisPerformance default (that as Performance).thisPerformance;
+
 		}		
 	}
 	

@@ -2885,15 +2885,7 @@ class KerMLVisitor : BaseVisitor() {
     private fun visitOwnedFeatureChaining(ctx: OwnedFeatureChainingContext?): Element? {
         if (ctx == null) return null
         val featureChaining = registry.registerFeatureChaining(ctx)
-        registry.addReferenceAssignment(
-            ReferenceAssignment(
-                featureChaining,
-                "chainingFeature",
-                ctx.qualifiedName().text,
-                Feature::class
-            ),ctx
-        )
-        // featureChaining.chainingFeature.declaredName = ctx.qualifiedName().text //TODO 需要验证是否实现
+        featureChaining.chainingFeature.declaredName = ctx.qualifiedName().text //TODO 需要验证是否实现
         return featureChaining
     }
 

@@ -5,20 +5,297 @@ standard library package Occurrences {
 	 * associations between them that assert temporal and spatial relationships.
 	 */
 
-	private import Base::Anything;
-	private import Base::things;
-	private import Base::DataValue;
-	private import ScalarValues::Natural;
-	private import ScalarValues::Boolean;
-	private import Links::*;
-	private import Clocks::*;
-	private import Collections::Set;
-	private import Collections::OrderedSet;
-	private import CollectionFunctions::contains;
-	private import SequenceFunctions::isEmpty;
-	private import SequenceFunctions::notEmpty;
-	private import SequenceFunctions::includes;
-	private import SequenceFunctions::union;
+
+
+
+    function forAll;
+    datatype Boolean;
+    datatype exists;
+    abstract datatype NumericalValue;
+    	abstract datatype Real;
+        abstract class Occurrence;
+    	abstract class Life;
+    	abstract function forAll;
+
+    	feature self;
+        portion feature all snapshots;
+        portion feature startShot;
+        portion feature endShot;
+        feature localClock{
+            feature that;
+        }
+        feature predecessors;
+        feature immediatePredecessors;
+
+
+    	private struct UniversalClockLife[1] :> Clock, Life {
+    	    doc
+    	    /*
+    	     * UniversalClockLife is the classifier of the singleton Life of the universalClock.
+    	     */
+    	}
+
+    	readonly feature universalClock : UniversalClockLife[1] {
+    		doc
+    		/*
+    		 * universalClock is a single Clock that can be used as a default universal
+    		 * time reference.
+    		 */
+    	}
+
+    	abstract struct Clock {
+    		doc
+    		/*
+    		 * A Clock provides a numerical currentTime that advances montonically
+    		 * over its lifetime. Clock is an abstract base Structure that can be
+    		 * specialized for different kinds of time quantification (e.g., discrete
+    		 * time, continuous time, time with units, etc.).
+    		 */
+
+
+
+    		private thisClock : Clock :>> self;
+
+    		feature currentTime : NumericalValue[1] {
+    			doc
+    			/*
+    			 * A scalar time reference that advances over the lifetime of the Clock.
+    			 */
+    		}
+
+    		inv timeFlowConstraint {
+    			doc
+    			/*
+    			 * The currentTime of a snapshot of a Clock is equal to
+    			 * the TimeOf the snapshot relative to that Clock.
+    			 */
+
+    			snapshots->forAll{in s : Clock;
+    				TimeOf(s, thisClock) == s.currentTime
+    			}
+    		}
+    	}
+
+    	abstract function TimeOf {
+    		doc
+    		/*
+    		 * TimeOf returns a numerical timeInstant for a given Occurrence relative to
+    		 * a given Clock. The timeInstant is the time of the start of the Occurrence,
+    		 * which is considered to be synchronized with the snapshot of the Clock
+    		 * with a currentTime equal to the returned timeInstant.
+    		 */
+
+    		in o : Occurrence[1];
+    		in clock : Clock[1] default localClock;
+    		return timeInstant : NumericalValue[1];
+
+    		 inv startTimeConstraint {
+    		 	doc
+    			/*
+    			 * The TimeOf an Occurrence is equal to the time of its start snapshot.
+    			 */
+
+    		 	timeInstant == TimeOf(o.startShot, clock)
+    		 }
+
+    		inv timeOrderingConstraint {
+    			doc
+    			/*
+    			 * If one Occurrence happens before another, then the TimeOf the end
+    			 * snapshot of the first Occurrence is no greater than the TimeOf the
+    			 * second Occurrence.
+    			 */
+
+    			o.predecessors->forAll{in p : Occurrence;
+    				TimeOf(p.endShot, clock) <= timeInstant
+    			}
+    		}
+
+    		inv timeContinuityConstraint {
+    			doc
+    			/*
+    			 * If one Occurrence happens immediately before another, then the TimeOf
+    			 * the end snapshot of the first Occurrence equals the TimeOf the second
+    			 * Occurrence.
+    			 */
+
+    			o.immediatePredecessors->forAll{in p : Occurrence;
+    				TimeOf(p.endShot, clock) == timeInstant
+    			}
+    		}
+    	}
+
+    	function DurationOf {
+    		doc
+    		/*
+    		 * DurationOf returns the duration of a given Occurrence relative to a
+    		 * given Clock, which is equal to the TimeOf the end snapshot of the
+    		 * Occurrence minus the TimeOf its start snapshot.
+    		 */
+
+    		in o : Occurrence[1];
+    		in clock : Clock[1] default localClock;
+    		return duration : NumericalValue =
+    			TimeOf(o.endShot, clock) - TimeOf(o.startShot, clock);
+    	}
+
+    	struct BasicClock :> Clock {
+    		doc
+    		/*
+    		 * A BasicClock is a Clock whose currentTime is a Real number.
+    		 */
+
+    		feature :>> currentTime : Real;
+    	}
+
+    	function BasicTimeOf :> TimeOf {
+    		doc
+    		/*
+    		 * BasicTimeOf returns the TimeOf an Occurrence as a Real number relative
+    		 * to a BasicClock.
+    		 */
+
+    		in o : Occurrence[1];
+    		in clock : BasicClock[1];
+    		return : Real[1];
+    	}
+
+    	function BasicDurationOf :> DurationOf {
+    		doc
+    		/*
+    		 * BasicDurationOf returns the DurationOf an Occurrence as a Real number relative
+    		 * to a BasicClock.
+    		 */
+
+    		in o : Occurrence[1];
+    		in clock : BasicClock[1];
+    		return : Real[1];
+    	}
+	function isEmpty{ in seq: Anything[0..*] nonunique;
+    		return : Boolean[1] = seq == null;
+    	}
+    	function notEmpty{ in seq: Anything[0..*] nonunique;
+    		return : Boolean[1] = not isEmpty(seq);
+    	}
+    	function includes{ in seq1: Anything[0..*] nonunique; in seq2: Anything[0..*] nonunique;
+    		return : Boolean[1] = seq2->forAll {in x; seq1->exists{in y; x == y}};
+    	}
+
+		function contains { in col: Collection[1]; in values: Anything[*];
+    		return : Boolean[1] = col.elements->includes(values);
+    	}
+    	function union{ in seq1: Anything[0..*] ordered nonunique; in seq2: Anything[0..*] ordered nonunique;
+    		return : Anything[0..*] ordered nonunique = (seq1, seq2);
+    	}
+
+	abstract datatype Collection {
+    		doc
+    		/*
+    		 * Collection is the top level abstract supertype of all collection types.
+    		 * The name `elements` is used to denote the elements, members or items of the collection.
+    		 * Note: In many programming languages `items` is used but that would be confusing because of the SysML v2 Item concept.
+    		 */
+
+    		feature elements[0..*] nonunique;
+    	}
+
+    abstract datatype OrderedCollection :> Collection {
+        	doc
+    		/*
+    		 * OrderedCollection is the abstract supertype for all ordered collection types.
+    		 */
+
+    		feature elements[0..*] ordered nonunique :>> Collection::elements;
+        }
+
+        abstract datatype UniqueCollection :> Collection {
+        	doc
+    		/*
+    		 * UniqueCollection is the abstract supertype for all collection types with unique elements.
+    		 */
+
+    		feature elements[0..*] :>> Collection::elements {
+    			/* Note: Redefinition of 'elements' is unique by default. */
+    		}
+        }
+    datatype Set :> UniqueCollection {
+    		doc
+    		/*
+    		 * Set is a variable-size, unordered collection of unique elements.
+    		 */
+    	}
+    datatype OrderedSet :> OrderedCollection, UniqueCollection
+    		intersects OrderedCollection, UniqueCollection {
+    		doc
+    		/*
+    		 * OrderedSet is a variable-size, ordered collection of unique elements.
+    		 */
+
+    		feature elements[0..*] ordered :>> OrderedCollection::elements {
+    			/* Note: Redefinition of `elements` is unique by default. */
+    		}
+    	}
+
+	abstract datatype DataValue specializes Anything {
+    		doc
+    		/*
+    		 * Value is the most general classifier of entities that are values that do not change
+    		 * over time.
+    		 */
+
+    		feature self: DataValue redefines Anything::self;
+    	}
+
+    abstract classifier Anything {
+            feature self: Anything[1] subsets things chains things.that;
+            feature that;
+        }
+
+        abstract feature things: Anything [1..*] nonunique {
+            feature that : Anything[1];
+        }
+
+        abstract assoc Link specializes Anything {
+            doc
+            /*
+             * Link is the most general association between two or more things.
+             */
+
+            readonly feature participant: Anything[2..*] nonunique ordered;
+        }
+
+        assoc all BinaryLink specializes Link {
+            doc
+            /*
+             * BinaryLink is the most general binary association between exactly two things,
+             * nominally directed from source to target.
+             */
+
+            feature participant: Anything[2] nonunique ordered redefines Link::participant;
+
+            readonly end feature source: Anything[0..*] nonunique subsets participant;
+            readonly end feature target: Anything[0..*] nonunique subsets participant;
+        }
+
+        assoc all SelfLink specializes BinaryLink;
+
+        abstract feature links: Link[0..*] nonunique subsets things;
+
+        abstract feature binaryLinks: BinaryLink[0..*] nonunique subsets links;
+
+        abstract feature selfLinks: SelfLink[0..*] nonunique subsets binaryLinks;
+
+    	assoc HappensLink;
+    	assoc SelfSameLifeLink;
+    	assoc all WithinBoth;
+    	abstract behavior Performance;
+    	abstract step performances;
+    	function isEmpty;
+    	function notEmpty;
+    	function union;
+    	function contains;
+    	datatype Integer;
+    	datatype Natural;
 
 	abstract class Occurrence specializes Anything disjoint from DataValue {
         doc
@@ -31,9 +308,6 @@ standard library package Occurrences {
          * portions of an occurrence (having the same identity).  Portions include slices and shots
          * over time and space.
          */
-        
-		private import SequenceFunctions::*;
-
 		feature portionOfLife: Life[1] subsets portionOf;
 
 		feature self: Occurrence[1] redefines Anything::self subsets timeSlices, spaceSlices, spaceTimeCoincidentOccurrences, sameLifeOccurrences;

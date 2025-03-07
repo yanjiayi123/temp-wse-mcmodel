@@ -411,8 +411,8 @@ class ElementRegistry {
 
     fun registerDisjoining(ctx: ParserRuleContext) : Disjoining {
         val disjoining: Disjoining = DisjoiningImpl(
-            disjoiningType = TODO(),
-            typeDisjoined = TODO()
+            disjoiningType = TypeImpl(),
+            typeDisjoined = TypeImpl()
         )
         register(disjoining, ctx)
         return disjoining
@@ -535,8 +535,8 @@ class ElementRegistry {
 
     fun registerFeatureInverting(ctx: ParserRuleContext) : FeatureInverting {
         val featureInverting: FeatureInverting = FeatureInvertingImpl(
-            featureInverted = TODO(),
-            invertingFeature = TODO()
+            featureInverted = FeatureImpl(),
+            invertingFeature = FeatureImpl()
         )
         register(featureInverting, ctx)
         return featureInverting
@@ -737,7 +737,7 @@ class ElementRegistry {
 
     fun registerInvocationExpression(ctx: ParserRuleContext) : InvocationExpression {
         val invocationExpression: InvocationExpression = InvocationExpressionImpl(
-            result = FeatureImpl() //TODO
+            result = FeatureImpl()
         )
         register(invocationExpression, ctx)
         return invocationExpression
@@ -1473,8 +1473,8 @@ class ElementRegistry {
 
     fun registerUnioning(ctx: ParserRuleContext) : Unioning {
         val unioning: Unioning = UnioningImpl(
-            typeUnioned = TODO(),
-            unioningType = TODO()
+            typeUnioned = TypeImpl(),
+            unioningType = TypeImpl()
         )
         register(unioning, ctx)
         return unioning

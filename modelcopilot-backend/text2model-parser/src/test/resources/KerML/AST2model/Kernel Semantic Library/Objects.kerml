@@ -74,7 +74,7 @@ standard library package Objects {
 		 */
 
 		feature self: Object redefines Occurrence::self;
-		
+
 		composite subobjects: Object[0..*] subsets objects, suboccurrences
 			intersects objects, suboccurrences {
 			doc
@@ -82,14 +82,14 @@ standard library package Objects {
 			 * The suboccurrences of this Object that are also Objects.
 			 */
 		}
-		
+
 		feature involvingPerformances: Performance[0..*] subsets performances {
 			doc
 			/*
 			 * Performances in which this object is involved.
 			 */
 		}
-		
+
 		abstract step enactedPerformances: Performance[0..*] subsets involvingPerformances, timeEnclosedOccurrences
 			intersects involvingPerformances, timeEnclosedOccurrences {
 			doc
@@ -97,14 +97,14 @@ standard library package Objects {
 			 * Performances that are enacted by this object.
 			 */
 		}
-		
+
 		composite step ownedPerformances: Performance[0..*] subsets involvingPerformances, timeEnclosedOccurrences, suboccurrences
 			intersects involvingPerformances, timeEnclosedOccurrences, suboccurrences {
 			doc
 			/*
 			 * Performances that are owned by this object.
 			 */
-			 
+
 			feature redefines this default that {
 				doc
 				/*
@@ -120,45 +120,45 @@ standard library package Objects {
 			 */
 		}
 	}
-	
+
 	abstract assoc struct LinkObject specializes Link, Object intersects Link, Object {
 		doc
 		/*
 		 * LinkObject is the most general association structure, being both a Link and an Object.
 		 */
 	}
-	
+
 	assoc struct BinaryLinkObject specializes BinaryLink, LinkObject intersects BinaryLink, LinkObject {
 		doc
 		/*
-		 * BinaryLinkObject is the most general binary association structure, being both a 
+		 * BinaryLinkObject is the most general binary association structure, being both a
 		 * BinaryLink and a LinkObject.
 		 */
 	}
-	
+
 	abstract feature objects: Object[0..*] nonunique subsets occurrences {
 		doc
 		/*
 		 * objects is a specialization of occurrences restricted to type Object.
 		 */
 	}
-	
+
 	abstract feature linkObjects: LinkObject[0..*] nonunique subsets links, objects intersects links, objects {
 		doc
 		/*
-		 * linkObjects is a specializations of links and objects restricted to type LinkObjects. 
+		 * linkObjects is a specializations of links and objects restricted to type LinkObjects.
 		 */
 	}
-	
+
 	abstract feature binaryLinkObjects: BinaryLinkObject[0..*] nonunique subsets binaryLinks, linkObjects
 		intersects binaryLinks, linkObjects {
 		doc
 		/*
-		 * binaryLinkObjects is a specialization of binaryLinks and linkObjects restricted to 
+		 * binaryLinkObjects is a specialization of binaryLinks and linkObjects restricted to
 		 * type BinaryLinkObjects.
 		 */
 	}
-	
+
 
 	struct all Body specializes Object {
 		doc
@@ -174,7 +174,7 @@ standard library package Objects {
 		/*
 		 * A Surface is an Object of inner space dimension 2.
 		 */
-		
+
 		feature redefines innerSpaceDimension = 2;
 		  /* The number of  "holes" in this Surface, assuming it isClosed. */
 		feature genus : Natural[0..1] default 0;
@@ -196,7 +196,7 @@ standard library package Objects {
 		/*
 		 * A Point is an Object of inner space dimension 0.
 		 */
-		 
+
 		feature redefines innerSpaceDimension = 0;
 	}
 
@@ -219,7 +219,7 @@ standard library package Objects {
 		portion feature faces : Surface[0..*] ordered subsets structuredSpaceObjectCells {
 			feature redefines edges subsets StructuredSpaceObject::edges;
 			feature redefines vertices subsets StructuredSpaceObject::vertices;
-			derived feature redefines spaceBoundary; 
+			derived feature redefines spaceBoundary;
 			inv { isEmpty(spaceBoundary) == isEmpty(union(edges, vertices)) }
 			inv { notEmpty(spaceBoundary) implies contains(spaceBoundary.unionsOf, union(edges, vertices)) }
 		}
@@ -232,8 +232,8 @@ standard library package Objects {
 		}
 
 		portion feature vertices : Point[0..*] ordered subsets structuredSpaceObjectCells;
-		
-		derived feature redefines innerSpaceDimension = 
+
+		derived feature redefines innerSpaceDimension =
 			if notEmpty(faces) ? 2 else if notEmpty(edges) ? 1 else 0;
 	  }
 }

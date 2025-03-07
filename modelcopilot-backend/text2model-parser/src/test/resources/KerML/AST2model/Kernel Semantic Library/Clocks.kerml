@@ -15,7 +15,7 @@ standard library package Clocks {
     portion feature all snapshots;
     portion feature startShot;
     portion feature endShot;
-    feature localClock;
+    feature localClock
     feature predecessors;
     feature immediatePredecessors;
 

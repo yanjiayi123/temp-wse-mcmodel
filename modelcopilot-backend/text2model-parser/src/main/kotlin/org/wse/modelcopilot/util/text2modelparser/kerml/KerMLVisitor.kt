@@ -793,7 +793,7 @@ class KerMLVisitor : BaseVisitor() {
     private fun visitOwnedFeatureMember(ctx: OwnedFeatureMemberContext?): Element {
         val ownedFeatureMember = registry.registerFeatureMembership(ctx!!)
         visitMemberPrefix(ctx.memberPrefix(), ownedFeatureMember)
-        visitFeatureElement(ctx.featureElement)?.let { ParseUtil.addRelatedElement(ownedFeatureMember, it) }
+        visitFeatureElement(ctx.featureElement())?.let { ParseUtil.addRelatedElement(ownedFeatureMember, it) }
         return ownedFeatureMember
     }
 
@@ -2610,7 +2610,7 @@ class KerMLVisitor : BaseVisitor() {
             val newExpression = registry.registerOperatorExpression(ctx)
             newExpression.argument.add(exponentiationExpression as Expression)
             newExpression.operator = ctx.exponentiationOperator().text
-            newExpression.argument.add(visitExponentiationExpression(ctx.exponentiationExpression) as Expression)
+            newExpression.argument.add(visitExponentiationExpression(ctx.exponentiationExpression()) as Expression)
             exponentiationExpression = newExpression
         }
 
@@ -2645,7 +2645,7 @@ class KerMLVisitor : BaseVisitor() {
         ctx.typeResultMember()?.let {
             val extentExpression = registry.registerOperatorExpression(ctx)
             extentExpression.operator = "all"
-            extentExpression.ownedRelationship.add(visitTypeResultMember(ctx.typeResultMember) as Relationship)
+            extentExpression.ownedRelationship.add(visitTypeResultMember(ctx.typeResultMember()) as Relationship)
             return extentExpression
         }
 
@@ -2885,7 +2885,7 @@ class KerMLVisitor : BaseVisitor() {
         if (ctx == null) return null
 
         val invocationExpression = registry.registerInvocationExpression(ctx)
-        invocationExpression.ownedRelationship.add(visitOwnedFeatureTyping(ctx.ownedFeatureTyping) as Relationship)
+        ParseUtil.addRelationship(invocationExpression,visitOwnedFeatureTyping(ctx.ownedFeatureTyping()) as Relationship)
         visitArgumentList(ctx.argumentList(), invocationExpression)
 
         return invocationExpression
@@ -2895,7 +2895,7 @@ class KerMLVisitor : BaseVisitor() {
     private fun visitOwnedFeatureChain(ctx: OwnedFeatureChainContext?): Element? {
         if (ctx == null) return null
         val feature = registry.registerFeature(ctx)
-        registry.addReferenceAssignment(FeatureChainAssignment(feature), ctx)
+        registry.addReferenceAssignment(FeatureChainAssignment(feature), ctx) //todo:?
         visitFeatureChain(ctx.featureChain(), feature)
         return feature
     }
@@ -2909,7 +2909,15 @@ class KerMLVisitor : BaseVisitor() {
     private fun visitOwnedFeatureChaining(ctx: OwnedFeatureChainingContext?): Element? {
         if (ctx == null) return null
         val featureChaining = registry.registerFeatureChaining(ctx)
-        featureChaining.chainingFeature.declaredName = ctx.qualifiedName().text //TODO 需要验证是否实现
+        registry.addReferenceAssignment(
+            ReferenceAssignment(
+                featureChaining,
+                "chainingFeature",
+                ctx.qualifiedName().text,
+                Feature::class
+            ),ctx
+        )
+        // featureChaining.chainingFeature.declaredName = ctx.qualifiedName().text //TODO 需要验证是否实现
         return featureChaining
     }
 

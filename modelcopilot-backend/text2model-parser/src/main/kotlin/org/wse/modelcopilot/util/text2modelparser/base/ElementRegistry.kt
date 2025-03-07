@@ -540,8 +540,8 @@ class ElementRegistry {
 
     fun registerFeatureInverting(ctx: ParserRuleContext) : FeatureInverting {
         val featureInverting: FeatureInverting = FeatureInvertingImpl(
-            featureInverted = TODO(),
-            invertingFeature = TODO()
+            featureInverted = FeatureImpl(),
+            invertingFeature = FeatureImpl()
         )
         register(featureInverting, ctx)
         return featureInverting
@@ -1478,8 +1478,8 @@ class ElementRegistry {
 
     fun registerUnioning(ctx: ParserRuleContext) : Unioning {
         val unioning: Unioning = UnioningImpl(
-            typeUnioned = TODO(),
-            unioningType = TODO()
+            typeUnioned = TypeImpl(),
+            unioningType = TypeImpl()
         )
         register(unioning, ctx)
         return unioning

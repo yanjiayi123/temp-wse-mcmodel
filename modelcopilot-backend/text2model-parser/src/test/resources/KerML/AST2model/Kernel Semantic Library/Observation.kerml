@@ -68,146 +68,107 @@ standard library package Observation {
     	function contains;
     	datatype Integer;
     	datatype Natural;
+    	abstract class Life;
+    	abstract feature onOccurrence;
+    	feature afterValues;
+    	feature beforeValues;
+    	interaction TransferBefore;
+    	feature outgoingTransfersFromSelf;
+    	behavior BooleanEvaluationResultToMonitorPerformance{
+            doc
+            /*
+             * A BooleanEvaluationResultMonitorPerformance is a EvaluationResultMonitorPerformance
+             * that waits for changes in the result of a BooleanEvaluation identified by onOccurrence.
+             */
 
+            in bool redefines onOccurrence ;
+            out redefines afterValues : Boolean [1];
+            out redefines beforeValues : Boolean [1];
+                                                          	}
+    	abstract behavior IfThenPerformance{
+    	    in ifTest : BooleanEvaluation;
+    	    in thenClause : Occurrence[0..1];
+    	}
+    	abstract predicate BooleanEvaluation{
+    	    return : Boolean[1];
+    	}
+    	abstract behavior FeatureWritePerformance{
+    	inout feature values : Anything [*] nonunique {
+        			doc
+        			/*
+        			 * Values of the referenced feature, as specified in specializations of this behavior.
+        			 */
+        		}
+    	    in abstract feature onOccurrence : Occurrence [1] {
+            			doc
+            			/*
+            			 * Occurrence with values for the referenced feature in specializations of this behavior.
+            			 */
+            			 abstract feature startingAt{
+            			    abstract feature accessedFeature : Anything [*] nonunique;
+            			 }
+            		}
+            inout feature replacementValues : Anything redefines values [*] nonunique;
+    	}
+    struct ChangeSignal {
+    		doc
+    		/*
+    		 * A ChangeSignal is a signal to be sent when the Boolean result of its
+    		 * changeCondition Expression changes from false to true.
+    		 */
 
-    private struct DefaultMonitorLife[1] :> ChangeMonitor, Life {
-        doc
-        /*
-         * DefaultMonitorLife is the classifier of the singleton Life of the defaultMonitor.
-         */
-    }
+    		bool signalCondition {
+    			doc
+    			/*
+    			 * A BooleanExpression whose result is being monitored.
+    			 */
+    		}
 
-	readonly feature defaultMonitor[1] : DefaultMonitorLife {
-		doc
-		/*
-		 * defaultMonitor is a single ChangeMonitor that can be used as a default.
-		 */
-	}
+    		feature signalMonitor  {
+    			doc
+    			/*
+    			 * The ChangeMonitor responsible for monitoring the signalCondition.
+    			 */
+    		}
+    	}
+    private behavior ObserveChange {
+    		doc
+    		/*
+    		 * Each Performance of ObserveChange waits for the result of the Boolean
+    		 * condition of a given ChangeSignal to change from false to true, and, when
+    		 * it does, sends the ChangeSignal to a given observer Occurrence.
+    		 */
 
-	struct ChangeSignal {
-		doc
-		/*
-		 * A ChangeSignal is a signal to be sent when the Boolean result of its
-		 * changeCondition Expression changes from false to true.
-		 */
+    		in feature changeObserver : Occurrence[1];
+    		in feature changeSignal : ChangeSignal[1];
 
-		bool signalCondition {
-			doc
-			/*
-			 * A BooleanExpression whose result is being monitored.
-			 */
-		}
+    		composite step wait : IfThenPerformance {
+    			doc
+    			/*
+    			 * If the result of the changeSignal.signalCondition is false, then wait for
+    			 * it to become true.
+    			 */
 
-		feature signalMonitor : ChangeMonitor {
-			doc
-			/*
-			 * The ChangeMonitor responsible for monitoring the signalCondition.
-			 */
-		}
-	}
+    			in bool redefines ifTest;
+    			in step redefines thenClause : BooleanEvaluationResultToMonitorPerformance {
+    				in bool onOccurrence = changeSignal.signalCondition;
+    			}
+    		}
 
-	private behavior ObserveChange {
-		doc
-		/*
-		 * Each Performance of ObserveChange waits for the result of the Boolean
-		 * condition of a given ChangeSignal to change from false to true, and, when
-		 * it does, sends the ChangeSignal to a given observer Occurrence.
-		 */
+    		succession wait then transfer;
 
-		in feature changeObserver : Occurrence[1];
-		in feature changeSignal : ChangeSignal[1];
+    	    step transfer : TransferBefore[1]
+    	    	redefines outgoingTransfersFromSelf
+    	    	subsets changeObserver.incomingTransfers {
+    	    	doc
+    			/*
+    			 * Then send changeSignal to changeObserver.
+    			 */
 
-		composite step wait : IfThenPerformance {
-			doc
-			/*
-			 * If the result of the changeSignal.signalCondition is false, then wait for
-			 * it to become true.
-			 */
+    	    	feature redefines source {
+    	    		feature redefines sourceOutput = changeSignal;
+    	    	}
+    	    }
+    	}
 
-			in bool redefines ifTest {
-				not changeSignal.signalCondition()
-			}
-			in step redefines thenClause : BooleanEvaluationResultToMonitorPerformance {
-				in bool onOccurrence = changeSignal.signalCondition;
-			}
-		}
-
-		succession wait then transfer;
-
-	    step transfer : TransferBefore[1]
-	    	redefines outgoingTransfersFromSelf
-	    	subsets changeObserver.incomingTransfers {
-	    	doc
-			/*
-			 * Then send changeSignal to changeObserver.
-			 */
-
-	    	feature redefines source {
-	    		feature redefines sourceOutput = changeSignal;
-	    	}
-	    }
-	}
-
-	struct ChangeMonitor {
-		doc
-		/*
-		 * A ChangeMonitor is a collection of ongoing ChangeSignal observations
-		 * for various observer Occurrences. It provides convenient operations for
-		 * starting and canceling the observations it manages.
-		 */
-
-		private thisMonitor : ChangeMonitor redefines self;
-		private composite feature observations[0..*] : ObserveChange;
-
-		private behavior AssignObservations specializes FeatureWritePerformance {
-			doc
-			/*
-			 * Assign a replacement set of observations as those being managed by a
-			 * given ChangeMonitor.
-			 */
-
-			in feature monitor : ChangeMonitor redefines onOccurrence {
-				feature redefines startingAt {
-					feature redefines accessedFeature, observations;
-				}
-			}
-			inout feature redefines replacementValues[0..*] : ObserveChange;
-		}
-
-		step startObservation {
-			doc
-			/*
-			 * Start an observation of a given ChangeSignal for a given Occurrence.
-			 */
-
-			in observer : Occurrence[1];
-			in signal : ChangeSignal[1];
-			private composite step observation : ObserveChange {
-				in changeObserver = observer;
-				in changeSignal = signal;
-			}
-			private composite step addObservation : AssignObservations[1] {
-				in monitor = thisMonitor;
-				inout replacementValues = observations->including(observation);
-			}
-		}
-
-		step cancelObservation {
-			doc
-			/*
-			 * Cancel all observations of a given ChangeSignal for a given Occurrence.
-			 */
-
-			in observer : Occurrence[1];
-			in signal : ChangeSignal[1];
-			private feature observations[0..*] : ObserveChange =
-				observations->select{in observation : ObserveChange;
-					observation.changeObserver == observer and observation.changeSignal == signal
-				};
-			private composite step removeObservation : AssignObservations[1] {
-				in monitor = thisMonitor;
-				inout replacementValues = observations->excluding(observations);
-			}
-		}
-	}
 }

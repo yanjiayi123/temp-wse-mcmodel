@@ -308,7 +308,7 @@ metadataAccessExpression
     ;
 
 invocationExpression
-    : ownedRelationship += ownedFeatureTyping argumentList
+    : ownedRelationship += ownedFeatureTyping argumentList //todo
     ;
 
 ownedFeatureTyping

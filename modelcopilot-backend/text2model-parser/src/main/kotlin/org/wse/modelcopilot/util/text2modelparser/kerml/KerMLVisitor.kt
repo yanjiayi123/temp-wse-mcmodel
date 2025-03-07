@@ -2901,8 +2901,8 @@ class KerMLVisitor : BaseVisitor() {
     private fun visitArgumentList(ctx: ArgumentListContext?, expression: Expression) {
         if (ctx == null) return
 
-        visitPositionalArgumentList(ctx.positionalArgumentList(), expression)
-        visitNamedArgumentList(ctx.namedArgumentList(), expression)
+        ctx.namedArgumentList()?.let { visitNamedArgumentList(it,expression) }
+        ctx.positionalArgumentList()?.let { visitPositionalArgumentList(it,expression) }
     }
 
     private fun visitPositionalArgumentList(ctx: PositionalArgumentListContext?, expression: Expression) {

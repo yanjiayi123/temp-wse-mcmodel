@@ -24,10 +24,11 @@ class SysMLV2CodeParser {
      */
     fun loadProject(primaryFile: SysMLV2File, otherFiles: List<SysMLV2File>): Element? {
         val globalScope = Scope()
+        val symbolTable = mutableMapOf<Element, Decl>()
         // 加载系统库
-        buildLibraryFileMap()
+//        buildLibraryFileMap()
         // 解析系统库
-        //parseLibrary(globalScope)
+        parseLibrary(globalScope, symbolTable)
 
         // 解析primary file
         val primaryVisitor = SysMLV2Visitor()
@@ -179,6 +180,7 @@ class SysMLV2CodeParser {
         // 逐个文件处理referenceAssignment
         libraryFileMap.values.forEach{ codeFile ->
             ParseUtil.processReferenceAssignment(symbolTable, codeFile.referenceList)
+            codeFile.isProcessImport = true
         }
     }
 

@@ -53,5 +53,4 @@ val ALL_LIBRARIES : Set<String> = setOf("Base", "ScalarValues",
 )
 
 // 目前支持的系统库
-//TODO 删除
 val SUPPORTED_LIBRARIES : Set<String> = setOf("Base", "ScalarValues")

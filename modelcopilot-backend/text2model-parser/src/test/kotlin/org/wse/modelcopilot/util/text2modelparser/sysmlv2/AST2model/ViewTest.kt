@@ -28,13 +28,13 @@ class ViewTest {
     }
     @Test
     fun viewpointTest(){
-        val resource = javaClass.classLoader.getResource("AST2model/View/viewDef.sysml")
+        val resource = javaClass.classLoader.getResource("AST2model/View/viewPointDef.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
         val parser = SysMLV2CodeParser()
         val namespace = parser.parse(text)
-        val viewpointUsage = namespace!!.ownedRelationship[1].ownedRelatedElement[0]
+        val viewpointUsage = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
         assertTrue(viewpointUsage is ViewpointUsage)
         viewpointUsage as ViewpointUsage
         assertEquals("'system structure perspective'",viewpointUsage.declaredName)

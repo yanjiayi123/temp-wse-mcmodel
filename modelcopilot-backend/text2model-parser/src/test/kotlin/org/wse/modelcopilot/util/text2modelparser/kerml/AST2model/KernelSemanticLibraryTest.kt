@@ -105,7 +105,6 @@ class KernelSemanticLibraryTest {
         assertEquals("Objects", libraryPackage.declaredName)
     }
 
-    //TODO
     @Test
     fun observationTest(){
         val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/Observation.kerml")
@@ -119,7 +118,6 @@ class KernelSemanticLibraryTest {
     }
 
 
-    //TODO
     @Test
     fun performancesTest(){
         val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/Performances.kerml")
@@ -132,7 +130,6 @@ class KernelSemanticLibraryTest {
         assertEquals("Performances", libraryPackage.declaredName)
     }
 
-    //TODO
     @Test
     fun spatialFramesTest(){
         val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/SpatialFrames.kerml")

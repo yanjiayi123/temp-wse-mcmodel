@@ -7,7 +7,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 class ReferenceTest {
     @Test
     fun referenceTest() {
-        val parser = TestUtil.getParser("artificial/reference/reference.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/reference/reference.sysml")
 
         val refNode = parser!!.referenceUsage()
         assertEquals("readonly", refNode.refPrefix().text)

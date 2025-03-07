@@ -14,7 +14,7 @@ import java.nio.file.Paths
 class StateTest {
     @Test
     fun stateDefTest(){
-        val resource = javaClass.classLoader.getResource("AST2model/State/stateDef.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/State/stateDef.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -29,7 +29,7 @@ class StateTest {
 
     @Test
     fun exhibitStateUsageTest(){
-        val resource = javaClass.classLoader.getResource("AST2model/State/exhibitStateUsage.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/State/exhibitStateUsage.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 

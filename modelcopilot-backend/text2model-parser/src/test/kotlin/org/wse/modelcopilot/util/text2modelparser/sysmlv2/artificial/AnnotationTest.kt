@@ -7,7 +7,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 class AnnotationTest {
     @Test
     fun languageTest() {
-        val parser = TestUtil.getParser("artificial/annotation/language.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/annotation/language.sysml")
 
         val textualRepresentationNode = parser!!.textualRepresentation()
         assertEquals("language", textualRepresentationNode.LANGUAGE().text)
@@ -16,7 +16,7 @@ class AnnotationTest {
 
     @Test
     fun docTest() {
-        val parser = TestUtil.getParser("artificial/annotation/doc.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/annotation/doc.sysml")
 
         val docNode = parser!!.documentation()
         assertEquals("doc", docNode.DOC().text)
@@ -25,7 +25,7 @@ class AnnotationTest {
 
     @Test
     fun commentTest() {
-        val parser = TestUtil.getParser("artificial/annotation/comment.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/annotation/comment.sysml")
 
         val root = parser!!.root()
         assertEquals(2, root.rootNamespace().packageBodyElement().size)

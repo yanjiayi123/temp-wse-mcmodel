@@ -11,7 +11,7 @@ import java.nio.file.Paths
 class InterfaceTest {
     @Test
     fun interfaceDefTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Interface/interfaceDef.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Interface/interfaceDef.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 

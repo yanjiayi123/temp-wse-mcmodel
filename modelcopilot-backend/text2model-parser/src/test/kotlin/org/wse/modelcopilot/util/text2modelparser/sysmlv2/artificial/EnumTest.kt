@@ -10,7 +10,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 class EnumTest {
     @Test
     fun enumTest() {
-        val parser = TestUtil.getParser("artificial/enum/enum.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/enum/enum.sysml")
 
         val enumDefinitionNode = parser!!.enumerationDefinition()
         val enumBodyNode = enumDefinitionNode.children[2]

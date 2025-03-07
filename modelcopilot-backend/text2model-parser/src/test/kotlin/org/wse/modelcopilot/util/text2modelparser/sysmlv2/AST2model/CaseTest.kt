@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 class CaseTest {
     @Test
     fun caseDefinitionTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Case/caseDefinition.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Case/caseDefinition.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 

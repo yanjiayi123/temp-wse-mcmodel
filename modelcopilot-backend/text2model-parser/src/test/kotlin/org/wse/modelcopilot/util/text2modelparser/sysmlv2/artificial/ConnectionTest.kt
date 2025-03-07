@@ -10,7 +10,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 class ConnectionTest {
     @Test
     fun connectionDefTest() {
-        val parser = TestUtil.getParser("artificial/connection/connectionDef.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/connection/connectionDef.txt")
 
         val connectionDefNode = parser!!.connectionDefinition()
         assertEquals("abstract", connectionDefNode.occurrenceDefinitionPrefix().text)
@@ -19,7 +19,7 @@ class ConnectionTest {
 
     @Test
     fun connectionUsageTest() {
-        val parser = TestUtil.getParser("artificial/connection/connectionUsage.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/connection/connectionUsage.txt")
 
         val packageBodyNode = parser!!.packageBody()
         val connectionUsageList = getElementFromPackageBody(packageBodyNode)
@@ -51,7 +51,7 @@ class ConnectionTest {
 
     @Test
     fun successionTest() {
-        val parser = TestUtil.getParser("artificial/connection/succession.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/connection/succession.txt")
         val successionNode = parser!!.successionAsUsage()
         assertEquals("abstractref", successionNode.usagePrefix().text)
         assertEquals("successionTest", successionNode.usageDeclaration().text)
@@ -62,7 +62,7 @@ class ConnectionTest {
 
     @Test
     fun bindingTest() {
-        val parser = TestUtil.getParser("artificial/connection/binding.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/connection/binding.txt")
         val bindingConnectorNode = parser!!.bindingConnectorAsUsage()
         assertEquals("abstractref", bindingConnectorNode.usagePrefix().text)
         assertEquals("bindingTest", bindingConnectorNode.usageDeclaration().text)
@@ -73,7 +73,7 @@ class ConnectionTest {
 
     @Test
     fun connectorTest() {
-        val parser = TestUtil.getParser("artificial/connection/connector.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/connection/connector.txt")
         val connectorEndMemberNode = parser!!.connectorEndMember()
         assertNotNull(connectorEndMemberNode.connectorEnd())
         val connectorEndNode = connectorEndMemberNode.connectorEnd()
@@ -95,7 +95,7 @@ class ConnectionTest {
 
     @Test
     fun messageTest(){
-        val parser = TestUtil.getParser("artificial/connection/message.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/connection/message.txt")
 
         val root = parser!!.rootNamespace()
         val message = root.packageBodyElement(0).packageMember().definitionElement().partDefinition().definition().definitionBody().definitionBodyItem(3).occurrenceUsageMember().occurrenceUsageElement().structureUsageElement().message()
@@ -108,7 +108,7 @@ class ConnectionTest {
 
     @Test
     fun streamingFlowTest(){
-        val parser = TestUtil.getParser("artificial/connection/streamingFlow.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/connection/streamingFlow.txt")
 
         val root = parser!!.rootNamespace()
         var flowConnectionUsageNode = root.packageBodyElement(0).packageMember().definitionElement().partDefinition().definition().definitionBody().definitionBodyItem(2).occurrenceUsageMember().occurrenceUsageElement().structureUsageElement().flowConnectionUsage()
@@ -129,7 +129,7 @@ class ConnectionTest {
 
     @Test
     fun successionFlowTest(){
-        val parser = TestUtil.getParser("artificial/connection/successionFlow.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/connection/successionFlow.txt")
 
         val root = parser!!.rootNamespace()
         val successionFlowConnectionUsageNode = root.packageBodyElement(0).packageMember().definitionElement().actionDefinition().actionBody().actionBodyItem(2).structureUsageMember().structureUsageElement().successionFlowConnectionUsage()

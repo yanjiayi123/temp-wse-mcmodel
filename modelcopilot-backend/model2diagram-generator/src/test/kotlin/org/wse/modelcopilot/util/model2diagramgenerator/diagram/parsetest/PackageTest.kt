@@ -6,8 +6,10 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.TestUtil
 class PackageTest {
     @Test
     fun packageTest() {
-        val filePath = "packageTest.svg"
-        TestUtil.transTest("package.sysml")
-        TestUtil.assert(filePath)
+        val filePathA = "packageTesta.svg"
+        val filePathB = "packageTestb.svg"
+        TestUtil.transTest("package.sysml", "packageTest")
+        TestUtil.verifyFileExists(filePathA)
+        TestUtil.verifyFileExists(filePathB)
     }
 }

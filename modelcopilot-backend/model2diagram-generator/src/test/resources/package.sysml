@@ -1,5 +1,5 @@
 package a{
-    part p1;
+    state   p1;
 }
 package b{
     part p2;

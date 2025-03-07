@@ -11,10 +11,18 @@ import org.wse.modelcopilot.util.diagrambase.diagram.enum.ExtremityType
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.InnerDiagram
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.Link
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.PackageNotation
 
+/**
+ * Utility class for parsing SysMLv2 model instances into a diagram notation representation.
+ */
 class InstanceParse {
     companion object{
+        /**
+         * Parses a given SysMLv2 model instance into a list of package notations.
+         *
+         * @param instance The root SysMLv2 element to be parsed.
+         * @return A mutable list of pairs where the first value is the package name and the second value is the package notation.
+         */
         fun parseInstance(instance : Element) : MutableList<Pair<String, PackageNotation>>{
             val packageNotationList : MutableList<Pair<String, PackageNotation>> = mutableListOf()
             val defaultInnerDiagram = InnerDiagram()
@@ -39,15 +47,21 @@ class InstanceParse {
                 }
             }
             if(defaultInnerDiagram.elements.size != 0){
-                val packageNotation = PackageNotation("ModelCopilot")
+                val packageNotation = PackageNotation()
                 packageNotation.setInnerDiagram(defaultInnerDiagram)
-                val pair  = Pair("ModelCopilot",packageNotation)
+                val pair  = Pair("",packageNotation)
                 packageNotationList.add(pair)
             }
             return packageNotationList
         }
 
-        private fun parsePackage(packageElement: Element) : PackageNotation{
+        /**
+         * Parses a package element and generates its diagram notation.
+         *
+         * @param packageElement The package element to be parsed.
+         * @return The generated package notation.
+         */
+        private fun parsePackage(packageElement: Element) : PackageNotation {
             if (packageElement.declaredName != null){
                 val packageNotation = PackageNotation(packageElement.declaredName!!)
                 val innerDiagram = InnerDiagram()
@@ -65,6 +79,14 @@ class InstanceParse {
             }
         }
 
+        /**
+         * Parses an element into an inner diagram structure, handling various SysMLv2 element types.
+         *
+         * @param element The element to be parsed.
+         * @param innerDiagram The diagram structure where elements will be added.
+         * @param nodeMap A map to keep track of parsed nodes.
+         * @param father The parent graphical element, if applicable.
+         */
         private fun parseInnerDiagram(element: Element, innerDiagram: InnerDiagram, nodeMap : MutableMap<String?, GeneralViewNotation>, father: CompositeGraphicalElement? = null) {
             var type = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
             if (type.contains("Usage")) {
@@ -118,8 +140,15 @@ class InstanceParse {
                 val superClassName = element.superclassifier.declaredName
                 nodeMap[superClassName]?.let { father?.let { it1 -> Link(it1, it, ExtremityType.SolidDiamond) } }
                     ?.let { innerDiagram.elements.add(it) }
-            }
-            else {
+            }else if(element is Usage){
+                val cur = GeneralViewNotation(mutableListOf(type) , element.declaredName)
+                if (father == null){
+                    innerDiagram.elements.add(cur)
+                }
+                element.ownedRelationship.forEach {
+                    parseInnerDiagram(it, innerDiagram, nodeMap,cur)
+                }
+            } else {
                 element.ownedRelationship.forEach {
                     parseInnerDiagram(it, innerDiagram, nodeMap,father)
                 }
@@ -134,6 +163,12 @@ class InstanceParse {
             }
         }
 
+        /**
+         * Translates feature stereotype elements into corresponding string labels.
+         *
+         * @param element The feature element.
+         * @return The string representation of the feature stereotype.
+         */
         private fun transFeatureStereo(element: Element) : String {
             return when (element) {
                 is AttributeUsageImpl -> "attributes"

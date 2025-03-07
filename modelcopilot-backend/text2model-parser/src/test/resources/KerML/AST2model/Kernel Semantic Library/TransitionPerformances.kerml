@@ -8,7 +8,11 @@ standard library package TransitionPerformances {
 	datatype Boolean;
 	datatype Natural;
 	function isEmpty;
-    abstract class Occurrence{
+
+    abstract classifier Anything {
+        feature self: Anything[1];
+    }
+    abstract class Occurrence specializes Anything{
         portion feature endShot;
         feature timeEnclosedOccurrences;
     }
@@ -21,10 +25,16 @@ standard library package TransitionPerformances {
 		return result;
 	}
 	interaction MessageTransfer specializes Occurrence;
-	behavior AcceptPerformance;
+	behavior AcceptPerformance specializes Performance {
+	    in feature receiver;
+        feature acceptedTransfer;
+    }
     abstract step acceptPerformances: AcceptPerformance[0..*];
     function allTrue;
     function size;
+    step enclosedPerformances;
+    feature timeEnclosedOccurrences;
+    feature this : Occurrence[1];
 	
 	abstract behavior TransitionPerformance {
 		in feature transitionLinkSource: Performance[1];

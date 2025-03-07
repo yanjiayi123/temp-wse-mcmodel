@@ -15,7 +15,6 @@ import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViol
  */
 //TODO this class can be optimized
 class ElementRegistry {
-    val rootScope : Scope = Scope()//TODO delete
     lateinit var file : CodeFile
     private var curScope : Scope = Scope()
     val globalSymbolTable = mutableMapOf<Element, Decl>()

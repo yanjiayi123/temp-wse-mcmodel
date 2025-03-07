@@ -42,6 +42,9 @@ open class ModelCopilotApp{
         val libraryScope: Scope = Scope()
     }
 
+    /**
+     * 解析系统库并保存 后续调用直接读取
+     */
     @PostConstruct
     fun init() {
         ParseUtil.parseLibrary(libraryScope)

@@ -5,6 +5,7 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Subsetting
 import org.wse.modelcopilot.util.text2modelparser.base.Decl
 
+//TODO 未实现
 class SubsetAssignment (
     decl: Decl,
     subsettedFeatureName: String? = null,

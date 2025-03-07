@@ -4,6 +4,7 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.util.text2modelparser.base.*
 import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 
+/// 保存一个KerML文件
 data class KerMLFile(
     override val content: String,
     override val name: String,

@@ -8,6 +8,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2Visitor
 import java.io.File
 
+//TODO 和SysMLCodeParser大量重复代码未合并
 class KerMLCodeParser {
     internal val libraryFileMap = mutableMapOf<String, CodeFile>() // 保存系统库的索引，在解析前构建完成。key是库名，value是库的代码文件
 

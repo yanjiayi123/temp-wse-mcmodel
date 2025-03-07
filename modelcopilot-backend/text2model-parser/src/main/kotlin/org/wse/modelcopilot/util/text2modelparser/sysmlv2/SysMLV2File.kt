@@ -5,6 +5,7 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.util.text2modelparser.base.*
 import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 
+/// 保存一个SysMLV2文件
 data class SysMLV2File(
     override val content: String,
     override val name: String,

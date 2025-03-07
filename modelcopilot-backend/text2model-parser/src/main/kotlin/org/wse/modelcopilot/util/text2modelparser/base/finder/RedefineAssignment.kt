@@ -7,6 +7,7 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
 import org.wse.modelcopilot.util.text2modelparser.base.Decl
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 
+/// 设置重定义的专有逻辑
 class RedefineAssignment(
     decl: Decl,
     val redefinedFeatureName: String? = null,

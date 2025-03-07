@@ -138,6 +138,7 @@ const getSeveritySymbol = (severity: string) => {
 
 .severity-icon {
   width: 18px;
+  flex-shrink: 0;
   text-align: center;
   margin-right: 8px;
 }
@@ -155,6 +156,9 @@ const getSeveritySymbol = (severity: string) => {
   border-radius: 3px;
   border-bottom: 1px solid rgba(255,255,255,0.1);
   transition: background 0.2s ease;
+  word-break: break-word; /* 允许在任意字符间断行 */
+  overflow-wrap: anywhere; /* 更智能的换行策略 */
+  white-space: normal
 }
 
 /* 统一悬停效果 */
@@ -168,12 +172,12 @@ const getSeveritySymbol = (severity: string) => {
   color: #858585;
   font-size: 12px;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .log-entry {
   margin: 4px 8px; /* 增加垂直间距 */
-  white-space: pre-wrap;
-  display: flex;
+  display: block;
   align-items: center;
   gap: 4px;
   background: transparent ; /* 移除单独设置的背景 */

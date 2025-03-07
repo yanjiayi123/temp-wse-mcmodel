@@ -105,7 +105,6 @@ class SysMLV2Visitor : BaseVisitor() {
     private fun visitQualification(ctx: QualificationContext?): Element? {
         TODO()
     }
-//todo need check
     private fun visitDependency(ctx: DependencyContext?): Element? {
         if(ctx == null) return null
         val dependency = registry.registerDependency(ctx)

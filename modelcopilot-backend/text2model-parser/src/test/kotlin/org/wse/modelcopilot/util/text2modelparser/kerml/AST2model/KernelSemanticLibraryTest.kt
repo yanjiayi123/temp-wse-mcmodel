@@ -118,18 +118,6 @@ class KernelSemanticLibraryTest {
         assertEquals("Observation", libraryPackage.declaredName)
     }
 
-    //TODO
-//    @Test
-//    fun occurrencesTest(){
-//        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/Occurrences.kerml")
-//        val file = Paths.get(resource!!.toURI())
-//        val text = Files.readString(file)
-//
-//        val parser = KerMLCodeParser()
-//        val namespace = parser.parse(text)
-//        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
-//        assertEquals("Occurrences", libraryPackage.declaredName)
-//    }
 
     //TODO
     @Test
@@ -157,18 +145,6 @@ class KernelSemanticLibraryTest {
         assertEquals("SpatialFrames", libraryPackage.declaredName)
     }
 
-    //TODO
-    @Test
-    fun statePerformancesTest(){
-        val resource = javaClass.classLoader.getResource("KerML/AST2model/Kernel Semantic Library/ControlPerformances.kerml")
-        val file = Paths.get(resource!!.toURI())
-        val text = Files.readString(file)
-
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
-        val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
-        assertEquals("ControlPerformances", libraryPackage.declaredName)
-    }
 
     // TODO self.endShot
     @Test

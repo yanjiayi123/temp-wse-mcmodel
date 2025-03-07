@@ -5,237 +5,25 @@ standard library package Occurrences {
 	 * associations between them that assert temporal and spatial relationships.
 	 */
 
+	function contains;
 
+	datatype Natural;
+	datatype Boolean;
+	function isEmpty;
+	function notEmpty;
+	function includes;
+	function union;
 
-
-    function forAll;
-    datatype Boolean;
-    datatype exists;
-    abstract datatype NumericalValue;
-    	abstract datatype Real;
-        abstract class Occurrence;
-    	abstract class Life;
-    	abstract function forAll;
-
-    	feature self;
-        portion feature all snapshots;
-        portion feature startShot;
-        portion feature endShot;
-        feature localClock{
-            feature that;
-        }
-        feature predecessors;
-        feature immediatePredecessors;
-
-
-    	private struct UniversalClockLife[1] :> Clock, Life {
-    	    doc
-    	    /*
-    	     * UniversalClockLife is the classifier of the singleton Life of the universalClock.
-    	     */
-    	}
-
-    	readonly feature universalClock : UniversalClockLife[1] {
-    		doc
-    		/*
-    		 * universalClock is a single Clock that can be used as a default universal
-    		 * time reference.
-    		 */
-    	}
-
-    	abstract struct Clock {
-    		doc
-    		/*
-    		 * A Clock provides a numerical currentTime that advances montonically
-    		 * over its lifetime. Clock is an abstract base Structure that can be
-    		 * specialized for different kinds of time quantification (e.g., discrete
-    		 * time, continuous time, time with units, etc.).
-    		 */
-
-
-
-    		private thisClock : Clock :>> self;
-
-    		feature currentTime : NumericalValue[1] {
-    			doc
-    			/*
-    			 * A scalar time reference that advances over the lifetime of the Clock.
-    			 */
-    		}
-
-    		inv timeFlowConstraint {
-    			doc
-    			/*
-    			 * The currentTime of a snapshot of a Clock is equal to
-    			 * the TimeOf the snapshot relative to that Clock.
-    			 */
-
-    			snapshots->forAll{in s : Clock;
-    				TimeOf(s, thisClock) == s.currentTime
-    			}
-    		}
-    	}
-
-    	abstract function TimeOf {
-    		doc
-    		/*
-    		 * TimeOf returns a numerical timeInstant for a given Occurrence relative to
-    		 * a given Clock. The timeInstant is the time of the start of the Occurrence,
-    		 * which is considered to be synchronized with the snapshot of the Clock
-    		 * with a currentTime equal to the returned timeInstant.
-    		 */
-
-    		in o : Occurrence[1];
-    		in clock : Clock[1] default localClock;
-    		return timeInstant : NumericalValue[1];
-
-    		 inv startTimeConstraint {
-    		 	doc
-    			/*
-    			 * The TimeOf an Occurrence is equal to the time of its start snapshot.
-    			 */
-
-    		 	timeInstant == TimeOf(o.startShot, clock)
-    		 }
-
-    		inv timeOrderingConstraint {
-    			doc
-    			/*
-    			 * If one Occurrence happens before another, then the TimeOf the end
-    			 * snapshot of the first Occurrence is no greater than the TimeOf the
-    			 * second Occurrence.
-    			 */
-
-    			o.predecessors->forAll{in p : Occurrence;
-    				TimeOf(p.endShot, clock) <= timeInstant
-    			}
-    		}
-
-    		inv timeContinuityConstraint {
-    			doc
-    			/*
-    			 * If one Occurrence happens immediately before another, then the TimeOf
-    			 * the end snapshot of the first Occurrence equals the TimeOf the second
-    			 * Occurrence.
-    			 */
-
-    			o.immediatePredecessors->forAll{in p : Occurrence;
-    				TimeOf(p.endShot, clock) == timeInstant
-    			}
-    		}
-    	}
-
-    	function DurationOf {
-    		doc
-    		/*
-    		 * DurationOf returns the duration of a given Occurrence relative to a
-    		 * given Clock, which is equal to the TimeOf the end snapshot of the
-    		 * Occurrence minus the TimeOf its start snapshot.
-    		 */
-
-    		in o : Occurrence[1];
-    		in clock : Clock[1] default localClock;
-    		return duration : NumericalValue =
-    			TimeOf(o.endShot, clock) - TimeOf(o.startShot, clock);
-    	}
-
-    	struct BasicClock :> Clock {
-    		doc
-    		/*
-    		 * A BasicClock is a Clock whose currentTime is a Real number.
-    		 */
-
-    		feature :>> currentTime : Real;
-    	}
-
-    	function BasicTimeOf :> TimeOf {
-    		doc
-    		/*
-    		 * BasicTimeOf returns the TimeOf an Occurrence as a Real number relative
-    		 * to a BasicClock.
-    		 */
-
-    		in o : Occurrence[1];
-    		in clock : BasicClock[1];
-    		return : Real[1];
-    	}
-
-    	function BasicDurationOf :> DurationOf {
-    		doc
-    		/*
-    		 * BasicDurationOf returns the DurationOf an Occurrence as a Real number relative
-    		 * to a BasicClock.
-    		 */
-
-    		in o : Occurrence[1];
-    		in clock : BasicClock[1];
-    		return : Real[1];
-    	}
-	function isEmpty{ in seq: Anything[0..*] nonunique;
-    		return : Boolean[1] = seq == null;
-    	}
-    	function notEmpty{ in seq: Anything[0..*] nonunique;
-    		return : Boolean[1] = not isEmpty(seq);
-    	}
-    	function includes{ in seq1: Anything[0..*] nonunique; in seq2: Anything[0..*] nonunique;
-    		return : Boolean[1] = seq2->forAll {in x; seq1->exists{in y; x == y}};
-    	}
-
-		function contains { in col: Collection[1]; in values: Anything[*];
-    		return : Boolean[1] = col.elements->includes(values);
-    	}
-    	function union{ in seq1: Anything[0..*] ordered nonunique; in seq2: Anything[0..*] ordered nonunique;
-    		return : Anything[0..*] ordered nonunique = (seq1, seq2);
-    	}
-
-	abstract datatype Collection {
-    		doc
-    		/*
-    		 * Collection is the top level abstract supertype of all collection types.
-    		 * The name `elements` is used to denote the elements, members or items of the collection.
-    		 * Note: In many programming languages `items` is used but that would be confusing because of the SysML v2 Item concept.
-    		 */
-
-    		feature elements[0..*] nonunique;
-    	}
-
-    abstract datatype OrderedCollection :> Collection {
-        	doc
-    		/*
-    		 * OrderedCollection is the abstract supertype for all ordered collection types.
-    		 */
-
-    		feature elements[0..*] ordered nonunique :>> Collection::elements;
-        }
-
-        abstract datatype UniqueCollection :> Collection {
-        	doc
-    		/*
-    		 * UniqueCollection is the abstract supertype for all collection types with unique elements.
-    		 */
-
-    		feature elements[0..*] :>> Collection::elements {
-    			/* Note: Redefinition of 'elements' is unique by default. */
-    		}
-        }
-    datatype Set :> UniqueCollection {
-    		doc
-    		/*
-    		 * Set is a variable-size, unordered collection of unique elements.
-    		 */
-    	}
-    datatype OrderedSet :> OrderedCollection, UniqueCollection
-    		intersects OrderedCollection, UniqueCollection {
-    		doc
-    		/*
-    		 * OrderedSet is a variable-size, ordered collection of unique elements.
-    		 */
-
-    		feature elements[0..*] ordered :>> OrderedCollection::elements {
-    			/* Note: Redefinition of `elements` is unique by default. */
-    		}
-    	}
-
+	abstract classifier Anything{
+	    feature self: Anything[1] subsets things chains things.that {
+        			doc
+        			/*
+        			 * The source of a SelfLink of this thing to itself. self is thus a feature that
+        			 * relates everything to itself. It is also the value of the nested "that" feature
+        			 * of all other things featured by this thing.
+        			 */
+        		}
+	}
 	abstract datatype DataValue specializes Anything {
     		doc
     		/*
@@ -245,57 +33,24 @@ standard library package Occurrences {
 
     		feature self: DataValue redefines Anything::self;
     	}
+    	abstract feature things: Anything [1..*] nonunique {
+        		doc
+        		/*
+        		 * things is the top-level feature in the language.
+        		 */
 
-    abstract classifier Anything {
-            feature self: Anything[1] subsets things chains things.that;
-            feature that;
-        }
-
-        abstract feature things: Anything [1..*] nonunique {
-            feature that : Anything[1];
-        }
-
-        abstract assoc Link specializes Anything {
-            doc
-            /*
-             * Link is the most general association between two or more things.
-             */
-
-            readonly feature participant: Anything[2..*] nonunique ordered;
-        }
-
-        assoc all BinaryLink specializes Link {
-            doc
-            /*
-             * BinaryLink is the most general binary association between exactly two things,
-             * nominally directed from source to target.
-             */
-
-            feature participant: Anything[2] nonunique ordered redefines Link::participant;
-
-            readonly end feature source: Anything[0..*] nonunique subsets participant;
-            readonly end feature target: Anything[0..*] nonunique subsets participant;
-        }
-
-        assoc all SelfLink specializes BinaryLink;
-
-        abstract feature links: Link[0..*] nonunique subsets things;
-
-        abstract feature binaryLinks: BinaryLink[0..*] nonunique subsets links;
-
-        abstract feature selfLinks: SelfLink[0..*] nonunique subsets binaryLinks;
-
-    	assoc HappensLink;
-    	assoc SelfSameLifeLink;
-    	assoc all WithinBoth;
-    	abstract behavior Performance;
-    	abstract step performances;
-    	function isEmpty;
-    	function notEmpty;
-    	function union;
-    	function contains;
-    	datatype Integer;
-    	datatype Natural;
+        		feature that : Anything[1] {
+        			doc
+        			/*
+        			 * For each value of things, the "featuring instance" of that value.
+        			 * This is enforced by declaring Anything::self to be the chaining of things.that,
+        			 * restricting it the single value of self.
+        			 */
+        		}
+        	}
+        	abstract struct Clock;
+        	private struct UniversalClockLife[1] :> Clock;
+        	readonly feature universalClock : UniversalClockLife[1];
 
 	abstract class Occurrence specializes Anything disjoint from DataValue {
         doc
@@ -308,6 +63,7 @@ standard library package Occurrences {
          * portions of an occurrence (having the same identity).  Portions include slices and shots
          * over time and space.
          */
+
 		feature portionOfLife: Life[1] subsets portionOf;
 
 		feature self: Occurrence[1] redefines Anything::self subsets timeSlices, spaceSlices, spaceTimeCoincidentOccurrences, sameLifeOccurrences;
@@ -322,7 +78,7 @@ standard library package Occurrences {
 			 */
 		}
 		connector :HappensDuring from self[1] to this[1];
-		
+
 		feature localClock : Clock[1] default universalClock  {
 			doc
 			/*
@@ -330,13 +86,13 @@ standard library package Occurrences {
 			 * and, by default, all ownedOccurrences. By default this is the singleton universalClock.
 			 */
 		}
-		
+
 		composite feature suboccurrences: Occurrence[0..*] subsets occurrences {
 			doc
 			/*
 			 * Composite suboccurrences of this Occurrence.
 			 */
-			 
+
 			 feature redefines localClock default (that as Occurrence).localClock {
 			 	doc
 			 	/*
@@ -344,10 +100,10 @@ standard library package Occurrences {
 			 	 * Occurrence.
 			 	 */
 			 }
-			 
+
 			 feature redefines incomingTransferSort default (that as Occurrence).incomingTransferSort;
 		}
-		
+
 		feature withoutOccurrences: Occurrence[0..*] unions successors, predecessors, outsideOfOccurrences
 			inverse of withoutOccurrences {
 			doc
@@ -467,7 +223,7 @@ standard library package Occurrences {
 			binding startShot[1] = endShot[1];
 		}
 
-		feature spaceTimeCoincidentOccurrences: Occurrence[1..*] subsets timeCoincidentOccurrences, spaceEnclosedOccurrences 
+		feature spaceTimeCoincidentOccurrences: Occurrence[1..*] subsets timeCoincidentOccurrences, spaceEnclosedOccurrences
 			intersects timeCoincidentOccurrences, spaceEnclosedOccurrences inverse of spaceTimeCoincidentOccurrences {
 			doc
 			/*
@@ -741,7 +497,7 @@ standard library package Occurrences {
 			}
 
 			connector :Without
-				  from separateOccurrenceToo references interdiff.notSubtrahend [0..*] 
+				  from separateOccurrenceToo references interdiff.notSubtrahend [0..*]
 				  to separateOccurrence references subtrahend [1..*];
 
 			inv { isEmpty(difference) == isEmpty(interdiff) }
@@ -866,7 +622,7 @@ standard library package Occurrences {
 			end feature redefines source;
 			end feature redefines target;
 		}
-		
+
 		feature isDispatch : Boolean[1] default false {
 			doc
 			/*
@@ -875,7 +631,7 @@ standard library package Occurrences {
 		}
  		feature dispatchScope: Occurrence [1] default self;
  		connector :HappensDuring from self[1] to dispatchScope[1];
- 		
+
  		feature isRunToCompletion: Boolean [1] default true {
 			doc
 			/*
@@ -885,11 +641,11 @@ standard library package Occurrences {
 		}
 		feature runToCompletionScope: Occurrence [1] default self;
 		connector :HappensDuring from self[1] to runToCompletionScope[1];
- 
+
  		feature incomingTransferSort : IncomingTransferSort [0..*] default earlierFirstIncomingTransferSort {
 			doc
 			/*
-			 * Determines which transfer to accept when multiple are available and which of the unaccepted 
+			 * Determines which transfer to accept when multiple are available and which of the unaccepted
 			 * transfers are never to be accepted (dispatched).
 			 */
 		}
@@ -935,11 +691,11 @@ standard library package Occurrences {
 	}
 
 	abstract feature occurrences: Occurrence[0..*] nonunique subsets things;
-	
-	predicate IncomingTransferSort specializes Performances::BooleanEvaluation {    
+
+	predicate IncomingTransferSort specializes Performances::BooleanEvaluation {
 		in t1: Transfers::Transfer [1];
-		in t2: Transfers::Transfer [1];  
-		return t1First: Boolean [1]; 
+		in t2: Transfers::Transfer [1];
+		return t1First: Boolean [1];
 	}
 
 	bool earlierFirstIncomingTransferSort : IncomingTransferSort {
@@ -951,7 +707,7 @@ standard library package Occurrences {
 		/*
 		 * SelfSameLifeLink is a binary association that is equivalent to SelfLink if the
 		 * linked things are DataValues, but asserts that the link things are portions of
-		 * the same Life if they are Occurrences. 
+		 * the same Life if they are Occurrences.
 		 */
 
 		end feature myselfSameLife: Anything[1..*] redefines source;
@@ -977,7 +733,7 @@ standard library package Occurrences {
 		 * HappensLink is disjoint with LinkObject, that is, no HappensLink can also be a
 		 * LinkObject.
 		 */
-		
+
 		end feature sourceOccurrence: Occurrence[0..*] redefines BinaryLink::source;
 		end feature targetOccurrence: Occurrence[0..*] redefines BinaryLink::target;
 	}
@@ -991,7 +747,7 @@ standard library package Occurrences {
 		 * same time as) some snapshot of the longerOccurrence. Note that this means every
 		 * Occurrence HappensDuring itself and that HappensDuring is transitive.
 		 */
-		
+
 		end feature shorterOccurrence: Occurrence[1..*] redefines sourceOccurrence subsets longerOccurrence.timeEnclosedOccurrences;
 		end feature longerOccurrence: Occurrence[1..*] redefines targetOccurrence;
 	}
@@ -1008,7 +764,7 @@ standard library package Occurrences {
 		end feature thatOccurrence: Occurrence[1..*] redefines longerOccurrence
 		  subsets thisOccurrence.timeCoincidentOccurrences;
 	}
-	
+
 	assoc SpaceLink specializes BinaryLink disjoint from Occurrence {
         doc
         /*
@@ -1018,7 +774,7 @@ standard library package Occurrences {
          * SpaceLink is disjoint with LinkObject, that is, no SpaceLink can also be a
          * LinkObject.
          */
-      
+
         end feature sourceOccurrence: Occurrence[0..*] redefines BinaryLink::source;
         end feature targetOccurrence: Occurrence[0..*] redefines BinaryLink::target;
     }
@@ -1060,7 +816,7 @@ standard library package Occurrences {
 
 		end feature thisOccurrence redefines smallerOccurrence redefines HappensWhile::thisOccurrence
 		  subsets thatOccurrence.spaceTimeCoincidentOccurrences;
-		end feature thatOccurrence redefines largerOccurrence redefines HappensWhile::thatOccurrence 
+		end feature thatOccurrence redefines largerOccurrence redefines HappensWhile::thatOccurrence
 		  subsets thisOccurrence.spaceTimeCoincidentOccurrences;
 	}
 

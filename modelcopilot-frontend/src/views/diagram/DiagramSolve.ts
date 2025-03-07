@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref, computed, nextTick } from 'vue'
+import { type Image } from '@/components/file/FileSolve'
 
 export const diagramSolve = defineStore('diagram', () => {
     // State
@@ -11,11 +12,22 @@ export const diagramSolve = defineStore('diagram', () => {
     const customZoomInput = ref('')
     const originalWidth = ref(0)
     const originalHeight = ref(0)
+    const containerRef = ref<HTMLElement | null>(null)
+    let resizeObserver: ResizeObserver | null = null
 
     //FileImage
-    const filePath = ref('@/assets/logo.svg')
-    const timestamp = ref(0)
-    const svgData = ref('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 261.76 226.69"><path d="M161.096.001l-30.225 52.351L100.647.001H-.005l130.877 226.688L261.749.001z" fill="#41b883"/><path d="M161.096.001l-30.225 52.351L100.647.001H52.346l78.526 136.01L209.398.001z" fill="#34495e"/></svg>')
+    const imageList = ref<DiagramImage[]>([]);
+    const currentIndex = ref(0);
+
+    const currentImage = computed(() => imageList.value[currentIndex.value] || {
+        svgData: '',
+        filePath: '',
+        timestamp: 0
+    });
+
+    const filePath = computed(() => currentImage.value.filePath);
+    const timestamp = computed(() => currentImage.value.timestamp);
+    const svgData = computed(() => currentImage.value.svgData);
 
     // Getters
     const scaledWidth = computed(() => originalWidth.value * (zoomLevel.value / 100))
@@ -24,6 +36,68 @@ export const diagramSolve = defineStore('diagram', () => {
     const safeSVGData = computed(() => processSVG(svgData.value))
 
     // Actions
+    function previousImage() {
+        if (currentIndex.value > 0) {
+            currentIndex.value--;
+            resetView();
+        }
+    }
+
+    function nextImage() {
+        if (currentIndex.value < imageList.value.length - 1) {
+            currentIndex.value++;
+            resetView();
+        }
+    }
+
+    function resetView() {
+        zoomLevel.value = 100;
+        imageOffset.value = { x: 0, y: 0 };
+
+        // 添加延迟确保DOM更新
+        nextTick(() => {
+            if (containerRef.value) {
+                centerImage(
+                    containerRef.value.clientWidth,
+                    containerRef.value.clientHeight
+                )
+            }
+        })
+    }
+
+
+    // 更新方法
+    function updateImageList(newList: Image[]) {
+        imageList.value = newList;
+        currentIndex.value = newList.length - 1;
+
+        nextTick(() => {
+            if (containerRef.value) {
+                resetView()
+                // 滚动到中心
+                containerRef.value.scrollTo({
+                    left: containerRef.value.scrollWidth / 2 - containerRef.value.clientWidth / 2,
+                    top: containerRef.value.scrollHeight / 2 - containerRef.value.clientHeight / 2,
+                    behavior: 'smooth'
+                })
+            }
+        })
+    }
+
+    function initContainer(el: HTMLElement) {
+        containerRef.value = el
+        resizeObserver = new ResizeObserver(() => {
+            if (el) resetView()
+        })
+        resizeObserver.observe(el)
+    }
+
+    function disposeContainer() {
+        resizeObserver?.disconnect()
+        containerRef.value = null
+    }
+
+
     function setOriginalSize(width: number, height: number) {
         originalWidth.value = width
         originalHeight.value = height
@@ -126,6 +200,8 @@ export const diagramSolve = defineStore('diagram', () => {
         originalWidth,
         originalHeight,
         svgData,
+        imageList,
+        currentIndex,
 
         // Getters
         scaledWidth,
@@ -143,5 +219,11 @@ export const diagramSolve = defineStore('diagram', () => {
         stopDrag,
         centerImage,
         updateSVGData,
+        previousImage,
+        nextImage,
+        updateImageList,
+        initContainer,
+        disposeContainer,
+        resetView,
     }
 })

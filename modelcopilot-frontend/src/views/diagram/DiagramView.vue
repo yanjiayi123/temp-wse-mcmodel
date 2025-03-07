@@ -1,6 +1,5 @@
 <template>
   <div class="diagram-view">
-    <!-- 图片展示区域 -->
     <div class="image-container">
       <!-- 顶部栏框 -->
       <div class="top-bar">
@@ -86,17 +85,41 @@
         />
         <div v-else class="empty-tip">Wait for visualization.</div>
       </div>
+      <!-- 新增导航按钮 -->
+      <div class="navigation-controls"
+           v-if="diagramStore.imageList.length > 1"
+           @mouseenter="isNavVisible = true"
+           @mouseleave="isNavVisible = false">
+        <button
+            class="nav-button prev"
+            @click="diagramStore.previousImage"
+            :disabled="diagramStore.currentIndex === 0"
+        >
+          ◀
+        </button>
+        <div class="counter">
+          {{ diagramStore.currentIndex + 1 }} / {{ diagramStore.imageList.length }}
+        </div>
+        <button
+            class="nav-button next"
+            @click="diagramStore.nextImage"
+            :disabled="diagramStore.currentIndex === diagramStore.imageList.length - 1"
+        >
+          ▶
+        </button>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue';
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import {diagramSolve} from '@/views/diagram/DiagramSolve'
 import { menuSolve } from '@/views/menu/MenuSolve'
 
 const diagramStore = diagramSolve();
 const menuStore = menuSolve();
+const isNavVisible = ref(false);
 
 // Refs
 const imageDisplay = ref<HTMLElement | null>(null)
@@ -148,16 +171,7 @@ const downloadImage = () => {
 const onImageLoad = (event: Event) => {
   const img = event.target as HTMLImageElement
   diagramStore.setOriginalSize(img.naturalWidth, img.naturalHeight)
-  if (imageDisplay.value) {
-    diagramStore.centerImage(imageDisplay.value.clientWidth, imageDisplay.value.clientHeight)
-    // 初始化时设置正确滚动位置
-    requestAnimationFrame(() => {
-      if (imageDisplay.value) {
-        imageDisplay.value.scrollLeft = diagramStore.scaledWidth/2 - imageDisplay.value.clientWidth/2
-        imageDisplay.value.scrollTop = diagramStore.scaledHeight/2 - imageDisplay.value.clientHeight/2
-      }
-    })
-  }
+  diagramStore.resetView()
 }
 
 const setCustomZoomLevel = () => {
@@ -192,11 +206,76 @@ onMounted(() => {
     image.value.onload = onImageLoad;
   }
 });
+
+onMounted(() => {
+  if (imageDisplay.value) {
+    diagramStore.initContainer(imageDisplay.value)
+  }
+})
+
+onUnmounted(() => {
+  diagramStore.disposeContainer()
+})
+
 </script>
 
 <style scoped>
 
 @import "@/components/style/base.css";
+
+.navigation-controls {
+  position: absolute;
+  bottom: 10%;
+  height: 6vh; /* 基于视口高度 */
+  min-height: 40px; /* 最小高度保障 */
+  padding: 0 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(2px);
+  border-radius: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  opacity: 0.2;  /* 默认透明度 */
+  transition: opacity 0.3s ease, transform 0.2s ease;
+  cursor: default;
+
+
+}
+
+.navigation-controls:hover {
+  opacity: 1 ; /* 强制完全不透明 */
+}
+
+
+
+.nav-button {
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 0.5rem;
+  color: #333;
+  transition: all 0.2s;
+}
+
+.nav-button:hover:not(:disabled) {
+  transform: scale(1.2);
+}
+
+.nav-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.counter {
+  font-size: 0.9rem;
+  min-width: 60px;
+  text-align: center;
+}
 
 .diagram-view {
   position: relative;

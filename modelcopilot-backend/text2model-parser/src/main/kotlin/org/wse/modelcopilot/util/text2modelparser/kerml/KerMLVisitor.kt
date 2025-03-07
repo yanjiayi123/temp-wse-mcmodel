@@ -3026,7 +3026,6 @@ class KerMLVisitor : BaseVisitor() {
         return literalInfinity
     }
 
-    //todo: ctx: SysmlParserParser.ExpressionBodyContext?
     override fun visitExpressionBody(ctx: SysmlParserParser.ExpressionBodyContext?): Element? {
         val expression = registry.registerExpression(ctx!!)
         TODO()

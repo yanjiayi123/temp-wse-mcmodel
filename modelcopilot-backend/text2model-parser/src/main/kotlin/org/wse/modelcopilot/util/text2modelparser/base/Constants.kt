@@ -15,9 +15,8 @@ enum class CodeFileType {
     KERML, SYSMLV2
 }
 
-// 目前支持的系统库
-//TODO 删除
-val SUPPORTED_LIBRARIES : Set<String> = setOf("Base", "ScalarValues",
+// 所有系统库
+val ALL_LIBRARIES : Set<String> = setOf("Base", "ScalarValues",
     "Collections", "VectorValues",
     "BaseFunctions",
     "BooleanFunctions",
@@ -52,3 +51,7 @@ val SUPPORTED_LIBRARIES : Set<String> = setOf("Base", "ScalarValues",
     "TransitionPerformances",
     "Triggers"
 )
+
+// 目前支持的系统库
+//TODO 删除
+val SUPPORTED_LIBRARIES : Set<String> = setOf("Base", "ScalarValues")

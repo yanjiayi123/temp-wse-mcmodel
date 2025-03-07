@@ -7,6 +7,7 @@ import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfi
 import org.springframework.context.annotation.Bean
 import org.springframework.web.servlet.config.annotation.CorsRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
+import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
 import org.wse.modelcopilot.util.text2modelparser.base.Scope
 
 @SpringBootApplication(exclude = [SecurityAutoConfiguration::class])
@@ -43,7 +44,7 @@ open class ModelCopilotApp{
 
     @PostConstruct
     fun init() {
-
+        ParseUtil.parseLibrary(libraryScope)
     }
 }
 

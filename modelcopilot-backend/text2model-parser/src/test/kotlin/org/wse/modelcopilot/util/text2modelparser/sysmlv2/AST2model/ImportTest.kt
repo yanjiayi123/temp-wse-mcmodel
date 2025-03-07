@@ -6,6 +6,7 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureTyping
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.MembershipImport
 import org.wse.modelcopilot.util.text2modelparser.base.Decl
+import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
 import org.wse.modelcopilot.util.text2modelparser.base.Scope
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
@@ -59,6 +60,18 @@ class ImportTest {
         }
     }
 
+    @Test
+    fun importLibraryTest() {
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Import/importLibrary.sysml")
+        val file = Paths.get(resource!!.toURI())
+        val text = Files.readString(file)
+
+        val scope = Scope()
+        ParseUtil.parseLibrary(scope)
+        val parser = SysMLV2CodeParser()
+        parser.parse(text, scope)
+    }
+
 /*    @Test
     fun readLibraryIndexJsonFileTest() {
         val parser = SysMLV2CodeParser()
@@ -66,12 +79,10 @@ class ImportTest {
         assertEquals(92, map.size)
     }*/
 
-    @Test
+/*    @Test
     fun parseLibraryTest() {
         val scope = Scope()
-        val symbolTable = mutableMapOf<Element, Decl>()
         val parser = SysMLV2CodeParser()
-        parser.parseLibrary(scope, symbolTable)
-        println(symbolTable.size)
-    }
+        parser.parseLibrary(scope)
+    }*/
 }

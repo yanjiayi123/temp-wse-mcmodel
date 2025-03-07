@@ -38,7 +38,7 @@ export const diagramSolve = defineStore('diagram', () => {
     function updateSVGData(newSVGData: string, newFilePath: string, newTimestamp: number) {
         svgData.value = newSVGData;
         filePath.value = newFilePath;
-        timestamp.timestamp = newTimestamp;
+        timestamp.value = newTimestamp;
     }
 
     function zoomTo(newZoom: number, container?: HTMLElement | null) {

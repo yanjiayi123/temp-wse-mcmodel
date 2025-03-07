@@ -161,9 +161,10 @@ onBeforeUnmount(() => {
     <el-table
         :data="menuStore.imageList"
         highlight-current-row
-        @current-change="val => menuStore.selectedImage = { timestamp: val?.timestamp, path: val?.path }"
+        @current-change="val => menuStore.selectedImage = { timestamp: val?.timestamp, filePath: val?.filePath, struPath: val?.struPath }"
         style="width: 100%">
-      <el-table-column prop="path" label="path" width="240"/>
+      <el-table-column prop="filePath" label="filePath" width="240"/>
+      <el-table-column prop="struPath" label="struPath" width="240"/>
       <el-table-column prop="timestamp" label="timestamp" sortable>
         <template #default="{row}">
           {{ new Date(row.timestamp).toLocaleString() }}
@@ -174,7 +175,7 @@ onBeforeUnmount(() => {
       <el-button @click="menuStore.imageDialogVisible = false">Cancel</el-button>
       <el-button
           type="primary"
-          :disabled="!menuStore.selectedImage.path"
+          :disabled="!menuStore.selectedImage.filePath"
           @click="menuStore.confirmSelectImage()">
         Imply
       </el-button>
@@ -243,7 +244,7 @@ onBeforeUnmount(() => {
 }
 
 .menu-item:hover {
-  background-color: var(--button-background-green-1);
+  background-color: var(--button-background-blue-1);
 }
 
 .github-container {

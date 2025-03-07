@@ -361,7 +361,7 @@ const handleNodeCollapse = (node) => {
 
 /* Visualize按钮样式 */
 .main-button {
-  background-color: var(--button-background-green-1); /* 绿色背景 */
+  background-color: var(--button-background-blue-1); /* 绿色背景 */
   color: var(--button-text-white); /* 白色文字 */
   font-weight: bold; /* 粗体 */
   font-size: 14px;
@@ -370,10 +370,11 @@ const handleNodeCollapse = (node) => {
   margin-right: auto;
   cursor: pointer; /* 鼠标悬停时显示指针 */
   flex-shrink: 0; /* 不可收缩 */
+  border-radius: 5px;
 }
 
 .main-button:hover {
-  background-color: var(--button-background-green-2); /* 鼠标悬停时的背景颜色 */
+  background-color: var(--button-background-blue-2); /* 鼠标悬停时的背景颜色 */
 }
 
 .small-button {
@@ -432,8 +433,8 @@ const handleNodeCollapse = (node) => {
 
 /* 覆盖element按钮样式 */
 :deep(.el-button--primary) {
-  background-color: var(--button-background-green-1) !important;
-  border-color: var(--button-background-green-1) !important;
+  background-color: var(--button-background-blue-1) !important;
+  border-color: var(--button-background-blue-1) !important;
 }
 
 /* 覆盖当前树节点样式 */
@@ -445,8 +446,8 @@ const handleNodeCollapse = (node) => {
 }
 
 .switch-button:hover{
-  background-color: var(--button-background-green-2);
-  border-color: var(--button-background-green-2);
+  background-color: var(--button-background-blue-2);
+  border-color: var(--button-background-blue-2);
   color: var(--button-text-white);
 }
 

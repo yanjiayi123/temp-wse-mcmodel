@@ -252,7 +252,7 @@ onMounted(() => {
 
 /* Visualize按钮样式 */
 .visualize-button {
-  background-color: var(--button-background-green-1);
+  background-color: var(--button-background-blue-1);
   color: var(--button-text-white);
   font-weight: bold;
   font-size: 14px;
@@ -260,11 +260,11 @@ onMounted(() => {
   height: 28px;
   margin-right: auto;
   cursor: pointer;
-
+  border-radius: 5px;
 }
 
 .visualize-button:hover {
-  background-color: var(--button-background-green-2);
+  background-color: var(--button-background-blue-2);
 }
 
 .menu-button {

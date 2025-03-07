@@ -250,15 +250,15 @@ const closeFile = async (node: TreeNode) => {
   border: none;
   font-weight: bold;
   font-size: 14px;
-  border-radius: 4px;
-  background-color: var(--button-background-green-1);
+  border-radius: 5px;
+  background-color: var(--button-background-blue-1);
   color: white;
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
 
 .compile-button:hover {
-  background-color: var(--button-background-green-2);
+  background-color: var(--button-background-blue-2);
 }
 
 .editor-content {

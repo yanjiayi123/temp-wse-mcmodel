@@ -34,6 +34,13 @@ export const menuSolve = defineStore('menu', {
     logoUrl: new URL('@/assets/logo_white.png', import.meta.url).href,
   }),
   actions: {
+    // 开发测试所使用的函数
+    menuTest() {
+      console.log('test begin')
+
+      console.log('test end')
+    },
+
     // 增加输出栏内容
     addOutput(type: string, message: string) {
       outputSolve().setOutputLogs([
@@ -85,6 +92,7 @@ export const menuSolve = defineStore('menu', {
         response.root.type = 'project'
         response.root.filePath = ''
         this.handleTreeResponse(response)
+        this.addOutput('success', 'Project ' + response.root.name + ' compile success.')
       } catch (error) {
         console.error('Project compile error:', error)
         this.addOutput('compile error', this.formatError(error))
@@ -116,6 +124,7 @@ export const menuSolve = defineStore('menu', {
         response.root.type = 'file'
         response.root.filePath = currentFile.path||''
         this.handleTreeResponse(response)
+        this.addOutput('success', 'File ' + currentFile.path||'file' + ' compile success.')
       } catch (error) {
         console.error('File compile error:', error)
         this.addOutput('compile error', this.formatError(error))
@@ -142,6 +151,7 @@ export const menuSolve = defineStore('menu', {
         }
         const response = await apiVisualizeFile(payload)
         this.handleVisualResponse(response)
+        this.addOutput('success', 'File ' + currentFile.path||'file' + ' visualize success.')
       } catch (error) {
         console.error('Visualize error:', error)
         this.addOutput('visualize error', this.formatError(error))
@@ -157,13 +167,14 @@ export const menuSolve = defineStore('menu', {
           { path, content: targetFile||'' },
           ...imports
         ]
-        console.log(elementPath)
+        console.log(elementPath.slice(1).join('/'))
         const payload: TextModelsDto = {
           files,
           struPath: elementPath.slice(1).join('/') // 去除第一个项目/文件名称元素
         }
         const response = await apiVisualizePartial(payload)
         this.handleVisualResponse(response)
+        this.addOutput('success', 'Structure ' + payload.struPath + ' in file ' + path + ' visualize success.')
       } catch (error) {
         console.error('Structure visualize error:', error)
         this.addOutput('visualize error', this.formatError(error))
@@ -246,7 +257,7 @@ export const menuSolve = defineStore('menu', {
         const svgString = this.base64ToSvg(image.imageData)
         const filePath = image.imageFilePath
         const struPath = image.imageStruPath
-        // TODO 赋值给图片模块
+        // TODO: 赋值给图片模块(多张图片在此处foreach循环赋值，建议直接增加图片)，直接替换下一行代码。赋值前请在foreach循环之前清空已有图片。
         diagramSolve().updateSVGData(svgString, filePath, Date.now())
         fileSolve().addImage(filePath, struPath, svgString)
       })
@@ -458,7 +469,7 @@ export const menuSolve = defineStore('menu', {
       try {
         const imageData = fileSolve().getImage(
             this.selectedImage.filePath, this.selectedImage.struPath, this.selectedImage.timestamp)
-        // TODO: 给图片模块赋值
+        // TODO: 给图片模块赋值(一张图片)，替换下一行代码。赋值前建议清空已有代码。
         diagramSolve().updateSVGData(imageData?imageData.svgData:'',
             this.selectedImage.filePath, this.selectedImage.timestamp)
         this.imageDialogVisible = false

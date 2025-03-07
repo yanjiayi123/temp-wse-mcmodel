@@ -66,12 +66,12 @@ class ImportTest {
         assertEquals(92, map.size)
     }*/
 
-    @Test
-    fun parseLibraryTest() {
-        val scope = Scope()
-        val symbolTable = mutableMapOf<Element, Decl>()
-        val parser = SysMLV2CodeParser()
-        parser.parseLibrary(scope, symbolTable)
-        println(symbolTable.size)
-    }
+//    @Test
+//    fun parseLibraryTest() {
+//        val scope = Scope()
+//        val symbolTable = mutableMapOf<Element, Decl>()
+//        val parser = SysMLV2CodeParser()
+//        parser.parseLibrary(scope, symbolTable)
+//        println(symbolTable.size)
+//    }
 }

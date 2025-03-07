@@ -268,7 +268,7 @@ class ElementRegistry {
 
     fun registerCollectExpression(ctx: ParserRuleContext) : CollectExpression {
         val collectExpression: CollectExpression = CollectExpressionImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(collectExpression, ctx)
         return collectExpression
@@ -315,12 +315,19 @@ class ElementRegistry {
 
     fun registerConjugatedPortTyping(ctx: ParserRuleContext) : ConjugatedPortTyping {
         val conjugatedPortTyping: ConjugatedPortTyping = ConjugatedPortTypingImpl(
-            conjugatedPortDefinition = TODO(),
-            general = TODO(),
-            portDefinition = TODO(),
-            specific = TODO(),
-            type = TODO(),
-            typedFeature = TODO()
+            conjugatedPortDefinition = ConjugatedPortDefinitionImpl(
+                originalPortDefinition = PortDefinitionImpl(),
+                ownedPortConjugator = PortConjugationImpl(
+                    conjugatedType = TypeImpl(),
+                    originalPortDefinition = PortDefinitionImpl(),
+                    originalType = TypeImpl()
+                )
+            ),
+            general = TypeImpl(),
+            portDefinition = PortDefinitionImpl(),
+            specific = TypeImpl(),
+            type = TypeImpl(),
+            typedFeature = FeatureImpl()
         )
         register(conjugatedPortTyping, ctx)
         return conjugatedPortTyping
@@ -328,8 +335,8 @@ class ElementRegistry {
 
     fun registerConjugation(ctx: ParserRuleContext) : Conjugation {
         val conjugation: Conjugation = ConjugationImpl(
-            conjugatedType = TODO(),
-            originalType = TODO()
+            conjugatedType = TypeImpl(),
+            originalType = TypeImpl()
         )
         register(conjugation, ctx)
         return conjugation
@@ -597,8 +604,8 @@ class ElementRegistry {
 
     fun registerFeaturing(ctx: ParserRuleContext) : Featuring {
         val featuring: Featuring = FeaturingImpl(
-            feature = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            type = TypeImpl()
         )
         register(featuring, ctx)
         return featuring
@@ -683,8 +690,8 @@ class ElementRegistry {
 
     fun registerImport(ctx: ParserRuleContext) : Import {
         val import: Import = ImportImpl(
-            importOwningNamespace = TODO(),
-            importedElement = TODO()
+            importOwningNamespace = NamespaceImpl(),
+            importedElement = ElementImpl()
         )
         register(import, ctx)
         return import
@@ -846,7 +853,7 @@ class ElementRegistry {
 
     fun registerLoopActionUsage(ctx: ParserRuleContext) : LoopActionUsage {
         val loopActionUsage: LoopActionUsage = LoopActionUsageImpl(
-            bodyAction = TODO()
+            bodyAction = ActionUsageImpl()
         )
         register(loopActionUsage, ctx)
         return loopActionUsage
@@ -1273,7 +1280,7 @@ class ElementRegistry {
 
     fun registerSelectExpression(ctx: ParserRuleContext) : SelectExpression {
         val selectExpression: SelectExpression = SelectExpressionImpl(
-            result = TODO()
+            result = FeatureImpl()
         )
         register(selectExpression, ctx)
         return selectExpression
@@ -1291,8 +1298,8 @@ class ElementRegistry {
 
     fun registerSpecialization(ctx: ParserRuleContext) : Specialization {
         val specialization: Specialization = SpecializationImpl(
-            general = TODO(),
-            specific = TODO()
+            general = TypeImpl(),
+            specific = TypeImpl()
         )
         register(specialization, ctx)
         return specialization
@@ -1467,10 +1474,10 @@ class ElementRegistry {
 
     fun registerTypeFeaturing(ctx: ParserRuleContext) : TypeFeaturing {
         val typeFeaturing: TypeFeaturing = TypeFeaturingImpl(
-            feature = TODO(),
-            featureOfType = TODO(),
-            featuringType = TODO(),
-            type = TODO()
+            feature = FeatureImpl(),
+            featureOfType = FeatureImpl(),
+            featuringType = TypeImpl(),
+            type = TypeImpl()
         )
         register(typeFeaturing, ctx)
         return typeFeaturing

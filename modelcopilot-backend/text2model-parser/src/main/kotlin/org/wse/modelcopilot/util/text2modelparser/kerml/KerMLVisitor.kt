@@ -2821,8 +2821,7 @@ class KerMLVisitor : BaseVisitor() {
         if (ctx == null) return null
 
         val featureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
-        featureReferenceExpression.ownedRelationship.add(visitFeatureReferenceMember(ctx.featureReferenceMember()) as Relationship)
-
+        ParseUtil.addRelationship(featureReferenceExpression,visitFeatureReferenceMember(ctx.featureReferenceMember()) as Relationship)
         return featureReferenceExpression
     }
 

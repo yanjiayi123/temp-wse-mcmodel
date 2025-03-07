@@ -1,6 +1,5 @@
 package org.wse.modelcopilot.util.text2modelparser.base.finder
 
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Redefinition
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
@@ -57,8 +56,10 @@ class RedefineAssignment(
         }
     }
 
+    /**
+     * 匿名的重定义元素默认与被重定义元素同名 为这种情况的匿名元素命名
+     */
     fun nameAnonymous() {
-        // 匿名重定义默认继承其名称
         if (redefinedFeatureName != null && owningElementDecl != null && owningElementDecl!!.element.declaredName == null) {
             owningElementDecl!!.element.declaredName = redefinedFeatureName
             owningElementDecl!!.owningScope.createNameMap()

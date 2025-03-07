@@ -4,6 +4,7 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.util.text2modelparser.base.Decl
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 
+/// FeatureTyping的专有处理
 class FeatureTypingAssignment (
     decl: Decl,
     val typeName: String? = null,

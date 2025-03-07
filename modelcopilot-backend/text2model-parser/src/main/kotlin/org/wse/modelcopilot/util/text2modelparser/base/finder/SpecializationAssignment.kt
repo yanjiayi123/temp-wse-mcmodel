@@ -7,10 +7,16 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.Type
 import org.wse.modelcopilot.util.text2modelparser.base.Decl
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 
+/**
+ * 和特化相关的ReferenceAssignment的共同父类
+ */
 open class SpecializationAssignment(
     decl: Decl,
     targetScopeName: String? = null
 ):ReferenceAssignment(decl, "", "", Feature::class, targetScopeName) {
+    /**
+     * 设置特化和泛化关系
+     */
     protected fun setSpecialization(specificDecl: Decl, generalDecl: Decl) {
         if (decl.element !is Specialization) {
             throw ModelConstraintViolationException("Specialization failed.", decl)

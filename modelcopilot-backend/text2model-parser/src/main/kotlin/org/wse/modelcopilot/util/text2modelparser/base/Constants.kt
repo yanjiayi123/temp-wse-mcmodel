@@ -11,6 +11,7 @@ const val LIBRARY_JSON_INDEX_PROPERTY = "index"
 
 const val NAMESPACE_OPERATOR = "::"
 
+// 源码类型
 enum class CodeFileType {
     KERML, SYSMLV2
 }

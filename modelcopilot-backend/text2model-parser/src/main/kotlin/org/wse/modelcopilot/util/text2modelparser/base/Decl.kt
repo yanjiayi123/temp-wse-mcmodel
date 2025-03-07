@@ -9,7 +9,7 @@ class Decl(
     val file: CodeFile,
     val lineNumber: Int,
     val ownedScope: Scope = Scope(),
-    val generalDecl: MutableList<Decl> = mutableListOf() //TODO 未实现
+    val generalDecl: MutableList<Decl> = mutableListOf()
 ) {
     init {
         ownedScope.owningDecl = this

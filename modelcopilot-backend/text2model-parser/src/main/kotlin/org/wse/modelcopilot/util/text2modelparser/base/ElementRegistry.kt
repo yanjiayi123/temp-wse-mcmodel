@@ -17,12 +17,12 @@ import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViol
 class ElementRegistry {
     lateinit var file : CodeFile
     private var curScope : Scope = Scope()
-    val globalSymbolTable = mutableMapOf<Element, Decl>() //TODO 空间开销大时可以去掉
+    val globalSymbolTable = mutableMapOf<Element, Decl>() //TODO 空间开销大时可以尝试去掉
 
     private val referenceAssignmentList = mutableListOf<ReferenceAssignment>() // 用于设置引用对象
-    val importList = mutableListOf<Import>()
+    val importList = mutableListOf<Import>() // 用于处理import
 
-    var curNamespace: Namespace? = null
+    var curNamespace: Namespace? = null // 当前所在的命名空间
 
     fun setScope(scope: Scope) {
         curScope = scope

@@ -28,6 +28,9 @@ open class ReferenceAssignment(
     var targetScope: Scope? = null
     var isProcessed: Boolean = false
 
+    /**
+     * 处理入口函数
+     */
     fun process(referenceAssignmentList: List<ReferenceAssignment>) {
         isProcessed = true
         // 如果指定了feature chain的前一个元素，将这个元素设为目标作用域
@@ -66,6 +69,9 @@ open class ReferenceAssignment(
         }
     }
 
+    /**
+     * 如果是Relationship 找到持有该relationship的元素 方便特化的处理
+     */
     fun findOwningElementDecl() {
         if (decl.element !is Relationship) return
         owningElementDecl = decl.owningScope.symbolTable[decl.element.owningRelatedElement]

@@ -3,6 +3,9 @@ package org.wse.modelcopilot.util.text2modelparser.base
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 
+/**
+ * 表示一个原代码文件
+ */
 interface CodeFile : Comparable<CodeFile> {
     val content: String
     val name: String

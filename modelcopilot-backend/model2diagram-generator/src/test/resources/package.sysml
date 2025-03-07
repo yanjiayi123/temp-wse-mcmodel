@@ -1,6 +1,6 @@
 package a{
-    state   p1;
+    state def p1;
 }
 package b{
-    part p2;
+    part def p2;
 }

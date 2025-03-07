@@ -7,7 +7,7 @@ class ExhibitStateUsageTest {
     @Test
     fun exhibitStateUsageTest() {
         val filePath = "exhibitStateUsageTest.svg"
-        TestUtil.transTest("ExhibitStateUsage.sysml", "exhibitStateUsageTest")
+        TestUtil.transTest("/State/exhibitStateUsage.sysml", "exhibitStateUsageTest")
         TestUtil.verifyFileExists(filePath)
     }
 }

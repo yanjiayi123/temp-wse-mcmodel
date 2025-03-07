@@ -63,8 +63,14 @@ class TestUtil {
                     throw e
                 }
             } else {
-                throw IllegalArgumentException("Resource not found: $path")
+                val relativePath = Paths.get("../text2model-parser/src/test/resources/AST2model/$path")
+                if (Files.exists(relativePath)) {
+                    sysmlText = Files.readString(relativePath)
+                } else {
+                    throw IllegalArgumentException("Resource not found: $path")
+                }
             }
+
             val targetDir = File(DIAGRAMS_OUTPUT_PATH)
             targetDir.mkdirs()
             try {

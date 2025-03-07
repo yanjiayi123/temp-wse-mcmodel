@@ -5,6 +5,7 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser
 import org.wse.modelcopilot.util.text2modelparser.base.finder.FeatureChainAssignment
+import org.wse.modelcopilot.util.text2modelparser.base.finder.FeatureTypingAssignment
 import org.wse.modelcopilot.util.text2modelparser.base.finder.RedefineAssignment
 import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
@@ -796,11 +797,9 @@ abstract class BaseVisitor {
 
         if (ctx.qualifiedName() != null) {
             registry.addReferenceAssignment(
-                ReferenceAssignment(
+                FeatureTypingAssignment(
                     registry.getDecl(featureTyping)!!,
-                    "type",
-                    ctx.qualifiedName().text,
-                    Type::class
+                    typeName = ctx.qualifiedName().text
                 ), ctx
             )
         } else {

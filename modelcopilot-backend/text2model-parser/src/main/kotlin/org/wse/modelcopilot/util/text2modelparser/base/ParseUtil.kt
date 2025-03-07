@@ -51,15 +51,21 @@ object ParseUtil {
     /**
      * 处理一组referenceAssignment 需要提供相关的所有元素到Decl的map
      */
-    fun processReferenceAssignment(symbolTable: Map<Element, Decl>, referenceAssignmentList: List<ReferenceAssignment>) {
+    fun processReferenceAssignment(referenceAssignmentList: List<ReferenceAssignment>) {
+        // 设置拥有的要设置属性的元素的decl
+        referenceAssignmentList.forEach {
+            it.findOwningElementDecl()
+        }
+        // 为匿名重定义命名
         referenceAssignmentList.forEach {
             if (it is RedefineAssignment) {
-                it.nameAnonymous(symbolTable)
+                it.nameAnonymous()
             }
         }
+        // 处理
         referenceAssignmentList.forEach {
             if (!it.isProcessed) {
-                it.process(symbolTable, referenceAssignmentList)
+                it.process(referenceAssignmentList)
             }
         }
     }
@@ -107,7 +113,7 @@ object ParseUtil {
         }
         // 逐个文件处理referenceAssignment
         libraryFileMap.values.forEach{ codeFile ->
-            ParseUtil.processReferenceAssignment(symbolTable, codeFile.referenceList)
+            processReferenceAssignment(codeFile.referenceList)
             codeFile.isProcessImport = true
         }
     }

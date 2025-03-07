@@ -11,8 +11,7 @@ import org.wse.modelcopilot.text2modelparser.SysmlParserLexer
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
 import org.wse.modelcopilot.util.text2modelparser.base.*
-import org.wse.modelcopilot.util.text2modelparser.base.finder.RedefineAssignment
-import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
+import org.wse.modelcopilot.util.text2modelparser.base.finder.*
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 
 /**
@@ -229,11 +228,9 @@ class SysMLV2Visitor : BaseVisitor() {
         if(ctx==null) return null
         val featureTyping = registry.registerFeatureTyping(ctx)
         registry.addReferenceAssignment(
-            ReferenceAssignment(
+            FeatureTypingAssignment(
                 registry.getDecl(featureTyping)!!,
-                "type",
-                ctx.qualifiedName().text,
-                Metadata::class
+                typeName = ctx.qualifiedName().text
             ), ctx
         )
         return featureTyping
@@ -567,11 +564,9 @@ class SysMLV2Visitor : BaseVisitor() {
         val subclassification: Subclassification = registry.registerSubclassification(ctx)
 
         registry.addReferenceAssignment(
-            ReferenceAssignment(
+            SubclassificationAssignment(
                 registry.getDecl(subclassification)!!,
-                "superclassifier",
-                ctx.qualifiedName().text,
-                Classifier::class
+                superclassifierName = ctx.qualifiedName().text
             ), ctx
         )
 
@@ -673,11 +668,9 @@ class SysMLV2Visitor : BaseVisitor() {
 
         if (ctx.qualifiedName() != null) {
             registry.addReferenceAssignment(
-                ReferenceAssignment(
+                SubsetAssignment(
                     registry.getDecl(subsetting)!!,
-                    "subsettedFeature",
-                    ctx.qualifiedName().text,
-                    Feature::class
+                    subsettedFeatureName = ctx.qualifiedName().text
                 ), ctx
             )
         } else {

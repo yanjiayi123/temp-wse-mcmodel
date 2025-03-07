@@ -1,10 +1,7 @@
 package org.wse.modelcopilot.util.text2modelparser.base
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
-import org.wse.modelcopilot.util.text2modelparser.base.finder.RedefineAssignment
 import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
-import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 
 interface CodeFile : Comparable<CodeFile> {
     val content: String
@@ -30,6 +27,6 @@ interface CodeFile : Comparable<CodeFile> {
      * 处理引用
      */
     fun processReference() {
-        ParseUtil.processReferenceAssignment(globalSymbolTable, referenceList)
+        ParseUtil.processReferenceAssignment(referenceList)
     }
 }

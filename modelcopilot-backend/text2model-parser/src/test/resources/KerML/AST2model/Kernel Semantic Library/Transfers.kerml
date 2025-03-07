@@ -10,22 +10,32 @@ standard library package Transfers {
     abstract feature things: Anything [1..*] nonunique {
         feature that : Anything[1];
     }
-    abstract class Occurrence{
+    abstract class Occurrence specializes Anything {
         portion feature startShot;
         portion feature endShot;
         feature all outgoingTransfersFromSelf;
         feature all incomingTransfersToSelf;
+        feature this : Occurrence[1] default self;
     }
     assoc all BinaryLink {
         feature participant: Anything[2];
         readonly end feature source: Anything[0..*];
         readonly end feature target: Anything[0..*];
     }
+    abstract feature binaryLinks: BinaryLink[0..*];
+	assoc all HappensBefore {
+		end feature earlierOccurrence: Occurrence[0..*];
+		end feature laterOccurrence: Occurrence[0..*];
+	}
+	feature all happensBeforeLinks: HappensBefore[0..*];
+    assoc all HappensDuring;
+    assoc all HappensWhile specializes HappensDuring;
     assoc struct BinaryLinkObject specializes Occurrence;
     abstract behavior Performance specializes Occurrence;
     abstract step performances: Performance[0..*];
     datatype Boolean;
     datatype Natural;
+    function size;
 
 	
 	interaction Transfer specializes Performance, BinaryLink {
@@ -274,7 +284,7 @@ standard library package Transfers {
 		inout feature acceptedItem[0..*];
 		in feature receiver: Occurrence[1] default this;
 		feature acceptedTransfer: MessageTransfer[1] subsets receiver.incomingTransfersToSelf;
-		succession acceptedTransfer then self.endShot;
+		// succession acceptedTransfer then self.endShot;
 		
 		binding acceptedItem = acceptedTransfer.item;
 	}

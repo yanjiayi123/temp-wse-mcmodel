@@ -360,7 +360,7 @@ abstract class BaseVisitor {
         val metadataAccessExpression = registry.registerMetadataAccessExpression(ctx)
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                metadataAccessExpression,
+                registry.getDecl(metadataAccessExpression)!!,
                 "referencedElement",
                 ctx.qualifiedName().text,
                 Element::class
@@ -657,7 +657,7 @@ abstract class BaseVisitor {
         if (ctx.qualifiedName() != null) {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    membership,
+                    registry.getDecl(membership)!!,
                     "memberElement",
                     ctx.qualifiedName().text,
                     Element::class,
@@ -753,7 +753,7 @@ abstract class BaseVisitor {
         val featureMembership = registry.registerFeatureMembership(ctx)
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                featureMembership,
+                registry.getDecl(featureMembership)!!,
                 "memberElement",
                 ctx.qualifiedName().text,
                 Feature::class
@@ -769,7 +769,7 @@ abstract class BaseVisitor {
         val metadataAccessExpression = registry.registerMetadataAccessExpression(ctx)
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                metadataAccessExpression,
+                registry.getDecl(metadataAccessExpression)!!,
                 "referencedElement",
                 ctx.qualifiedName().text,
                 Element::class
@@ -797,7 +797,7 @@ abstract class BaseVisitor {
         if (ctx.qualifiedName() != null) {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    featureTyping,
+                    registry.getDecl(featureTyping)!!,
                     "type",
                     ctx.qualifiedName().text,
                     Type::class
@@ -813,7 +813,7 @@ abstract class BaseVisitor {
     protected fun visitOwnedFeatureChain(ctx: SysmlParserParser.OwnedFeatureChainContext?): Element? {
         if (ctx == null) return null
         val feature = registry.registerFeature(ctx)
-        registry.addReferenceAssignment(FeatureChainAssignment(feature), ctx)
+        registry.addReferenceAssignment(FeatureChainAssignment(registry.getDecl(feature)!!), ctx)
         visitFeatureChain(ctx.featureChain(), feature)
         return feature
     }
@@ -897,7 +897,7 @@ abstract class BaseVisitor {
         val redefinition = registry.registerRedefinition(ctx)
         registry.addReferenceAssignment(
             RedefineAssignment(
-                redefinition,
+                registry.getDecl(redefinition)!!,
                 redefinedFeatureName = ctx.qualifiedName().text
             ), ctx
         )

@@ -13,7 +13,7 @@ interface CodeFile : Comparable<CodeFile> {
     var isParsed: Boolean
     var isProcessImport: Boolean
     val importList: MutableList<Decl>
-    val referenceList: MutableList<ReferenceAssignment<*>>
+    val referenceList: MutableList<ReferenceAssignment>
     var rootScope: Scope
     val globalSymbolTable : MutableMap<Element, Decl>
 

@@ -12,7 +12,7 @@ data class SysMLV2File(
     override var isParsed: Boolean = false,
     override var isProcessImport: Boolean = false,
     override val importList: MutableList<Decl> = mutableListOf(),
-    override val referenceList: MutableList<ReferenceAssignment<*>> = mutableListOf(),
+    override val referenceList: MutableList<ReferenceAssignment> = mutableListOf(),
     override var rootScope: Scope = Scope(),
     override val globalSymbolTable: MutableMap<Element, Decl> = mutableMapOf()
 ) :CodeFile

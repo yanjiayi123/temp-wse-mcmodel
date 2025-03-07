@@ -122,7 +122,7 @@ class SysMLV2Visitor : BaseVisitor() {
         ctx.client.forEach { qualifiedNameContext ->
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    dependency,
+                    registry.getDecl(dependency)!!,
                     "client",
                     qualifiedNameContext.text,
                     Element::class
@@ -132,7 +132,7 @@ class SysMLV2Visitor : BaseVisitor() {
         ctx.supplier.forEach { qualifiedNameContext ->
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    dependency,
+                    registry.getDecl(dependency)!!,
                     "supplier",
                     qualifiedNameContext.text,
                     Element::class
@@ -146,7 +146,7 @@ class SysMLV2Visitor : BaseVisitor() {
         val annotation = registry.registerAnnotation(ctx)
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                annotation,
+                registry.getDecl(annotation)!!,
                 "annotatedElement",
                 ctx.qualifiedName().text,
                 Element::class
@@ -230,7 +230,7 @@ class SysMLV2Visitor : BaseVisitor() {
         val featureTyping = registry.registerFeatureTyping(ctx)
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                featureTyping,
+                registry.getDecl(featureTyping)!!,
                 "type",
                 ctx.qualifiedName().text,
                 Metadata::class
@@ -405,7 +405,7 @@ class SysMLV2Visitor : BaseVisitor() {
         membership.memberName=ctx.memberName.text
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                membership,
+                registry.getDecl(membership)!!,
                 "memberElement",
                 ctx.qualifiedName().text,
                 Element::class
@@ -568,7 +568,7 @@ class SysMLV2Visitor : BaseVisitor() {
 
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                subclassification,
+                registry.getDecl(subclassification)!!,
                 "superclassifier",
                 ctx.qualifiedName().text,
                 Classifier::class
@@ -674,7 +674,7 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx.qualifiedName() != null) {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    subsetting,
+                    registry.getDecl(subsetting)!!,
                     "subsettedFeature",
                     ctx.qualifiedName().text,
                     Feature::class
@@ -693,7 +693,7 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx.qualifiedName() != null) { //TODO 状态机中的"done"找不到
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    referenceSubsetting,
+                    registry.getDecl(referenceSubsetting)!!,
                     "referencedFeature",
                     ctx.qualifiedName().text,
                     Feature::class
@@ -711,7 +711,7 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx.qualifiedName() != null) {
             registry.addReferenceAssignment(
                 RedefineAssignment(
-                    redefinition,
+                    registry.getDecl(redefinition)!!,
                     redefinedFeatureName = ctx.qualifiedName().text
                 ), ctx
             )
@@ -1428,7 +1428,7 @@ class SysMLV2Visitor : BaseVisitor() {
         val conjugatedPortTyping = registry.registerConjugatedPortTyping(ctx)
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                conjugatedPortTyping,
+                registry.getDecl(conjugatedPortTyping)!!,
                 "conjugatedPortDefinition",
                 ctx.conjugatedQualifiedName().text,
                 ConjugatedPortDefinition::class
@@ -1757,7 +1757,7 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx.qualifiedName() != null) {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    referenceSubsetting,
+                    registry.getDecl(referenceSubsetting)!!,
                     "referencedFeature",
                     ctx.qualifiedName().text,
                     Feature::class
@@ -1813,7 +1813,7 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx.qualifiedName() != null) {
             registry.addReferenceAssignment(
                 RedefineAssignment(
-                    redefinition,
+                    registry.getDecl(redefinition)!!,
                     redefinedFeatureName = ctx.qualifiedName().text,
                     targetScopeName = targetCtx?.text?.removeSuffix(".")
                 ), ctx
@@ -2124,7 +2124,7 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx.qualifiedName() != null) {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    membership,
+                    registry.getDecl(membership)!!,
                     "memberElement",
                     ctx.qualifiedName().text,
                     Element::class
@@ -3217,7 +3217,7 @@ class SysMLV2Visitor : BaseVisitor() {
             ctx.qualifiedName() != null -> {
                 registry.addReferenceAssignment(
                     ReferenceAssignment(
-                        membership,
+                        registry.getDecl(membership)!!,
                         "memberElement",
                         ctx.qualifiedName().text,
                         Element::class
@@ -4036,8 +4036,4 @@ class SysMLV2Visitor : BaseVisitor() {
         return expression
     }
 
-
-    fun getReferenceAssignments(): List<ReferenceAssignment<*>>{
-        return registry.getReferenceAssignments()
-    }
 }

@@ -20,7 +20,7 @@ class ElementRegistry {
     private var curScope : Scope = Scope()
     val globalSymbolTable = mutableMapOf<Element, Decl>()
 
-    private val referenceAssignmentList = mutableListOf<ReferenceAssignment<*>>() // 用于设置引用对象
+    private val referenceAssignmentList = mutableListOf<ReferenceAssignment>() // 用于设置引用对象
     val importList = mutableListOf<Import>()
 
     var curNamespace: Namespace? = null
@@ -49,17 +49,13 @@ class ElementRegistry {
         curScope.createNameMap()
     }
 
-    fun addReferenceAssignment(referenceAssignment: ReferenceAssignment<*>, ctx: ParserRuleContext) {
-        referenceAssignment.decl = getDecl(referenceAssignment.element)
-        if (referenceAssignment.decl == null) {
-            throw ModelConstraintViolationException("Element can't found: ${referenceAssignment.element.declaredName}", ctx.start.line, file.name)
-        }
+    fun addReferenceAssignment(referenceAssignment: ReferenceAssignment, ctx: ParserRuleContext) {
         referenceAssignmentList.add(referenceAssignment)
     }
 
     fun getDecl(element: Element): Decl? = globalSymbolTable[element]
 
-    fun getReferenceAssignments(): List<ReferenceAssignment<*>> = referenceAssignmentList
+    fun getReferenceAssignments(): List<ReferenceAssignment> = referenceAssignmentList
 
     private fun register(element: Element, ctx: ParserRuleContext) {
         val decl = Decl(element = element, owningScope = curScope, file = file, lineNumber = ctx.start.line)

@@ -48,7 +48,7 @@ object ParseUtil {
     /**
      * 处理一组referenceAssignment 需要提供相关的所有元素到Decl的map
      */
-    fun processReferenceAssignment(symbolTable: Map<Element, Decl>, referenceAssignmentList: List<ReferenceAssignment<*>>) {
+    fun processReferenceAssignment(symbolTable: Map<Element, Decl>, referenceAssignmentList: List<ReferenceAssignment>) {
         referenceAssignmentList.forEach {
             if (it is RedefineAssignment) {
                 it.nameAnonymous(symbolTable)

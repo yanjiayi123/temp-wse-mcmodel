@@ -143,7 +143,7 @@ class KerMLVisitor : BaseVisitor() {
         ctx.client.forEach { qualifiedNameContext ->
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    dependency,
+                    registry.getDecl(dependency)!!,
                     "client",
                     qualifiedNameContext.text,
                     Element::class
@@ -153,7 +153,7 @@ class KerMLVisitor : BaseVisitor() {
         ctx.supplier.forEach { qualifiedNameContext ->
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    dependency,
+                    registry.getDecl(dependency)!!,
                     "supplier",
                     qualifiedNameContext.text,
                     Element::class
@@ -171,7 +171,7 @@ class KerMLVisitor : BaseVisitor() {
         ctx.qualifiedName()?.let {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    annotation,
+                    registry.getDecl(annotation)!!,
                     "annotatedElement",
                     it.text,
                     Element::class
@@ -362,7 +362,7 @@ class KerMLVisitor : BaseVisitor() {
         ctx.qualifiedName()?.let {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    membership,
+                    registry.getDecl(membership)!!,
                     "memberElement",
                     it.text,
                     Element::class
@@ -820,7 +820,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    specialization,
+                    registry.getDecl(specialization)!!,
                     "specific",
                     chidren[specIndex - 1].text,
                     Type::class
@@ -837,7 +837,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    specialization,
+                    registry.getDecl(specialization)!!,
                     "general",
                     chidren[specIndex + 1].text,
                     Type::class
@@ -856,7 +856,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    ownedSpecialization,
+                    registry.getDecl(ownedSpecialization)!!,
                     "general",
                     ctx.qualifiedName().text,
                     Type::class
@@ -885,7 +885,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    conjugation,
+                    registry.getDecl(conjugation)!!,
                     "conjugatedType",
                     chidren[specIndex - 1].text,
                     Type::class
@@ -902,7 +902,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    conjugation,
+                    registry.getDecl(conjugation)!!,
                     "originalType",
                     chidren[specIndex + 1].text,
                     Type::class
@@ -921,7 +921,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    ownedConjugation,
+                    registry.getDecl(ownedConjugation)!!,
                     "originalType",
                     ctx.qualifiedName().text,
                     Type::class
@@ -950,7 +950,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    disjoining,
+                    registry.getDecl(disjoining)!!,
                     "typeDisjoined",
                     chidren[specIndex - 1].text,
                     Type::class
@@ -967,7 +967,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    disjoining,
+                    registry.getDecl(disjoining)!!,
                     "disjoiningType",
                     chidren[specIndex + 1].text,
                     Type::class
@@ -986,7 +986,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    ownedDisjoining,
+                    registry.getDecl(ownedDisjoining)!!,
                     "disjoiningType",
                     ctx.qualifiedName().text,
                     Type::class
@@ -1003,7 +1003,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    unioning,
+                    registry.getDecl(unioning)!!,
                     "unioningType",
                     ctx.qualifiedName().text,
                     Type::class
@@ -1020,7 +1020,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    intersecting,
+                    registry.getDecl(intersecting)!!,
                     "intersectingType",
                     ctx.qualifiedName().text,
                     Type::class
@@ -1037,7 +1037,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    differencing,
+                    registry.getDecl(differencing)!!,
                     "differencingType",
                     ctx.qualifiedName().text,
                     Type::class
@@ -1090,7 +1090,7 @@ class KerMLVisitor : BaseVisitor() {
         ctx.identification()?.let { visitIdentification(it, subclassification) }
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                subclassification,
+                registry.getDecl(subclassification)!!,
                 "subclassifier",
                 ctx.qualifiedName()[0].text,
                 Classifier::class
@@ -1098,7 +1098,7 @@ class KerMLVisitor : BaseVisitor() {
         )
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                subclassification,
+                registry.getDecl(subclassification)!!,
                 "superclassifier",
                 ctx.qualifiedName()[1].text,
                 Classifier::class
@@ -1112,7 +1112,7 @@ class KerMLVisitor : BaseVisitor() {
         val ownedSubclassification = registry.registerSubclassification(ctx!!)
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                ownedSubclassification,
+                registry.getDecl(ownedSubclassification)!!,
                 "superclassifier",
                 ctx.qualifiedName().text,
                 Classifier::class
@@ -1125,7 +1125,7 @@ class KerMLVisitor : BaseVisitor() {
         val classifierConjugation = registry.registerConjugation(ctx!!)
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                classifierConjugation,
+                registry.getDecl(classifierConjugation)!!,
                 "originalType",
                 ctx.qualifiedName().text,
                 Classifier::class
@@ -1284,7 +1284,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    featureInverting,
+                    registry.getDecl(featureInverting)!!,
                     "featureInverted",
                     chidren[specIndex - 1].text,
                     Feature::class
@@ -1301,7 +1301,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    featureInverting,
+                    registry.getDecl(featureInverting)!!,
                     "invertingFeature",
                     chidren[specIndex + 1].text,
                     Feature::class
@@ -1325,7 +1325,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    ownedFeatureInverting,
+                    registry.getDecl(ownedFeatureInverting)!!,
                     "invertingFeature",
                     ctx.qualifiedName().text,
                     Feature::class
@@ -1341,7 +1341,7 @@ class KerMLVisitor : BaseVisitor() {
 
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                typeFeaturing,
+                registry.getDecl(typeFeaturing)!!,
                 "featureOfType",
                 ctx.qualifiedName()[0].text,
                 Feature::class
@@ -1349,7 +1349,7 @@ class KerMLVisitor : BaseVisitor() {
         )
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                typeFeaturing,
+                registry.getDecl(typeFeaturing)!!,
                 "featuringType",
                 ctx.qualifiedName()[1].text,
                 Feature::class
@@ -1364,7 +1364,7 @@ class KerMLVisitor : BaseVisitor() {
         val ownedTypeFeaturing = registry.registerTypeFeaturing(ctx!!)
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                ownedTypeFeaturing,
+                registry.getDecl(ownedTypeFeaturing)!!,
                 "featuringType",
                 ctx.qualifiedName().text,
                 Type::class
@@ -1379,7 +1379,7 @@ class KerMLVisitor : BaseVisitor() {
 
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                featureTyping,
+                registry.getDecl(featureTyping)!!,
                 "typedFeature",
                 ctx.qualifiedName().text,
                 Feature::class
@@ -1403,7 +1403,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    featureTyping,
+                    registry.getDecl(featureTyping)!!,
                     "type",
                     ctx.qualifiedName().text,
                     Type::class
@@ -1431,7 +1431,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    subsetting,
+                    registry.getDecl(subsetting)!!,
                     "subsettingFeature",
                     chidren[specIndex - 1].text,
                     Feature::class
@@ -1448,7 +1448,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    subsetting,
+                    registry.getDecl(subsetting)!!,
                     "subsettedFeature",
                     chidren[specIndex + 1].text,
                     Feature::class
@@ -1467,7 +1467,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    ownedSubsetting,
+                    registry.getDecl(ownedSubsetting)!!,
                     "subsettedFeature",
                     ctx.qualifiedName().text,
                     Feature::class
@@ -1489,7 +1489,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    ownedReferenceSubsetting,
+                    registry.getDecl(ownedReferenceSubsetting)!!,
                     "referencedFeature",
                     ctx.qualifiedName().text,
                     Feature::class
@@ -1506,7 +1506,7 @@ class KerMLVisitor : BaseVisitor() {
         if (ctx.redefiningFeature != null || ctx.redefinedFeature != null) {
             registry.addReferenceAssignment(
                 RedefineAssignment(
-                    redefinition,
+                    registry.getDecl(redefinition)!!,
                     redefinedFeatureName = ctx.redefinedFeature?.text,
                     redefiningFeatureName = ctx.redefiningFeature?.text
                 ), ctx
@@ -1532,7 +1532,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 RedefineAssignment(
-                    ownedRedefinition,
+                    registry.getDecl(ownedRedefinition)!!,
                     redefinedFeatureName = ctx.qualifiedName().text
                 ), ctx
             )
@@ -1548,7 +1548,7 @@ class KerMLVisitor : BaseVisitor() {
         val featureConjugation = registry.registerConjugation(ctx!!)
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                featureConjugation,
+                registry.getDecl(featureConjugation)!!,
                 "originalType",
                 ctx.qualifiedName().text,
                 Feature::class
@@ -1972,7 +1972,7 @@ class KerMLVisitor : BaseVisitor() {
         } else {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    referenceSubsetting,
+                    registry.getDecl(referenceSubsetting)!!,
                     "referencedFeature",
                     ctx.qualifiedName().text,
                     Feature::class
@@ -2006,7 +2006,7 @@ class KerMLVisitor : BaseVisitor() {
         val redefinition = registry.registerRedefinition(ctx!!)
         registry.addReferenceAssignment(
             RedefineAssignment(
-                redefinition,
+                registry.getDecl(redefinition)!!,
                 redefinedFeatureName = ctx.qualifiedName().text
             ),ctx
         )
@@ -2064,7 +2064,7 @@ class KerMLVisitor : BaseVisitor() {
         val featureTyping = registry.registerFeatureTyping(ctx!!)
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                featureTyping,
+                registry.getDecl(featureTyping)!!,
                 "type",
                 ctx.qualifiedName().text,
                 Metadata::class
@@ -2434,7 +2434,7 @@ class KerMLVisitor : BaseVisitor() {
         val metadataAccessExpression = registry.registerMetadataAccessExpression(ctx)
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                metadataAccessExpression,
+                registry.getDecl(metadataAccessExpression)!!,
                 "referencedElement",
                 ctx.qualifiedName().text,
                 Element::class
@@ -2477,7 +2477,7 @@ class KerMLVisitor : BaseVisitor() {
         val featureTyping = registry.registerFeatureTyping(ctx)
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                featureTyping,
+                registry.getDecl(featureTyping)!!,
                 "type",
                 ctx.qualifiedName().text,
                 Type::class
@@ -2746,7 +2746,7 @@ class KerMLVisitor : BaseVisitor() {
         if (ctx.qualifiedName() != null) {
             registry.addReferenceAssignment(
                 ReferenceAssignment(
-                    membership,
+                    registry.getDecl(membership)!!,
                     "memberElement",
                     ctx.qualifiedName().text,
                     Element::class,
@@ -2831,7 +2831,7 @@ class KerMLVisitor : BaseVisitor() {
         val featureMembership = registry.registerFeatureMembership(ctx)
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                featureMembership,
+                registry.getDecl(featureMembership)!!,
                 "memberElement",
                 ctx.qualifiedName().text,
                 Feature::class
@@ -2847,7 +2847,7 @@ class KerMLVisitor : BaseVisitor() {
         val metadataAccessExpression = registry.registerMetadataAccessExpression(ctx)
         registry.addReferenceAssignment(
             ReferenceAssignment(
-                metadataAccessExpression,
+                registry.getDecl(metadataAccessExpression)!!,
                 "referencedElement",
                 ctx.qualifiedName().text,
                 Element::class
@@ -2871,7 +2871,7 @@ class KerMLVisitor : BaseVisitor() {
     private fun visitOwnedFeatureChain(ctx: OwnedFeatureChainContext?): Element? {
         if (ctx == null) return null
         val feature = registry.registerFeature(ctx)
-        registry.addReferenceAssignment(FeatureChainAssignment(feature), ctx)
+        registry.addReferenceAssignment(FeatureChainAssignment(registry.getDecl(feature)!!), ctx)
         visitFeatureChain(ctx.featureChain(), feature)
         return feature
     }
@@ -2955,7 +2955,7 @@ class KerMLVisitor : BaseVisitor() {
         val redefinition = registry.registerRedefinition(ctx)
         registry.addReferenceAssignment(
             RedefineAssignment(
-                redefinition,
+                registry.getDecl(redefinition)!!,
                 redefinedFeatureName = ctx.qualifiedName().text
             ), ctx
         )
@@ -3031,7 +3031,4 @@ class KerMLVisitor : BaseVisitor() {
         TODO()
     }
 
-    fun getReferenceAssignments(): List<ReferenceAssignment<*>>{
-        return registry.getReferenceAssignments()
-    }
 }

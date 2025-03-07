@@ -58,7 +58,7 @@ class Scope() {
      * @param referenceAssignmentList 所有待赋值的引用，查找中遇到还未完成完成赋值的元素要先处理引用赋值
      * @return 找到的decl
      */
-    fun lookup(name: String, symbolTable: Map<Element, Decl>, referenceAssignmentList: List<ReferenceAssignment<*>>): Decl? {
+    fun lookup(name: String, symbolTable: Map<Element, Decl>, referenceAssignmentList: List<ReferenceAssignment>): Decl? {
         val names = name.split(NAMESPACE_OPERATOR) // 判断是否是qualified name
         if (names.size > 1) { // 是qualified
             // 找第一层命名空间对应的decl
@@ -85,7 +85,7 @@ class Scope() {
     fun lookupCur(
         name: String,
         symbolTable: Map<Element, Decl>,
-        referenceAssignmentList: List<ReferenceAssignment<*>>,
+        referenceAssignmentList: List<ReferenceAssignment>,
         visitedScopes: MutableSet<Scope> = mutableSetOf() // 记录已处理的作用域
     ): Decl? {
         // 如果当前作用域已经处理过，直接返回 null，避免循环
@@ -98,7 +98,7 @@ class Scope() {
         // 从作用域的父类元素的作用域中查找
         // 先确保所有父类元素都已找到
         owningDecl?.element?.let {
-            referenceAssignmentList.filter { (it.element as? Relationship)?.owningRelatedElement == owningDecl?.element && !it.isProcessed }
+            referenceAssignmentList.filter { (it.decl.element as? Relationship)?.owningRelatedElement == owningDecl?.element && !it.isProcessed }
                 .forEach {
                     it.process(symbolTable, referenceAssignmentList)
                 }
@@ -122,7 +122,7 @@ class Scope() {
     /**
      * 搜索指定元素以外的元素
      */
-    fun lookupExcept(name: String, symbolTable: Map<Element, Decl>, referenceAssignmentList: List<ReferenceAssignment<*>>, exceptDecl: Decl): Decl? {
+    fun lookupExcept(name: String, symbolTable: Map<Element, Decl>, referenceAssignmentList: List<ReferenceAssignment>, exceptDecl: Decl): Decl? {
         // 在当前作用域查找
         lookupCurExcept(name, symbolTable, referenceAssignmentList, exceptDecl)?.let { return it }
         // 递归在父作用域查找
@@ -133,7 +133,7 @@ class Scope() {
     private fun lookupCurExcept(
         name: String,
         symbolTable: Map<Element, Decl>,
-        referenceAssignmentList: List<ReferenceAssignment<*>>,
+        referenceAssignmentList: List<ReferenceAssignment>,
         exceptDecl: Decl,
         visitedScopes: MutableSet<Scope> = mutableSetOf(),
     ): Decl? {
@@ -147,7 +147,7 @@ class Scope() {
         // 从作用域的父类元素的作用域中查找
         // 先确保所有父类元素都已找到
         owningDecl?.element?.let {
-            referenceAssignmentList.filter { (it.element as? Relationship)?.owningRelatedElement == owningDecl?.element && !it.isProcessed }
+            referenceAssignmentList.filter { (it.decl.element as? Relationship)?.owningRelatedElement == owningDecl?.element && !it.isProcessed }
                 .forEach {
                     it.process(symbolTable, referenceAssignmentList)
                 }

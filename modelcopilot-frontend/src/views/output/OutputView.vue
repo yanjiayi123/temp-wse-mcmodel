@@ -20,7 +20,7 @@
     </div>
 
     <!-- 内容显示区域 -->
-    <div class="scroll-container">
+    <div class="scroll-container" ref="scrollContainer">
       <!-- 问题列表 -->
       <ul v-if="outputStore.activeTab === 'problems'" class="problem-list">
         <li
@@ -54,10 +54,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, watchEffect, nextTick } from 'vue';
 import { outputSolve } from '@/views/output/OutputSolve';
 // 面板状态
 const outputStore = outputSolve();
+
+const scrollContainer = ref<HTMLElement | null>(null);
 
 // 问题严重度图标
 const getSeveritySymbol = (severity: string) => {
@@ -67,6 +69,22 @@ const getSeveritySymbol = (severity: string) => {
     info: 'ℹ'
   }[severity] || '●';
 };
+
+// 自动滚动到底部的函数
+const scrollToBottom = () => {
+  nextTick(() => {
+    if (scrollContainer.value && outputStore.activeTab === 'output') {
+      scrollContainer.value.scrollTop = scrollContainer.value.scrollHeight;
+    }
+  });
+};
+
+// 监听输出日志变化
+watchEffect(() => {
+  if (outputStore.outputLogs.length) {
+    scrollToBottom();
+  }
+});
 </script>
 
 <style scoped>

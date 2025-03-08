@@ -65,6 +65,15 @@ object ControllerUtil {
         }
     }
 
+    fun findInJsonTree(decl: Decl, path: String): Decl? {
+        val names = path.split("/")
+        if (names.size == 1) {
+            return decl.ownedScope.nameMap[path]
+        } else {
+            return decl.ownedScope.nameMap[names[0]]?.let { findInJsonTree(it, names.drop(1).joinToString("/")) }
+        }
+    }
+
     // The type of nodes displayed in the json tree
     private val VISABLE_ELEMENTS_IN_EXPLORER = hashSetOf( //todo:the configuration might be generated automatically later
         "Namespace",

@@ -59,13 +59,27 @@ class Text2SysMLV2ParserController {
         TODO()
     }
     /**
-     * 生成图像的接口
+     * 部分可视化的接口
      * @param textModelsDto 包含绘图相关参数的请求体
      * @return 返回生成的图像数据、报错信息的响应实体
      */
     @PostMapping(path = ["/visualize/partial"])
     fun fetchPartialImage(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<TreeDto> {
-        TODO()
+        // 先对文件解析 逻辑同文件解析接口
+        val codeFileList = mutableListOf<SysMLV2File>()
+        textModelsDto.files.forEach { textModelDto ->
+            codeFileList.add(SysMLV2File(textModelDto.content!!, textModelDto.path!!))
+        }
+        val parser = SysMLV2CodeParser()
+        parser.loadProject(codeFileList[0], codeFileList.drop(1), ModelCopilotApp.libraryScope)
+        val targetDecl = ControllerUtil.findInJsonTree(codeFileList[0].rootDecl!!, textModelsDto.struPath)
+        val result = TreeDto() // 返回结果
+        if (targetDecl == null) { // 找不到
+            result.message = "This path cannot be found."
+        } else {
+            //TODO 生成图像 使用的element是targetDecl.element
+        }
+        return ResponseEntity.ok(result)
     }
 
     /**

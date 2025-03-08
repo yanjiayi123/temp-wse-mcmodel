@@ -34,11 +34,14 @@ class Text2SysMLV2ParserController {
         }
         val result = TreeDto() // 返回结果
         try {
+            // 解析
             val parser = SysMLV2CodeParser()
             val rootElement = parser.loadProject(codeFileList[0], codeFileList.drop(1), ModelCopilotApp.libraryScope)
+            // 构造树状结构
             val rootModelDto = SysMLV2ModelDto(codeFileList[0].name, "root", "Namespace")
-            ControllerUtil.constructJsonTree(codeFileList[0].name, rootElement!!, rootModelDto)
+            ControllerUtil.constructJsonTree(codeFileList[0].rootDecl!!, rootModelDto)
             result.root = rootModelDto
+            // 画图
             //TODO result.images
         } catch (error: Exception) {
             result.message = error.message

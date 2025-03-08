@@ -43,13 +43,15 @@ export const menuSolve = defineStore('menu', {
     },
 
     // 增加输出栏内容
-    addOutput(type: string, message: string) {
+    addOutput(type: string, message: string, filePath?: string, line?: number) {
       outputSolve().setOutputLogs([
         ...outputSolve().outputLogs,
         {
           type: type,
           message: message,
-          timestamp: this.formatDateTime(Date.now())
+          timestamp: this.formatDateTime(Date.now()),
+          filePath: filePath,
+          line: line
         }
       ])
       outputSolve().activeTab = 'output'
@@ -110,7 +112,8 @@ export const menuSolve = defineStore('menu', {
         response.root.type = 'project'
         response.root.filePath = ''
         this.handleTreeResponse(response)
-        this.addOutput('success', 'Project ' + response.root.name + ' compile success.')
+        if (!response.message) this.addOutput('success',
+            'Project ' + response.root.name + ' compile success.')
       } catch (error) {
         console.error(error)
         this.addOutput('error', this.formatError(error))
@@ -146,7 +149,8 @@ export const menuSolve = defineStore('menu', {
         response.root.type = 'file'
         response.root.filePath = currentFile.path||''
         this.handleTreeResponse(response)
-        this.addOutput('success', 'File ' + currentFile.path||'file' + ' compile success.')
+        if (!response.message) this.addOutput('success',
+            'File ' + currentFile.path||'file' + ' compile success.')
       } catch (error) {
         console.error(error)
         this.addOutput('error', this.formatError(error))
@@ -179,7 +183,8 @@ export const menuSolve = defineStore('menu', {
         const response = await apiVisualizeFile(payload)
         response.root = this.addLeadingSlash(response.root)
         this.handleVisualResponse(response)
-        this.addOutput('success', 'File ' + currentFile.path||'file' + ' visualize success.')
+        if (!response.message) this.addOutput('success',
+            'File ' + currentFile.path||'file' + ' visualize success.')
       } catch (error) {
         console.error(error)
         this.addOutput('error', this.formatError(error))
@@ -208,7 +213,8 @@ export const menuSolve = defineStore('menu', {
         const response = await apiVisualizePartial(payload)
         response.root = this.addLeadingSlash(response.root)
         this.handleVisualResponse(response)
-        this.addOutput('success', 'Structure ' + payload.struPath + ' in file ' + path + ' visualize success.')
+        if (!response.message) this.addOutput('success',
+            'Structure ' + payload.struPath + ' in file ' + path + ' visualize success.')
       } catch (error) {
         console.error(error)
         this.addOutput('error', this.formatError(error))
@@ -256,14 +262,32 @@ export const menuSolve = defineStore('menu', {
     // 从后端更新结构树
     handleTreeResponse(data: TreeDto) {
       if (data.message) {
-        console.error(data.message)
-        this.addOutput('error', data.message)
+        this.solveMessage(data.message)
       }
-      if (data.root) {
+      if (data.root.children.length > 0) {
         treeSolve().updateStructureTree(this.convertDtoToTree(data.root))
         treeSolve().activeLowerTree = 'structure'
         treeSolve().canVisualPartial = true
       }
+    },
+
+    // 处理报错信息
+    solveMessage(message: string) {
+      message.split('\n').forEach(msg => {
+        if (msg.startsWith('[')) {
+          const locEnd = msg.indexOf(']');
+          const location = msg.slice(1, locEnd);
+          const errorMsg = msg.slice(locEnd + 2);
+          const parts = location.split(/,\s+|\s+/);
+          if (parts.length >= 3) {
+            const filePath = '/' + parts[1];
+            const lineNumber = parts[parts.length - 1]; // 提取行号
+            this.addOutput('error', errorMsg, filePath, Number(lineNumber))
+          } else this.addOutput('error', errorMsg)
+        } else {
+          this.addOutput('error', msg);
+        }
+      });
     },
 
     // 将后端树结构转换为前端树结构
@@ -281,8 +305,7 @@ export const menuSolve = defineStore('menu', {
     // 从后端更新图片
     handleVisualResponse(data: TreeDto) {
       if (data.message) {
-        console.error(data.message)
-        this.addOutput('error', data.message)
+        this.solveMessage(data.message)
       }
       const imageList: Image[] = [];
       data.images.forEach((image) => {

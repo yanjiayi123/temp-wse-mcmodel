@@ -31,7 +31,12 @@
         >
           <span class="severity-icon">{{ getSeveritySymbol(problem.severity) }}</span>
           <span class="message">{{ problem.message }}</span>
-          <span class="location">[{{ problem.line }}:{{ problem.column }}]</span>
+          <span 
+            class="location"
+            @click.stop="handleLocationProblem(problem.line, problem.column)"
+          >
+            [{{ problem.line }}:{{ problem.column }}]
+          </span>
         </li>
         <li v-if="outputStore.problems.length === 0" class="problem-item no-problems">
             No problems found.
@@ -45,7 +50,13 @@
             :key="index"
             class="log-entry"
             :class="log.type"
-        >{{ log.timestamp }} [{{ log.type }}] {{ log.message }}
+        >
+          <span class="message"> {{ log.timestamp }} [{{ log.type }}] {{ log.message }}</span>
+          <span v-if="log.filePath && log.line"
+                class="location"
+                @click.stop="handleLocationOutput(log.filePath, log.line)">
+            [{{ log.filePath }}:{{ log.line }}]
+          </span>
         </pre>
         <pre v-if="outputStore.outputLogs.length === 0" class="log-entry no-logs">No logs available.</pre>
       </div>
@@ -56,8 +67,10 @@
 <script setup lang="ts">
 import { ref, watchEffect, nextTick } from 'vue';
 import { outputSolve } from '@/views/output/OutputSolve';
+import { codeEditorSolve } from '@/views/editor/codeEditor/CodeEditorSolve';
 // 面板状态
 const outputStore = outputSolve();
+const codeEditorStore = codeEditorSolve();
 
 const scrollContainer = ref<HTMLElement | null>(null);
 
@@ -85,6 +98,15 @@ watchEffect(() => {
     scrollToBottom();
   }
 });
+
+const handleLocationProblem = async (line: number, column: number) => {
+  await codeEditorStore.navigateToLineCol(line, column);
+};
+
+const handleLocationOutput = (filePath: string, line: number) => {
+  if (!filePath || !line) return;
+  codeEditorStore.navigateToFileLine(filePath, line);
+};
 </script>
 
 <style scoped>
@@ -193,19 +215,8 @@ watchEffect(() => {
   flex-shrink: 0;
 }
 
-.log-entry {
-  margin: 4px 8px; /* 增加垂直间距 */
-  display: block;
-  align-items: center;
-  gap: 4px;
-  background: transparent ; /* 移除单独设置的背景 */
-}
-
-.log-entry::after {
-  color: #858585;
-  font-size: 12px;
-  white-space: nowrap;
-  flex-shrink: 0;
+.location:hover {
+  color: #66b3ff;
 }
 
 .no-problems,

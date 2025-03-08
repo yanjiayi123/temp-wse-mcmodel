@@ -13,13 +13,16 @@ export const outputSolve = defineStore('output', {
     outputLogs: [] as Array<{
       type: string;
       message: string;
-      timestamp: string }>,
+      timestamp: string;
+      filePath?: string;
+      line?: number;
+    }>,
   }),
   actions: {
     setProblems(problems: Array<{ severity: string; message: string; line: number; column: number }>) {
       this.problems = problems;
     },
-    setOutputLogs(outputLogs: Array<{ type: string; message: string; timestamp: string }>) {
+    setOutputLogs(outputLogs: Array<{ type: string; message: string; timestamp: string; filePath?: string; line?: number }>) {
       this.outputLogs = outputLogs;
     },
   },

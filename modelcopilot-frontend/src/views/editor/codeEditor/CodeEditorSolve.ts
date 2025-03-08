@@ -9,6 +9,7 @@ import { registerLanguageConfiguration } from '@/views/editor/codeEditor/languag
 import { registerImportValidator } from '@/views/editor/codeEditor/languages/sysml-v2/checkImportFilePath'
 import { menuSolve } from '@/views/menu/MenuSolve';
 import {type TreeNode} from '@/components/file/FileSolve'
+import {treeSolve} from "@/views/tree/TreeSolve";
 
 export const codeEditorSolve = defineStore('codeEditor',{
   state: () => ({
@@ -209,7 +210,55 @@ export const codeEditorSolve = defineStore('codeEditor',{
       // 同时清空当前编辑状态
       this.filePath = '';
       this.fileContent = '';
+    },
+
+    // 跳转到指定文件的指定行
+    async navigateToFileLine(filePath: string, line: number) {
+      const menuStore = menuSolve();
+      // 如果当前不是目标文件，先打开文件
+      if (this.filePath !== filePath) {
+        const findNodeInDirectory = (nodes: TreeNode[]): TreeNode | undefined => {
+          for (const n of nodes) {
+            if (n.path === filePath) return n
+            if (n.children) {
+              const found = findNodeInDirectory(n.children)
+              if (found) return found
+            }
+          }
+        }
+        const targetNode = findNodeInDirectory(treeSolve().directoryTree)
+        if (targetNode) treeSolve().currentDirectoryNode = targetNode
+        await menuStore.openFile(filePath);
+      }
+      // 跳转到指定行
+      if (this.editorInstance) {
+        const model = toRaw(this.editorInstance).getModel();
+        if (model) {
+          toRaw(this.editorInstance).revealLineInCenter(line);
+          toRaw(this.editorInstance).setPosition({
+            lineNumber: line,
+            column: 1
+          });
+          toRaw(this.editorInstance).focus();
+        }
+      }
+    },
+
+    // 跳转到指定行和列
+    async navigateToLineCol(line: number, column: number) {
+      if (!this.editorInstance || this.isSaving) return; // 添加状态检查
+      // 跳转到指定行
+      if (this.editorInstance) {
+        const model = toRaw(this.editorInstance).getModel();
+        if (model) {
+          toRaw(this.editorInstance).revealLineInCenter(line);
+          toRaw(this.editorInstance).setPosition({
+            lineNumber: line,
+            column: column
+          });
+          toRaw(this.editorInstance).focus();
+        }
+      }
     }
   },
-
 })

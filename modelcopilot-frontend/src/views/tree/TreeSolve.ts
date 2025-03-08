@@ -120,7 +120,6 @@ export const treeSolve = defineStore('tree', {
       if (!this.currentDirectoryNode || node != this.currentDirectoryNode) {
         menuSolve().openFile(node.path)
         this.currentDirectoryNode = node
-
       }
     },
     handleStructureClick(node: TreeNode) {

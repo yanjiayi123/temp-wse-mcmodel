@@ -11,7 +11,7 @@ class ConstraintsTest {
 
     @Test
     fun constraintsDefTest() {
-        val parser = TestUtil.getParser("artificial/constraints/constraintsDef.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/constraints/constraintsDef.sysml")
         val constraintsDefNode = parser!!.constraintDefinition()
 
         assertEquals("constraint", constraintsDefNode.constraintDefKeyword().constraintKeyword().text)
@@ -22,7 +22,7 @@ class ConstraintsTest {
 
     @Test
     fun constraintsUsageTest() {
-        val parser = TestUtil.getParser("artificial/constraints/constraintsUsage.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/constraints/constraintsUsage.sysml")
         val constraintsUsageNode = parser!!.constraintUsage()
 
         assertEquals("constraint", constraintsUsageNode.constraintUsageKeyword().text)
@@ -35,7 +35,7 @@ class ConstraintsTest {
 
     @Test
     fun assertConstraintsTest() {
-        val parser = TestUtil.getParser("artificial/constraints/assertConstraintsUsage.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/constraints/assertConstraintsUsage.sysml")
         val assertConstraintsUsageNode = parser!!.assertConstraintUsage();
 
         assertEquals("assert",assertConstraintsUsageNode.ASSERT().text)

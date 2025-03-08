@@ -10,7 +10,7 @@ import java.nio.file.Paths
 class DefinitionAndUsageTest {
     @Test
     fun definitionTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/DefinitionAndUsage/definition.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/DefinitionAndUsage/definition.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -30,7 +30,7 @@ class DefinitionAndUsageTest {
 
     @Test
     fun usageTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/DefinitionAndUsage/usage.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/DefinitionAndUsage/usage.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -43,7 +43,7 @@ class DefinitionAndUsageTest {
 
     @Test
     fun structureUsageTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/DefinitionAndUsage/structureUsage.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/DefinitionAndUsage/structureUsage.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 

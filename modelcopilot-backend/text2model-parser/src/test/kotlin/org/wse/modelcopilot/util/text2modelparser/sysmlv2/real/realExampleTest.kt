@@ -9,11 +9,11 @@ import java.nio.file.Paths
 class RealExampleTest {
     @Test
     fun main() {
-        val resourcePath = Paths.get(javaClass.classLoader.getResource("real")!!.toURI())
+        val resourcePath = Paths.get(javaClass.classLoader.getResource("SysMLv2/real")!!.toURI())
         Files.walk(resourcePath).use { paths ->
             paths.filter { Files.isRegularFile(it) }.forEach { filePath ->
                 val relativePath = resourcePath.relativize(filePath).toString().replace("\\", "/")
-                val parser = TestUtil.getParser("real/$relativePath")
+                val parser = TestUtil.getParser("SysMLv2/real/$relativePath")
                 try {
                     parser!!.root()
                 }

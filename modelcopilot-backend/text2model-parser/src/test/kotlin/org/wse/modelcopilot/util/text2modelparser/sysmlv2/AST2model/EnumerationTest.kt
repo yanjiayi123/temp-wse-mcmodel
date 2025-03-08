@@ -11,7 +11,7 @@ import java.nio.file.Paths
 class EnumerationTest {
     @Test
     fun enumerationDefTest(){
-        val resource =javaClass.classLoader.getResource("AST2model/Enumeration/enumerationDef.sysml")
+        val resource =javaClass.classLoader.getResource("SysMLv2/AST2model/Enumeration/enumerationDef.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 

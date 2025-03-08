@@ -7,7 +7,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 class ActionTest {
     @Test
     fun actionDefTest() {
-        val parser = TestUtil.getParser("artificial/action/actionDef.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/action/actionDef.sysml")
 
         val root = parser!!.rootNamespace()
         val actionDefNode = root.packageBodyElement(0).packageMember().definitionElement().actionDefinition()
@@ -16,7 +16,7 @@ class ActionTest {
 
     @Test
     fun actionUsageTest() {
-        val parser = TestUtil.getParser("artificial/action/actionUsage.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/action/actionUsage.sysml")
 
         val root = parser!!.rootNamespace()
         var actionDefNode =
@@ -92,7 +92,7 @@ class ActionTest {
 
     @Test
     fun performActionUsageTest() {
-        val parser = TestUtil.getParser("artificial/action/performActionUsage.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/action/performActionUsage.sysml")
 
         val root = parser!!.rootNamespace()
         var performActionUsageNode =
@@ -122,7 +122,7 @@ class ActionTest {
 
     @Test
     fun controlNodesTest() {
-        val parser = TestUtil.getParser("artificial/action/controlNodes.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/action/controlNodes.sysml")
 
         val root = parser!!.rootNamespace()
         val actionDefNode = root.packageBodyElement(0).packageMember().definitionElement().actionDefinition()
@@ -147,7 +147,7 @@ class ActionTest {
 
     @Test
     fun structuredControlTest() {
-        val parser = TestUtil.getParser("artificial/action/structuredControl.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/action/structuredControl.sysml")
 
         val root = parser!!.rootNamespace()
         val actionUsageNode =

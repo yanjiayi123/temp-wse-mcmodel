@@ -1,11 +1,14 @@
 package org.wse.modelcopilot.controller
 
+import jakarta.annotation.PostConstruct
 import org.springframework.boot.SpringApplication
 import org.springframework.boot.autoconfigure.SpringBootApplication
 import org.springframework.boot.autoconfigure.security.servlet.SecurityAutoConfiguration
 import org.springframework.context.annotation.Bean
 import org.springframework.web.servlet.config.annotation.CorsRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
+import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
+import org.wse.modelcopilot.util.text2modelparser.base.Scope
 
 @SpringBootApplication(exclude = [SecurityAutoConfiguration::class])
 open class ModelCopilotApp{
@@ -35,6 +38,16 @@ open class ModelCopilotApp{
              */
             SpringApplication.run(ModelCopilotApp::class.java, *args)
         }
+
+        val libraryScope: Scope = Scope()
+    }
+
+    /**
+     * 解析系统库并保存 后续调用直接读取
+     */
+    @PostConstruct
+    fun init() {
+        ParseUtil.parseLibrary(libraryScope)
     }
 }
 

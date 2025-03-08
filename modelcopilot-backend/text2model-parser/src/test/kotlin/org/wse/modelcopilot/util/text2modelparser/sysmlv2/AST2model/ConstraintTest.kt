@@ -11,7 +11,7 @@ import java.nio.file.Paths
 class ConstraintTest {
     @Test
     fun constraintDefTest(){
-        val resource = javaClass.classLoader.getResource("AST2model/Constraint/constraintDef.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Constraint/constraintDef.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 

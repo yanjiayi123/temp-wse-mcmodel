@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.PortDefinition
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.StateDefinition
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import java.nio.file.Files
 import java.nio.file.Paths
@@ -12,7 +11,7 @@ import java.nio.file.Paths
 class PortTest {
     @Test
     fun portDefTest(){
-        val resource = javaClass.classLoader.getResource("AST2model/Port/portDef.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Port/portDef.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -26,7 +25,7 @@ class PortTest {
     }
     @Test
     fun conjugatingPortTest(){
-        val resource = javaClass.classLoader.getResource("AST2model/Port/conjugationPort.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Port/conjugationPort.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 

@@ -11,7 +11,7 @@ import java.nio.file.Paths
 class FeatureTest {
     @Test
     fun defineByTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Feature/typedBy.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Feature/typedBy.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -25,7 +25,7 @@ class FeatureTest {
 
     @Test
     fun defineByErrorTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Feature/typedByError.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Feature/typedByError.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -37,7 +37,7 @@ class FeatureTest {
 
     @Test
     fun subsetTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Feature/subset.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Feature/subset.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -51,7 +51,7 @@ class FeatureTest {
 
     @Test
     fun subsetErrorTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Feature/subsetError.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Feature/subsetError.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -63,7 +63,7 @@ class FeatureTest {
 
     @Test
     fun redefinitionTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Feature/redefinition.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Feature/redefinition.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -77,7 +77,7 @@ class FeatureTest {
 
     @Test
     fun redefinitionErrorTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Feature/redefinitionError.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Feature/redefinitionError.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -89,7 +89,7 @@ class FeatureTest {
 
     @Test
     fun multiplicityRangeTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Feature/multiplicityRange.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Feature/multiplicityRange.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -104,7 +104,7 @@ class FeatureTest {
 
     @Test
     fun featureChainTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Feature/featureChain.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Feature/featureChain.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
@@ -120,7 +120,7 @@ class FeatureTest {
 
     @Test
     fun featureChainErrorTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Feature/featureChainError.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Feature/featureChainError.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 

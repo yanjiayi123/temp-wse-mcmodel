@@ -8,7 +8,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 class AllocationTest {
     @Test
     fun allocationDefTest() {
-        val parser = TestUtil.getParser("artificial/allocation/allocationDef.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/allocation/allocationDef.txt")
 
         val defNode = parser!!.allocationDefinition()
         assertEquals("abstract", defNode.occurrenceDefinitionPrefix().text)
@@ -17,7 +17,7 @@ class AllocationTest {
 
     @Test
     fun allocationUsageTest() {
-        val parser = TestUtil.getParser("artificial/allocation/allocationUsage.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/allocation/allocationUsage.txt")
 
         var usageNode = parser!!.allocationUsage()
         var usageDeclarationNode = usageNode.allocationUsageDeclaration()

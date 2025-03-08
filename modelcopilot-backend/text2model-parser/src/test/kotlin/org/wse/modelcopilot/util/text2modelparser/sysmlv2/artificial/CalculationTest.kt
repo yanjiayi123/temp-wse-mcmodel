@@ -8,7 +8,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 class CalculationTest {
     @Test
     fun calcDefTest() {
-        val parser = TestUtil.getParser("artificial/calculation/calcDef.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/calculation/calcDef.sysml")
 
         val calcDefNode = parser!!.calculationDefinition()
         assertEquals("calc", calcDefNode.calculationDefKeyword().calculationKeyword().text)
@@ -18,7 +18,7 @@ class CalculationTest {
 
     @Test
     fun calcUsageTest() {
-        val parser = TestUtil.getParser("artificial/calculation/calcUsage.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/calculation/calcUsage.sysml")
 
         val calcUsageNode = parser!!.calculationUsage()
         assertEquals("calc", calcUsageNode.calculationUsageKeyword().calculationKeyword().text)

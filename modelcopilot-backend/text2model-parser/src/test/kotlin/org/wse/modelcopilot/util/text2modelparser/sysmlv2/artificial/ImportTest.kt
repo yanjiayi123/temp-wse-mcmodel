@@ -7,7 +7,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 class ImportTest {
     @Test
     fun importTest() {
-        val parser = TestUtil.getParser("artificial/import/import.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/import/import.sysml")
 
         val root = parser!!.root()
         val elements = root.rootNamespace().packageBodyElement()

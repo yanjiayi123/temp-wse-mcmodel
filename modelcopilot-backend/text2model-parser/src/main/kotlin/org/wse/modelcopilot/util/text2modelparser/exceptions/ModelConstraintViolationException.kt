@@ -1,6 +1,6 @@
 package org.wse.modelcopilot.util.text2modelparser.exceptions
 
-import org.wse.modelcopilot.util.text2modelparser.sysmlv2.Decl
+import org.wse.modelcopilot.util.text2modelparser.base.Decl
 
 /**
  * Exception thrown when parsing encounters an error that does not meet the model constraints
@@ -24,7 +24,7 @@ class ModelConstraintViolationException(
     constructor(message: String, decl: Decl, constraint: String? = null) : this(
         message,
         decl.lineNumber,
-        decl.fileName,
+        decl.file.name,
         constraint
     )
 }

@@ -11,7 +11,7 @@ import java.nio.file.Paths
 class AllocationTest {
     @Test
     fun allocationDefTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/Allocation/allocationDef.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/Allocation/allocationDef.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 

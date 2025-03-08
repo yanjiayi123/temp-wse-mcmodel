@@ -79,10 +79,10 @@ class ImportTest {
         assertEquals(92, map.size)
     }*/
 
-/*    @Test
+    @Test
     fun parseLibraryTest() {
         val scope = Scope()
         val parser = SysMLV2CodeParser()
-        parser.parseLibrary(scope)
-    }*/
+        ParseUtil.parseLibrary(scope)
+    }
 }

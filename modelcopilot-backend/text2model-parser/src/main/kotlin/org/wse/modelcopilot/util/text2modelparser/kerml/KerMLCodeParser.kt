@@ -1,12 +1,9 @@
 package org.wse.modelcopilot.util.text2modelparser.kerml
 
-import com.google.gson.JsonParser
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.util.text2modelparser.base.*
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
-import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2Visitor
-import java.io.File
 
 //TODO 和SysMLCodeParser大量重复代码未合并
 class KerMLCodeParser {
@@ -115,60 +112,6 @@ class KerMLCodeParser {
             if (decl != null) break
         }
         return decl
-    }
-
-    /**
-     * 构造系统库的索引，方便后续import时直接获取库文件
-     */
-    //TODO 待改进为直接加载系统库的model instance
-    internal fun buildLibraryFileMap() {
-        libraryFileMap.clear()
-        val classLoader = Thread.currentThread().contextClassLoader
-        // 遍历所有json文件获取索引
-        findJsonPaths(classLoader).forEach { jsonPath ->
-            val jsonContent = classLoader.getResourceAsStream(jsonPath)?.use { it.bufferedReader().readText()}
-            val jsonObject = JsonParser.parseString(jsonContent).asJsonObject
-            val indexObject = jsonObject.getAsJsonObject(LIBRARY_JSON_INDEX_PROPERTY)
-
-            val parentDir = jsonPath.substringBeforeLast('/') // 当前json文件所在目录
-            indexObject.entrySet().forEach { entry ->
-                val libraryFileName = entry.value.asString
-                val libraryFilePath = "$parentDir/$libraryFileName"
-                // 读取文件内容
-                val codeContent = classLoader.getResourceAsStream(libraryFilePath)?.use {it.bufferedReader().readText()}
-                if (codeContent != null) {
-                    if (libraryFileName.endsWith("sysml")) {
-                        libraryFileMap[entry.key]=SysMLV2File(codeContent, libraryFileName.split('/').last())
-                    } else if (libraryFileName.endsWith("kerml")) {
-                        libraryFileMap[entry.key]=KerMLFile(codeContent, libraryFileName.split('/').last())
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * 找到所有的.meta.json文件
-     */
-    private fun findJsonPaths(classLoader: ClassLoader) : List<String> {
-        val jsonPaths = mutableListOf<String>()
-        val resource = classLoader.getResource(SYSMLV2_LIBRARY_RESOURCES_PATH) ?: return jsonPaths
-
-        when (resource.protocol) {
-            "file" -> {
-                val rootDir = File(resource.toURI())
-                rootDir.walk().filter { it.isFile && it.name.endsWith(LIBRARY_JSON_FILE_NAME)}.forEach { file -> // 找到所有目录下的json文件
-                    // 转换为Resources的相对路径
-                    val path = rootDir.toPath().relativize(file.toPath()).toString()
-                        .replace(File.separatorChar, '/') // 统一使用 / 分隔
-                    jsonPaths.add("$SYSMLV2_LIBRARY_RESOURCES_PATH/$path")
-                }
-            }
-            "jar" -> {
-                //TODO 是否需要处理jar包情况
-            }
-        }
-        return jsonPaths
     }
 
     /**

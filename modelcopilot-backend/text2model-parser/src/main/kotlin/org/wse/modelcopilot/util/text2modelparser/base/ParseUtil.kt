@@ -88,34 +88,42 @@ object ParseUtil {
         }
         // 逐个文件处理import
         libraryFileMap.values.forEach{ codeFile ->
-            codeFile.importList.forEach { importDecl ->
-                val importElement = importDecl.element
-                val name : String = when (importElement) {
-                    is MembershipImport -> {
-                        importElement.importedMembership.declaredName!!
-                    }
-                    is NamespaceImport -> {
-                        importElement.importedNamespace.declaredName!!
-                    }
-                    else -> {throw ModelConstraintViolationException("Import isn't MembershipImport or NamespaceImport.", importDecl)
-                    }
+            processLibraryImport(codeFile, libraryScope)
+        }
+    }
+
+    /**
+     * 处理一个系统库文件中的import
+     */
+    private fun processLibraryImport(file: CodeFile, libraryScope: Scope, visitedFiles: MutableSet<CodeFile> = mutableSetOf()) {
+        if (file in visitedFiles) return
+        visitedFiles.add(file)
+        file.importList.forEach { importDecl ->
+            val name : String = when (importDecl.element) {
+                is MembershipImport -> {
+                    importDecl.element.importedMembership.declaredName!!
                 }
-                val importedDecl = libraryScope.lookupImport(name)
-                    ?: throw ModelConstraintViolationException("Import $name isn't found.", importDecl)
-                if (importElement is MembershipImport) {
-                    importElement.importedMembership = importedDecl.element.owningRelationship as Membership
-                    importDecl.owningScope.importMembership(importedDecl, importElement.visibility, importElement.isRecursive)
-                } else if (importElement is NamespaceImport) {
-                    importElement.importedNamespace = importedDecl.element as Namespace
-                    importDecl.owningScope.importNamespace(importedDecl, importElement.visibility, importElement.isRecursive)
+                is NamespaceImport -> {
+                    importDecl.element.importedNamespace.declaredName!!
+                }
+                else -> {throw ModelConstraintViolationException("Import isn't MembershipImport or NamespaceImport.", importDecl)
                 }
             }
+            val importedDecl = libraryScope.lookupImport(name)
+                ?: throw ModelConstraintViolationException("Import $name isn't found.", importDecl)
+            if (!importedDecl.file.isProcessImport) {
+                processLibraryImport(importedDecl.file, libraryScope, visitedFiles)
+            }
+            if (importDecl.element is MembershipImport) {
+                importDecl.element.importedMembership = importedDecl.element.owningRelationship as Membership
+                importDecl.owningScope.importMembership(importedDecl, importDecl.element.visibility, importDecl.element.isRecursive)
+            } else if (importDecl.element is NamespaceImport) {
+                importDecl.element.importedNamespace = importedDecl.element as Namespace
+                importDecl.owningScope.importNamespace(importedDecl, importDecl.element.visibility, importDecl.element.isRecursive)
+            }
         }
-        // 逐个文件处理referenceAssignment
-        libraryFileMap.values.forEach{ codeFile ->
-            processReferenceAssignment(codeFile.referenceList)
-            codeFile.isProcessImport = true
-        }
+        processReferenceAssignment(file.referenceList)
+        file.isProcessImport = true
     }
 
     /**

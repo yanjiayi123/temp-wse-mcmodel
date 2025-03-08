@@ -15,7 +15,7 @@ class ModelConstraintViolationException(
     val fileName: String,
     val constraint: String? = null,//TODO 未完成，暂时设为可空
 ) : Exception(
-    "[File $fileName , Line $lineNumber] Violation of model constraints: $constraintFailureMessage. Constraint: $constraint"
+    "[File $fileName , Line $lineNumber] Violation of model constraints: $constraintFailureMessage"
 ) {
     /**
      * Another constructor that gets the error location from decl

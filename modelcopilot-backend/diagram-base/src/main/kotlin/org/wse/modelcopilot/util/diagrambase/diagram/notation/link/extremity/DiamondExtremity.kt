@@ -7,11 +7,15 @@ import org.wse.modelcopilot.util.diagrambase.diagram.atom.atomicShape.Polygon
  *
  * @param angle the angle of the extremity.
  */
-class DiamondExtremity(fill : Boolean, angle: Double) : Extremity(angle) {
+class DiamondExtremity(val fill : Boolean, angle: Double) : Extremity(angle) {
     private val xWing = 6
     private val yAperture = 4
 
     init {
+        build()
+    }
+
+    override fun build() {
         // Round the angle to the nearest cardinal direction
         val angle = manageRound()
 
@@ -36,4 +40,6 @@ class DiamondExtremity(fill : Boolean, angle: Double) : Extremity(angle) {
         // Add the polygon to the elements list
         elements.add(polygon)
     }
+
+
 }

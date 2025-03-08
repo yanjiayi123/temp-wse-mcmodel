@@ -9,49 +9,85 @@ import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Usage
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.util.diagrambase.diagram.enum.ExtremityType
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
-import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.Link
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.InnerDiagram
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.PackageNotation
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.Link
 
 /**
- * The `InstanceParse` class is responsible for parsing SysML v2 model elements
- * and transforming them into a graphical diagram representation.
+ * Utility class for parsing SysMLv2 model instances into a diagram notation representation.
  */
 class InstanceParse {
-    companion object {
-        private val innerDiagram = InnerDiagram()
-        private val nodeMap : MutableMap<String?, GeneralViewNotation> = mutableMapOf()
-
+    companion object{
         /**
-         * Parses the root element and generates a composite graphical representation.
-         * @param instance The root element to parse.
-         * @param defaultPackageDiagram The default package diagram.
-         * @return A composite graphical element representing the parsed diagram.
+         * Parses a given SysMLv2 model instance into a list of package notations.
+         *
+         * @param instance The root SysMLv2 element to be parsed.
+         * @return A mutable list of pairs where the first value is the package name and the second value is the package notation.
          */
-        fun parseRoot(instance: Element, defaultPackageDiagram: PackageNotation): CompositeGraphicalElement {
-            var packageDiagram = defaultPackageDiagram
-
-            for (namespace in instance.ownedRelationship) {
-                for (element in namespace.ownedRelatedElement) {
-                    when (element) {
+        fun parseInstance(instance : Element) : MutableList<Pair<String, PackageNotation>>{
+            val packageNotationList : MutableList<Pair<String, PackageNotation>> = mutableListOf()
+            val defaultInnerDiagram = InnerDiagram()
+            val defaultNodeMap : MutableMap<String?, GeneralViewNotation> = mutableMapOf()
+            for(relationship in instance.ownedRelationship){
+                for(element in relationship.ownedRelatedElement){
+                    when(element) {
                         is PackageImpl -> {
-                            packageDiagram = parsePackageImpl(element)
+                            if (element.declaredName != null){
+                                val packageNotation =  parsePackage(element)
+                                val pair  = Pair(element.declaredName!!,packageNotation)
+                                packageNotationList.add(pair)
+                            }
+                            else{
+                                throw IllegalArgumentException("element.declaredName is null, cannot create PackageNotation")
+                            }
                         }
-                        else -> parseElement(element, defaultPackageDiagram)
+                        else -> {
+                            parseInnerDiagram(element, defaultInnerDiagram, defaultNodeMap)
+                        }
                     }
                 }
             }
-            packageDiagram.setInnerDiagram(innerDiagram)
-            return packageDiagram
+            if(defaultInnerDiagram.elements.size != 0){
+                val packageNotation = PackageNotation()
+                packageNotation.setInnerDiagram(defaultInnerDiagram)
+                val pair  = Pair("",packageNotation)
+                packageNotationList.add(pair)
+            }
+            return packageNotationList
         }
 
         /**
-         * Recursively parses a model element and constructs its graphical representation.
-         * @param element The element to be parsed.
-         * @param defaultPackageDiagram The default package diagram.
-         * @param father The parent graphical element (if any).
+         * Parses a package element and generates its diagram notation.
+         *
+         * @param packageElement The package element to be parsed.
+         * @return The generated package notation.
          */
-        private fun parseElement(element: Element, defaultPackageDiagram: PackageNotation, father: CompositeGraphicalElement? = null) {
+        private fun parsePackage(packageElement: Element) : PackageNotation {
+            if (packageElement.declaredName != null){
+                val packageNotation = PackageNotation(packageElement.declaredName!!)
+                val innerDiagram = InnerDiagram()
+                val nodeMap : MutableMap<String?, GeneralViewNotation> = mutableMapOf()
+                for (namespace in packageElement.ownedRelationship) {
+                    for (element in namespace.ownedRelatedElement) {
+                        parseInnerDiagram(element, innerDiagram, nodeMap)
+                    }
+                }
+                packageNotation.setInnerDiagram(innerDiagram)
+                return packageNotation
+            }
+            else{
+                throw IllegalArgumentException("element.declaredName is null, cannot create PackageNotation")
+            }
+        }
+
+        /**
+         * Parses an element into an inner diagram structure, handling various SysMLv2 element types.
+         *
+         * @param element The element to be parsed.
+         * @param innerDiagram The diagram structure where elements will be added.
+         * @param nodeMap A map to keep track of parsed nodes.
+         * @param father The parent graphical element, if applicable.
+         */
+        private fun parseInnerDiagram(element: Element, innerDiagram: InnerDiagram, nodeMap : MutableMap<String?, GeneralViewNotation>, father: CompositeGraphicalElement? = null) {
             var type = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
             if (type.contains("Usage")) {
                 type = type.replace("Usage", "")
@@ -87,57 +123,54 @@ class InstanceParse {
                 innerDiagram.elements.add(cur)
                 nodeMap[element.declaredName] = cur
                 if (father != null) {
-                    innerDiagram.elements.add(Link(father,cur,ExtremityType.SolidDiamond))
+                    innerDiagram.elements.add(Link(cur,father, ExtremityType.SolidDiamond))
                 }
                 element.ownedRelationship.forEach {
-                    parseElement(it, defaultPackageDiagram, cur)
+                    parseInnerDiagram(it, innerDiagram, nodeMap,cur)
                 }
                 if (element is OwningMembership) {
                     element.relatedElement.forEach {
-                        parseElement(it, defaultPackageDiagram, cur)
+                        parseInnerDiagram(it, innerDiagram, nodeMap,cur)
                     }
                     element.ownedRelatedElement.forEach {
-                        parseElement(it, defaultPackageDiagram, cur)
+                        parseInnerDiagram(it, innerDiagram, nodeMap,cur)
                     }
                 }
             } else if(element is SubclassificationImpl){
                 val superClassName = element.superclassifier.declaredName
-                nodeMap[superClassName]?.let { father?.let { it1 -> Link(it, it1,ExtremityType.SolidDiamond) } }
+                nodeMap[superClassName]?.let { father?.let { it1 -> Link(it1, it, ExtremityType.SolidDiamond) } }
                     ?.let { innerDiagram.elements.add(it) }
-            }
-            else {
+            }else if(element is Usage){
+                val cur = GeneralViewNotation(mutableListOf(type) , element.declaredName)
+                if (father == null){
+                    innerDiagram.elements.add(cur)
+                }
                 element.ownedRelationship.forEach {
-                    parseElement(it, defaultPackageDiagram, father)
+                    parseInnerDiagram(it, innerDiagram, nodeMap,cur)
+                }
+            } else {
+                element.ownedRelationship.forEach {
+                    parseInnerDiagram(it, innerDiagram, nodeMap,father)
                 }
                 if (element is OwningMembership) {
                     element.relatedElement.forEach {
-                        parseElement(it, defaultPackageDiagram, father)
+                        parseInnerDiagram(it, innerDiagram, nodeMap,father)
                     }
                     element.ownedRelatedElement.forEach {
-                        parseElement(it, defaultPackageDiagram, father)
+                        parseInnerDiagram(it, innerDiagram, nodeMap,father)
                     }
                 }
             }
         }
 
         /**
-         * Parses a package implementation and returns a corresponding package notation.
-         * @param element The package element to be parsed.
-         * @return A `PackageNotation` representing the parsed package.
-         */
-        private fun parsePackageImpl(element: PackageImpl): PackageNotation {
-            val tmpPackageDiagram = PackageNotation(element.declaredName!!)
-            val packageNotation : PackageNotation = parseRoot(element, tmpPackageDiagram) as PackageNotation
-            return packageNotation
-        }
-
-        /**
-         * Converts an element into its corresponding stereotype.
-         * @param element The element whose stereotype needs to be determined.
-         * @return The stereotype as a string.
+         * Translates feature stereotype elements into corresponding string labels.
+         *
+         * @param element The feature element.
+         * @return The string representation of the feature stereotype.
          */
         private fun transFeatureStereo(element: Element) : String {
-            return when(element){
+            return when (element) {
                 is AttributeUsageImpl -> "attributes"
                 is PerformActionUsageImpl -> "actions"
                 is TransitionUsageImpl -> "transitions"

@@ -10,11 +10,4 @@ import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
 abstract class CompositeGraphicalElement : GraphicalElement() {
     /** A list of child graphical elements. */
     var elements = mutableListOf<GraphicalElement>()
-
-    /**
-     * Builds the composite element. This method can be overridden to define custom build logic.
-     */
-    open fun build() {
-        // Default implementation does nothing.
-    }
 }

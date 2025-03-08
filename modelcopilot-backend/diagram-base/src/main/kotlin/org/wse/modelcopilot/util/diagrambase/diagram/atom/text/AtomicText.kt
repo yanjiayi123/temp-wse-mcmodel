@@ -35,4 +35,6 @@ class AtomicText(var text: String, var fontConfig: FontConfiguration = FontConfi
 
         return Dimension(width, height)
     }
+
+    override fun build() {}
 }

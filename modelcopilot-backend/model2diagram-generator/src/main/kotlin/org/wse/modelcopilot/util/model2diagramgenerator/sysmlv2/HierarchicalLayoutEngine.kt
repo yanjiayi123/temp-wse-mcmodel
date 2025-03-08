@@ -8,7 +8,6 @@ import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphical
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.Link
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.InnerDiagram
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.DotUtils
-import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.StringUtils
 import java.io.ByteArrayOutputStream
 import java.nio.charset.StandardCharsets
 import java.util.regex.Pattern

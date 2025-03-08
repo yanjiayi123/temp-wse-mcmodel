@@ -15,77 +15,63 @@ import java.awt.Color
  * @param name The name of the notation (optional).
  * @param bodies A list of feature notations representing compartments (optional).
  */
-class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bodies : MutableList<FeatureNotation>?=null) : CompositeGraphicalElement(){
-    val stereos : MutableList<String> = mutableListOf()
-    val name : String
-    var header : HeaderNotation
-    var bodies : MutableList<FeatureNotation>?=null
-    var type : String?=null
-    var isSimple : Boolean
+class GeneralViewNotation(
+    stereosStringList: MutableList<String>,
+    nameString: String? = null,
+    var bodies: MutableList<FeatureNotation>? = null
+) : CompositeGraphicalElement() {
+    val stereos: MutableList<String> = mutableListOf()
+    var header: HeaderNotation
+    var type: String? = null
+    var isSimple: Boolean
+    val name = when(nameString) {
+        null -> "NoName"
+        else -> nameString
+    }
 
     init {
-        // Convert stereotypes into a formatted string representation
-        for(stereo in stereos){
-            this.stereos.add(Char(171) + stereo + Char(187))
+        for (stereoString in stereosStringList) {
+            stereos.add(Char(171) + stereoString + Char(187))
         }
-
-        // Assign name, or default to an empty string
-        if (name != null) {
-            this.name = name
-        }else{
-            this.name = ""
-        }
-
-        // Initialize the header notation with stereotypes and name
-        this.header = HeaderNotation(this.stereos,this.name)
-
-        // Assign body compartments if provided
-        if (bodies != null) {
-            this.bodies = bodies
-        }
-        else{
-            this.bodies = null
-        }
-
-        this.isSimple = false
-
-        setPosition()
+        header = HeaderNotation(stereos, name)
+        isSimple = false
+        build()
     }
 
     /**
      * Configures the graphical position and dimensions of the notation.
      * Ensures that the notation properly adjusts based on header and body elements.
      */
-    private fun setPosition(){
+    private fun setPosition() {
         elements.clear()
-        this.dimension.width = this.header.width
-        this.dimension.height = this.header.height
+        dimension.width = header.width
+        dimension.height = header.height
 
-        if (!isSimple){
-            if (bodies != null){
-                for(body in bodies!!){
-                    this.dimension.width = this.dimension.width.coerceAtLeast(body.width)
-                    this.dimension.height += body.height
+        if (!isSimple) {
+            if (bodies != null) {
+                for (body in bodies!!) {
+                    dimension.width = dimension.width.coerceAtLeast(body.width)
+                    dimension.height += body.height
                 }
             }
         }
-        this.dimension.width += 8.0
+        dimension.width += 8.0
 
         // Create the outer border of the notation
-        val border = Rectangle(this.dimension.width,this.dimension.height,.0)
-        border.style = Style(Color.BLACK,Color.WHITE)
+        val border = Rectangle(dimension.width, dimension.height, .0)
+        border.style = Style(Color.BLACK, Color.WHITE)
         elements.add(border)
 
         // Set header dimensions and add it to the elements
-        header.setWidthAndHeight(this.dimension.width,header.height)
+        header.setWidthAndHeight(dimension.width, header.height)
         elements.add(header)
 
         // If not in simple mode, add body compartments
         if (!isSimple) {
             var ypos = 0.0
-            if(this.bodies != null){
-                for (body in this.bodies!!) {
-                    body.setWidthAndYPos(this.dimension.width,header.height + ypos)
+            if (bodies != null) {
+                for (body in bodies!!) {
+                    body.setWidthAndYPos(dimension.width, header.height + ypos)
                     elements.add(body)
                     ypos += body.height
                 }
@@ -101,13 +87,12 @@ class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bod
      * @param compartmentType The type of the compartment.
      * @param list A list of attributes to be added to the compartment.
      */
-    fun addBody(compartmentType : String, list : MutableList<String>){
-        if (this.bodies == null) {
-            this.bodies = arrayListOf(FeatureNotation(compartmentType, list))
+    fun addBody(compartmentType: String, list: MutableList<String>) {
+        if (bodies == null) {
+            bodies = arrayListOf(FeatureNotation(compartmentType, list))
             setPosition()
-        }
-        else{
-            val existingBody = this.bodies!!.find { it.compartmentString == compartmentType }
+        } else {
+            val existingBody = bodies!!.find { it.compartmentString == compartmentType }
             if (existingBody != null) {
                 // If a matching compartment exists, add attributes to it
                 list.forEach { attribute -> existingBody.addAttribute(attribute) }
@@ -118,6 +103,10 @@ class GeneralViewNotation(stereos : MutableList<String>, name : String?=null,bod
                 setPosition()
             }
         }
+    }
+
+    override fun build() {
+        setPosition()
     }
 }
 

@@ -10,14 +10,15 @@ import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
  * @throws IllegalArgumentException if either diagonal is non-positive.
  */
 class Diamond(
-    diagonal1: Double,
-    diagonal2: Double,
+    val diagonal1: Double,
+    val diagonal2: Double,
 ) : Polygon() {
 
-    /**
-     * Initializes the diamond by calculating its vertices from the diagonals.
-     */
     init {
+        build()
+    }
+
+    override fun build() {
         if (diagonal1 <= 0 || diagonal2 <= 0) {
             throw IllegalArgumentException("Diagonals must be positive numbers.")
         }

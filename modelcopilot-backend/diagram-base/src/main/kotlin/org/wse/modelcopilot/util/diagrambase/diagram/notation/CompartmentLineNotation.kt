@@ -48,4 +48,6 @@ class CompartmentLineNotation(lineLength : Double) : CompositeGraphicalElement()
             elements.add(text!!)
         }
     }
+
+    override fun build() {}
 }

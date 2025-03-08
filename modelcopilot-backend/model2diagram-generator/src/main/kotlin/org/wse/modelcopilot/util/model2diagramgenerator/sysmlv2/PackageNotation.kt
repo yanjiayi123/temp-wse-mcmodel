@@ -1,4 +1,4 @@
-package org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation
+package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.atomicShape.Polygon
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.Dimension
@@ -16,10 +16,10 @@ import org.wse.modelcopilot.util.diagrambase.diagram.notation.InnerDiagram
  *
  * @param packageNameString The name of the package.
  */
-class PackageNotation(packageNameString: String) : CompositeGraphicalElement() {
-    val packageName: AtomicText
-    var headerBorder = Polygon()
-    var bodyBorder = Polygon()
+class PackageNotation(packageNameString: String?=null) : CompositeGraphicalElement() {
+    val packageName: AtomicText?
+    private var headerBorder = Polygon()
+    private var bodyBorder = Polygon()
 
     val widthMargin = 10.0
     val heightMargin = 5.0
@@ -28,7 +28,11 @@ class PackageNotation(packageNameString: String) : CompositeGraphicalElement() {
     private var innerDiagram: InnerDiagram? = null
 
     init {
-        this.packageName = AtomicText(packageNameString)
+        if (packageNameString != null) {
+            this.packageName = AtomicText(packageNameString)
+        } else {
+            this.packageName = null
+        }
     }
 
     /**
@@ -56,7 +60,10 @@ class PackageNotation(packageNameString: String) : CompositeGraphicalElement() {
         elements.clear()
 
         // Calculate the dimension of the package name text
-        val nameDimension = packageName.calculateDimension()
+        var nameDimension = Dimension.ZERO
+        if (packageName != null) {
+            nameDimension = packageName.calculateDimension()
+        }
 
         // Determine the body dimension based on the presence of an inner diagram
         val bodyDimension = when(innerDiagram) {
@@ -64,44 +71,46 @@ class PackageNotation(packageNameString: String) : CompositeGraphicalElement() {
             else -> innerDiagram!!.dimension
         }
 
-        // Calculate header dimensions
-        val headerWidth = nameDimension.width + widthMargin
-        val headerHeight = nameDimension.height + heightMargin
 
-        // Define the header border polygon
-        headerBorder.addPoint(0.0, 0.0)
-        headerBorder.addPoint(headerWidth, 0.0)
-        headerBorder.addPoint(headerWidth, headerHeight)
-        headerBorder.addPoint(0.0, headerHeight)
-        headerBorder.addPoint(0.0, 0.0)
+        if (packageName != null){
+            // Calculate header dimensions
+            val headerWidth = nameDimension.width + widthMargin
+            val headerHeight = nameDimension.height + heightMargin
 
-        // Set the starting position of the package name text
-        packageName.startingPoint.x = widthMargin / 2
-        packageName.startingPoint.y = heightMargin + nameDimension.height / 2
+            // Define the header border polygon
+            headerBorder.addPoint(0.0, 0.0)
+            headerBorder.addPoint(headerWidth, 0.0)
+            headerBorder.addPoint(headerWidth, headerHeight)
+            headerBorder.addPoint(0.0, headerHeight)
+            headerBorder.addPoint(0.0, 0.0)
 
-        // Calculate body dimensions
-        val bodyHeight = bodyDimension.height + heightMargin
-        val bodyWidth = if (headerWidth > bodyDimension.width + widthMargin) {
-            headerWidth + borderMargin
-        } else {
-            bodyDimension.width + widthMargin
+            // Set the starting position of the package name text
+            packageName.startingPoint.x = widthMargin / 2
+            packageName.startingPoint.y = heightMargin + nameDimension.height / 2
+
+            // Calculate body dimensions
+            val bodyHeight = bodyDimension.height + heightMargin
+            val bodyWidth = if (headerWidth > bodyDimension.width + widthMargin) {
+                headerWidth + borderMargin
+            } else {
+                bodyDimension.width + widthMargin
+            }
+
+            // Define the body border polygon
+            bodyBorder.addPoint(0.0, 0.0)
+            bodyBorder.addPoint(bodyWidth, 0.0)
+            bodyBorder.addPoint(bodyWidth, bodyHeight)
+            bodyBorder.addPoint(0.0, bodyHeight)
+            bodyBorder.addPoint(0.0, 0.0)
+
+            // Set the starting position of the body border
+            bodyBorder.startingPoint = MCPoint(0.0, headerHeight)
+
+            // Add the header border, package name, and body border to the elements
+            elements.add(headerBorder)
+            elements.add(packageName)
+            elements.add(bodyBorder)
         }
-
-        // Define the body border polygon
-        bodyBorder.addPoint(0.0, 0.0)
-        bodyBorder.addPoint(bodyWidth, 0.0)
-        bodyBorder.addPoint(bodyWidth, bodyHeight)
-        bodyBorder.addPoint(0.0, bodyHeight)
-        bodyBorder.addPoint(0.0, 0.0)
-
-        // Set the starting position of the body border
-        bodyBorder.startingPoint = MCPoint(0.0, headerHeight)
-
-        // Add the header border, package name, and body border to the elements
-        elements.add(headerBorder)
-        elements.add(packageName)
-        elements.add(bodyBorder)
-
         // If there is an inner diagram, set its position and add it to the elements
         if (innerDiagram != null) {
             innerDiagram!!.startingPoint.x += bodyBorder.startingPoint.x + widthMargin / 2

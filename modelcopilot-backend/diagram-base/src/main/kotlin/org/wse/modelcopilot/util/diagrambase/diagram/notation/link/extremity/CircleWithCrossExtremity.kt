@@ -20,6 +20,10 @@ class CircleWithCrossExtremity(angle: Double) : Extremity(angle) {
         // Calculate the adjusted angle and initialize the extremity's graphical elements.
         val angle = manageRound()
         ellipsesPoint = MCPoint(-dia / 2, 0.0).rotate(Math.PI - angle)
+        build()
+    }
+
+    override fun build() {
         val circle = Circle(dia)
         circle.startingPoint = MCPoint(ellipsesPoint.x - dia / 2, ellipsesPoint.y - dia / 2)
 

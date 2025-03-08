@@ -66,7 +66,7 @@ package VehicleVariabilityModel {
 	
 		package PartsTree {
 		
-		    // Variation MCPoint definitions
+		    // Variation Point definitions
 		
 		    variation attribute def DiameterChoices :> Diameter {
 		    	variant attribute diameterSmall;

@@ -390,7 +390,7 @@ package SimpleVehicleModel{
                 subject generateTorque:ActionDefinitions::GenerateTorque;
             }
             requirement def DrivePowerOutputRequirement { 
-                doc /* The engine shall provide a connection MCPoint to transfer torque to the transmission.*/
+                doc /* The engine shall provide a connection Point to transfer torque to the transmission.*/
             }
             requirement def FuelEconomyRequirement {
                 doc /* The vehicle shall maintain an average fuel economomy of at least x miles per gallon for the nominal 
@@ -1503,7 +1503,7 @@ package SimpleVehicleModel{
                 }
                 // variation MCPoint based on variation of part definition
                 part transmissionChoices:TransmissionChoices;
-                // optional variation MCPoint
+                // optional variation Point
                 part sunroof:Sunroof[0..1];
                 // selection constraint
                 assert constraint selectionConstraint{

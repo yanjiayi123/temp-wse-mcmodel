@@ -43,6 +43,6 @@ class LinkTest {
         figure.draw()
 
         TestUtil.run(filePath, figure)
-        TestUtil.assert(filePath)
+        TestUtil.verifyFileExists(filePath)
     }
 }

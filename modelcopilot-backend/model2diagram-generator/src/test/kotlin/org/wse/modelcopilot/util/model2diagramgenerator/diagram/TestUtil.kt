@@ -1,7 +1,6 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.diagram
 
 import junit.framework.Assert.assertTrue
-import org.wse.modelcopilot.util.model2diagramgenerator.diagram.notation.PackageNotation
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.ImageGenerator
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.InstanceParse
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
@@ -11,16 +10,27 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Paths
 
+/**
+ * Utility class for handling diagram-related operations, such as generating diagrams
+ * from SysMLv2 models and verifying file existence.
+ */
 class TestUtil {
     companion object {
-        private const val OUTPUT_PATH = "target/pic"
+        private const val DIAGRAMS_OUTPUT_PATH = "target/pic"
 
+        /**
+         * Saves a given figure as a file in the designated output directory.
+         *
+         * @param filePath The file name where the figure should be saved.
+         * @param figure The figure to be saved.
+         */
         fun run(filePath : String, figure: Figure) {
-            val targetDir = File(OUTPUT_PATH)
+            val targetDir = File(DIAGRAMS_OUTPUT_PATH)
             targetDir.mkdirs()
 
+
             try {
-                val resourcePath = Paths.get("$OUTPUT_PATH/$filePath")
+                val resourcePath = Paths.get("$DIAGRAMS_OUTPUT_PATH/$filePath")
 
                 // 创建文件
                 if (!Files.exists(resourcePath)) {
@@ -31,11 +41,17 @@ class TestUtil {
                 val os = FileOutputStream(resourcePath.toFile())
                 figure.flush(os)
             } catch (e: IOException) {
-                println("Failed to create file: ${e.message}")
+                throw e
             }
         }
 
-        fun transTest(path : String,filePath : String) : PackageNotation?{
+        /**
+         * Parses a SysMLv2 model from a given file path, generates diagrams, and saves them as SVG files.
+         *
+         * @param path The path to the SysMLv2 model file.
+         * @param prefix A prefix to be added to the generated diagram file names.
+         */
+        fun transTest(path : String, prefix : String) {
             //READ FILE
             val resource = TestUtil::class.java.classLoader.getResource(path)
             val sysmlText : String
@@ -44,36 +60,46 @@ class TestUtil {
                     val file = Paths.get(resource.toURI())
                     sysmlText = Files.readString(file)
                 } catch (e: Exception) {
-                    println("Error reading file: ${e.message}")
-                    return null
+                    throw e
                 }
             } else {
-                println("Resource not found: $path")
-                return null
+                val relativePath = Paths.get("../text2model-parser/src/test/resources/AST2model/$path")
+                if (Files.exists(relativePath)) {
+                    sysmlText = Files.readString(relativePath)
+                } else {
+                    throw IllegalArgumentException("Resource not found: $path")
+                }
             }
-            val targetDir = File(OUTPUT_PATH)
+
+            val targetDir = File(DIAGRAMS_OUTPUT_PATH)
             targetDir.mkdirs()
             try {
-                val resourcePath = Paths.get("${OUTPUT_PATH}/$filePath")
-                // 创建文件
-                if (!Files.exists(resourcePath)) {
-                    Files.createFile(resourcePath)
-                    println("File created at: $resourcePath")
-                }
                 val sysMLV2CodeParser = SysMLV2CodeParser()
-                val instance = sysMLV2CodeParser.parse(sysmlText) ?: return null
-                var packageDiagram = PackageNotation("Model Copilot")
-                packageDiagram = InstanceParse.parseRoot(instance, packageDiagram) as PackageNotation
-                ImageGenerator().generateSvg(packageDiagram,resourcePath.toFile())
-                return packageDiagram
+                val instance = sysMLV2CodeParser.parse(sysmlText) ?: return
+                val packageNotationList = InstanceParse.parseInstance(instance)
+                for(packageNotation in packageNotationList){
+                    val filePath = prefix + packageNotation.first + ".svg"
+                    val resourcePath = Paths.get("${DIAGRAMS_OUTPUT_PATH}/$filePath")
+                    // 创建文件
+                    if (!Files.exists(resourcePath)) {
+                        Files.createFile(resourcePath)
+                        println("File created at: $resourcePath")
+                    }
+                    ImageGenerator().generateSvg(packageNotation.second,resourcePath.toFile())
+                }
+                return
             } catch (e: IOException) {
-                println("Failed to create file: ${e.message}")
+                throw e
             }
-            return null
         }
 
-        fun assert(filePath : String) {
-            val picFolder = File("$OUTPUT_PATH/$filePath")
+        /**
+         * Verifies whether a given file exists in the designated output directory.
+         *
+         * @param filePath The relative path to the file.
+         */
+        fun verifyFileExists(filePath : String) {
+            val picFolder = File("$DIAGRAMS_OUTPUT_PATH/$filePath")
 
             assertTrue(picFolder.exists())
         }

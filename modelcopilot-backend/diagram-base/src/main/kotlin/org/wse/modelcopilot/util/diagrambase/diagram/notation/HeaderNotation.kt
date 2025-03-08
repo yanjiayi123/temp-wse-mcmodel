@@ -13,46 +13,36 @@ import java.lang.Double.max
  * @param stereos A list of stereotype strings associated with the header.
  * @param name The name of the header.
  */
-class HeaderNotation (stereos : MutableList<String>, name : String) : CompositeGraphicalElement(){
-    private var headerStereos = mutableListOf<AtomicText>()
-    private var headerName : AtomicText = AtomicText(name, FontConfiguration.bold(14))
+class HeaderNotation(val stereosStringList: MutableList<String>, nameString: String) : CompositeGraphicalElement() {
+    var headerStereos = mutableListOf<AtomicText>()
+    var headerName: AtomicText = AtomicText(nameString, FontConfiguration.bold(14))
 
-    var width : Double = 0.0
-    var height : Double = 0.0
+    var width: Double = 0.0
+    var height: Double = 0.0
 
     init {
-        this.headerStereos = stereos.stream().map { o-> AtomicText(o, FontConfiguration.italic(12)) }.toList()
-
-        val nameDim = this.headerName.calculateDimension()
-        var stereoDim = Dimension(0.0, 0.0)
-        for(stereo in this.headerStereos) {
-            val tmpDim = stereo.calculateDimension()
-            stereoDim = Dimension(max(tmpDim.width, stereoDim.width), tmpDim.height + stereoDim.height)
-        }
-
-        this.width = stereoDim.width.coerceAtLeast(nameDim.width)
-        this.height = stereoDim.height + nameDim.height
+        build()
     }
 
     /**
      * Positions the header elements (stereotypes and name) within the header box.
      * This ensures that all elements are properly centered and aligned.
      */
-    private fun setPosition(){
+    private fun setPosition() {
         elements.clear()
-        val nameDim = this.headerName.calculateDimension()
-        val totalWidth = this.width
+        val nameDim = headerName.calculateDimension()
+        val totalWidth = width
         var nowHeight = 10.0
-        for(stereo in this.headerStereos) {
+        for (stereo in headerStereos) {
             val tmpDim = stereo.calculateDimension()
             val nowWidth = (totalWidth - tmpDim.width) / 2
-            stereo.startingPoint = MCPoint(nowWidth,nowHeight)
+            stereo.startingPoint = MCPoint(nowWidth, nowHeight)
             elements.add(stereo)
             nowHeight += tmpDim.height
         }
         val nowWidth = (totalWidth - nameDim.width) / 2
-        this.headerName.startingPoint = MCPoint(nowWidth,nowHeight)
-        elements.add(this.headerName)
+        this.headerName.startingPoint = MCPoint(nowWidth, nowHeight)
+        elements.add(headerName)
     }
 
     /**
@@ -65,5 +55,20 @@ class HeaderNotation (stereos : MutableList<String>, name : String) : CompositeG
         this.width = width
         this.height = height
         setPosition()
+    }
+
+    override fun build() {
+        this.headerStereos =
+            stereosStringList.stream().map { o -> AtomicText(o, FontConfiguration.italic(12)) }.toList()
+
+        val nameDim = headerName.calculateDimension()
+        var stereoDim = Dimension(0.0, 0.0)
+        for (stereo in headerStereos) {
+            val tmpDim = stereo.calculateDimension()
+            stereoDim = Dimension(max(tmpDim.width, stereoDim.width), tmpDim.height + stereoDim.height)
+        }
+
+        width = stereoDim.width.coerceAtLeast(nameDim.width)
+        height = stereoDim.height + nameDim.height
     }
 }

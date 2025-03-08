@@ -42,4 +42,9 @@ abstract class GraphicalElement(
         startingPoint.x += x
         startingPoint.y += y
     }
+
+    /**
+     * Builds the element. Set every element dimension.
+     */
+    abstract fun build()
 }

@@ -105,8 +105,13 @@ export const menuSolve = defineStore('menu', {
       }
       try {
         const files = await this.getAllProjectFiles()
+        // 删除路径第一个/符号
+        const processedFiles = files.map(file => ({
+          ...file,
+          path: file.path?.replace(/^\//, '') || ''
+        }))
         const payload: TextModelsDto = {
-          files,
+          files: processedFiles,
           struPath: ''
         }
         const response = await apiCompileProject(payload)
@@ -135,13 +140,16 @@ export const menuSolve = defineStore('menu', {
           { path: currentFile.path||'', content: currentFile.content || '' },
           ...imports
         ]
+        // 删除路径第一个/符号
+        const processedFiles = files.map(file => ({
+          ...file,
+          path: file.path?.replace(/^\//, '') || ''
+        }))
         const payload: TextModelsDto = {
-          files,
+          files: processedFiles,
           struPath: ''
         }
-        console.log(payload)
         const response = await apiCompileFile(payload)
-        console.log(response)
         response.root.name = currentFile.path?.split('/').pop()?.split('.')[0] || 'file' // 从路径提取文件名
         response.root.type = 'file'
         response.root.filePath = currentFile.path||''
@@ -167,8 +175,13 @@ export const menuSolve = defineStore('menu', {
           { path: currentFile.path||'', content: currentFile.content || '' },
           ...imports
         ]
+        // 删除路径第一个/符号
+        const processedFiles = files.map(file => ({
+          ...file,
+          path: file.path?.replace(/^\//, '') || ''
+        }))
         const payload: TextModelsDto = {
-          files,
+          files: processedFiles,
           struPath: ''
         }
         const response = await apiVisualizeFile(payload)
@@ -189,9 +202,14 @@ export const menuSolve = defineStore('menu', {
           { path, content: targetFile||'' },
           ...imports
         ]
+        // 删除路径第一个/符号
+        const processedFiles = files.map(file => ({
+          ...file,
+          path: file.path?.replace(/^\//, '') || ''
+        }))
         console.log(elementPath.slice(1).join('/'))
         const payload: TextModelsDto = {
-          files,
+          files: processedFiles,
           struPath: elementPath.slice(1).join('/') // 去除第一个项目/文件名称元素
         }
         const response = await apiVisualizePartial(payload)

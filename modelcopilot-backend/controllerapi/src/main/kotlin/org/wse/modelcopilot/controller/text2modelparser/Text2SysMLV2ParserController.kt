@@ -1,11 +1,9 @@
 package org.wse.modelcopilot.controller.text2modelparser
 
-import com.ibm.icu.text.Normalizer2.Mode
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.wse.modelcopilot.controller.ModelCopilotApp
 import org.wse.modelcopilot.controller.text2modelparser.dto.*
-import org.wse.modelcopilot.util.text2modelparser.base.CodeFile
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
 
@@ -19,7 +17,35 @@ class Text2SysMLV2ParserController {
      */
     @PostMapping(path = ["/compile/project"])
     fun fetchProjectModels(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<TreeDto> {
-        TODO()
+        val codeFileList = textModelsDto.files.map { 
+            SysMLV2File(it.content!!, it.path!!) 
+        }.toMutableList()
+        val answer = TreeDto().apply {
+            root = SysMLV2ModelDto("ProjectRoot", "root", "Namespace")
+        }
+        answer.message = ""
+        // 循环每轮解析一个主文件
+        repeat(codeFileList.size) {
+            val workingFiles = codeFileList.toMutableList()
+            val result = TreeDto()
+            try {
+                val parser = SysMLV2CodeParser()
+                val mainFile = workingFiles.removeFirst()
+                val rootElement = parser.loadProject(mainFile, workingFiles, ModelCopilotApp.libraryScope)
+                // 构造树状结构
+                val currentRoot = SysMLV2ModelDto(mainFile.name, "root", "Namespace")
+                ControllerUtil.constructJsonTree(mainFile.rootDecl!!, currentRoot)
+                result.root = currentRoot
+            } catch (error: Exception) {
+                result.message = error.message
+            }
+            answer.root.children.addAll(result.root.children ?: emptyList())
+            if (result.message != null) {
+                answer.message += result.message
+            }
+            codeFileList.add(codeFileList.removeFirst())
+        }
+        return ResponseEntity.ok(answer)
     }
     /**
      * 编译单个文件的接口
@@ -50,14 +76,13 @@ class Text2SysMLV2ParserController {
         return ResponseEntity.ok(result)
     }
     /**
-     * 可视化单个文件的接口
+     * 可视化单个文件的接口(与文件解析接口共同使用)
      * @param textModelsDto 包含目标文件与其他文件的请求体
      * @return 返回生成的图像数据、报错信息的响应实体
      */
     @PostMapping(path = ["/visualize/file"])
-    fun fetchFileImage(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<TreeDto> {
-        TODO()
-    }
+    fun fetchFileImage(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<TreeDto> = fetchFileModels(textModelsDto)
+
     /**
      * 部分可视化的接口
      * @param textModelsDto 包含绘图相关参数的请求体

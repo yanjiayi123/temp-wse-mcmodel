@@ -90,7 +90,7 @@ export const menuSolve = defineStore('menu', {
     async compileProject() {
       if (!fileSolve().currentProject) {
         console.error('Please upload a project.')
-        this.addOutput('opera error', 'Please upload a project.')
+        this.addOutput('error', 'Please upload a project.')
         return
       }
       try {
@@ -112,8 +112,8 @@ export const menuSolve = defineStore('menu', {
         this.handleTreeResponse(response)
         this.addOutput('success', 'Project ' + response.root.name + ' compile success.')
       } catch (error) {
-        console.error('Project compile error:', error)
-        this.addOutput('compile error', this.formatError(error))
+        console.error(error)
+        this.addOutput('error', this.formatError(error))
       }
     },
 
@@ -122,7 +122,7 @@ export const menuSolve = defineStore('menu', {
       const currentFile = await this.getCurrentFile()
       if (!currentFile) {
         console.error('Please select a file.')
-        this.addOutput('opera error', 'Please select a file.')
+        this.addOutput('error', 'Please select a file.')
         return
       }
       try {
@@ -148,8 +148,8 @@ export const menuSolve = defineStore('menu', {
         this.handleTreeResponse(response)
         this.addOutput('success', 'File ' + currentFile.path||'file' + ' compile success.')
       } catch (error) {
-        console.error('File compile error:', error)
-        this.addOutput('compile error', this.formatError(error))
+        console.error(error)
+        this.addOutput('error', this.formatError(error))
       }
     },
 
@@ -158,7 +158,7 @@ export const menuSolve = defineStore('menu', {
       const currentFile = await this.getCurrentFile()
       if (!currentFile) {
         console.error('Please select a file.')
-        this.addOutput('opera error', 'Please select a file.')
+        this.addOutput('error', 'Please select a file.')
         return
       }
       try {
@@ -181,8 +181,8 @@ export const menuSolve = defineStore('menu', {
         this.handleVisualResponse(response)
         this.addOutput('success', 'File ' + currentFile.path||'file' + ' visualize success.')
       } catch (error) {
-        console.error('Visualize error:', error)
-        this.addOutput('visualize error', this.formatError(error))
+        console.error(error)
+        this.addOutput('error', this.formatError(error))
       }
     },
 
@@ -210,8 +210,8 @@ export const menuSolve = defineStore('menu', {
         this.handleVisualResponse(response)
         this.addOutput('success', 'Structure ' + payload.struPath + ' in file ' + path + ' visualize success.')
       } catch (error) {
-        console.error('Structure visualize error:', error)
-        this.addOutput('visualize error', this.formatError(error))
+        console.error(error)
+        this.addOutput('error', this.formatError(error))
       }
     },
 
@@ -256,8 +256,8 @@ export const menuSolve = defineStore('menu', {
     // 从后端更新结构树
     handleTreeResponse(data: TreeDto) {
       if (data.message) {
-        console.error('compile error:', data.message)
-        this.addOutput('compile error', data.message)
+        console.error(data.message)
+        this.addOutput('error', data.message)
       }
       if (data.root) {
         treeSolve().updateStructureTree(this.convertDtoToTree(data.root))
@@ -281,8 +281,8 @@ export const menuSolve = defineStore('menu', {
     // 从后端更新图片
     handleVisualResponse(data: TreeDto) {
       if (data.message) {
-        console.error('visualize error:', data.message)
-        this.addOutput('visualize error', data.message)
+        console.error(data.message)
+        this.addOutput('error', data.message)
       }
       const imageList: Image[] = [];
       data.images.forEach((image) => {
@@ -405,8 +405,8 @@ export const menuSolve = defineStore('menu', {
           outputSolve().setProblems([])
         }
       } catch (error) {
-        console.error('删除操作失败:', error)
-        this.addOutput('opera error', this.formatError(error))
+        console.error(error)
+        this.addOutput('error', this.formatError(error))
       }
     },
 
@@ -443,8 +443,8 @@ export const menuSolve = defineStore('menu', {
           treeSolve().updateDirectoryTree(direTree.children)
         }
       } catch (error) {
-        console.error('创建操作失败:', error)
-        this.addOutput('opera error', this.formatError(error))
+        console.error(error)
+        this.addOutput('error', this.formatError(error))
       } finally {
         this.createDialog = {
           visible: false,
@@ -509,8 +509,8 @@ export const menuSolve = defineStore('menu', {
         }
         this.imageDialogVisible = false
       } catch (error) {
-        console.error('diagram loading error:', error)
-        this.addOutput('opera error', this.formatError(error))
+        console.error(error)
+        this.addOutput('error', this.formatError(error))
       }
     },
 
@@ -523,7 +523,7 @@ export const menuSolve = defineStore('menu', {
       // 确保当前存在项目
       if (!fileSolve().currentProject) {
         console.error('Please upload a project.')
-        this.addOutput('opera error', 'Please upload a project.')
+        this.addOutput('error', 'Please upload a project.')
         return
       }
       // 构建可序列化的项目快照
@@ -582,8 +582,8 @@ export const menuSolve = defineStore('menu', {
         }
         this.historyDialogVisible = false
       } catch (error) {
-        console.error('history error:', error)
-        this.addOutput('opera error', this.formatError(error))
+        console.error(error)
+        this.addOutput('error', this.formatError(error))
       }
     },
   }

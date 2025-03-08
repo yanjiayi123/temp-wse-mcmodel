@@ -16,7 +16,7 @@ export const diagramSolve = defineStore('diagram', () => {
     let resizeObserver: ResizeObserver | null = null
 
     //FileImage
-    const imageList = ref<DiagramImage[]>([]);
+    const imageList = ref<Image[]>([]);
     const currentIndex = ref(0);
 
     const currentImage = computed(() => imageList.value[currentIndex.value] || {

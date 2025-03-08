@@ -75,6 +75,17 @@ export const menuSolve = defineStore('menu', {
       return 'Unknown error occurred';
     },
 
+    // 递归处理所有节点的filePath
+    addLeadingSlash(node: SysMLV2ModelDto) {
+      if (node.filePath && !node.filePath.startsWith('/')) {
+        node.filePath = '/' + node.filePath;
+      }
+      if (node.children) {
+        node.children.forEach(child => this.addLeadingSlash(child));
+      }
+      return node
+    },
+
     // 编译当前项目(后端)
     async compileProject() {
       if (!fileSolve().currentProject) {
@@ -94,6 +105,7 @@ export const menuSolve = defineStore('menu', {
           struPath: ''
         }
         const response = await apiCompileProject(payload)
+        response.root = this.addLeadingSlash(response.root)
         response.root.name = fileSolve().currentProject?.name || 'project'
         response.root.type = 'project'
         response.root.filePath = ''
@@ -129,6 +141,7 @@ export const menuSolve = defineStore('menu', {
           struPath: ''
         }
         const response = await apiCompileFile(payload)
+        response.root = this.addLeadingSlash(response.root)
         response.root.name = currentFile.path?.split('/').pop()?.split('.')[0] || 'file' // 从路径提取文件名
         response.root.type = 'file'
         response.root.filePath = currentFile.path||''
@@ -164,6 +177,7 @@ export const menuSolve = defineStore('menu', {
           struPath: ''
         }
         const response = await apiVisualizeFile(payload)
+        response.root = this.addLeadingSlash(response.root)
         this.handleVisualResponse(response)
         this.addOutput('success', 'File ' + currentFile.path||'file' + ' visualize success.')
       } catch (error) {
@@ -192,6 +206,7 @@ export const menuSolve = defineStore('menu', {
           struPath: elementPath.slice(1).join('/') // 去除第一个项目/文件名称元素
         }
         const response = await apiVisualizePartial(payload)
+        response.root = this.addLeadingSlash(response.root)
         this.handleVisualResponse(response)
         this.addOutput('success', 'Structure ' + payload.struPath + ' in file ' + path + ' visualize success.')
       } catch (error) {

@@ -258,11 +258,10 @@ const handleNodeCollapse = (node) => {
             class="tree-self"
             :props="{ label: 'name' }"
             :data="tree.structureTree"
-            node-key="path"
+            node-key="struPath"
             :highlight-current="true"
-            :current-node-key="tree.currentStructureNode?.path"
+            :current-node-key="tree.currentStructureNode?.struPath"
             @node-click="(node) => {
-              tree.currentStructureNode = node
               tree.handleStructureClick(node)
             }"
             @node-contextmenu="(e, node) => showContextMenu(e, 'structure', node)"

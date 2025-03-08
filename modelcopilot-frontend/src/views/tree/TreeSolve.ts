@@ -133,7 +133,7 @@ export const treeSolve = defineStore('tree', {
           }
         }
       }
-
+      this.currentStructureNode = node
       if (!this.currentDirectoryNode || this.currentDirectoryNode.path !== node.path) {
         const targetNode = findNodeInDirectory(this.directoryTree)
         if (targetNode) {

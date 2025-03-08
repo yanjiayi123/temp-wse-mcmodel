@@ -14,7 +14,7 @@ interface CodeFile : Comparable<CodeFile> {
     var isProcessImport: Boolean
     val importList: MutableList<Decl>
     val referenceList: MutableList<ReferenceAssignment>
-    var rootScope: Scope
+    var rootDecl: Decl?
     val globalSymbolTable : MutableMap<Element, Decl>
 
     override fun compareTo(other: CodeFile): Int {

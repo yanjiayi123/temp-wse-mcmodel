@@ -14,6 +14,6 @@ data class SysMLV2File(
     override var isProcessImport: Boolean = false,
     override val importList: MutableList<Decl> = mutableListOf(),
     override val referenceList: MutableList<ReferenceAssignment> = mutableListOf(),
-    override var rootScope: Scope = Scope(),
+    override var rootDecl: Decl? = null, // 文件内的rootNamespace的Decl
     override val globalSymbolTable: MutableMap<Element, Decl> = mutableMapOf()
 ) :CodeFile

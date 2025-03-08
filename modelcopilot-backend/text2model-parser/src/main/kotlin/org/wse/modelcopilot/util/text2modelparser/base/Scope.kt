@@ -14,7 +14,7 @@ class Scope() {
     var owningDecl : Decl? = null // 作用域属于哪个元素
 
     var name: String? = null // 作用域的名称
-    private val nameMap = mutableMapOf<String, Decl>() // 持有元素的按名称索引
+    val nameMap = mutableMapOf<String, Decl>() // 持有元素的按名称索引
     private val importedDecl = mutableListOf<Decl>() // import进来的元素
 
     fun addDecl(decl: Decl) {

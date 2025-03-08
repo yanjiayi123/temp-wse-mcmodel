@@ -1,5 +1,6 @@
 package org.wse.modelcopilot.controller.text2modelparser
 
+import com.ibm.icu.text.Normalizer2.Mode
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.wse.modelcopilot.controller.ModelCopilotApp
@@ -75,7 +76,9 @@ class Text2SysMLV2ParserController {
     @GetMapping("/library")
     fun getLibrary(@RequestParam("language") language: String): ResponseEntity<LibraryDto> {
         // 返回库函数json结构
-        TODO()
+        val root = LibraryDto("") // 根节点不命名
+        ControllerUtil.constructLibraryJsonTree(ModelCopilotApp.libraryScope, root)
+        return ResponseEntity.ok(root)
     }
 
     @GetMapping(path = ["/test/{x}"])

@@ -1,7 +1,10 @@
 package org.wse.modelcopilot.controller.text2modelparser
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
+import org.wse.modelcopilot.controller.text2modelparser.dto.LibraryDto
 import org.wse.modelcopilot.controller.text2modelparser.dto.SysMLV2ModelDto
+import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
+import org.wse.modelcopilot.util.text2modelparser.base.Scope
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
 import java.nio.file.Files
@@ -24,5 +27,15 @@ class ControllerUtilTest {
         assertEquals("a", jsonRoot.children[0].name)
         assertEquals("AttributeUsage", jsonRoot.children[0].children[0].type)
         assertEquals("c", jsonRoot.children[1].name)
+    }
+
+    @Test
+    fun constructLibraryJsonTreeTest() {
+        val scope = Scope()
+        val parser = SysMLV2CodeParser()
+        ParseUtil.parseLibrary(scope)
+        val root = LibraryDto("")
+        ControllerUtil.constructLibraryJsonTree(scope, root)
+        assertEquals(2, root.children.size)
     }
 }

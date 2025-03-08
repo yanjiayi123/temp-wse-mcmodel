@@ -1,8 +1,10 @@
 package org.wse.modelcopilot.controller.text2modelparser
 
+import org.wse.modelcopilot.controller.text2modelparser.dto.LibraryDto
 import org.wse.modelcopilot.controller.text2modelparser.dto.SysMLV2ModelDto
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.util.text2modelparser.base.Decl
+import org.wse.modelcopilot.util.text2modelparser.base.Scope
 
 /**
  * utility class of Controller API
@@ -52,6 +54,14 @@ object ControllerUtil {
             val childNode = SysMLV2ModelDto(father.filePath, entry.key, type)
             father.children.add(childNode)
             constructJsonTree(entry.value, childNode)
+        }
+    }
+
+    fun constructLibraryJsonTree(scope: Scope, father: LibraryDto) {
+        scope.nameMap.entries.forEach{ entry ->
+            val childNode = LibraryDto(entry.key)
+            father.children.add(childNode)
+            constructLibraryJsonTree(entry.value.ownedScope, childNode)
         }
     }
 

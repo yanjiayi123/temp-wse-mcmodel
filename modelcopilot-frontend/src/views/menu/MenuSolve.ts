@@ -38,7 +38,7 @@ export const menuSolve = defineStore('menu', {
     // 开发测试所使用的函数
     menuTest() {
       console.log('test begin')
-      apiGetLibrary('sysml')
+      console.log(apiGetLibrary('sysmlv2'))
       console.log('test end')
     },
 

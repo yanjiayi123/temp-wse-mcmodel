@@ -47,7 +47,7 @@ export const visualizePartial = async (data: TextModelsDto) => {
 
 export const getLibrary = async (language: string) => {
   try {
-    const response = await api.get<LibraryDto[]>('/library', {
+    const response = await api.get<LibraryDto>('/library', {
       params: { language }
     })
     return response.data

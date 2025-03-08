@@ -2,7 +2,11 @@ package org.wse.modelcopilot.controller.text2modelparser
 
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import org.wse.modelcopilot.controller.ModelCopilotApp
 import org.wse.modelcopilot.controller.text2modelparser.dto.*
+import org.wse.modelcopilot.util.text2modelparser.base.CodeFile
+import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
+import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
 
 @RestController
 @RequestMapping(path = ["/api/text2model"])
@@ -23,7 +27,23 @@ class Text2SysMLV2ParserController {
      */
     @PostMapping(path = ["/compile/file"])
     fun fetchFileModels(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<TreeDto>{
-        TODO()
+        // 读取文件列表
+        val codeFileList = mutableListOf<SysMLV2File>()
+        textModelsDto.files.forEach { textModelDto ->
+            codeFileList.add(SysMLV2File(textModelDto.content!!, textModelDto.path!!))
+        }
+        val result = TreeDto() // 返回结果
+        try {
+            val parser = SysMLV2CodeParser()
+            val rootElement = parser.loadProject(codeFileList[0], codeFileList.drop(1), ModelCopilotApp.libraryScope)
+            val rootModelDto = SysMLV2ModelDto(codeFileList[0].name, "root", "Namespace")
+            ControllerUtil.constructJsonTree(codeFileList[0].name, rootElement!!, rootModelDto)
+            result.root = rootModelDto
+            //TODO result.images
+        } catch (error: Exception) {
+            result.message = error.message
+        }
+        return ResponseEntity.ok(result)
     }
     /**
      * 可视化单个文件的接口

@@ -28,7 +28,7 @@ class FeatureChainAssignment(
         var curFeatureDecl : Decl? = null
         if (name != null) {
             if (targetScope == null) targetScope = decl.owningScope
-            curFeatureDecl = targetScope!!.lookup(name, referenceAssignmentList)
+            curFeatureDecl = targetScope!!.lookup(name, referenceAssignmentList, targetScope?.owningDecl)
             if (curFeatureDecl != null) {
                 featureChainingList[0].chainingFeature = curFeatureDecl.element as Feature
             } else {
@@ -43,7 +43,7 @@ class FeatureChainAssignment(
             // 从curFeature的作用域及其所有父类的作用域查找
             val targetDecl = featureChainingList[i].chainingFeature.declaredName?.let {
                 curFeatureDecl!!.ownedScope.lookupCur(
-                    it, referenceAssignmentList)
+                    it, referenceAssignmentList, curFeatureDecl!!)
             }
             if (targetDecl != null) {
                 featureChainingList[i].chainingFeature = targetDecl.element as Feature

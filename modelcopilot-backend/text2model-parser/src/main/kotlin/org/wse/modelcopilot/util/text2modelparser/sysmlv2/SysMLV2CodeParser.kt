@@ -80,10 +80,10 @@ class SysMLV2CodeParser {
             // 在importElement中保存正确的要导入的元素 并把要导入的内容添加进该importElement所在的scope
             if (importElement is MembershipImport) {
                 importElement.importedMembership = importedDecl.element.owningRelationship as Membership
-                importDecl.owningScope.importMembership(importedDecl, importElement.isRecursive)
+                importDecl.owningScope.importMembership(importedDecl, importElement.visibility, importElement.isRecursive)
             } else if (importElement is NamespaceImport) {
                 importElement.importedNamespace = importedDecl.element as Namespace
-                importDecl.owningScope.importNamespace(importedDecl, importElement.isRecursive)
+                importDecl.owningScope.importNamespace(importedDecl, importElement.visibility, importElement.isRecursive)
             }
         }
 

@@ -1,6 +1,7 @@
 package org.wse.modelcopilot.util.text2modelparser.base
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.VisibilityKind
 import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 import java.util.*
@@ -15,7 +16,7 @@ class Scope() {
 
     var name: String? = null // 作用域的名称
     val nameMap = mutableMapOf<String, Decl>() // 持有元素的按名称索引
-    private val importedDecl = mutableListOf<Decl>() // import进来的元素
+    private val importedDecl = mutableListOf<Pair<Decl, VisibilityKind>>() // import进来的元素
 
     fun addDecl(decl: Decl) {
         declList.add(decl)
@@ -29,15 +30,35 @@ class Scope() {
     }
 
     fun findDecl(name: String): Decl? {
-        return nameMap[name] ?: importedDecl.find { it.element.declaredName == name }
+        return nameMap[name] ?: importedDecl.find { it.first.element.declaredName == name }?.first
+    }
+
+    /**
+     * @param name 要查找的元素名称
+     * @param visitorDecl 访问方
+     */
+    fun findDecl(name: String, visitorDecl: Decl? = null): Decl? {
+        if (visitorDecl == null) return findDecl(name)
+        nameMap[name]?.takeIf {
+            it.element.owningMembership?.visibility?.let { it1 ->
+                AccessUtil.canAccess(visitorDecl, it, it1)
+            } ?: true // 没有设置访问级别视为public
+        }?.let { return it } // 直接持有的元素中有符合访问级别的
+            ?: return importedDecl.find { // 从import的元素中寻找符合访问级别的
+                it.first.element.declaredName == name && AccessUtil.canAccess(
+                    visitorDecl,
+                    this.owningDecl!!,
+                    it.second
+                )
+            }?.first
     }
 
     fun findDeclExcept(name: String, exceptDecl: Decl): Decl? {
-        return nameMap[name]?.takeIf { it != exceptDecl } ?: importedDecl.find { it.element.declaredName == name && it != exceptDecl }
+        return nameMap[name]?.takeIf { it != exceptDecl } ?: importedDecl.find { it.first.element.declaredName == name && it.first != exceptDecl }?.first
     }
 
     fun findDecl(element: Element): Decl? {
-        return declList.find { element == it.element } ?: importedDecl.find { it.element == element }
+        return declList.find { element == it.element } ?: importedDecl.find { it.first.element == element }?.first
     }
 
     /**
@@ -56,20 +77,21 @@ class Scope() {
      * 按名称查找当前作用域能访问的元素 范围包含当前作用域及其所有父作用域，和它们的父类的作用域
      * @param name 要查找的元素的名称
      * @param referenceAssignmentList 所有待赋值的引用，查找中遇到还未完成完成赋值的元素要先处理引用赋值
+     * @param visitorDecl 访问方元素 用于检查可访问性
      * @return 找到的decl
      */
-    fun lookup(name: String, referenceAssignmentList: List<ReferenceAssignment>): Decl? {
+    fun lookup(name: String, referenceAssignmentList: List<ReferenceAssignment>, visitorDecl: Decl? = null): Decl? {
         val names = name.split(NAMESPACE_OPERATOR) // 判断是否是qualified name
         if (names.size > 1) { // 是qualified
             // 找第一层命名空间对应的decl
-            val namespaceDecl = lookup(names[0], referenceAssignmentList) ?: return null
+            val namespaceDecl = lookup(names[0], referenceAssignmentList, visitorDecl) ?: return null
             // 在第一层命名空间中查找剩余部分//TODO 下面这行应该用lookupCur
-            namespaceDecl.ownedScope.lookup(names.drop(1).joinToString(NAMESPACE_OPERATOR), referenceAssignmentList)?.let { return it } ?: return null
+            namespaceDecl.ownedScope.lookup(names.drop(1).joinToString(NAMESPACE_OPERATOR), referenceAssignmentList, visitorDecl)?.let { return it } ?: return null
         } else { // 不是qualified
             // 在当前作用域查找
-            lookupCur(name, referenceAssignmentList)?.let { return it }
+            lookupCur(name, referenceAssignmentList, visitorDecl)?.let { return it }
             // 递归在父作用域查找
-            owningDecl?.owningScope?.lookup(name, referenceAssignmentList)?.let { return it }
+            owningDecl?.owningScope?.lookup(name, referenceAssignmentList, visitorDecl)?.let { return it }
             return null
         }
     }
@@ -79,12 +101,14 @@ class Scope() {
      * @note 在当前作用域及其所有的父类中查找，而不在父作用域查找
      * @param name 要查找的元素的名称
      * @param referenceAssignmentList 所有待赋值的引用，查找中遇到还未完成完成赋值的元素要先处理引用赋值
+     * @param visitorDecl 访问方元素 用于检查可访问性
      * @param visitedScopes 记录已经处理的作用域，避免作用域有循环而无限递归
      */
     //TODO 支持qualified name
     fun lookupCur(
         name: String,
         referenceAssignmentList: List<ReferenceAssignment>,
+        visitorDecl: Decl? = null, // 访问方元素
         visitedScopes: MutableSet<Scope> = mutableSetOf() // 记录已处理的作用域
     ): Decl? {
         // 如果当前作用域已经处理过，直接返回 null，避免循环
@@ -92,7 +116,7 @@ class Scope() {
         visitedScopes.add(this)
 
         // 从作用域直接持有的元素中查找
-        findDecl(name)?.let { return it }
+        findDecl(name, visitorDecl)?.let { return it }
 
         // 从作用域的父类元素的作用域中查找
         // 先确保所有父类元素都已找到
@@ -108,6 +132,7 @@ class Scope() {
                 generalDecl.ownedScope.lookupCur(
                     name,
                     referenceAssignmentList,
+                    visitorDecl,
                     visitedScopes
                 )?.let { return it }
             }
@@ -180,11 +205,12 @@ class Scope() {
     /**
      * 导入单个元素
      */
-    fun importMembership(decl: Decl, isRecursive: Boolean? = false) {
-        importedDecl.add(decl)
+    fun importMembership(decl: Decl, visibilityKind: VisibilityKind? = VisibilityKind.PUBLIC, isRecursive: Boolean? = false) {
+        val visibility = visibilityKind ?: VisibilityKind.PUBLIC
+        importedDecl.add((decl to visibility))
         if (isRecursive == true) {
             decl.ownedScope.declList.forEach {
-                importMembership(it, isRecursive)
+                importMembership(it, visibility, isRecursive)
             }
         }
     }
@@ -192,9 +218,9 @@ class Scope() {
     /**
      * 导入其他命名空间中的所有元素
      */
-    fun importNamespace(decl: Decl, isRecursive: Boolean? = false) {
+    fun importNamespace(decl: Decl, visibility: VisibilityKind? = VisibilityKind.PUBLIC, isRecursive: Boolean? = false) {
         decl.ownedScope.declList.forEach {
-            importMembership(it, isRecursive)
+            importMembership(it, visibility, isRecursive)
         }
     }
 

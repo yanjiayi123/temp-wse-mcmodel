@@ -5,14 +5,15 @@ import {treeSolve} from "@/views/tree/TreeSolve";
 import {diagramSolve} from "@/views/diagram/DiagramSolve"
 import {outputSolve} from "@/views/output/OutputSolve"
 import {
-  compileFile as apiCompileFile,
-  compileProject as apiCompileProject,
   type SysMLV2ModelDto,
   type TextModelDto,
   type TextModelsDto,
   type TreeDto,
+  compileFile as apiCompileFile,
+  compileProject as apiCompileProject,
   visualizeFile as apiVisualizeFile,
-  visualizePartial as apiVisualizePartial
+  visualizePartial as apiVisualizePartial,
+  getLibrary as apiGetLibrary,
 } from './api'
 import {codeEditorSolve} from "@/views/editor/codeEditor/CodeEditorSolve";
 
@@ -37,29 +38,7 @@ export const menuSolve = defineStore('menu', {
     // 开发测试所使用的函数
     menuTest() {
       console.log('test begin')
-      const diagramStore = diagramSolve();
-      const imageList: Image[] = [
-        {
-          timestamp: 1,
-          filePath: '@/assets/logo_white',
-          struPath: 'I do not know',
-          svgData: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 261.76 226.69"><path d="M161.096.001l-30.225 52.351L100.647.001H-.005l130.877 226.688L261.749.001z" fill="#41b883"/><path d="M161.096.001l-30.225 52.351L100.647.001H52.346l78.526 136.01L209.398.001z" fill="#34495e"/></svg>\n'
-        },
-        {
-          timestamp: 1,
-          filePath: '@/assets/logo_white',
-          struPath: 'I do not know',
-          svgData: '<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="78px" height="62px" style="shape-rendering:geometricPrecision; text-rendering:geometricPrecision; image-rendering:optimizeQuality; fill-rule:evenodd; clip-rule:evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">\n' +
-              '    <g><path style="opacity:1" fill="#fefefe" d="M -0.5,-0.5 C 25.5,-0.5 51.5,-0.5 77.5,-0.5C 77.5,20.1667 77.5,40.8333 77.5,61.5C 51.5,61.5 25.5,61.5 -0.5,61.5C -0.5,40.8333 -0.5,20.1667 -0.5,-0.5 Z"/></g>\n' +
-              '    <g><path style="opacity:1" fill="#565656" d="M 49.5,8.5 C 51.0739,10.1016 51.7406,12.1016 51.5,14.5C 59.5,15.5 59.5,16.5 51.5,17.5C 50.5,25.5 49.5,25.5 48.5,17.5C 40.5,16.5 40.5,15.5 48.5,14.5C 48.5172,12.4352 48.8505,10.4352 49.5,8.5 Z"/></g>\n' +
-              '    <g><path style="opacity:1" fill="#595959" d="M 24.5,10.5 C 25.6751,11.9738 26.6751,13.6404 27.5,15.5C 32.7343,16.6198 32.7343,17.4531 27.5,18C 25.9963,19.4907 25.1629,21.324 25,23.5C 24.4026,19.8169 22.2359,17.6502 18.5,17C 20.0249,15.9914 21.6916,15.4914 23.5,15.5C 23.6287,13.7839 23.962,12.1172 24.5,10.5 Z"/></g>\n' +
-              '    <g><path style="opacity:1" fill="#535353" d="M 36.5,21.5 C 37.552,21.3505 38.552,21.5172 39.5,22C 46.6667,29.1667 53.8333,36.3333 61,43.5C 61.7464,46.7894 60.5797,49.2894 57.5,51C 56.1667,51.6667 54.8333,51.6667 53.5,51C 46.3333,43.8333 39.1667,36.6667 32,29.5C 31.3333,28.5 31.3333,27.5 32,26.5C 33.7073,24.9625 35.2073,23.2959 36.5,21.5 Z"/></g>\n' +
-              '    <g><path style="opacity:1" fill="#fefffe" d="M 37.5,24.5 C 42.0393,26.5019 42.3726,28.8352 38.5,31.5C 37.0186,30.5197 35.6853,29.353 34.5,28C 35.7101,26.9609 36.7101,25.7942 37.5,24.5 Z"/></g>\n' +
-              '    <g><path style="opacity:1" fill="#535353" d="M 19.5,34.5 C 21.3046,35.2371 22.9713,36.2371 24.5,37.5C 29.4959,34.317 30.4959,35.1504 27.5,40C 30.4959,44.8496 29.4959,45.683 24.5,42.5C 20.1393,45.3023 19.4726,44.4689 22.5,40C 21.2423,38.2591 20.2423,36.4258 19.5,34.5 Z"/></g>\n' +
-              '</svg>'
-        }
-      ];
-      diagramStore.updateImageList(imageList);
+      apiGetLibrary('sysml')
       console.log('test end')
     },
 
@@ -274,17 +253,14 @@ export const menuSolve = defineStore('menu', {
 
     // 将后端树结构转换为前端树结构
     convertDtoToTree(dto: SysMLV2ModelDto): TreeNode[] {
-      return [{
-        name: dto.name,
-        type: dto.type,
-        path: dto.filePath,
-        children: dto.children.map(child => ({
-          name: child.name,
-          type: child.type,
-          path: child.filePath,
-          children: this.convertDtoToTree(child)
-        }))
-      }]
+      const convertNode = (node: SysMLV2ModelDto): TreeNode => ({
+        name: node.name,
+        type: node.type,
+        path: node.filePath,
+        children: node.children.map(child => convertNode(child))
+      });
+      
+      return [convertNode(dto)];
     },
 
     // 从后端更新图片

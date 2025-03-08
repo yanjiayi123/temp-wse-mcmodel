@@ -64,6 +64,17 @@ class Text2SysMLV2ParserController {
         TODO()
     }
 
+    /**
+     * 获取库函数的接口
+     * @param language 库函数对应的编程语言
+     * @return 返回库函数
+     */
+    @GetMapping("/library")
+    fun getLibrary(@RequestParam("language") language: String): ResponseEntity<LibraryDto> {
+        // 返回库函数json结构
+        TODO()
+    }
+
     @GetMapping(path = ["/test/{x}"])
     fun test(@PathVariable("x") x: String): ResponseEntity<String> {
         return ResponseEntity.ok("Welcome ModelCopilot $x")

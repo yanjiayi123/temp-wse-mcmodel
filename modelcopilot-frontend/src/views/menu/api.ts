@@ -45,6 +45,18 @@ export const visualizePartial = async (data: TextModelsDto) => {
   }
 }
 
+export const getLibrary = async (language: string) => {
+  try {
+    const response = await api.get<LibraryDto[]>('/library', {
+      params: { language }
+    })
+    return response.data
+  } catch (error) {
+    console.error('Error fetching library:', error);
+    throw error;
+  }
+}
+
 /**
  * 单个文件的数据结构
  * @property path 文件路径，包含完整的目录结构
@@ -101,4 +113,14 @@ export interface TreeDto {
   message?: string
   images: ImageDto[]
   root: SysMLV2ModelDto
+}
+
+/**
+ * 后端定义的库函数格式
+ * @property name 库函数节点名称
+ * @property children 子节点
+ */
+export interface LibraryDto {
+  name: string
+  children: LibraryDto[]
 }

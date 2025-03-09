@@ -5,7 +5,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.ImageGenerator
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.ImageMessage
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.Instance2Diagram
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.InstanceParse
-import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
+import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -76,8 +76,8 @@ class TestUtil {
             val targetDir = File(DIAGRAMS_OUTPUT_PATH)
             targetDir.mkdirs()
             try {
-                val sysMLV2CodeParser = SysMLV2CodeParser()
-                val instance = sysMLV2CodeParser.parse(sysmlText) ?: return
+                val sysMLV2CodeParser = ModelCodeParser()
+                val instance = sysMLV2CodeParser.parseSysml(sysmlText) ?: return
                 val packageNotationList = InstanceParse.parseInstance(instance)
                 for(packageNotation in packageNotationList){
                     val filePath = prefix + packageNotation.first + ".svg"
@@ -118,8 +118,8 @@ class TestUtil {
             val targetDir = File(DIAGRAMS_OUTPUT_PATH)
             targetDir.mkdirs()
             try {
-                val sysMLV2CodeParser = SysMLV2CodeParser()
-                val instance = sysMLV2CodeParser.parse(sysmlText) ?: return null
+                val sysMLV2CodeParser = ModelCodeParser()
+                val instance = sysMLV2CodeParser.parseSysml(sysmlText) ?: return null
                 val result = Instance2Diagram.transFromInstance(instance,"apiTest")
 
                 return result

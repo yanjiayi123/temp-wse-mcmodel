@@ -4,10 +4,10 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.wse.modelcopilot.controller.ModelCopilotApp
 import org.wse.modelcopilot.controller.text2modelparser.dto.*
-import org.wse.modelcopilot.util.text2modelparser.base.CodeFile
+import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeFile
 import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLFile
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.Instance2Diagram
-import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
+import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
 
 @RestController
@@ -39,7 +39,7 @@ class Text2SysMLV2ParserController {
             val workingFiles = codeFileList.toMutableList()
             val result = TreeDto()
             try {
-                val parser = SysMLV2CodeParser()
+                val parser = ModelCodeParser()
                 val mainFile = workingFiles.removeFirst()
                 val rootElement = parser.loadProject(mainFile, workingFiles, ModelCopilotApp.libraryScope)
                 // 构造树状结构
@@ -77,7 +77,7 @@ class Text2SysMLV2ParserController {
     @PostMapping(path = ["/compile/file"])
     fun fetchFileModels(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<TreeDto>{
         // 读取文件列表
-        val codeFileList = mutableListOf<CodeFile>()
+        val codeFileList = mutableListOf<ModelCodeFile>()
         textModelsDto.files.forEach {
             when(it.language){
                 "sysmlv2" ->codeFileList.add(SysMLV2File(it.content!!, it.path!!))
@@ -87,7 +87,7 @@ class Text2SysMLV2ParserController {
         val result = TreeDto() // 返回结果
         try {
             // 解析
-            val parser = SysMLV2CodeParser()
+            val parser = ModelCodeParser()
             val rootElement = parser.loadProject(codeFileList[0], codeFileList.drop(1), ModelCopilotApp.libraryScope)
             // 构造树状结构
             val rootModelDto = SysMLV2ModelDto(codeFileList[0].name, "root", "Namespace")
@@ -126,14 +126,14 @@ class Text2SysMLV2ParserController {
     @PostMapping(path = ["/visualize/partial"])
     fun fetchPartialImage(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<TreeDto> {
         // 先对文件解析 逻辑同文件解析接口
-        val codeFileList = mutableListOf<CodeFile>()
+        val codeFileList = mutableListOf<ModelCodeFile>()
         textModelsDto.files.forEach {
             when(it.language){
                 "sysmlv2" ->codeFileList.add(SysMLV2File(it.content!!, it.path!!))
                 "kerml" ->codeFileList.add(KerMLFile(it.content!!,it.path!!))
             }
         }
-        val parser = SysMLV2CodeParser()
+        val parser = ModelCodeParser()
         parser.loadProject(codeFileList[0], codeFileList.drop(1), ModelCopilotApp.libraryScope)
         val targetDecl = ControllerUtil.findInJsonTree(codeFileList[0].rootDecl!!, textModelsDto.struPath)
         val result = TreeDto() // 返回结果

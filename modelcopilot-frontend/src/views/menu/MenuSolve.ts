@@ -33,6 +33,10 @@ export const menuSolve = defineStore('menu', {
     selectedImage: { timestamp: 0, filePath: '', struPath:'' },
     showSettings: false as Boolean,
     logoUrl: new URL('@/assets/logo_white.png', import.meta.url).href,
+    programLang: {
+      sysmlv2: '' as string,
+      kerml: '' as string,
+    },
   }),
   actions: {
     // 开发测试所使用的函数
@@ -97,10 +101,12 @@ export const menuSolve = defineStore('menu', {
       }
       try {
         const files = await this.getAllProjectFiles()
-        // 删除路径第一个/符号
+        // 删除路径第一个/符号, 增加语言与版本
         const processedFiles = files.map(file => ({
           ...file,
-          path: file.path?.replace(/^\//, '') || ''
+          path: file.path?.replace(/^\//, '') || '',
+          language: file.path?.endsWith('.sysml') ? 'sysmlv2' : file.path?.endsWith('.kerml') ? 'kerml' : '',
+          version: file.path?.endsWith('.sysml') ? this.programLang.sysmlv2 : file.path?.endsWith('.kerml') ? this.programLang.kerml : ''
         }))
         const payload: TextModelsDto = {
           files: processedFiles,
@@ -134,10 +140,12 @@ export const menuSolve = defineStore('menu', {
           { path: currentFile.path||'', content: currentFile.content || '' },
           ...imports
         ]
-        // 删除路径第一个/符号
+        // 删除路径第一个/符号, 增加语言与版本
         const processedFiles = files.map(file => ({
           ...file,
-          path: file.path?.replace(/^\//, '') || ''
+          path: file.path?.replace(/^\//, '') || '',
+          language: file.path?.endsWith('.sysml') ? 'sysmlv2' : file.path?.endsWith('.kerml') ? 'kerml' : '',
+          version: file.path?.endsWith('.sysml') ? this.programLang.sysmlv2 : file.path?.endsWith('.kerml') ? this.programLang.kerml : ''
         }))
         const payload: TextModelsDto = {
           files: processedFiles,
@@ -171,10 +179,12 @@ export const menuSolve = defineStore('menu', {
           { path: currentFile.path||'', content: currentFile.content || '' },
           ...imports
         ]
-        // 删除路径第一个/符号
+        // 删除路径第一个/符号, 增加语言与版本
         const processedFiles = files.map(file => ({
           ...file,
-          path: file.path?.replace(/^\//, '') || ''
+          path: file.path?.replace(/^\//, '') || '',
+          language: file.path?.endsWith('.sysml') ? 'sysmlv2' : file.path?.endsWith('.kerml') ? 'kerml' : '',
+          version: file.path?.endsWith('.sysml') ? this.programLang.sysmlv2 : file.path?.endsWith('.kerml') ? this.programLang.kerml : ''
         }))
         const payload: TextModelsDto = {
           files: processedFiles,
@@ -200,10 +210,12 @@ export const menuSolve = defineStore('menu', {
           { path, content: targetFile||'' },
           ...imports
         ]
-        // 删除路径第一个/符号
+        // 删除路径第一个/符号, 增加语言与版本
         const processedFiles = files.map(file => ({
           ...file,
-          path: file.path?.replace(/^\//, '') || ''
+          path: file.path?.replace(/^\//, '') || '',
+          language: file.path?.endsWith('.sysml') ? 'sysmlv2' : file.path?.endsWith('.kerml') ? 'kerml' : '',
+          version: file.path?.endsWith('.sysml') ? this.programLang.sysmlv2 : file.path?.endsWith('.kerml') ? this.programLang.kerml : ''
         }))
         console.log(elementPath.slice(1).join('/'))
         const payload: TextModelsDto = {
@@ -337,10 +349,13 @@ export const menuSolve = defineStore('menu', {
       return serializer.serializeToString(svgElement)
     },
 
-    // 编程语言切换
-    setLanguage(language: string) {
-      // TODO: 切换编程语言
-      console.log('Set language to:', language)
+    // 编程语言版本切换
+    setLanguage(language: string, version: string) {
+      if (language == 'sysmlv2') {
+        this.programLang.sysmlv2 = version
+      } else if (language == 'kerml') {
+        this.programLang.kerml = version
+      }
     },
 
     // 主题颜色切换
@@ -496,6 +511,7 @@ export const menuSolve = defineStore('menu', {
       outputSolve().setProblems([])
       await codeEditorSolve().setFile('', '', null)
       if (node?.type === 'file') {
+        // TODO:
         await codeEditorSolve().setFile(path, await fileSolve().readFileContent(node.path) || '', node)
         // TODO: 生成大纲
       }

@@ -61,10 +61,14 @@ export const getLibrary = async (language: string) => {
  * 单个文件的数据结构
  * @property path 文件路径，包含完整的目录结构
  * @property content 文件内容
+ * @property language 文件编译语言
+ * @property version 编译语言版本
  */
 export interface TextModelDto {
   path: string
   content: string
+  language?: string
+  version?: string
 }
 
 /**

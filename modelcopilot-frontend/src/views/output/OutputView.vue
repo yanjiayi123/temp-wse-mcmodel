@@ -15,7 +15,7 @@
           :class="{ 'active': outputStore.activeTab === 'output' }"
           @click="outputStore.activeTab = 'output'"
       >
-        Message
+        Messages
       </button>
     </div>
 
@@ -183,6 +183,9 @@ const handleLocationOutput = (filePath: string, line: number) => {
   margin-right: 8px;
 }
 
+.message {
+  font-family: Arial, sans-serif;;
+}
 
 .problem-item, .log-entry {
   display: flex;

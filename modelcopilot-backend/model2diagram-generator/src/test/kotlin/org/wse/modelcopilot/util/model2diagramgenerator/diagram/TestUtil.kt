@@ -2,6 +2,8 @@ package org.wse.modelcopilot.util.model2diagramgenerator.diagram
 
 import junit.framework.Assert.assertTrue
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.ImageGenerator
+import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.ImageMessage
+import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.Instance2Diagram
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.InstanceParse
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import java.io.File
@@ -88,6 +90,39 @@ class TestUtil {
                     ImageGenerator().generateSvg(packageNotation.second,resourcePath.toFile())
                 }
                 return
+            } catch (e: IOException) {
+                throw e
+            }
+        }
+
+        fun apiTest(path : String) : MutableList<ImageMessage>?{
+            //READ FILE
+            val resource = TestUtil::class.java.classLoader.getResource(path)
+            val sysmlText : String
+            if (resource != null) {
+                try {
+                    val file = Paths.get(resource.toURI())
+                    sysmlText = Files.readString(file)
+                } catch (e: Exception) {
+                    throw e
+                }
+            } else {
+                val relativePath = Paths.get("../text2model-parser/src/test/resources/AST2model/$path")
+                if (Files.exists(relativePath)) {
+                    sysmlText = Files.readString(relativePath)
+                } else {
+                    throw IllegalArgumentException("Resource not found: $path")
+                }
+            }
+
+            val targetDir = File(DIAGRAMS_OUTPUT_PATH)
+            targetDir.mkdirs()
+            try {
+                val sysMLV2CodeParser = SysMLV2CodeParser()
+                val instance = sysMLV2CodeParser.parse(sysmlText) ?: return null
+                val result = Instance2Diagram.transFromInstance(instance,"apiTest")
+
+                return result
             } catch (e: IOException) {
                 throw e
             }

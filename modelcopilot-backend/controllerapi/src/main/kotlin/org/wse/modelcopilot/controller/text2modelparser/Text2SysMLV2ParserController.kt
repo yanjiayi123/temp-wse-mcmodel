@@ -4,8 +4,10 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.wse.modelcopilot.controller.ModelCopilotApp
 import org.wse.modelcopilot.controller.text2modelparser.dto.*
+import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.Instance2Diagram
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
+import java.security.SecureRandom
 
 @RestController
 @RequestMapping(path = ["/api/text2model"])
@@ -37,7 +39,16 @@ class Text2SysMLV2ParserController {
                 ControllerUtil.constructJsonTree(mainFile.rootDecl!!, currentRoot)
                 result.root = currentRoot
                 // 画图
-                //TODO result.images
+                if (rootElement != null){
+                    val imageMessages = Instance2Diagram.transFromInstance(rootElement,mainFile.name)
+                    for (imageMessage in imageMessages){
+                        val imageDto = ImageDto()
+                        imageDto.imageFilePath = imageMessage.imageFilePath
+                        imageDto.imageData = imageMessage.imageData
+                        imageDto.imageStruPath = imageMessage.imageStruPath
+                        result.images.add(imageDto)
+                    }
+                }
             } catch (error: Exception) {
                 result.message = error.message
             }
@@ -72,7 +83,17 @@ class Text2SysMLV2ParserController {
             ControllerUtil.constructJsonTree(codeFileList[0].rootDecl!!, rootModelDto)
             result.root = rootModelDto
             // 画图
-            //TODO result.images
+            if (rootElement != null){
+                val imageMessages = Instance2Diagram.transFromInstance(rootElement,codeFileList[0].name)
+                for (imageMessage in imageMessages){
+                    val imageDto = ImageDto()
+                    imageDto.imageData = imageMessage.imageData
+                    imageDto.imageFilePath = imageMessage.imageFilePath
+                    imageDto.imageStruPath = imageMessage.imageStruPath
+                    result.images.add(imageDto)
+                }
+            }
+
         } catch (error: Exception) {
             result.message = error.message
         }
@@ -105,7 +126,14 @@ class Text2SysMLV2ParserController {
         if (targetDecl == null) { // 找不到
             result.message = "This path cannot be found."
         } else {
-            //TODO 生成图像 使用的element是targetDecl.element
+            val imageMessages = Instance2Diagram.transFromInstance(targetDecl.element,codeFileList[0].name)
+            for (imageMessage in imageMessages){
+                val imageDto = ImageDto()
+                imageDto.imageData = imageMessage.imageData
+                imageDto.imageFilePath = imageMessage.imageFilePath
+                imageDto.imageStruPath = imageMessage.imageStruPath
+                result.images.add(imageDto)
+            }
         }
         return ResponseEntity.ok(result)
     }

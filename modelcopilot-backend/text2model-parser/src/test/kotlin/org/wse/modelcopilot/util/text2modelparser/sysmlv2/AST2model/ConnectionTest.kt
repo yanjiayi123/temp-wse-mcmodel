@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Test
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Redefinition
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.ReferenceSubsetting
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
-import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
+import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
 import java.nio.file.Files
 import java.nio.file.Paths
 
@@ -16,8 +16,8 @@ class ConnectionTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         val bindingConnectorAsUsage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as BindingConnectorAsUsage
         assertEquals("bindingTest", bindingConnectorAsUsage.declaredName)
     }
@@ -28,8 +28,8 @@ class ConnectionTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         val successionAsUsage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as SuccessionAsUsage
         assertEquals("successionTest", successionAsUsage.declaredName)
     }
@@ -40,8 +40,8 @@ class ConnectionTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         val connectionDefinition = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as ConnectionDefinition
         assertEquals("myConnection", connectionDefinition.declaredName)
     }
@@ -52,8 +52,8 @@ class ConnectionTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         val connectionUsage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as ConnectionUsage
         assertEquals("testConnection", connectionUsage.declaredName)
     }
@@ -64,8 +64,8 @@ class ConnectionTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         val message = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as FlowConnectionUsage
         assertEquals("testMessage", message.declaredName)
     }
@@ -76,8 +76,8 @@ class ConnectionTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         val partDefinition = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as PartDefinition
         assertEquals("Vehicle", partDefinition.declaredName)
         val flowConnectionUsage = partDefinition.ownedRelationship[2].ownedRelatedElement[0] as FlowConnectionUsage
@@ -90,8 +90,8 @@ class ConnectionTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         val actionDefinition = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as ActionDefinition
         assertEquals("TakePicture", actionDefinition.declaredName)
         val successionFlowConnectionUsage = actionDefinition.ownedRelationship[2].ownedRelatedElement[0] as SuccessionFlowConnectionUsage

@@ -75,7 +75,6 @@ object ParseUtil {
      */
     fun parseLibrary(libraryScope: Scope) {
         val libraryFileMap = buildLibraryFileMap()
-        val symbolTable = mutableMapOf<Element, Decl>()
         // 解析所有文件
         libraryFileMap.values.forEach{ codeFile ->
             val visitor = when (codeFile.type) {
@@ -84,7 +83,6 @@ object ParseUtil {
             }
             visitor.parse(codeFile, ErrorListener(), libraryScope)
 
-            symbolTable.putAll(codeFile.globalSymbolTable)
         }
         // 逐个文件处理import
         libraryFileMap.values.forEach{ codeFile ->
@@ -95,7 +93,7 @@ object ParseUtil {
     /**
      * 处理一个系统库文件中的import
      */
-    private fun processLibraryImport(file: CodeFile, libraryScope: Scope, visitedFiles: MutableSet<CodeFile> = mutableSetOf()) {
+    private fun processLibraryImport(file: ModelCodeFile, libraryScope: Scope, visitedFiles: MutableSet<ModelCodeFile> = mutableSetOf()) {
         if (file in visitedFiles) return
         visitedFiles.add(file)
         file.importList.forEach { importDecl ->
@@ -129,8 +127,8 @@ object ParseUtil {
     /**
      * 构造系统库的索引
      */
-    internal fun buildLibraryFileMap(): Map<String, CodeFile> {
-        val libraryFileMap = mutableMapOf<String, CodeFile>()
+    internal fun buildLibraryFileMap(): Map<String, ModelCodeFile> {
+        val libraryFileMap = mutableMapOf<String, ModelCodeFile>()
         val classLoader = javaClass.classLoader
         // 遍历所有json文件获取索引
         findJsonPaths(classLoader).forEach { jsonPath ->

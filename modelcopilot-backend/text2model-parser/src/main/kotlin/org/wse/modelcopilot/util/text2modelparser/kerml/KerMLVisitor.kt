@@ -24,7 +24,7 @@ class KerMLVisitor : BaseVisitor() {
      * @param errorListener 解析的错误监听器，保存解析遇到的错误
      * @param globalScope 顶层作用域
      */
-    override fun parse(file: CodeFile, errorListener: ErrorListener, globalScope: Scope): Element? {
+    override fun parse(file: ModelCodeFile, errorListener: ErrorListener, globalScope: Scope): Element? {
         val lexer = KerMLParserLexer(CharStreams.fromString(file.content))
         val tokens = CommonTokenStream(lexer)
         val parser = KerMLParserParser(tokens)

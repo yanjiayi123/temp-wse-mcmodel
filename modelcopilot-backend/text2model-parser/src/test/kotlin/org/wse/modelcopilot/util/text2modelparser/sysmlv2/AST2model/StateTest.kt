@@ -7,7 +7,7 @@ import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ExhibitStateUsa
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.PartDefinition
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.ReferenceSubsetting
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.StateDefinition
-import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
+import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
 import java.nio.file.Files
 import java.nio.file.Paths
 
@@ -18,8 +18,8 @@ class StateTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         val stateDefinition = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
         assertTrue(stateDefinition is StateDefinition)
         stateDefinition as StateDefinition
@@ -33,8 +33,8 @@ class StateTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         val partDefinition = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as PartDefinition
         assertEquals("Vehicle", partDefinition.declaredName)
         var exhibitStateUsage = partDefinition.ownedRelationship[0].ownedRelatedElement[0] as ExhibitStateUsage

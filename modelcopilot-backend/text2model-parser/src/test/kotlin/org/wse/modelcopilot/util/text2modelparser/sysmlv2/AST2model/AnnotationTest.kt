@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Assertions.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Comment
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Documentation
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.TextualRepresentation
-import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
+import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
 import java.nio.file.Files
 import java.nio.file.Paths
 
@@ -16,8 +16,8 @@ class AnnotationTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         val comment = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as Comment
         assertEquals("/* Comment about something */", comment.body)
     }
@@ -28,8 +28,8 @@ class AnnotationTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         val doc = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as Documentation
         assertEquals("/* Documentation Comment */", doc.body)
     }
@@ -40,8 +40,8 @@ class AnnotationTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         val textualRepresentation = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as TextualRepresentation
         assertEquals("\"alf\"", textualRepresentation.language)
     }

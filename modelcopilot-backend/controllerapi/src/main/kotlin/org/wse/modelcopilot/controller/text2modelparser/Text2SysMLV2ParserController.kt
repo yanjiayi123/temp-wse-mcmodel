@@ -4,8 +4,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.wse.modelcopilot.controller.ModelCopilotApp
 import org.wse.modelcopilot.controller.text2modelparser.dto.*
-import org.wse.modelcopilot.util.text2modelparser.base.CodeFile
-import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
+import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
 
 @RestController
@@ -35,7 +34,7 @@ class Text2SysMLV2ParserController {
         val result = TreeDto() // 返回结果
         try {
             // 解析
-            val parser = SysMLV2CodeParser()
+            val parser = ModelCodeParser()
             val rootElement = parser.loadProject(codeFileList[0], codeFileList.drop(1), ModelCopilotApp.libraryScope)
             // 构造树状结构
             val rootModelDto = SysMLV2ModelDto(codeFileList[0].name, "root", "Namespace")

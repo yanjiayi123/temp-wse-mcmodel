@@ -24,7 +24,7 @@ abstract class BaseVisitor {
      * @param errorListener 解析的错误监听器，保存解析遇到的错误
      * @param globalScope 顶层作用域
      */
-    abstract fun parse(file: CodeFile, errorListener: ErrorListener, globalScope: Scope): Element?
+    abstract fun parse(file: ModelCodeFile, errorListener: ErrorListener, globalScope: Scope): Element?
 
 
     /// 以下是KermlExpression的解析

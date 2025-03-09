@@ -19,7 +19,7 @@ open class ModelCopilotApp{
             override fun addCorsMappings(registry: CorsRegistry) {
                 registry.addMapping("/**")
                     .allowedOrigins(
-                        "http://localhost:5173", // 鍓嶇寮�鍙戝湴鍧�
+                        "http://localhost:5173",
                     )
                     .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                     .allowedHeaders("*")
@@ -33,7 +33,7 @@ open class ModelCopilotApp{
         @JvmStatic
         fun main(args: Array<String>) {
             /*
-                get openpai specification from
+                get openapi specification from
                 eg, http://localhost:8080/v3/api-docs
              */
             SpringApplication.run(ModelCopilotApp::class.java, *args)
@@ -42,9 +42,6 @@ open class ModelCopilotApp{
         val libraryScope: Scope = Scope()
     }
 
-    /**
-     * 解析系统库并保存 后续调用直接读取
-     */
     @PostConstruct
     fun init() {
         ParseUtil.parseLibrary(libraryScope)

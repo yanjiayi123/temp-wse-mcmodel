@@ -192,7 +192,6 @@ const handleLocationOutput = (filePath: string, line: number) => {
   align-items: baseline;
   gap: 6px;
   flex-wrap: wrap;
-  font-family: Arial, sans-serif;
 }
 
 .message-timestamp {
@@ -227,7 +226,7 @@ const handleLocationOutput = (filePath: string, line: number) => {
   gap: 6px;
   padding: 0 8px;
   margin: 2px 0;
-  font: 'Arial';
+  font-family: Arial, sans-serif;
   font-size: 14px;
   color: white;
   background: rgba(255,255,255,0.05); /* 统一背景 */

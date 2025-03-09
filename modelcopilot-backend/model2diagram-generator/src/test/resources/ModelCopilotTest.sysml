@@ -8,6 +8,10 @@ package ModelCopilot{
         UML;
     }
 
+    part def test2;
+
+    part test1 : test2;
+
     part def Model{
         attribute type : ModelType;
     }

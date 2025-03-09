@@ -1,11 +1,9 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureMembership
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.OwningMembership
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.LibraryPackageImpl
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.NamespaceImpl
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.PackageImpl
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.SubclassificationImpl
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Usage
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.util.diagrambase.diagram.enum.ExtremityType
@@ -32,7 +30,7 @@ class InstanceParse {
                 for(relationship in instance.ownedRelationship){
                     for(element in relationship.ownedRelatedElement){
                         when(element) {
-                            is PackageImpl -> {
+                            is PackageImpl, is LibraryPackageImpl -> {
                                 if (element.declaredName != null){
                                     val packageNotation =  parsePackage(element)
                                     val pair  = Pair(element.declaredName!!,packageNotation)
@@ -43,14 +41,23 @@ class InstanceParse {
                                 }
                             }
                             else -> {
-                                parseInnerDiagram(element, defaultInnerDiagram, defaultNodeMap)
+                                parseInnerDiagramNode(element, defaultInnerDiagram, defaultNodeMap)
+                            }
+                        }
+                    }
+                }
+                for(relationship in instance.ownedRelationship){
+                    for(element in relationship.ownedRelatedElement){
+                        when(element) {
+                            !is PackageImpl, !is LibraryPackageImpl -> {
+                                parseInnerDiagramLink(element, defaultInnerDiagram, defaultNodeMap)
                             }
                         }
                     }
                 }
             }else{
                 when(instance) {
-                    is PackageImpl -> {
+                    is PackageImpl, is LibraryPackageImpl-> {
                         if (instance.declaredName != null){
                             val packageNotation =  parsePackage(instance)
                             val pair  = Pair(instance.declaredName!!,packageNotation)
@@ -61,7 +68,8 @@ class InstanceParse {
                         }
                     }
                     else -> {
-                        parseInnerDiagram(instance, defaultInnerDiagram, defaultNodeMap)
+                        parseInnerDiagramNode(instance, defaultInnerDiagram, defaultNodeMap)
+                        parseInnerDiagramLink(instance, defaultInnerDiagram, defaultNodeMap)
                     }
                 }
             }
@@ -88,7 +96,12 @@ class InstanceParse {
                 val nodeMap : MutableMap<String?, GeneralViewNotation> = mutableMapOf()
                 for (namespace in packageElement.ownedRelationship) {
                     for (element in namespace.ownedRelatedElement) {
-                        parseInnerDiagram(element, innerDiagram, nodeMap)
+                        parseInnerDiagramNode(element, innerDiagram, nodeMap)
+                    }
+                }
+                for (namespace in packageElement.ownedRelationship) {
+                    for (element in namespace.ownedRelatedElement) {
+                        parseInnerDiagramLink(element, innerDiagram, nodeMap)
                     }
                 }
                 packageNotation.setInnerDiagram(innerDiagram)
@@ -107,7 +120,7 @@ class InstanceParse {
          * @param nodeMap A map to keep track of parsed nodes.
          * @param father The parent graphical element, if applicable.
          */
-        private fun parseInnerDiagram(element: Element, innerDiagram: InnerDiagram, nodeMap : MutableMap<String?, GeneralViewNotation>, father: CompositeGraphicalElement? = null) {
+        private fun parseInnerDiagramNode(element: Element, innerDiagram: InnerDiagram, nodeMap : MutableMap<String?, GeneralViewNotation>, father: CompositeGraphicalElement? = null) {
             var type = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
             if (type.contains("Usage")) {
                 type = type.replace("Usage", "")
@@ -142,42 +155,95 @@ class InstanceParse {
                 val cur = GeneralViewNotation(mutableListOf(type) , element.declaredName)
                 innerDiagram.elements.add(cur)
                 nodeMap[element.declaredName] = cur
-                if (father != null) {
-                    innerDiagram.elements.add(Link(cur,father, ExtremityType.SolidDiamond))
-                }
                 element.ownedRelationship.forEach {
-                    parseInnerDiagram(it, innerDiagram, nodeMap,cur)
+                    parseInnerDiagramNode(it, innerDiagram, nodeMap,cur)
                 }
                 if (element is OwningMembership) {
                     element.relatedElement.forEach {
-                        parseInnerDiagram(it, innerDiagram, nodeMap,cur)
+                        parseInnerDiagramNode(it, innerDiagram, nodeMap,cur)
                     }
                     element.ownedRelatedElement.forEach {
-                        parseInnerDiagram(it, innerDiagram, nodeMap,cur)
+                        parseInnerDiagramNode(it, innerDiagram, nodeMap,cur)
                     }
                 }
-            } else if(element is SubclassificationImpl){
-                val superClassName = element.superclassifier.declaredName
-                nodeMap[superClassName]?.let { father?.let { it1 -> Link(it1, it, ExtremityType.SolidDiamond) } }
-                    ?.let { innerDiagram.elements.add(it) }
             }else if(element is Usage){
                 val cur = GeneralViewNotation(mutableListOf(type) , element.declaredName)
                 if (father == null){
                     innerDiagram.elements.add(cur)
+                    nodeMap[element.declaredName] = cur
                 }
                 element.ownedRelationship.forEach {
-                    parseInnerDiagram(it, innerDiagram, nodeMap,cur)
+                    parseInnerDiagramNode(it, innerDiagram, nodeMap,cur)
                 }
             } else {
                 element.ownedRelationship.forEach {
-                    parseInnerDiagram(it, innerDiagram, nodeMap,father)
+                    parseInnerDiagramNode(it, innerDiagram, nodeMap,father)
                 }
                 if (element is OwningMembership) {
                     element.relatedElement.forEach {
-                        parseInnerDiagram(it, innerDiagram, nodeMap,father)
+                        parseInnerDiagramNode(it, innerDiagram, nodeMap,father)
                     }
                     element.ownedRelatedElement.forEach {
-                        parseInnerDiagram(it, innerDiagram, nodeMap,father)
+                        parseInnerDiagramNode(it, innerDiagram, nodeMap,father)
+                    }
+                }
+            }
+        }
+
+        private fun parseInnerDiagramLink(element: Element, innerDiagram: InnerDiagram, nodeMap : MutableMap<String?, GeneralViewNotation>, father: CompositeGraphicalElement? = null) {
+            if (element.declaredName != null && element !is Usage) {
+                val cur = nodeMap[element.declaredName]
+                if (father != null) {
+                    cur?.let { Link(it,father, ExtremityType.SolidDiamond) }?.let { innerDiagram.elements.add(it) }
+                }
+                element.ownedRelationship.forEach {
+                    parseInnerDiagramLink(it, innerDiagram, nodeMap,cur)
+                }
+                if (element is OwningMembership) {
+                    element.relatedElement.forEach {
+                        parseInnerDiagramLink(it, innerDiagram, nodeMap,cur)
+                    }
+                    element.ownedRelatedElement.forEach {
+                        parseInnerDiagramLink(it, innerDiagram, nodeMap,cur)
+                    }
+                }
+            }else if(element is Redefinition){
+                val superClassName = element.redefinedFeature.declaredName
+                nodeMap[superClassName]?.let { father?.let { it1 -> Link(it1, it, ExtremityType.TriangleWithLine) } }
+                    ?.let { innerDiagram.elements.add(it) }
+            }
+            else if(element is Subsetting){
+                val superClassName = element.subsettedFeature.declaredName
+                nodeMap[superClassName]?.let { father?.let { it1 -> Link(it1, it, ExtremityType.Diamond) } }
+                    ?.let { innerDiagram.elements.add(it) }
+            }else if(element is FeatureTyping){
+                val subClassName = element.owningRelatedElement?.declaredName
+                val superClassName = element.type.declaredName
+                nodeMap[subClassName]?.let { nodeMap[superClassName]?.let { it1 ->
+                    Link(it,
+                        it1, ExtremityType.TriangleWithTwoPoints)
+                } }
+                    ?.let { innerDiagram.elements.add(it) }
+            }
+            else if(element is Subclassification){
+                val superClassName = element.superclassifier.declaredName
+                nodeMap[superClassName]?.let { father?.let { it1 -> Link(it1, it, ExtremityType.Triangle) } }
+                    ?.let { innerDiagram.elements.add(it) }
+            }else if(element is Usage){
+                val cur = nodeMap[element.declaredName]
+                element.ownedRelationship.forEach {
+                    parseInnerDiagramLink(it, innerDiagram, nodeMap,cur)
+                }
+            } else {
+                element.ownedRelationship.forEach {
+                    parseInnerDiagramLink(it, innerDiagram, nodeMap,father)
+                }
+                if (element is OwningMembership) {
+                    element.relatedElement.forEach {
+                        parseInnerDiagramLink(it, innerDiagram, nodeMap,father)
+                    }
+                    element.ownedRelatedElement.forEach {
+                        parseInnerDiagramLink(it, innerDiagram, nodeMap,father)
                     }
                 }
             }

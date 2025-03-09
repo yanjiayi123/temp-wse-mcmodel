@@ -2,6 +2,7 @@ import * as monaco from 'monaco-editor';
 import { menuSolve } from '@/views/menu/MenuSolve';
 import { codeEditorSolve } from '@/views/editor/codeEditor/CodeEditorSolve'
 import { outputSolve } from '@/views/output/OutputSolve';
+import { getLibrary, type LibraryDto } from '@/views/menu/api';
 import { toRaw } from 'vue'
 
 interface fileInfo {
@@ -168,15 +169,22 @@ export function registerImportValidator() {
 
                 if (!foundInCurrentFile) {
                     const otherFiles = [
-                        ...allFiles.filter(f => !f.path.startsWith('/sysml-stdlib/')),
-                        ...allFiles.filter(f => f.path.startsWith('/sysml-stdlib/'))
+                        ...allFiles.filter(f => f.path != currentFile.path),
                     ].map(f => f.path);
 
                     foundInOtherFile = otherFiles.find(filePath =>
                         checkPathInStructure(fileStructures.get(filePath)!, pathParts)
                     );
                 }
+
+                let foundInLibrary = false;
+
                 if (!foundInCurrentFile && !foundInOtherFile) {
+                    const library = await getLibrary('sysmlv2');
+                    foundInLibrary = checkLibrary(library, pathParts);
+                }
+
+                if (!foundInCurrentFile && !foundInOtherFile && !foundInLibrary) {
                     markers.push({
                         message: `Couldn't resolve reference to Membership ${importPath}`,
                         severity: monaco.MarkerSeverity.Error,
@@ -275,6 +283,32 @@ function checkPathInStructure(
     };
 
     return enhancedStructureCheck(structure, context, importPosition);
+}
+
+function checkLibrary(
+    libraryRootNode: LibraryDto,
+    pathParts: string[]
+) {
+    let current = libraryRootNode;
+    let i = 0;
+    for (const part of pathParts) {
+        let foundInScope = false;
+        for (const node of current.children) {
+            if (node.name == part) {
+                foundInScope = true;
+                current = node;
+                break;
+            }
+        }
+        if (!foundInScope) {
+            if (part === '*' && i === pathParts.length - 1) {
+                return true;
+            }
+            return false;
+        }
+        i += 1;
+    }
+    return true;
 }
 
 function parseImportPath(importPath: string): string[] {
@@ -422,10 +456,10 @@ function enhancedStructureCheck(
     context: CheckContext,
     importPosition: number,
 ): boolean {
-    let currentPath: NamespaceStructure[] = [];
+    let currentPath: NamespaceStructure[] = [node];
     let isFatherNode = false;
     let currentNode = node;
-
+    console.log(node)
     while (!isFatherNode) {
         let found = false;
         for (let [key, tmpNode] of currentNode.children) {
@@ -501,4 +535,3 @@ const debounce = (fn: Function, delay: number) => {
     wrappedFn.cancel = () => clearTimeout(timer); // 暴露取消方法
     return wrappedFn;
 };
-

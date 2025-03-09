@@ -36,10 +36,13 @@ class Text2SysMLV2ParserController {
                 val currentRoot = SysMLV2ModelDto(mainFile.name, "root", "Namespace")
                 ControllerUtil.constructJsonTree(mainFile.rootDecl!!, currentRoot)
                 result.root = currentRoot
+                // 画图
+                //TODO result.images
             } catch (error: Exception) {
                 result.message = error.message
             }
             answer.root.children.addAll(result.root.children ?: emptyList())
+            answer.images.addAll(result.images)
             if (result.message != null) {
                 answer.message += result.message
             }

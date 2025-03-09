@@ -27,6 +27,9 @@ hs_err_pid*
 
 /modelcopilot-backend/text2model-parser/gen/
 
+# Ignore diagrams
+/target/
+
 # Ignore front build result and library
 node_modules
 dist

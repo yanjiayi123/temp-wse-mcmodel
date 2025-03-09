@@ -136,9 +136,11 @@ export const menuSolve = defineStore('menu', {
         response.root.name = currentFile.path?.split('/').pop()?.split('.')[0] || 'file' // 从路径提取文件名
         response.root.type = 'file'
         response.root.filePath = currentFile.path||''
+        console.log('当前文件')
+        console.log(response)
         this.handleTreeResponse(response)
         if (!response.message) this.addOutput('success',
-            'File ' + currentFile.path||'file' + ' compile success.')
+            'File ' + (currentFile.path||'file') + ' compile success.')
       } catch (error) {
         console.error(error)
         this.addOutput('error', this.formatError(error))
@@ -162,7 +164,7 @@ export const menuSolve = defineStore('menu', {
         response.root = this.addLeadingSlash(response.root)
         this.handleVisualResponse(response)
         if (!response.message) this.addOutput('success',
-            'File ' + currentFile.path||'file' + ' visualize success.')
+            'File ' + (currentFile.path||'file') + ' visualize success.')
       } catch (error) {
         console.error(error)
         this.addOutput('error', this.formatError(error))
@@ -247,6 +249,10 @@ export const menuSolve = defineStore('menu', {
       }
       if (data.root.children.length > 0) {
         treeSolve().updateStructureTree(this.convertDtoToTree(data.root))
+        treeSolve().activeLowerTree = 'structure'
+        treeSolve().canVisualPartial = true
+      } else {
+        treeSolve().updateStructureTree([])
         treeSolve().activeLowerTree = 'structure'
         treeSolve().canVisualPartial = true
       }

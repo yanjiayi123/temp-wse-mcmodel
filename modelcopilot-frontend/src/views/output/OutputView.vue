@@ -51,7 +51,11 @@
             class="log-entry"
             :class="log.type"
         >
-          <span class="message"> {{ log.timestamp }} [{{ log.type }}] {{ log.message }}</span>
+          <span class="message">
+            <span class="message-timestamp">{{ log.timestamp }}</span>
+            <span class="message-type">[{{ log.type }}]</span>
+            <span class="message-content">{{ log.message }}</span>
+          </span>
           <span v-if="log.filePath && log.line"
                 class="location"
                 @click.stop="handleLocationOutput(log.filePath, log.line)">
@@ -184,7 +188,37 @@ const handleLocationOutput = (filePath: string, line: number) => {
 }
 
 .message {
-  font-family: Arial, sans-serif;;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-family: Arial, sans-serif;
+}
+
+.message-timestamp {
+  flex-shrink: 0;
+  color: #858585;
+}
+
+.message-type {
+  width: 60px;
+}
+
+/* 消息类型颜色 */
+.log-entry.success .message-type {
+  color: green;
+}
+
+.log-entry.error .message-type {
+  color: red;
+}
+
+.log-entry.warning .message-type {
+  color: yellow;
+}
+
+.log-entry.info .message-type {
+  color: blue;
 }
 
 .problem-item, .log-entry {
@@ -211,9 +245,8 @@ const handleLocationOutput = (filePath: string, line: number) => {
 
 .location {
   margin-left: auto;
-  padding-left: 16px;
   color: #858585;
-  font-size: 12px;
+  font-size: 14px;
   white-space: nowrap;
   flex-shrink: 0;
 }

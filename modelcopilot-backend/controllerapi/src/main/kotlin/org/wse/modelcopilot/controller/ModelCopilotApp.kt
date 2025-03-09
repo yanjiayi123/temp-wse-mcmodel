@@ -19,7 +19,7 @@ open class ModelCopilotApp{
             override fun addCorsMappings(registry: CorsRegistry) {
                 registry.addMapping("/**")
                     .allowedOrigins(
-                        "http://localhost:5173", // 鍓嶇寮�鍙戝湴鍧�
+                        "http://localhost:5173", // 前端地址
                     )
                     .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                     .allowedHeaders("*")

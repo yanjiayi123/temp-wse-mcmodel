@@ -76,20 +76,51 @@ export function registerCompletionProvider() {
         // 递归查找匹配节点
         const targetNode = findInLibrary(pathParts, libraryRoot);
         if (targetNode) {
-          // 生成子节点建议
-          return {
-            suggestions: targetNode.children.map(child => ({
-              label: child.name,
-              kind: monaco.languages.CompletionItemKind.Module,
-              documentation: `路径: ${fullPath}::${child.name}`,
-              insertText: child.name,
+          // 创建基础建议数组
+          const baseSuggestions = targetNode.children.map(child => ({
+            label: child.name,
+            kind: monaco.languages.CompletionItemKind.Module,
+            documentation: `路径: ${fullPath}::${child.name}`,
+            insertText: child.name,
+            range: {
+              startLineNumber: position.lineNumber,
+              endLineNumber: position.lineNumber,
+              startColumn: wordInfo.startColumn,
+              endColumn: wordInfo.endColumn
+            }
+          }));
+
+          // 添加特殊通配符建议项
+          const wildcardSuggestions = [
+            {
+              label: '*',
+              kind: monaco.languages.CompletionItemKind.Operator,
+              documentation: '通配符匹配任意单级元素',
+              insertText: '*',
               range: {
                 startLineNumber: position.lineNumber,
                 endLineNumber: position.lineNumber,
                 startColumn: wordInfo.startColumn,
                 endColumn: wordInfo.endColumn
               }
-            }))
+            },
+            {
+              label: '**',
+              kind: monaco.languages.CompletionItemKind.Operator,
+              documentation: '递归通配符匹配多级元素',
+              insertText: '**',
+              range: {
+                startLineNumber: position.lineNumber,
+                endLineNumber: position.lineNumber,
+                startColumn: wordInfo.startColumn,
+                endColumn: wordInfo.endColumn
+              }
+            }
+          ];
+
+          // 生成子节点建议
+          return {
+            suggestions: [...wildcardSuggestions, ...baseSuggestions]
           };
         } else {
           return { suggestions : []};

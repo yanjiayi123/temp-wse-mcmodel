@@ -3,6 +3,7 @@ package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureMembership
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.OwningMembership
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.NamespaceImpl
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.PackageImpl
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.SubclassificationImpl
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Usage
@@ -27,25 +28,44 @@ class InstanceParse {
             val packageNotationList : MutableList<Pair<String, PackageNotation>> = mutableListOf()
             val defaultInnerDiagram = InnerDiagram()
             val defaultNodeMap : MutableMap<String?, GeneralViewNotation> = mutableMapOf()
-            for(relationship in instance.ownedRelationship){
-                for(element in relationship.ownedRelatedElement){
-                    when(element) {
-                        is PackageImpl -> {
-                            if (element.declaredName != null){
-                                val packageNotation =  parsePackage(element)
-                                val pair  = Pair(element.declaredName!!,packageNotation)
-                                packageNotationList.add(pair)
+            if(instance is NamespaceImpl){
+                for(relationship in instance.ownedRelationship){
+                    for(element in relationship.ownedRelatedElement){
+                        when(element) {
+                            is PackageImpl -> {
+                                if (element.declaredName != null){
+                                    val packageNotation =  parsePackage(element)
+                                    val pair  = Pair(element.declaredName!!,packageNotation)
+                                    packageNotationList.add(pair)
+                                }
+                                else{
+                                    throw IllegalArgumentException("element.declaredName is null, cannot create PackageNotation")
+                                }
                             }
-                            else{
-                                throw IllegalArgumentException("element.declaredName is null, cannot create PackageNotation")
+                            else -> {
+                                parseInnerDiagram(element, defaultInnerDiagram, defaultNodeMap)
                             }
-                        }
-                        else -> {
-                            parseInnerDiagram(element, defaultInnerDiagram, defaultNodeMap)
                         }
                     }
                 }
+            }else{
+                when(instance) {
+                    is PackageImpl -> {
+                        if (instance.declaredName != null){
+                            val packageNotation =  parsePackage(instance)
+                            val pair  = Pair(instance.declaredName!!,packageNotation)
+                            packageNotationList.add(pair)
+                        }
+                        else{
+                            throw IllegalArgumentException("element.declaredName is null, cannot create PackageNotation")
+                        }
+                    }
+                    else -> {
+                        parseInnerDiagram(instance, defaultInnerDiagram, defaultNodeMap)
+                    }
+                }
             }
+
             if(defaultInnerDiagram.elements.size != 0){
                 val packageNotation = PackageNotation()
                 packageNotation.setInnerDiagram(defaultInnerDiagram)

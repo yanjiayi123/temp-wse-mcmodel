@@ -180,7 +180,7 @@ class Figure(
         option = option.withHoverPathColorRGB(null)
         option = option.withBackcolor(HColors.WHITE)
         option = option.withScale(scaleFactor)
-        option = option.withMinDim(XDimension2D(500.0, 300.0))
+        option = option.withMinDim(XDimension2D(10.0, 10.0))
         option = option.withColorMapper(fileFormatOption.colorMapper)
         option = option.withLinkTarget(skinParam.svgLinkTarget)
         option = option.withLengthAdjust(skinParam.getlengthAdjust())

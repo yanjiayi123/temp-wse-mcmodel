@@ -26,7 +26,7 @@ class ImageGenerator {
 
         // Create drawing context and configure output
         val figure = Figure()
-        root.startingPoint = MCPoint(10.0, 10.0)
+        root.startingPoint = MCPoint(0.0, 0.0)
         figure.addGraphicalElement(root)
 
         // Render and write to file

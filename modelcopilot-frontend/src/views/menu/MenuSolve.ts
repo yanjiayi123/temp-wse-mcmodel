@@ -81,7 +81,7 @@ export const menuSolve = defineStore('menu', {
       return 'Unknown error occurred';
     },
 
-    // 递归处理所有节点的filePath
+    // 递归处理所有返回节点的filePath
     addLeadingSlash(node: SysMLV2ModelDto) {
       if (node.filePath && !node.filePath.startsWith('/')) {
         node.filePath = '/' + node.filePath;
@@ -101,17 +101,7 @@ export const menuSolve = defineStore('menu', {
       }
       try {
         const files = await this.getAllProjectFiles()
-        // 删除路径第一个/符号, 增加语言与版本
-        const processedFiles = files.map(file => ({
-          ...file,
-          path: file.path?.replace(/^\//, '') || '',
-          language: file.path?.endsWith('.sysml') ? 'sysmlv2' : file.path?.endsWith('.kerml') ? 'kerml' : '',
-          version: file.path?.endsWith('.sysml') ? this.programLang.sysmlv2 : file.path?.endsWith('.kerml') ? this.programLang.kerml : ''
-        }))
-        const payload: TextModelsDto = {
-          files: processedFiles,
-          struPath: ''
-        }
+        const payload: TextModelsDto = {files: this.processFiles(files), struPath: ''}
         const response = await apiCompileProject(payload)
         response.root = this.addLeadingSlash(response.root)
         response.root.name = fileSolve().currentProject?.name || 'project'
@@ -120,6 +110,8 @@ export const menuSolve = defineStore('menu', {
         this.handleTreeResponse(response)
         if (!response.message) this.addOutput('success',
             'Project ' + response.root.name + ' compile success.')
+        response.message = ''
+        this.handleVisualResponse(response)
       } catch (error) {
         console.error(error)
         this.addOutput('error', this.formatError(error))
@@ -136,21 +128,9 @@ export const menuSolve = defineStore('menu', {
       }
       try {
         const imports = await this.findImportedFiles(currentFile.path||'')
-        const files: TextModelDto[] = [
-          { path: currentFile.path||'', content: currentFile.content || '' },
-          ...imports
-        ]
-        // 删除路径第一个/符号, 增加语言与版本
-        const processedFiles = files.map(file => ({
-          ...file,
-          path: file.path?.replace(/^\//, '') || '',
-          language: file.path?.endsWith('.sysml') ? 'sysmlv2' : file.path?.endsWith('.kerml') ? 'kerml' : '',
-          version: file.path?.endsWith('.sysml') ? this.programLang.sysmlv2 : file.path?.endsWith('.kerml') ? this.programLang.kerml : ''
-        }))
-        const payload: TextModelsDto = {
-          files: processedFiles,
-          struPath: ''
-        }
+        const files: TextModelDto[] = [{ path: currentFile.path||'', content: currentFile.content || '' },
+          ...imports]
+        const payload: TextModelsDto = {files: this.processFiles(files), struPath: ''}
         const response = await apiCompileFile(payload)
         response.root = this.addLeadingSlash(response.root)
         response.root.name = currentFile.path?.split('/').pop()?.split('.')[0] || 'file' // 从路径提取文件名
@@ -175,21 +155,9 @@ export const menuSolve = defineStore('menu', {
       }
       try {
         const imports = await this.findImportedFiles(currentFile.path||'')
-        const files: TextModelDto[] = [
-          { path: currentFile.path||'', content: currentFile.content || '' },
-          ...imports
-        ]
-        // 删除路径第一个/符号, 增加语言与版本
-        const processedFiles = files.map(file => ({
-          ...file,
-          path: file.path?.replace(/^\//, '') || '',
-          language: file.path?.endsWith('.sysml') ? 'sysmlv2' : file.path?.endsWith('.kerml') ? 'kerml' : '',
-          version: file.path?.endsWith('.sysml') ? this.programLang.sysmlv2 : file.path?.endsWith('.kerml') ? this.programLang.kerml : ''
-        }))
-        const payload: TextModelsDto = {
-          files: processedFiles,
-          struPath: ''
-        }
+        const files: TextModelDto[] = [{ path: currentFile.path||'', content: currentFile.content || '' },
+          ...imports]
+        const payload: TextModelsDto = {files: this.processFiles(files), struPath: ''}
         const response = await apiVisualizeFile(payload)
         response.root = this.addLeadingSlash(response.root)
         this.handleVisualResponse(response)
@@ -206,20 +174,11 @@ export const menuSolve = defineStore('menu', {
       try {
         const targetFile = await fileSolve().readFileContent(path)
         const imports = await this.findImportedFiles(path)
-        const files: TextModelDto[] = [
-          { path, content: targetFile||'' },
-          ...imports
-        ]
-        // 删除路径第一个/符号, 增加语言与版本
-        const processedFiles = files.map(file => ({
-          ...file,
-          path: file.path?.replace(/^\//, '') || '',
-          language: file.path?.endsWith('.sysml') ? 'sysmlv2' : file.path?.endsWith('.kerml') ? 'kerml' : '',
-          version: file.path?.endsWith('.sysml') ? this.programLang.sysmlv2 : file.path?.endsWith('.kerml') ? this.programLang.kerml : ''
-        }))
+        const files: TextModelDto[] = [{ path, content: targetFile||'' },
+          ...imports]
         console.log(elementPath.slice(1).join('/'))
         const payload: TextModelsDto = {
-          files: processedFiles,
+          files: this.processFiles(files),
           struPath: elementPath.slice(1).join('/') // 去除第一个项目/文件名称元素
         }
         const response = await apiVisualizePartial(payload)
@@ -231,6 +190,16 @@ export const menuSolve = defineStore('menu', {
         console.error(error)
         this.addOutput('error', this.formatError(error))
       }
+    },
+
+    // 对于后端文件特殊修改：删除路径第一个/符号, 增加语言与版本
+    processFiles(files: TextModelDto[]) {
+      return files.map(file => ({
+        ...file,
+        path: file.path?.replace(/^\//, '') || '',
+        language: file.path?.endsWith('.sysml') ? 'sysmlv2' : file.path?.endsWith('.kerml') ? 'kerml' : '',
+        version: file.path?.endsWith('.sysml') ? this.programLang.sysmlv2 : file.path?.endsWith('.kerml') ? this.programLang.kerml : ''
+      }))
     },
 
     // 获取目标文件以外的其他所有文件

@@ -28,7 +28,11 @@ const updateView = () => {
     showPlaceholder.value = false;
     nextTick(() => {
       if (editorEl.value) {
-        codeEditorStore.initializeEditor(editorEl.value);
+        if (filePath.endsWith("sysml")) {
+          codeEditorStore.initializeEditor(editorEl.value, 'sysml');
+        } else {
+          codeEditorStore.initializeEditor(editorEl.value, '');
+        }
       }
     });
   }

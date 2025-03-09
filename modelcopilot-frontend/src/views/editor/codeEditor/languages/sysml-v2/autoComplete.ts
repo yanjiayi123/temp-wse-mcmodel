@@ -1,5 +1,17 @@
 import * as monaco from 'monaco-editor';
 import { sysMLV2keywords } from '@/views/editor/codeEditor/languages/sysml-v2/keywords'
+import { getLibrary, type LibraryDto } from '@/views/menu/api'
+
+function findInLibrary(pathParts: string[], node: LibraryDto): LibraryDto | null {
+  if (pathParts.length === 0) return node;
+  for (const child of node.children) {
+    if (child.name === pathParts[0]) {
+      const nextNode = child as LibraryDto;
+      return findInLibrary(pathParts.slice(1), nextNode);
+    }
+  }
+  return null;
+}
 
 // 判断当前光标是否处于注释区域
 export function isInComment(model: monaco.editor.ITextModel, position: monaco.Position): boolean {
@@ -43,15 +55,46 @@ export function isInComment(model: monaco.editor.ITextModel, position: monaco.Po
 export function registerCompletionProvider() {
   monaco.languages.registerCompletionItemProvider('sysml', {
     triggerCharacters: ['.', ':', '<', '>', ' '], // 触发补全的字符
-    provideCompletionItems: (model, position) => {
+    provideCompletionItems: async (model, position) => {
 
       // 排除注释区域的补全
       if (isInComment(model, position)) {
         return { suggestions: [] };
       }
 
-      const wordInfo = model.getWordUntilPosition(position);
       const currentLine = model.getLineContent(position.lineNumber);
+      const textBeforeCursor = currentLine.substring(0, position.column - 1);
+      const wordInfo = model.getWordUntilPosition(position);
+
+      // 检测 :: 分割的路径模式
+      const pathMatch = textBeforeCursor.match(/([\w_]+(?:::[\w_]+)*::)$/);
+      if (pathMatch) {
+        const fullPath = pathMatch[0].slice(0, -2); // 去除末尾的 ::
+        const pathParts = fullPath.split('::');
+        const libraryRoot = await getLibrary('sysmlv2'); // 获取库结构
+
+        // 递归查找匹配节点
+        const targetNode = findInLibrary(pathParts, libraryRoot);
+        if (targetNode) {
+          // 生成子节点建议
+          return {
+            suggestions: targetNode.children.map(child => ({
+              label: child.name,
+              kind: monaco.languages.CompletionItemKind.Module,
+              documentation: `路径: ${fullPath}::${child.name}`,
+              insertText: child.name,
+              range: {
+                startLineNumber: position.lineNumber,
+                endLineNumber: position.lineNumber,
+                startColumn: wordInfo.startColumn,
+                endColumn: wordInfo.endColumn
+              }
+            }))
+          };
+        } else {
+          return { suggestions : []};
+        }
+      }
 
       // 生成去重后的建议项
       const suggestions: monaco.languages.CompletionItem[] = Array.from(new Set(sysMLV2keywords))

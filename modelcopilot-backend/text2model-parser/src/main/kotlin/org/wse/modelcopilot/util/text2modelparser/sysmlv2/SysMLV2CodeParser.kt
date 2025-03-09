@@ -3,6 +3,7 @@ package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 import org.wse.modelcopilot.util.text2modelparser.base.*
+import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLVisitor
 import java.util.*
 
 /**
@@ -17,14 +18,17 @@ class SysMLV2CodeParser {
      * @param otherFiles 项目中的所有其他文件
      * @param libraryScope 解析完成的系统库的作用域
      */
-    fun loadProject(primaryFile: SysMLV2File, otherFiles: List<SysMLV2File>, libraryScope: Scope? = null): Element? {
+    fun loadProject(primaryFile: CodeFile, otherFiles: List<CodeFile>, libraryScope: Scope? = null): Element? {
         val globalScope = Scope()
 
         // 加载系统库
         libraryScope?.let { globalScope.merge(it) }
 
         // 解析primary file
-        val primaryVisitor = SysMLV2Visitor()
+        val primaryVisitor =  when(primaryFile.type){
+            CodeFileType.SYSMLV2 ->  SysMLV2Visitor()
+            CodeFileType.KERML -> KerMLVisitor()
+        }
         val rootNamespace = primaryVisitor.parse(primaryFile, errorListener, globalScope)
 
         // 处理import
@@ -47,7 +51,7 @@ class SysMLV2CodeParser {
      * @param fileList 项目中的所有文件
      * @param visitedFile 已经访问过的文件列表，保证每个文件只访问一次，避免循环导入
      */
-    fun processImport(file: CodeFile, globalScope: Scope, fileList: MutableList<SysMLV2File>, visitedFile: TreeSet<CodeFile>) {
+    fun processImport(file: CodeFile, globalScope: Scope, fileList: MutableList<CodeFile>, visitedFile: TreeSet<CodeFile>) {
         file.importList.forEach { importDecl ->
             val importElement = importDecl.element
             // import的qualifiedName
@@ -101,7 +105,7 @@ class SysMLV2CodeParser {
      * @param name 要import的元素的qualifiedName
      * @param fileList 项目中的文件列表
      */
-    private fun findImportElement(globalScope: Scope, name: String, fileList: List<SysMLV2File>): Decl? {
+    private fun findImportElement(globalScope: Scope, name: String, fileList: List<CodeFile>): Decl? {
         var decl: Decl? = globalScope.lookupImport(name)  // 查找结果
         if (decl != null) return decl // 已解析到 直接返回
 

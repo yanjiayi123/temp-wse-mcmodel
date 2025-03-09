@@ -301,7 +301,7 @@ function checkLibrary(
             }
         }
         if (!foundInScope) {
-            if (part === '*' && i === pathParts.length - 1) {
+            if ((part === '*' || part === '**') && i === pathParts.length - 1) {
                 return true;
             }
             return false;
@@ -440,7 +440,7 @@ function simplePathCheck(
     let i = 0;
     for (const part of pathParts) {
         if (!current.children.has(part)) {
-            if (part === '*' && i === pathParts.length - 1) {
+            if ((part === '*' || part === '**') && i === pathParts.length - 1) {
                 return true;
             }
             return false;
@@ -506,7 +506,7 @@ function tryMatchRemainingPath(
         if (current.children.has(part) && current.children.get(part) !== sonNode) {
             current = current.children.get(part)!;
         } else {
-            if (part === '*' && i === remainingPath.length - 1) {
+            if ((part === '*' || part === '**') && i === remainingPath.length - 1) {
                 return true;
             }
             return false;

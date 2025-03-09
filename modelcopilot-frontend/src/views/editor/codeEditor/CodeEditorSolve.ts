@@ -27,7 +27,7 @@ export const codeEditorSolve = defineStore('codeEditor',{
   }),
   actions: {
     // 初始化编辑器
-    initializeEditor(editorEl: HTMLElement) {
+    initializeEditor(editorEl: HTMLElement, language: string) {
       if (!this.isLanguageInitialized) {
         // 注册主题样式
         registerTheme();
@@ -43,7 +43,7 @@ export const codeEditorSolve = defineStore('codeEditor',{
 
       this.editorInstance = monaco.editor.create(editorEl, {
         value: this.fileContent,
-        language: 'sysml',
+        language: language,
         theme: 'dark',
         minimap: { enabled: false },
         automaticLayout: true,
@@ -51,6 +51,8 @@ export const codeEditorSolve = defineStore('codeEditor',{
         formatOnType: true
       });
       registerImportValidator();
+
+
       // 设置标志位为已初始化
       this.isEditorInitialized = true;
 

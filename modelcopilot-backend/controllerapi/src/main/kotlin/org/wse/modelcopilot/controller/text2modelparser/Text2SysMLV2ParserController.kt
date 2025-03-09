@@ -20,12 +20,19 @@ class Text2SysMLV2ParserController {
      */
     @PostMapping(path = ["/compile/project"])
     fun fetchProjectModels(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<TreeDto> {
-        val codeFileList = textModelsDto.files.map { 
-            SysMLV2File(it.content!!, it.path!!) 
-        }.toMutableList()
         val answer = TreeDto().apply {
             root = SysMLV2ModelDto("ProjectRoot", "root", "Namespace")
         }
+        val codeFileList = textModelsDto.files.map {
+            when(it.language){
+                "sysmlv2" -> SysMLV2File(it.content!!, it.path!!)
+                "kerml" -> KerMLFile(it.content!!,it.path!!)
+                else -> {
+                    answer.message = "language must be sysml or kerml."
+                    return ResponseEntity.ok(answer)
+                }
+            }
+        }.toMutableList()
         answer.message = ""
         // 循环每轮解析一个主文件
         repeat(codeFileList.size) {

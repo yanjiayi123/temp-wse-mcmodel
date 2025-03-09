@@ -48,6 +48,7 @@ class KerMLVisitor : BaseVisitor() {
         }
         file.referenceList.addAll(registry.getReferenceAssignments())
         file.rootDecl = rootNamespace.let { registry.getDecl(it) }
+        file.rootDecl?.let { globalScope.merge(it.ownedScope) } // 将该文件下的内容加入全局作用域
         file.globalSymbolTable.putAll(registry.globalSymbolTable)
 
         return rootNamespace
@@ -63,9 +64,11 @@ class KerMLVisitor : BaseVisitor() {
             registry.curNamespace = it
         }
 
+        registry.enterNamespace(namespace)
         ctx!!.namespaceBodyElement()?.forEach { namespaceBodyElementContext ->
             visitNamespaceBodyElement(namespaceBodyElementContext, namespace)
         }
+        registry.exitNamespace(ctx)
 
         registry.createMapForScope()
         return namespace

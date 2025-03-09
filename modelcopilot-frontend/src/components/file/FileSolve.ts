@@ -476,6 +476,65 @@ export const fileSolve = defineStore('file', {
     // 清理缓存
     clearFileCache(path: string) {
       this.fileCache.delete(path)
+    },
+
+    // 新增的创建项目方法
+    async createNewProject(projectName: string, templateType: string) {
+      try {
+        const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        const projectHandle = await dirHandle.getDirectoryHandle(projectName, { create: true });
+        // 创建样例文件
+        if (templateType) {
+          await this.createSampleFiles(projectHandle, templateType);
+        }
+        // 初始化项目状态
+        this.directoryHandle = projectHandle;
+        this.currentProject = {
+          name: projectName,
+          path: projectName,
+          type: 'directory',
+          openTime: Date.now()
+        };
+        await this.buildDirectoryTree();
+        await this.requestPermission();
+        return true;
+      } catch (error) {
+        console.error('Project creation failed:', error);
+        return false;
+      }
+    },
+
+    // 新增的样例文件创建方法
+    async createSampleFiles(handle: FileSystemDirectoryHandle, type: string) {
+      const samples: { [key: string]: Array<[string, string]> } = {
+        '1': [], // 空模板
+        '2': [['Camera.sysml', 'part def Camera {\n\tprivate import PictureTaking::*;\n\t\n' +
+        '\tperform action takePicture[*] :> PictureTaking::takePicture;\n\t\n\tpart focusingSubsystem {\n' +
+        '\t\tperform takePicture.focus;\n\t}\n\t\n\tpart imagingSubsystem {\n\t\tperform takePicture.shoot;\n\t}\n' +
+        '\t\n}'], ['PictureTaking.sysml', 'package PictureTaking {\n\tpart def Exposure;\n\t\n' +
+        '\taction def Focus { out xrsl: Exposure; }\n\taction def Shoot { in xsf: Exposure; }\t\n\t\t\n' +
+        '\taction takePicture {\t\t\n\t\taction focus: Focus[1];\n\t\tflow focus.xrsl to shoot.xsf;\n' +
+        '\t\taction shoot: Shoot[1];\n\t}\n}']], // 相机模板
+        '3': [ // 组件库模板
+          ['/lib/Core.sysml', 'package Core;'],
+          ['/lib/Interfaces.sysml', 'package Interfaces;']
+        ]
+      }
+      const files = samples[type] || samples['1']
+      for (const [filePath, content] of files) {
+        const pathSegments = filePath.split('/').filter(p => p)
+        let currentHandle = handle
+        // 递归创建目录结构
+        for (let i = 0; i < pathSegments.length - 1; i++) {
+          currentHandle = await currentHandle.getDirectoryHandle(pathSegments[i], { create: true })
+        }
+        // 创建文件并写入内容
+        const fileName = pathSegments[pathSegments.length - 1]
+        const fileHandle = await currentHandle.getFileHandle(fileName, { create: true })
+        const writable = await fileHandle.createWritable()
+        await writable.write(content)
+        await writable.close()
+      }
     }
   }
 })

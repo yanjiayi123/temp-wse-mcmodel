@@ -69,7 +69,7 @@ export const diagramSolve = defineStore('diagram', () => {
     // 更新方法
     function updateImageList(newList: Image[]) {
         imageList.value = newList;
-        currentIndex.value = newList.length - 1;
+        currentIndex.value = 0;
 
         nextTick(() => {
             if (containerRef.value) {

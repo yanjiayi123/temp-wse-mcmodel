@@ -269,7 +269,10 @@ const handleNodeCollapse = (node) => {
             <template #default="{ node }">
               <span class="custom-tree-node">
                 <el-tooltip :content="node.data.type" placement="top">
-                  <el-icon><Menu /></el-icon>
+                  <el-icon>
+                    <!-- <div class="type-icon">{{ node.data.type?.charAt(0)?.toUpperCase() }}</div> -->
+                    <Menu />
+                  </el-icon>
                 </el-tooltip>
                 {{ node.data.name }}
               </span>
@@ -295,7 +298,10 @@ const handleNodeCollapse = (node) => {
             <template #default="{ node }">
               <span class="custom-tree-node">
                 <el-tooltip :content="node.data.type" placement="top">
-                  <el-icon><List /></el-icon>
+                  <el-icon>
+                    <!-- <div class="type-icon">{{ node.data.type?.charAt(0)?.toUpperCase() }}</div> -->
+                    <List />
+                  </el-icon>
                 </el-tooltip>
                 {{ node.data.name }}
               </span>
@@ -478,5 +484,17 @@ const handleNodeCollapse = (node) => {
   text-align: left;
   color: var(--el-text-color-secondary);
   font-size: 16px;
+}
+
+.type-icon {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--el-color-primary);
+  width: 1em;
+  height: 1em;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 </style>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { menuSolve } from './MenuSolve'
-import { ElDropdown, ElDropdownMenu, ElDropdownItem } from 'element-plus'
+import { ElDropdown, ElDropdownMenu, ElDropdownItem, ElFormItem, ElOption, ElMessage, ElIcon } from 'element-plus'
 import { onMounted, onBeforeUnmount, ref } from 'vue'
 
 const menuStore = menuSolve()
@@ -29,6 +29,20 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener('click', handleClickOutside)
 })
+
+// 新建项目的状态
+const showNewProjectDialog = ref(false);
+const newProjectName = ref('');
+const selectedTemplate = ref('1');
+
+// 新建项目方法
+const createNewProject = async () => {
+  await menuStore.newProject(newProjectName.value, selectedTemplate.value);
+  showNewProjectDialog.value = false;
+  newProjectName.value = '';
+  selectedTemplate.value = '1';
+  ElMessage.success('Project created successfully');
+};
 </script>
 
 <template>
@@ -40,6 +54,12 @@ onBeforeUnmount(() => {
         class="logo"
         @click="menuStore.showSettings = !menuStore.showSettings"
       />
+      <el-icon 
+        class="settings-hint" 
+        @click="menuStore.showSettings = !menuStore.showSettings"
+      >
+        <Setting />
+      </el-icon>
       <div
         v-if="menuStore.showSettings"
         class="settings-panel"
@@ -76,6 +96,7 @@ onBeforeUnmount(() => {
         </span>
         <template #dropdown>
           <el-dropdown-menu>
+            <el-dropdown-item @click="showNewProjectDialog = true">New Project</el-dropdown-item>
             <el-dropdown-item @click="menuStore.uploadFile()">Upload File</el-dropdown-item>
             <el-dropdown-item @click="menuStore.uploadFolder()">Upload Folder</el-dropdown-item>
           </el-dropdown-menu>
@@ -188,6 +209,35 @@ onBeforeUnmount(() => {
       </el-button>
     </template>
   </el-dialog>
+  <!-- 新建项目弹窗 -->
+  <el-dialog
+    v-model="showNewProjectDialog"
+    title="New Project"
+    width="500px"
+  >
+    <el-form label-width="120px">
+      <el-form-item label="Project Name">
+        <el-input v-model="newProjectName" placeholder="Please input project name"/>
+      </el-form-item>
+      <el-form-item label="Template">
+        <el-select v-model="selectedTemplate" placeholder="Select template">
+          <el-option label="Empty Template" value="1"/>
+          <el-option label="Full Project" value="2"/>
+          <el-option label="Component Library" value="3"/>
+        </el-select>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button @click="showNewProjectDialog = false">Cancel</el-button>
+      <el-button 
+        type="primary"
+        @click="createNewProject()"
+        :disabled="!newProjectName"
+      >
+        Create
+      </el-button>
+    </template>
+  </el-dialog>
 </template>
 
 <style scoped>
@@ -202,6 +252,9 @@ onBeforeUnmount(() => {
   position: relative;
   display: flex;
   align-items: center;
+  padding: 4px 20px;
+  cursor: pointer;
+  transition: all 0.3s;
 }
 
 .logo {
@@ -209,13 +262,20 @@ onBeforeUnmount(() => {
   width: 113px;
   cursor: pointer;
   transition: transform 0.2s;
-  margin-right: 20px;
-  margin-left: 20px;
+  margin-right: 4px;
   overflow: hidden;
 }
 
-.logo:hover {
-  transform: scale(1.1);
+.logo-container:hover .logo,
+.logo-container:hover .settings-hint{
+  transform: scale(1.05);
+}
+
+.settings-hint {
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  transition: transform 0.2s;
 }
 
 .settings-panel {

@@ -17,6 +17,14 @@
       >
         Messages
       </button>
+      <button
+          v-if="outputStore.activeTab === 'output'"
+          class="tab-button clear-button"
+          @click="outputStore.outputLogs = []"
+          title="Clear messages"
+      >
+        Clear
+      </button>
     </div>
 
     <!-- 内容显示区域 -->
@@ -165,6 +173,15 @@ const handleLocationOutput = (filePath: string, line: number) => {
   color: #d4d4d4;
 }
 
+.tab-button.clear-button {
+  margin-left: auto;
+  color: #ff6666;
+}
+
+.tab-button.clear-button:hover {
+  color: #ff4444;
+}
+
 /* 问题列表样式 */
 .problem-list {
   list-style: none;
@@ -217,7 +234,7 @@ const handleLocationOutput = (filePath: string, line: number) => {
 }
 
 .log-entry.info .message-type {
-  color: blue;
+  color: deepskyblue;
 }
 
 .problem-item, .log-entry {

@@ -40,9 +40,9 @@ export const menuSolve = defineStore('menu', {
   }),
   actions: {
     // 开发测试所使用的函数
-    menuTest() {
+    async menuTest() {
       console.log('test begin')
-      console.log(apiGetLibrary('sysmlv2'))
+      await this.newProject()
       console.log('test end')
     },
 
@@ -94,6 +94,7 @@ export const menuSolve = defineStore('menu', {
 
     // 编译当前项目(后端)
     async compileProject() {
+      this.addOutput('info', 'Now is compiling project.')
       if (!fileSolve().currentProject) {
         console.error('Please upload a project.')
         this.addOutput('error', 'Please upload a project.')
@@ -120,6 +121,7 @@ export const menuSolve = defineStore('menu', {
 
     // 编译当前文件(后端)
     async compileModel() {
+      this.addOutput('info', 'Now is compiling model.')
       const currentFile = await this.getCurrentFile()
       if (!currentFile) {
         console.error('Please select a file.')
@@ -141,6 +143,8 @@ export const menuSolve = defineStore('menu', {
         this.handleTreeResponse(response)
         if (!response.message) this.addOutput('success',
             'File ' + (currentFile.path||'file') + ' compile success.')
+        response.message = ''
+        this.handleVisualResponse(response)
       } catch (error) {
         console.error(error)
         this.addOutput('error', this.formatError(error))
@@ -149,6 +153,7 @@ export const menuSolve = defineStore('menu', {
 
     // 可视化当前文件(后端)
     async visualModel() {
+      this.addOutput('info', 'Now is visualizing model.')
       const currentFile = await this.getCurrentFile()
       if (!currentFile) {
         console.error('Please select a file.')
@@ -173,6 +178,7 @@ export const menuSolve = defineStore('menu', {
 
     // 部分结构可视化(后端)
     async visualStructure(elementPath: string[], path: string) {
+      this.addOutput('info', 'Now is visualizing partial model.')
       try {
         const targetFile = await fileSolve().readFileContent(path)
         const imports = await this.findImportedFiles(path)
@@ -348,6 +354,12 @@ export const menuSolve = defineStore('menu', {
     // 上传文件
     async uploadFile() {
       await fileSolve().openFileOrDirectory('file')
+      await this.uploadSame()
+    },
+
+    // 新建项目
+    async newProject(projectName: string, templateType: string) {
+      await fileSolve().createNewProject(projectName, templateType)
       await this.uploadSame()
     },
 

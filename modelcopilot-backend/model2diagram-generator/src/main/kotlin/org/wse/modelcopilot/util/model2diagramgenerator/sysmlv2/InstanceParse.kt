@@ -26,6 +26,7 @@ class InstanceParse {
             val packageNotationList : MutableList<Pair<String, PackageNotation>> = mutableListOf()
             val defaultInnerDiagram = InnerDiagram()
             val defaultNodeMap : MutableMap<String?, GeneralViewNotation> = mutableMapOf()
+            val defaultLinkMap : MutableMap<String?, Int> = mutableMapOf()
             if(instance is NamespaceImpl){
                 for(relationship in instance.ownedRelationship){
                     for(element in relationship.ownedRelatedElement){
@@ -50,7 +51,7 @@ class InstanceParse {
                     for(element in relationship.ownedRelatedElement){
                         when(element) {
                             !is PackageImpl, !is LibraryPackageImpl -> {
-                                parseInnerDiagramLink(element, defaultInnerDiagram, defaultNodeMap)
+                                parseInnerDiagramLink(element, defaultInnerDiagram, defaultNodeMap,defaultLinkMap)
                             }
                         }
                     }
@@ -69,7 +70,7 @@ class InstanceParse {
                     }
                     else -> {
                         parseInnerDiagramNode(instance, defaultInnerDiagram, defaultNodeMap)
-                        parseInnerDiagramLink(instance, defaultInnerDiagram, defaultNodeMap)
+                        parseInnerDiagramLink(instance, defaultInnerDiagram, defaultNodeMap,defaultLinkMap)
                     }
                 }
             }
@@ -94,6 +95,7 @@ class InstanceParse {
                 val packageNotation = PackageNotation(packageElement.declaredName!!)
                 val innerDiagram = InnerDiagram()
                 val nodeMap : MutableMap<String?, GeneralViewNotation> = mutableMapOf()
+                val linkMap : MutableMap<String?, Int> = mutableMapOf()
                 for (namespace in packageElement.ownedRelationship) {
                     for (element in namespace.ownedRelatedElement) {
                         parseInnerDiagramNode(element, innerDiagram, nodeMap)
@@ -101,7 +103,7 @@ class InstanceParse {
                 }
                 for (namespace in packageElement.ownedRelationship) {
                     for (element in namespace.ownedRelatedElement) {
-                        parseInnerDiagramLink(element, innerDiagram, nodeMap)
+                        parseInnerDiagramLink(element, innerDiagram, nodeMap,linkMap)
                     }
                 }
                 packageNotation.setInnerDiagram(innerDiagram)
@@ -132,16 +134,20 @@ class InstanceParse {
             if (element is FeatureMembership
                 && element.ownedRelatedElement.isNotEmpty() && !element.ownedRelatedElement[0].declaredName.isNullOrEmpty()
             ) {
-                (father as GeneralViewNotation).addBody(
-                    transFeatureStereo(element.ownedRelatedElement[0]),
-                    arrayListOf(element.ownedRelatedElement[0].declaredName.toString())
-                )
+                if (element.ownedRelatedElement[0] !is Usage){
+                    (father as GeneralViewNotation).addBody(
+                        transFeatureStereo(element.ownedRelatedElement[0]),
+                        arrayListOf(element.ownedRelatedElement[0].declaredName.toString())
+                    )
+                }
             }
 
             if (element is EnumerationDefinitionImpl){
                 val cur = GeneralViewNotation(mutableListOf(type) , element.declaredName)
-                innerDiagram.elements.add(cur)
-                nodeMap[element.declaredName] = cur
+                if (nodeMap[element.declaredName] == null){
+                    innerDiagram.elements.add(cur)
+                    nodeMap[element.declaredName] = cur
+                }
                 element.ownedRelationship.forEach { relationship ->
                     relationship.ownedRelatedElement.forEach{
                         if(it.declaredName != null){
@@ -153,8 +159,10 @@ class InstanceParse {
             }
             else if (element.declaredName != null && element !is Usage) {
                 val cur = GeneralViewNotation(mutableListOf(type) , element.declaredName)
-                innerDiagram.elements.add(cur)
-                nodeMap[element.declaredName] = cur
+                if (nodeMap[element.declaredName] == null){
+                    innerDiagram.elements.add(cur)
+                    nodeMap[element.declaredName] = cur
+                }
                 element.ownedRelationship.forEach {
                     parseInnerDiagramNode(it, innerDiagram, nodeMap,cur)
                 }
@@ -167,8 +175,9 @@ class InstanceParse {
                     }
                 }
             }else if(element is Usage){
+                //todo:添加type与数量信息 在存放nodemap时索引字段示例：part cyl : Cylinder[4..6];对应cyl[4..6]，part redefines cyl[4];对应cyl[4]
                 val cur = GeneralViewNotation(mutableListOf(type) , element.declaredName)
-                if (father == null){
+                if (nodeMap[element.declaredName] == null){
                     innerDiagram.elements.add(cur)
                     nodeMap[element.declaredName] = cur
                 }
@@ -190,60 +199,93 @@ class InstanceParse {
             }
         }
 
-        private fun parseInnerDiagramLink(element: Element, innerDiagram: InnerDiagram, nodeMap : MutableMap<String?, GeneralViewNotation>, father: CompositeGraphicalElement? = null) {
+        private fun parseInnerDiagramLink(element: Element, innerDiagram: InnerDiagram, nodeMap : MutableMap<String?, GeneralViewNotation>,linkMap : MutableMap<String?, Int>, father: CompositeGraphicalElement? = null) {
             if (element.declaredName != null && element !is Usage) {
                 val cur = nodeMap[element.declaredName]
                 if (father != null) {
-                    cur?.let { Link(it,father, ExtremityType.SolidDiamond) }?.let { innerDiagram.elements.add(it) }
+                    if (linkMap[(father as GeneralViewNotation).name + "SolidDiamond" + element.declaredName] == null){
+                        cur?.let { Link(it,father, ExtremityType.SolidDiamond) }?.let { innerDiagram.elements.add(it) }
+                        linkMap[(father as GeneralViewNotation).name + "SolidDiamond" + element.declaredName] = 1
+                    }
                 }
                 element.ownedRelationship.forEach {
-                    parseInnerDiagramLink(it, innerDiagram, nodeMap,cur)
+                    parseInnerDiagramLink(it, innerDiagram, nodeMap,linkMap,cur)
                 }
                 if (element is OwningMembership) {
                     element.relatedElement.forEach {
-                        parseInnerDiagramLink(it, innerDiagram, nodeMap,cur)
+                        parseInnerDiagramLink(it, innerDiagram, nodeMap,linkMap,cur)
                     }
                     element.ownedRelatedElement.forEach {
-                        parseInnerDiagramLink(it, innerDiagram, nodeMap,cur)
+                        parseInnerDiagramLink(it, innerDiagram, nodeMap,linkMap,cur)
                     }
                 }
             }else if(element is Redefinition){
+                //todo:所有subClassName和superClassName别忘了加上数量信息后缀（未提及不加）
+                val subClassName = element.owningRelatedElement?.declaredName
                 val superClassName = element.redefinedFeature.declaredName
-                nodeMap[superClassName]?.let { father?.let { it1 -> Link(it1, it, ExtremityType.TriangleWithLine) } }
-                    ?.let { innerDiagram.elements.add(it) }
+                if (linkMap[subClassName + "TriangleWithLine" + superClassName] == null){
+                    nodeMap[subClassName]?.let { nodeMap[superClassName]?.let { it1 ->
+                        Link(it,
+                            it1, ExtremityType.TriangleWithLine)
+                    } }
+                        ?.let { innerDiagram.elements.add(it) }
+                    linkMap[subClassName + "TriangleWithLine" + superClassName] = 1
+                }
             }
             else if(element is Subsetting){
+                //todo:这里的superClassName可不考虑数量后缀
+                val subClassName = element.owningRelatedElement?.declaredName
                 val superClassName = element.subsettedFeature.declaredName
-                nodeMap[superClassName]?.let { father?.let { it1 -> Link(it1, it, ExtremityType.Diamond) } }
-                    ?.let { innerDiagram.elements.add(it) }
+                if (linkMap[subClassName + "Diamond" + superClassName] == null){
+                    nodeMap[subClassName]?.let { nodeMap[superClassName]?.let { it1 ->
+                        Link(it,
+                            it1, ExtremityType.Diamond)
+                    } }
+                        ?.let { innerDiagram.elements.add(it) }
+                    linkMap[subClassName + "Diamond" + superClassName] = 1
+                }
             }else if(element is FeatureTyping){
                 val subClassName = element.owningRelatedElement?.declaredName
                 val superClassName = element.type.declaredName
-                nodeMap[subClassName]?.let { nodeMap[superClassName]?.let { it1 ->
-                    Link(it,
-                        it1, ExtremityType.TriangleWithTwoPoints)
-                } }
-                    ?.let { innerDiagram.elements.add(it) }
+                if (linkMap[subClassName + "TriangleWithTwoPoints" + superClassName] == null){
+                    nodeMap[subClassName]?.let { nodeMap[superClassName]?.let { it1 ->
+                        Link(it,
+                            it1, ExtremityType.TriangleWithTwoPoints)
+                    } }
+                        ?.let { innerDiagram.elements.add(it) }
+                    linkMap[subClassName + "TriangleWithTwoPoints" + superClassName] = 1
+                }
             }
             else if(element is Subclassification){
                 val superClassName = element.superclassifier.declaredName
-                nodeMap[superClassName]?.let { father?.let { it1 -> Link(it1, it, ExtremityType.Triangle) } }
-                    ?.let { innerDiagram.elements.add(it) }
+                if (father != null){
+                    if(linkMap[(father as GeneralViewNotation).name + "Triangle" + element.declaredName] == null){
+                        nodeMap[superClassName]?.let { father?.let { it1 -> Link(it1, it, ExtremityType.Triangle) } }
+                            ?.let { innerDiagram.elements.add(it) }
+                        linkMap[(father as GeneralViewNotation).name + "Triangle" + element.declaredName] = 1
+                    }
+                }
             }else if(element is Usage){
                 val cur = nodeMap[element.declaredName]
+                if (father != null){
+                    if(linkMap[(father as GeneralViewNotation).name + "SolidDiamond" + element.declaredName] == null){
+                        cur?.let { Link(it,father,ExtremityType.SolidDiamond) }?.let { innerDiagram.elements.add(it) }
+                        linkMap[(father as GeneralViewNotation).name + "SolidDiamond" + element.declaredName] = 1
+                    }
+                }
                 element.ownedRelationship.forEach {
-                    parseInnerDiagramLink(it, innerDiagram, nodeMap,cur)
+                    parseInnerDiagramLink(it, innerDiagram, nodeMap,linkMap,cur)
                 }
             } else {
                 element.ownedRelationship.forEach {
-                    parseInnerDiagramLink(it, innerDiagram, nodeMap,father)
+                    parseInnerDiagramLink(it, innerDiagram, nodeMap,linkMap,father)
                 }
                 if (element is OwningMembership) {
                     element.relatedElement.forEach {
-                        parseInnerDiagramLink(it, innerDiagram, nodeMap,father)
+                        parseInnerDiagramLink(it, innerDiagram, nodeMap,linkMap,father)
                     }
                     element.ownedRelatedElement.forEach {
-                        parseInnerDiagramLink(it, innerDiagram, nodeMap,father)
+                        parseInnerDiagramLink(it, innerDiagram, nodeMap,linkMap,father)
                     }
                 }
             }

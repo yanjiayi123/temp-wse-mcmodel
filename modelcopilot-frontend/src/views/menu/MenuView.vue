@@ -55,14 +55,14 @@ onBeforeUnmount(() => {
         <h3>Program Languages</h3>
         <div class="setting-item">
           <label>SysMLV2:</label>
-          <select @change="menuStore.setLanguage('sysmlv2', $event.target.value)">
-            <option value="sysmlv2">SysML V2</option>
+          <select @change="menuStore.setLanguage('sysml', $event.target.value)">
+            <option value="Version 2.0 Beta 2.2">Version 2.0 Beta 2.2</option>
           </select>
         </div>
         <div class="setting-item">
           <label>KerML:</label>
           <select @change="menuStore.setLanguage('kerml', $event.target.value)">
-            <option value="kerml">KerML</option>
+            <option value="Version 1.0 Beta 2.2">Version 1.0 Beta 2.2</option>
           </select>
         </div>
       </div>

@@ -326,7 +326,7 @@ export const menuSolve = defineStore('menu', {
 
     // 编程语言版本切换
     setLanguage(language: string, version: string) {
-      if (language == 'sysmlv2') {
+      if (language == 'sysml') {
         this.programLang.sysmlv2 = version
       } else if (language == 'kerml') {
         this.programLang.kerml = version

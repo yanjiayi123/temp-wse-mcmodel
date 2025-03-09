@@ -28,6 +28,12 @@ class Instance2Diagram {
                     val resourcePath = Paths.get("${DIAGRAMS_OUTPUT_PATH}/$filePath")
 
                     try {
+                        // 确保目录存在，如果目录不存在则递归创建
+                        val parentDir = resourcePath.parent
+                        if (parentDir != null && !Files.exists(parentDir)) {
+                            Files.createDirectories(parentDir) // 创建所有缺失的父目录
+                            println("Directories created at: $parentDir")
+                        }
                         // 创建文件
                         if (!Files.exists(resourcePath)) {
                             Files.createFile(resourcePath)

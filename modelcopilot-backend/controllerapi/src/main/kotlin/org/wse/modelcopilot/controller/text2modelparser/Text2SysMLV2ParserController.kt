@@ -6,11 +6,9 @@ import org.wse.modelcopilot.controller.ModelCopilotApp
 import org.wse.modelcopilot.controller.text2modelparser.dto.*
 import org.wse.modelcopilot.util.text2modelparser.base.CodeFile
 import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLFile
-import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLCodeParser
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.Instance2Diagram
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
-import java.security.SecureRandom
 
 @RestController
 @RequestMapping(path = ["/api/text2model"])

@@ -14,6 +14,14 @@ class Instance2Diagram {
     companion object {
         private const val DIAGRAMS_OUTPUT_PATH = "target/pic"
 
+        /**
+         * Converts an instance of SysML model to a list of `ImageMessage` objects containing
+         * the SVG images and their base64 encoded data.
+         *
+         * @param instance The SysML model instance to be converted.
+         * @param prefix The prefix to be used for the file names.
+         * @return A list of `ImageMessage` objects containing the generated image data and file paths.
+         */
         fun transFromInstance(instance: Element, prefix: String): MutableList<ImageMessage> {
             val targetDir = File(DIAGRAMS_OUTPUT_PATH)
             val result: MutableList<ImageMessage> = mutableListOf()
@@ -73,7 +81,10 @@ class Instance2Diagram {
         }
 
         /**
-         * svg转换成Base64字符串
+         * Converts an SVG file to a Base64 encoded string.
+         *
+         * @param svgFilePath The path to the SVG file.
+         * @return A Base64 encoded string representing the SVG file's contents.
          */
         private fun svg2Base64(svgFilePath: String): String {
             val inputStream = FileInputStream(svgFilePath)
@@ -81,25 +92,5 @@ class Instance2Diagram {
             inputStream.close()
             return Base64.getEncoder().encodeToString(byteArray)
         }
-//        @JvmStatic
-//        fun main(args: Array<String>){
-//
-//            val sysmlText = "package ModelCopilot{\n" +
-//                    "    part def A {\n" +
-//                    "        part def b{\n" +
-//                    "            attribute A;\n" +
-//                    "        }\n" +
-//                    "        part def c;\n" +
-//                    "    }\n" +
-//                    "}"
-//            try {
-//                val sysMLV2CodeParser = SysMLV2CodeParser()
-//                val instance = sysMLV2CodeParser.parse(sysmlText) ?: return
-//                val result = Instance2Diagram.transFromInstance(instance,"apiTest")
-//                println()
-//            } catch (e: IOException) {
-//                throw e
-//            }
-//        }
     }
 }

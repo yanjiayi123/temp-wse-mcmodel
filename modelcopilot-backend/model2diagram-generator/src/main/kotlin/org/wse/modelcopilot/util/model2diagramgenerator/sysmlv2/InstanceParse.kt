@@ -195,6 +195,7 @@ class InstanceParse {
                 is PerformActionUsageImpl -> "actions"
                 is TransitionUsageImpl -> "transitions"
                 is StateUsageImpl -> "states"
+                is PartUsageImpl -> "parts"
                 is ExhibitStateUsageImpl -> "exhibit states"
                 else -> "feature memberships"
             }

@@ -75,7 +75,6 @@ object ParseUtil {
      */
     fun parseLibrary(libraryScope: Scope) {
         val libraryFileMap = buildLibraryFileMap()
-        val symbolTable = mutableMapOf<Element, Decl>()
         // 解析所有文件
         libraryFileMap.values.forEach{ codeFile ->
             val visitor = when (codeFile.type) {
@@ -84,45 +83,52 @@ object ParseUtil {
             }
             visitor.parse(codeFile, ErrorListener(), libraryScope)
 
-            symbolTable.putAll(codeFile.globalSymbolTable)
         }
         // 逐个文件处理import
         libraryFileMap.values.forEach{ codeFile ->
-            codeFile.importList.forEach { importDecl ->
-                val importElement = importDecl.element
-                val name : String = when (importElement) {
-                    is MembershipImport -> {
-                        importElement.importedMembership.declaredName!!
-                    }
-                    is NamespaceImport -> {
-                        importElement.importedNamespace.declaredName!!
-                    }
-                    else -> {throw ModelConstraintViolationException("Import isn't MembershipImport or NamespaceImport.", importDecl)
-                    }
+            processLibraryImport(codeFile, libraryScope)
+        }
+    }
+
+    /**
+     * 处理一个系统库文件中的import
+     */
+    private fun processLibraryImport(file: ModelCodeFile, libraryScope: Scope, visitedFiles: MutableSet<ModelCodeFile> = mutableSetOf()) {
+        if (file in visitedFiles) return
+        visitedFiles.add(file)
+        file.importList.forEach { importDecl ->
+            val name : String = when (importDecl.element) {
+                is MembershipImport -> {
+                    importDecl.element.importedMembership.declaredName!!
                 }
-                val importedDecl = libraryScope.lookupImport(name)
-                    ?: throw ModelConstraintViolationException("Import $name isn't found.", importDecl)
-                if (importElement is MembershipImport) {
-                    importElement.importedMembership = importedDecl.element.owningRelationship as Membership
-                    importDecl.owningScope.importMembership(importedDecl, importElement.isRecursive)
-                } else if (importElement is NamespaceImport) {
-                    importElement.importedNamespace = importedDecl.element as Namespace
-                    importDecl.owningScope.importNamespace(importedDecl, importElement.isRecursive)
+                is NamespaceImport -> {
+                    importDecl.element.importedNamespace.declaredName!!
+                }
+                else -> {throw ModelConstraintViolationException("Import isn't MembershipImport or NamespaceImport.", importDecl)
                 }
             }
+            val importedDecl = libraryScope.lookupImport(name)
+                ?: throw ModelConstraintViolationException("Import $name isn't found.", importDecl)
+            if (!importedDecl.file.isProcessImport) {
+                processLibraryImport(importedDecl.file, libraryScope, visitedFiles)
+            }
+            if (importDecl.element is MembershipImport) {
+                importDecl.element.importedMembership = importedDecl.element.owningRelationship as Membership
+                importDecl.owningScope.importMembership(importedDecl, importDecl.element.visibility, importDecl.element.isRecursive)
+            } else if (importDecl.element is NamespaceImport) {
+                importDecl.element.importedNamespace = importedDecl.element as Namespace
+                importDecl.owningScope.importNamespace(importedDecl, importDecl.element.visibility, importDecl.element.isRecursive)
+            }
         }
-        // 逐个文件处理referenceAssignment
-        libraryFileMap.values.forEach{ codeFile ->
-            processReferenceAssignment(codeFile.referenceList)
-            codeFile.isProcessImport = true
-        }
+        processReferenceAssignment(file.referenceList)
+        file.isProcessImport = true
     }
 
     /**
      * 构造系统库的索引
      */
-    internal fun buildLibraryFileMap(): Map<String, CodeFile> {
-        val libraryFileMap = mutableMapOf<String, CodeFile>()
+    internal fun buildLibraryFileMap(): Map<String, ModelCodeFile> {
+        val libraryFileMap = mutableMapOf<String, ModelCodeFile>()
         val classLoader = javaClass.classLoader
         // 遍历所有json文件获取索引
         findJsonPaths(classLoader).forEach { jsonPath ->

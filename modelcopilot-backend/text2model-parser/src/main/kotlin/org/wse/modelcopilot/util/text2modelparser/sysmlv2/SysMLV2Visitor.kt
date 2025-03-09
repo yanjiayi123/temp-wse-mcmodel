@@ -26,7 +26,7 @@ class SysMLV2Visitor : BaseVisitor() {
      * @param errorListener 解析的错误监听器，保存解析遇到的错误
      * @param globalScope 顶层作用域
      */
-    override fun parse(file: CodeFile, errorListener: ErrorListener, globalScope: Scope): Element? {
+    override fun parse(file: ModelCodeFile, errorListener: ErrorListener, globalScope: Scope): Element? {
         val lexer = SysmlParserLexer(CharStreams.fromString(file.content))
         val tokens = CommonTokenStream(lexer)
         val parser = SysmlParserParser(tokens)
@@ -56,6 +56,7 @@ class SysMLV2Visitor : BaseVisitor() {
         file.referenceList.addAll(registry.getReferenceAssignments())
 
         file.rootDecl = rootNamespace?.let { rootNamespaceScope.findDecl(it) } // 保存文件的rootNamespace对应的Decl
+        file.rootDecl?.owningScope = globalScope
         file.rootDecl?.let { globalScope.merge(it.ownedScope) } // 将该文件下的内容加入全局作用域
         file.globalSymbolTable.putAll(registry.globalSymbolTable)
 

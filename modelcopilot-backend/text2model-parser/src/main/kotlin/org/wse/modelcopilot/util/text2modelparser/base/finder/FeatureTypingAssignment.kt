@@ -17,7 +17,7 @@ class FeatureTypingAssignment (
         }
         if (targetScope == null) targetScope = decl.owningScope
         if (typeName != null) {
-            val targetDecl = targetScope!!.lookup(typeName, referenceAssignmentList)
+            val targetDecl = targetScope!!.fullResolution(typeName, referenceAssignmentList, targetScope?.owningDecl)
             decl.element.type = targetDecl?.element as? Type
                 ?: throw ModelConstraintViolationException("Use undefined type name: '$typeName'", decl)
             if (owningElementDecl != null && owningElementDecl!!.element is Feature) {
@@ -25,7 +25,7 @@ class FeatureTypingAssignment (
                 setSpecialization(owningElementDecl!!, targetDecl)
             }
         } else if (typedFeatureName != null) {
-            val targetDecl = targetScope!!.lookup(typedFeatureName, referenceAssignmentList)
+            val targetDecl = targetScope!!.fullResolution(typedFeatureName, referenceAssignmentList, targetScope?.owningDecl)
             decl.element.typedFeature = targetDecl?.element as? Feature
                 ?: throw ModelConstraintViolationException("Use undefined typedFeature name: '$typedFeatureName'", decl)
             if (owningElementDecl != null && owningElementDecl!!.element is Type) {

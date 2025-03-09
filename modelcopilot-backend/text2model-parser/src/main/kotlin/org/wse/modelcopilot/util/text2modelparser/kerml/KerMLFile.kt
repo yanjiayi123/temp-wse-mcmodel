@@ -15,4 +15,4 @@ data class KerMLFile(
     override val referenceList: MutableList<ReferenceAssignment> = mutableListOf(),
     override var rootDecl: Decl? = null,
     override val globalSymbolTable: MutableMap<Element, Decl> = mutableMapOf()
-) : CodeFile
+) : ModelCodeFile

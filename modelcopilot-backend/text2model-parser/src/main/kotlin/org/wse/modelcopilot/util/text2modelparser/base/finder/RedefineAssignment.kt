@@ -27,9 +27,10 @@ class RedefineAssignment(
                     owningElementDecl!!
                 )
             } else {
-                targetScope!!.lookup(
+                targetScope!!.fullResolution(
                     redefinedFeatureName,
-                    referenceAssignmentList
+                    referenceAssignmentList,
+                    targetScope?.owningDecl
                 )
             }
             decl.element.redefinedFeature = targetDecl?.element as? Feature
@@ -41,11 +42,11 @@ class RedefineAssignment(
             decl.element.redefiningFeature = owningElementDecl!!.element as Feature
             setSpecialization(owningElementDecl!!, targetDecl)
         } else if (redefinedFeatureName != null && redefiningFeatureName != null) { // 双向寻找
-            val redefinedDecl = targetScope!!.lookup(redefinedFeatureName, referenceAssignmentList)
+            val redefinedDecl = targetScope!!.fullResolution(redefinedFeatureName, referenceAssignmentList, targetScope?.owningDecl)
             decl.element.redefinedFeature = redefinedDecl?.element as? Feature
                 ?: throw ModelConstraintViolationException(
                     "Use undefined redefinedFeature name: '$redefinedFeatureName'", decl)
-            val redefiningDecl = targetScope!!.lookup(redefiningFeatureName, referenceAssignmentList)
+            val redefiningDecl = targetScope!!.fullResolution(redefiningFeatureName, referenceAssignmentList, targetScope?.owningDecl)
             decl.element.redefiningFeature = redefiningDecl?.element as? Feature
                 ?: throw ModelConstraintViolationException(
                     "Use undefined redefiningFeature name: '$redefiningFeatureName'", decl

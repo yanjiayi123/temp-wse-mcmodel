@@ -6,7 +6,7 @@ import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignmen
 /**
  * 表示一个原代码文件
  */
-interface CodeFile : Comparable<CodeFile> {
+interface ModelCodeFile : Comparable<ModelCodeFile> {
     val content: String
     val name: String
     val type: CodeFileType
@@ -17,7 +17,7 @@ interface CodeFile : Comparable<CodeFile> {
     var rootDecl: Decl?
     val globalSymbolTable : MutableMap<Element, Decl>
 
-    override fun compareTo(other: CodeFile): Int {
+    override fun compareTo(other: ModelCodeFile): Int {
         val nameCompare = this.name.compareTo(other.name)
         if (nameCompare != 0) {
             return nameCompare // 文件名不同，以文件名作为比较结果

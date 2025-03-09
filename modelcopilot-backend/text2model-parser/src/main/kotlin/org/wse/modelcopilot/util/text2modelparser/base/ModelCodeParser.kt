@@ -1,12 +1,18 @@
-package org.wse.modelcopilot.util.text2modelparser.kerml
+package org.wse.modelcopilot.util.text2modelparser.base
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
-import org.wse.modelcopilot.util.text2modelparser.base.*
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
+import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLFile
+import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLVisitor
+import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
+import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2ParseUtil
+import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2Visitor
 import java.util.*
 
-//TODO 和SysMLCodeParser大量重复代码未合并
-open class KerMLCodeParser {
+/**
+ * 提供SysMLV2代码的解析接口
+ */
+class ModelCodeParser {
     private val errorListener = ErrorListener() // antlr解析的错误监听器
 
     /**
@@ -15,27 +21,37 @@ open class KerMLCodeParser {
      * @param otherFiles 项目中的所有其他文件
      * @param libraryScope 解析完成的系统库的作用域
      */
-    open fun loadProject(primaryFile: CodeFile, otherFiles: List<CodeFile>, libraryScope: Scope? = null): Element? {
+    fun loadProject(primaryFile: ModelCodeFile, otherFiles: List<ModelCodeFile>, libraryScope: Scope? = null): Element? {
         val globalScope = Scope()
 
         // 加载系统库
         libraryScope?.let { globalScope.merge(it) }
 
         // 解析primary file
-        val primaryVisitor =  KerMLVisitor()
-        val rootNamespace = primaryVisitor.parse(primaryFile, errorListener, globalScope)
+        val rootNamespace = parseFile(primaryFile, globalScope)
+
+        // 解析其他文件
+        otherFiles.forEach {
+            parseFile(it, globalScope)
+        }
 
         // 处理import
-        val visitedFile = TreeSet<CodeFile>()
-        visitedFile.add(primaryFile)
-        processImport(primaryFile, globalScope, otherFiles.toMutableList().apply { add(primaryFile) }, visitedFile)
+        processImport(primaryFile, otherFiles.toMutableList().apply { add(primaryFile) })
 
         // 设置派生属性
-        //if (rootNamespace != null) SysMLV2ParseUtil.processElement(rootNamespace)
+        if (rootNamespace != null) SysMLV2ParseUtil.processElement(rootNamespace)
 
         // 处理import时已处理引用
 
         return rootNamespace
+    }
+
+    private fun parseFile(file: ModelCodeFile, globalScope: Scope) : Element? {
+        val visitor = when(file.type) {
+            CodeFileType.SYSMLV2 -> SysMLV2Visitor()
+            CodeFileType.KERML -> KerMLVisitor()
+        }
+        return visitor.parse(file, errorListener, globalScope)
     }
 
     /**
@@ -45,7 +61,10 @@ open class KerMLCodeParser {
      * @param fileList 项目中的所有文件
      * @param visitedFile 已经访问过的文件列表，保证每个文件只访问一次，避免循环导入
      */
-    fun processImport(file: CodeFile, globalScope: Scope, fileList: MutableList<CodeFile>, visitedFile: TreeSet<CodeFile>) {
+    private fun processImport(file: ModelCodeFile, fileList: MutableList<ModelCodeFile>, visitedFile: MutableSet<ModelCodeFile> = mutableSetOf()) {
+        if (file in visitedFile) return
+        visitedFile.add(file)
+
         file.importList.forEach { importDecl ->
             val importElement = importDecl.element
             // import的qualifiedName
@@ -62,8 +81,8 @@ open class KerMLCodeParser {
             }
 
             // 根据名称从全局scope中找到要import的元素
-            val importedDecl: Decl = findImportElement(globalScope, name, fileList)
-                ?: throw ModelConstraintViolationException("Import not found.", importDecl)
+            val importedDecl: Decl = importDecl.owningScope.fullResolution(name)
+                ?: throw ModelConstraintViolationException("Import $name not found.", importDecl)
             val importedFile = importedDecl.file // 要import的元素所在的文件
             if (importedFile != file && !importedFile.isProcessImport) { // 若该文件还没有完成import，递归处理
                 if (visitedFile.contains(importedFile)) {
@@ -71,17 +90,17 @@ open class KerMLCodeParser {
                     throw ModelConstraintViolationException("A circular import occurred. Please check the import dependencies.", importDecl)
                 }
                 visitedFile.add(importedFile)
-                processImport(importedFile, globalScope, fileList, visitedFile) // 递归处理import
+                processImport(importedFile, fileList, visitedFile) // 递归处理import
                 visitedFile.remove(importedFile)
             }
 
             // 在importElement中保存正确的要导入的元素 并把要导入的内容添加进该importElement所在的scope
             if (importElement is MembershipImport) {
                 importElement.importedMembership = importedDecl.element.owningRelationship as Membership
-                importDecl.owningScope.importMembership(importedDecl, importElement.isRecursive)
+                importDecl.owningScope.importMembership(importedDecl, importElement.visibility, importElement.isRecursive)
             } else if (importElement is NamespaceImport) {
                 importElement.importedNamespace = importedDecl.element as Namespace
-                importDecl.owningScope.importNamespace(importedDecl, importElement.isRecursive)
+                importDecl.owningScope.importNamespace(importedDecl, importElement.visibility, importElement.isRecursive)
             }
         }
 
@@ -94,36 +113,18 @@ open class KerMLCodeParser {
     }
 
     /**
-     * 找到要import的element，若当前已经解析的文件中找不到则继续解析项目中的其他文件直到找到
-     * @param globalScope 维护项目中所有元素
-     * @param name 要import的元素的qualifiedName
-     * @param fileList 项目中的文件列表
+     * 解析单个sysml文件
+     * 目前只用于测试的接口
      */
-    open fun findImportElement(globalScope: Scope, name: String, fileList: List<CodeFile>): Decl? {
-        var decl: Decl? = globalScope.lookupImport(name)  // 查找结果
-        if (decl != null) return decl // 已解析到 直接返回
-
-        // 还未解析到 逐个文件查找
-        while (true) {
-            // 找一个没有解析过的文件解析
-            val newFile = fileList.firstOrNull { !it.isParsed }
-            if (newFile == null) { // 所有文件都解析过 找不到
-                return null
-            }
-
-            val visitor = KerMLVisitor()
-            visitor.parse(newFile, errorListener, globalScope)
-            decl = globalScope.lookupImport(name)
-            if (decl != null) break
-        }
-        return decl
+    fun parseSysml(text: String, scope: Scope? = null) : Element? {
+        return loadProject(SysMLV2File(text, ""), listOf<SysMLV2File>(), scope)
     }
 
     /**
-     * 解析单个文件
+     * 解析单个kerml文件
+     * 目前只用于测试的接口
      */
-    open fun parse(text: String, scope: Scope? = null) : Element? {
+    fun parseKerml(text: String, scope: Scope? = null) : Element? {
         return loadProject(KerMLFile(text, ""), listOf<KerMLFile>(), scope)
     }
-
 }

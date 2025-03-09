@@ -18,16 +18,16 @@ class SubclassificationAssignment(
         }
         if (targetScope == null) targetScope = decl.owningScope
         if (superclassifierName != null && subclassifierName == null) { // 寻找父类元素 //TODO 可能还需要判断是否持有featureChain来确认是否是仅赋值父类元素
-            val targetDecl = targetScope!!.lookup(superclassifierName, referenceAssignmentList)
+            val targetDecl = targetScope!!.fullResolution(superclassifierName, referenceAssignmentList, targetScope?.owningDecl)
             decl.element.superclassifier = targetDecl?.element as? Classifier
                 ?: throw ModelConstraintViolationException("Use undefined superclassifier name: '$superclassifierName'.", decl)
             decl.element.subclassifier = owningElementDecl!!.element as Classifier
             setSpecialization(owningElementDecl!!, targetDecl)
         } else if (superclassifierName != null && subclassifierName != null) { // KerML中的双向关系
-            val superDecl = targetScope!!.lookup(superclassifierName, referenceAssignmentList)
+            val superDecl = targetScope!!.fullResolution(superclassifierName, referenceAssignmentList, targetScope?.owningDecl)
             decl.element.superclassifier = superDecl?.element as? Classifier
                 ?: throw ModelConstraintViolationException("Use undefined superclassifier name: '$superclassifierName'.", decl)
-            val subDecl = targetScope!!.lookup(subclassifierName, referenceAssignmentList)
+            val subDecl = targetScope!!.fullResolution(subclassifierName, referenceAssignmentList, targetScope?.owningDecl)
             decl.element.subclassifier = subDecl?.element as? Classifier
                 ?: throw ModelConstraintViolationException("Use undefined subclassifier name: '$subclassifierName'.", decl)
             setSpecialization(subDecl, superDecl)

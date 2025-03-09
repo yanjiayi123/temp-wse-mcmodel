@@ -16,4 +16,4 @@ data class SysMLV2File(
     override val referenceList: MutableList<ReferenceAssignment> = mutableListOf(),
     override var rootDecl: Decl? = null, // 文件内的rootNamespace的Decl
     override val globalSymbolTable: MutableMap<Element, Decl> = mutableMapOf()
-) :CodeFile
+) :ModelCodeFile

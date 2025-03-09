@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.fail
 import org.wse.modelcopilot.text2modelparser.KerMLParserLexer
 import org.wse.modelcopilot.text2modelparser.KerMLParserParser
-import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLCodeParser
 import java.nio.file.Files
 import java.nio.file.Paths
 

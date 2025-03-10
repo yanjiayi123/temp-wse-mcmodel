@@ -129,7 +129,8 @@ export function registerImportValidator() {
             // 构建所有文件的结构树
             const fileStructures = new Map<string, NamespaceStructure>();
             for (const file of [currentFile, ...allFiles]) {
-                fileStructures.set(file.path, parseStructure(file.content));
+                const { cleaned: modifiedContent, mapping: mappingPos } = removeCommentsWithMapping(file.content);
+                fileStructures.set(file.path, parseStructure(file.content, modifiedContent, mappingPos));
             }
 
             const rawContent = toRaw(model).getValue();
@@ -374,7 +375,7 @@ function parseImportPath(importPath: string): string[] {
 }
 
 // 解析文件结构
-function parseStructure(content: string): NamespaceStructure {
+function parseStructure(content: string, modifiedContent: string, mappingPos: number[]): NamespaceStructure {
     const root: NamespaceStructure = { children: new Map(), type: null, startPos:0, endPos: 0};
     const stack: NamespaceStructure[] = [root];
     let rec = 0;
@@ -383,7 +384,7 @@ function parseStructure(content: string): NamespaceStructure {
     const combinedRegex = /({)|(})|(?<!\w)(?<type>package|block|item|part|interface|enum|actor|valueType|port|connector|constraint|analysis|event|state|transition|view|viewpoint|requirement|case|objective|metadata|render|exhibit|attribute|action|occurrence|flow|message|verify|variant)\b\s*(?:def\s+)?(?:(?<quote>["'])(?<nameQuoted>(?:\\\k<quote>|.)*?)\k<quote>|(?<name>[\w-]+))(?:[^;{]*?)(?<terminator>[;{])/g;
     let match;
 
-    while ((match = combinedRegex.exec(content)) !== null) {
+    while ((match = combinedRegex.exec(modifiedContent)) !== null) {
         // 处理结构闭合
         if (match[1]) { // 匹配到 {
             rec = rec + 1;
@@ -394,7 +395,7 @@ function parseStructure(content: string): NamespaceStructure {
             } else {
                 if (stack.length > 1) {
                     let tmp = stack.pop();
-                    tmp.endPos = match.index;
+                    tmp.endPos = mappingPos[match.index];
                 }
             }
             continue;
@@ -404,8 +405,8 @@ function parseStructure(content: string): NamespaceStructure {
         const type = match.groups?.type as SysMLType;
         const rawName = match.groups?.nameQuoted || match.groups?.name;
         const terminator = match.groups?.terminator;
-        const pos1 = match.index;
-        const pos2 = match.index;
+        const pos1 = mappingPos[match.index];
+        const pos2 = mappingPos[match.index];
         if (!type || !rawName) continue;
 
         // 处理转义字符
@@ -459,7 +460,7 @@ function enhancedStructureCheck(
     let currentPath: NamespaceStructure[] = [node];
     let isFatherNode = false;
     let currentNode = node;
-    console.log(node)
+
     while (!isFatherNode) {
         let found = false;
         for (let [key, tmpNode] of currentNode.children) {

@@ -1,8 +1,10 @@
 package org.wse.modelcopilot.util.diagrambase.diagram.notation.link
 
+import org.wse.modelcopilot.util.diagrambase.diagram.ColorCounter
 import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.line.Curve
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.text.AtomicText
 import org.wse.modelcopilot.util.diagrambase.diagram.enum.ExtremityType
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.extremity.*
@@ -23,6 +25,23 @@ class Link(val start: GraphicalElement, val end: GraphicalElement, val extremity
 
     var node1Port: MCPoint? = null
     var node2Port: MCPoint? = null
+
+    var labelText : AtomicText? = null
+    var labelTextColor : Int = 0
+    var startText : AtomicText? = null
+    var startTextColor : Int = 0
+    var endText : AtomicText? = null
+    var endTextColor : Int = 0
+
+    constructor(start: GraphicalElement, end: GraphicalElement, extremityType: ExtremityType,
+        labelText: AtomicText?, startText: AtomicText?, endText: AtomicText?) : this(start, end, extremityType) {
+        this.labelText = labelText
+        this.labelTextColor = ColorCounter.get()
+        this.startText = startText
+        this.startTextColor = ColorCounter.get()
+        this.endText = endText
+        this.endTextColor = ColorCounter.get()
+    }
 
     /**
      * Sets the curve for the link using four control points.
@@ -94,5 +113,14 @@ class Link(val start: GraphicalElement, val end: GraphicalElement, val extremity
     override fun build() {
         elements.add(curve!!)
         elements.add(extremity!!)
+        if(labelText != null) {
+            elements.add(labelText!!)
+        }
+        if(startText != null) {
+            elements.add(startText!!)
+        }
+        if(endText != null) {
+            elements.add(endText!!)
+        }
     }
 }

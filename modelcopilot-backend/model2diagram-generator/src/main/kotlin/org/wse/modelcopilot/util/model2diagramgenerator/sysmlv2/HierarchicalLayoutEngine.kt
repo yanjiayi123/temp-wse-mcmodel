@@ -9,6 +9,7 @@ import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphical
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.Link
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.InnerDiagram
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.DotUtils
+import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.StringUtils
 import java.io.ByteArrayOutputStream
 import java.nio.charset.StandardCharsets
 import java.util.regex.Pattern
@@ -85,7 +86,40 @@ class HierarchicalLayoutEngine {
         sb.append(getNodeUID(link.end))
         sb.append("[arrowtail=none, arrowhead=none, minlen=1,")
         sb.append("color=\"" + DotUtils.formatColor(link.id) + "\"")
+        if(link.labelText != null) {
+            sb.append(",label=<")
+            val textDimension = link.labelText!!.calculateDimension()
+            appendTable(sb, textDimension.width.toInt(), textDimension.height.toInt(), link.labelTextColor)
+            sb.append(">")
+        }
+
+        if(link.startText != null) {
+            sb.append(",taillabel=<")
+            val textDimension = link.startText!!.calculateDimension()
+            appendTable(sb, textDimension.width.toInt(), textDimension.height.toInt(), link.startTextColor)
+            sb.append(">")
+        }
+
+        if(link.endText != null) {
+            sb.append(",headlabel=<")
+            val textDimension = link.endText!!.calculateDimension()
+            appendTable(sb, textDimension.width.toInt(), textDimension.height.toInt(), link.endTextColor)
+            sb.append(">")
+        }
         sb.append("];\n")
+    }
+
+    fun appendTable(sb: StringBuilder, w: Int, h: Int, col: Int) {
+        sb.append("<TABLE ")
+        sb.append("BGCOLOR=\"" + StringUtils.sharp000000(col) + "\" ")
+        sb.append("FIXEDSIZE=\"TRUE\" WIDTH=\"$w\" HEIGHT=\"$h\">")
+        sb.append("<TR")
+        sb.append(">")
+        sb.append("<TD")
+        sb.append(">")
+        sb.append("</TD>")
+        sb.append("</TR>")
+        sb.append("</TABLE>")
     }
 
     /**
@@ -230,6 +264,16 @@ class HierarchicalLayoutEngine {
                             (link as Link).setCurveAndExtremity(curve)
 
                             // TODO: Add label support
+                            // 添加label
+                            if(link.labelText != null) {
+                                link.labelText!!.startingPoint = getLabelPoint(svg, link.labelTextColor)
+                            }
+                            if(link.startText != null) {
+                                link.startText!!.startingPoint = getLabelPoint(svg, link.startTextColor)
+                            }
+                            if(link.endText != null) {
+                                link.endText!!.startingPoint = getLabelPoint(svg, link.endTextColor)
+                            }
 
                             link.build()
                         }
@@ -238,4 +282,29 @@ class HierarchicalLayoutEngine {
             }
         }
     }
+
+    private fun getLabelPoint(svg : String, color: Int) : MCPoint {
+        val index = getIndexFromColor(svg, color)
+        if(index == -1) return MCPoint(0.0,0.0)
+        var tmp = svg.substring(index)
+        var start = tmp.indexOf("points=\"")
+        var end = tmp.indexOf("\"/>")
+        tmp = tmp.substring(start+8, end).replace(" ", ",")
+        val pointlist = tmp.split(",")
+        //具体point选取哪个 end合适，start有问题，label可能有问题
+        return MCPoint(pointlist[2].toDouble(), (pointlist[1].toDouble() + pointlist[3].toDouble()) / 2)
+    }
+
+    private fun getIndexFromColor(svg : String, color: Int): Int {
+        var s = "stroke=\"" + StringUtils.goLowerCase(StringUtils.sharp000000(color)) + "\""
+        var idx: Int = svg.indexOf(s)
+        if (idx != -1) return idx
+        s = ";stroke:" + StringUtils.goLowerCase(StringUtils.sharp000000(color)) + ";"
+        idx = svg.indexOf(s)
+        if (idx != -1) return idx
+        s = "fill=\"" + StringUtils.goLowerCase(StringUtils.sharp000000(color)) + "\""
+        idx = svg.indexOf(s)
+        return if (idx != -1) idx else -1
+    }
+
 }

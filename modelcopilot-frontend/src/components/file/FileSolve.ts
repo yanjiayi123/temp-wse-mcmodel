@@ -214,7 +214,6 @@ export const fileSolve = defineStore('file', {
             handle = await handle.getDirectoryHandle(pathSegments[i], { create: true })
           } catch (error) {
             console.error('创建父目录失败:', error)
-            throw new Error(`无法创建父目录 ${pathSegments.slice(0, i+1).join('/')}`)
           }
         }
         const fileHandle = await handle.getFileHandle(pathSegments[pathSegments.length - 1], { create: true })
@@ -277,17 +276,20 @@ export const fileSolve = defineStore('file', {
         const parentPath = pathSegments.slice(0, -1)
         const name = pathSegments[pathSegments.length - 1]
         let parentHandle = this.directoryHandle!
-        for (const segment of parentPath) {
-          parentHandle = await parentHandle.getDirectoryHandle(segment)
+        try {
+          for (const segment of parentPath) {
+            parentHandle = await parentHandle.getDirectoryHandle(segment)
+          }
+        } catch (error) {
+          console.warn('父目录不存在，刷新目录树')
+          await this.buildDirectoryTree()
+          return false
         }
-
         // 删除前获取节点类型
         const targetNode = this.directoryTree.find(node => node.path === path)
         const isDirectory = targetNode?.type === 'directory'
-
         await parentHandle.removeEntry(name, { recursive: true })
         await this.buildDirectoryTree()
-
         // 清理缓存
         this.clearFileCache(path)
         if (isDirectory) {
@@ -298,7 +300,6 @@ export const fileSolve = defineStore('file', {
             }
           })
         }
-
         return true
       } catch (error) {
         ElMessage.error('Cannot find target file.');

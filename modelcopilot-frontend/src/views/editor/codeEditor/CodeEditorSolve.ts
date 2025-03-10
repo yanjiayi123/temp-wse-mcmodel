@@ -10,6 +10,7 @@ import { registerImportValidator } from '@/views/editor/codeEditor/languages/sys
 import { menuSolve } from '@/views/menu/MenuSolve';
 import {type TreeNode} from '@/components/file/FileSolve'
 import {treeSolve} from "@/views/tree/TreeSolve";
+import  { outputSolve } from '@/views/output/OutputSolve'
 
 export const codeEditorSolve = defineStore('codeEditor',{
   state: () => ({
@@ -129,6 +130,22 @@ export const codeEditorSolve = defineStore('codeEditor',{
     },
     // 设置文件路径和内容
     async setFile(path: string, content: string, node: TreeNode | null) {
+      // 新增清理步骤
+      await this.disposeEditor(); // 强制清理现有编辑器实例
+
+      // 清除所有模型标记
+      monaco.editor.getModels().forEach(model => {
+        monaco.editor.setModelMarkers(model, 'sysml-import', []);
+      });
+
+      // 取消所有验证任务
+      this.pendingValidations.forEach(cancelFn => cancelFn());
+      this.pendingValidations.clear();
+
+      // 清空问题面板
+      const outputStore = outputSolve();
+      outputStore.setProblems([]);
+
       // 强制等待当前保存完成
       if (this.isSaving) {
         await new Promise(resolve => {

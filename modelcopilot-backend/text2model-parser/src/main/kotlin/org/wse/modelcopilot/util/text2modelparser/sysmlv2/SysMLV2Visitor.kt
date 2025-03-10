@@ -1393,7 +1393,7 @@ class SysMLV2Visitor : BaseVisitor() {
         val portDefinition = registry.registerPortDefinition(ctx)
         visitDefinitionPrefix(ctx.definitionPrefix(), portDefinition)
         visitDefinition(ctx.definition(), portDefinition)
-        visitConjugatedPortDefinitionMember(ctx.conjugatedPortDefinitionMember())?.let {
+        visitConjugatedPortDefinitionMember(ctx.conjugatedPortDefinitionMember(), portDefinition)?.let {
             portDefinition.ownedRelationship.add(
                 it as Relationship
             )
@@ -1401,17 +1401,19 @@ class SysMLV2Visitor : BaseVisitor() {
         return portDefinition
     }
 
-    private fun visitConjugatedPortDefinitionMember(ctx: ConjugatedPortDefinitionMemberContext?): Element? {
+    private fun visitConjugatedPortDefinitionMember(ctx: ConjugatedPortDefinitionMemberContext?, portDefinition: PortDefinition): Element? {
         if (ctx == null) return null
         val owningMembership = registry.registerOwningMembership(ctx)
-        ParseUtil.addRelatedElement(owningMembership, visitConjugatedPortDefinition(ctx.conjugatedPortDefinition()) as Element)
+        ParseUtil.addRelatedElement(owningMembership, visitConjugatedPortDefinition(ctx.conjugatedPortDefinition(), portDefinition) as Element)
         return owningMembership
     }
 
-    private fun visitConjugatedPortDefinition(ctx: ConjugatedPortDefinitionContext?): Element? {
+    private fun visitConjugatedPortDefinition(ctx: ConjugatedPortDefinitionContext?, portDefinition: PortDefinition): Element? {
         if (ctx == null) return null
 
         val conjugatedPortDefinition: ConjugatedPortDefinition = registry.registerConjugatedPortDefinition(ctx)
+        // TODO: should be processed through effectiveName().
+        conjugatedPortDefinition.declaredName = '~' + portDefinition.declaredName.toString()
         ParseUtil.addRelationship(conjugatedPortDefinition, visitPortConjugation(ctx.portConjugation()) as Relationship)
         return conjugatedPortDefinition
     }

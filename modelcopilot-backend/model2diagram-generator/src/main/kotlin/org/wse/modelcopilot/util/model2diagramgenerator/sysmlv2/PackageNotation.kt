@@ -62,8 +62,8 @@ class PackageNotation(packageNameString: String?=null) : CompositeGraphicalEleme
         }
 
         // Determine the body dimension based on the presence of an inner diagram
-        val bodyDimension = when(innerDiagram) {
-            null -> Dimension.ZERO
+        val bodyDimension = when(innerDiagram?.elements?.size) {
+            0 -> Dimension(40.0, 40.0)
             else -> innerDiagram!!.dimension
         }
 

@@ -38,12 +38,14 @@ class TriangleWithTwoPointsExtremity(angle: Double) : Extremity(angle) {
         var circle1Center = MCPoint(-(dia + 2.0 + xWing.toDouble()), -(4.0))
         circle1Center = circle1Center.rotate(Math.PI - angle)
         circle1.startingPoint = circle1Center.add(-dia + 1.0, -dia + 1.0)
+        circle1.style.backgroundColor = circle1.style.color
 
         // Create and position the second circle
         val circle2 = Circle(dia)
         var circle2Center = MCPoint(-(dia + 2.0 + xWing.toDouble()), (4.0))
         circle2Center = circle2Center.rotate(Math.PI - angle)
         circle2.startingPoint = circle2Center.add(-dia + 1.0, -dia + 1.0)
+        circle2.style.backgroundColor = circle2.style.color
 
         // Add the circles to the elements list
         elements.add(circle1)

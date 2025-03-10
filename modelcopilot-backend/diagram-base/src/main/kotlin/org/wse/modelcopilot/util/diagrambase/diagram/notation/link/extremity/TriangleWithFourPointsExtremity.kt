@@ -41,6 +41,7 @@ class TriangleWithFourPointsExtremity(angle: Double) : Extremity(angle) {
         ).forEach { center ->
             val circle = Circle(dia).apply {
                 startingPoint = center.rotate(Math.PI - angle).add(-dia + 1.0, -dia + 1.0)
+                style.backgroundColor = style.color
             }
             elements.add(circle)
         }

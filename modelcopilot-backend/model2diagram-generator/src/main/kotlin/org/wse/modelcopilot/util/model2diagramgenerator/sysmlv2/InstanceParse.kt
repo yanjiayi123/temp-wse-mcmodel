@@ -200,7 +200,10 @@ class InstanceParse {
             }
         }
 
-        private fun getUsageAllName(element: Element) : String {
+        private fun getUsageAllName(element: Element) : String? {
+            if(element.declaredName == null) {
+                return null
+            }
             val usageType = parseUsageType(element as Usage)
             val usageBounder = parseUsageBounder(element)
             var elementName = element.declaredName

@@ -18,6 +18,14 @@ class IsoscelesTriangle(
         build()
     }
 
+    /**
+     * Builds the isosceles triangle by calculating its vertices based on the base and height.
+     *
+     * The triangle is constructed by adding points for the left base, right base, and apex,
+     * and then closing the shape by returning to the left base point.
+     *
+     * @throws IllegalArgumentException if base or height is non-positive.
+     */
     override fun build() {
         if (base <= 0 || height <= 0) {
             throw IllegalArgumentException("Base and height must be positive numbers.")

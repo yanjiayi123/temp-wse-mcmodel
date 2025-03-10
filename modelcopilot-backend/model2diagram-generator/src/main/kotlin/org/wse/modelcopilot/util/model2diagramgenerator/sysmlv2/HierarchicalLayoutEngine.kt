@@ -4,10 +4,12 @@ import org.jsoup.select.Elements
 import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.CubicCurve
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.line.Curve
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.Link
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.InnerDiagram
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.DotUtils
+import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.StringUtils
 import java.io.ByteArrayOutputStream
 import java.nio.charset.StandardCharsets
 import java.util.regex.Pattern
@@ -54,8 +56,11 @@ class HierarchicalLayoutEngine {
         sb.append("digraph unix {\n")
         sb.append("remincross=true;\n")
         sb.append("searchsize=500;\n")
+        sb.append("nodesep=1.0;\n")
+        sb.append("ranksep=1.0;\n")
+        sb.append("overlap=false;\n")
         sb.append("rankdir=TB;\n")
-        sb.append("graph [splines=line];\n")
+        sb.append("graph [splines=polyline];\n")
 
         for (child in node.elements) {
             if (child is Link) {
@@ -81,7 +86,40 @@ class HierarchicalLayoutEngine {
         sb.append(getNodeUID(link.end))
         sb.append("[arrowtail=none, arrowhead=none, minlen=1,")
         sb.append("color=\"" + DotUtils.formatColor(link.id) + "\"")
+        if(link.labelText != null) {
+            sb.append(",label=<")
+            val textDimension = link.labelText!!.calculateDimension()
+            appendTable(sb, textDimension.width.toInt(), textDimension.height.toInt(), link.labelTextColor)
+            sb.append(">")
+        }
+
+        if(link.startText != null) {
+            sb.append(",taillabel=<")
+            val textDimension = link.startText!!.calculateDimension()
+            appendTable(sb, textDimension.width.toInt(), textDimension.height.toInt(), link.startTextColor)
+            sb.append(">")
+        }
+
+        if(link.endText != null) {
+            sb.append(",headlabel=<")
+            val textDimension = link.endText!!.calculateDimension()
+            appendTable(sb, textDimension.width.toInt(), textDimension.height.toInt(), link.endTextColor)
+            sb.append(">")
+        }
         sb.append("];\n")
+    }
+
+    fun appendTable(sb: StringBuilder, w: Int, h: Int, col: Int) {
+        sb.append("<TABLE ")
+        sb.append("BGCOLOR=\"" + StringUtils.sharp000000(col) + "\" ")
+        sb.append("FIXEDSIZE=\"TRUE\" WIDTH=\"$w\" HEIGHT=\"$h\">")
+        sb.append("<TR")
+        sb.append(">")
+        sb.append("<TD")
+        sb.append(">")
+        sb.append("</TD>")
+        sb.append("</TR>")
+        sb.append("</TABLE>")
     }
 
     /**
@@ -190,14 +228,52 @@ class HierarchicalLayoutEngine {
 
                     for (link in node.elements) {
                         if (link.id == color) {
-                            (link as Link).setCurve(
+                            val curve = Curve(mutableListOf())
+                            curve.cubicList.add(CubicCurve(listOf(
                                 MCPoint(pointStr[0].toDouble() + translateX, pointStr[1].toDouble() + translateY),
                                 MCPoint(pointStr[2].toDouble() + translateX, pointStr[3].toDouble() + translateY),
                                 MCPoint(pointStr[4].toDouble() + translateX, pointStr[5].toDouble() + translateY),
                                 MCPoint(pointStr[6].toDouble() + translateX, pointStr[7].toDouble() + translateY)
-                            )
+                            )))
+                            if(pointStr.size > 8) {
+                                for(i in 8..pointStr.size-1 step 6) {
+                                    curve.cubicList.add(
+                                        CubicCurve(
+                                            listOf(
+                                                MCPoint(
+                                                    pointStr[-2 + i].toDouble() + translateX,
+                                                    pointStr[-1 + i].toDouble() + translateY
+                                                ),
+                                                MCPoint(
+                                                    pointStr[0 + i].toDouble() + translateX,
+                                                    pointStr[1 + i].toDouble() + translateY
+                                                ),
+                                                MCPoint(
+                                                    pointStr[2 + i].toDouble() + translateX,
+                                                    pointStr[3 + i].toDouble() + translateY
+                                                ),
+                                                MCPoint(
+                                                    pointStr[4 + i].toDouble() + translateX,
+                                                    pointStr[5 + i].toDouble() + translateY
+                                                ),
+                                            )
+                                        )
+                                    )
+                                }
+                            }
+                            (link as Link).setCurveAndExtremity(curve)
 
                             // TODO: Add label support
+                            // 添加label
+                            if(link.labelText != null) {
+                                link.labelText!!.startingPoint = getLabelPoint(svg, link.labelTextColor)
+                            }
+                            if(link.startText != null) {
+                                link.startText!!.startingPoint = getLabelPoint(svg, link.startTextColor)
+                            }
+                            if(link.endText != null) {
+                                link.endText!!.startingPoint = getLabelPoint(svg, link.endTextColor)
+                            }
 
                             link.build()
                         }
@@ -206,4 +282,29 @@ class HierarchicalLayoutEngine {
             }
         }
     }
+
+    private fun getLabelPoint(svg : String, color: Int) : MCPoint {
+        val index = getIndexFromColor(svg, color)
+        if(index == -1) return MCPoint(0.0,0.0)
+        var tmp = svg.substring(index)
+        var start = tmp.indexOf("points=\"")
+        var end = tmp.indexOf("\"/>")
+        tmp = tmp.substring(start+8, end).replace(" ", ",")
+        val pointlist = tmp.split(",")
+        //具体point选取哪个 end合适，start有问题，label可能有问题
+        return MCPoint(pointlist[2].toDouble(), (pointlist[1].toDouble() + pointlist[3].toDouble()) / 2)
+    }
+
+    private fun getIndexFromColor(svg : String, color: Int): Int {
+        var s = "stroke=\"" + StringUtils.goLowerCase(StringUtils.sharp000000(color)) + "\""
+        var idx: Int = svg.indexOf(s)
+        if (idx != -1) return idx
+        s = ";stroke:" + StringUtils.goLowerCase(StringUtils.sharp000000(color)) + ";"
+        idx = svg.indexOf(s)
+        if (idx != -1) return idx
+        s = "fill=\"" + StringUtils.goLowerCase(StringUtils.sharp000000(color)) + "\""
+        idx = svg.indexOf(s)
+        return if (idx != -1) idx else -1
+    }
+
 }

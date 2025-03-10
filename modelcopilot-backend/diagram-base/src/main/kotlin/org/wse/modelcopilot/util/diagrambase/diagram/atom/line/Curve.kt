@@ -8,6 +8,6 @@ import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.CubicCurve
  *
  * @param cubicList the list of cubic curves defining the curve.
  */
-class Curve(var cubicList: List<CubicCurve>) : AtomicGraphicalElement() {
+class Curve(var cubicList: MutableList<CubicCurve>) : AtomicGraphicalElement() {
     override fun build() {}
 }

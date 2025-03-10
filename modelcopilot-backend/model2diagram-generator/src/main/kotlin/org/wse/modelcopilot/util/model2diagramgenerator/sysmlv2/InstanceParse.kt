@@ -176,10 +176,11 @@ class InstanceParse {
                 }
             }else if(element is Usage){
                 //todo:添加type与数量信息 在存放nodemap时索引字段示例：part cyl : Cylinder[4..6];对应cyl[4..6]，part redefines cyl[4];对应cyl[4]
-                val cur = GeneralViewNotation(mutableListOf(type) , element.declaredName)
-                if (nodeMap[element.declaredName] == null){
+                val elementName = getUsageAllName(element)
+                val cur = GeneralViewNotation(mutableListOf(type) , elementName)
+                if (nodeMap[elementName] == null){
                     innerDiagram.elements.add(cur)
-                    nodeMap[element.declaredName] = cur
+                    nodeMap[elementName] = cur
                 }
                 element.ownedRelationship.forEach {
                     parseInnerDiagramNode(it, innerDiagram, nodeMap,cur)
@@ -197,6 +198,76 @@ class InstanceParse {
                     }
                 }
             }
+        }
+
+        private fun getUsageAllName(element: Element) : String? {
+            if(element.declaredName == null) {
+                return null
+            }
+            val usageType = parseUsageType(element as Usage)
+            val usageBounder = parseUsageBounder(element)
+            var elementName = element.declaredName
+            if(usageType != "") {
+                elementName += ": $usageType"
+
+            }
+            if(usageBounder !=""){
+                elementName += "[$usageBounder]"
+            }
+            return elementName!!
+        }
+
+        private fun parseUsageBounder(element: Usage): String {
+            for(subElement in element.ownedElement) {
+                if(subElement is MultiplicityRange) {
+                    return parseMultiplicityRange(subElement)
+                }
+            }
+            return ""
+        }
+
+        private fun parseMultiplicityRange(element: MultiplicityRange) : String {
+            val lowerBound = when(element.lowerBound) {
+                null -> null
+                else -> parseLiteral(element.lowerBound as LiteralExpression)
+            }
+            val upperBound = when(element.upperBound) {
+                null -> null
+                else -> parseLiteral(element.upperBound as LiteralExpression)
+            }
+
+            if(lowerBound == null && upperBound == null) {
+                return ""
+            } else if(lowerBound != null && upperBound != null) {
+                return upperBound + ".." + lowerBound
+            } else{
+                if(upperBound!=null) {
+                    return upperBound
+                } else {
+                    return lowerBound!!
+                }
+            }
+        }
+
+        private fun parseLiteral(element: LiteralExpression) : String {
+            when(element) {
+                is LiteralInfinity -> return "*"
+                is LiteralInteger -> return element.value.toString()
+                else -> return ""
+            }
+        }
+
+        private fun parseUsageType(element: Usage): String {
+            for(subElement in element.ownedRelationship) {
+                if(subElement is FeatureTyping) {
+                    return parseFeatureTyping(subElement)
+                }
+            }
+            return ""
+        }
+
+        private fun parseFeatureTyping(element: FeatureTyping) : String {
+            return element.general.declaredName.toString()
         }
 
         private fun parseInnerDiagramLink(element: Element, innerDiagram: InnerDiagram, nodeMap : MutableMap<String?, GeneralViewNotation>,linkMap : MutableMap<String?, Int>, father: CompositeGraphicalElement? = null) {
@@ -221,8 +292,8 @@ class InstanceParse {
                 }
             }else if(element is Redefinition){
                 //todo:所有subClassName和superClassName别忘了加上数量信息后缀（未提及不加）
-                val subClassName = element.owningRelatedElement?.declaredName
-                val superClassName = element.redefinedFeature.declaredName
+                val subClassName = getUsageAllName(element.owningRelatedElement!!)
+                val superClassName = getUsageAllName(element.redefinedFeature)
                 if (linkMap[subClassName + "TriangleWithLine" + superClassName] == null){
                     nodeMap[subClassName]?.let { nodeMap[superClassName]?.let { it1 ->
                         Link(it,
@@ -234,8 +305,8 @@ class InstanceParse {
             }
             else if(element is Subsetting){
                 //todo:这里的superClassName可不考虑数量后缀
-                val subClassName = element.owningRelatedElement?.declaredName
-                val superClassName = element.subsettedFeature.declaredName
+                val subClassName = getUsageAllName(element.owningRelatedElement!!)
+                val superClassName = getUsageAllName(element.subsettedFeature)
                 if (linkMap[subClassName + "Diamond" + superClassName] == null){
                     nodeMap[subClassName]?.let { nodeMap[superClassName]?.let { it1 ->
                         Link(it,
@@ -245,7 +316,7 @@ class InstanceParse {
                     linkMap[subClassName + "Diamond" + superClassName] = 1
                 }
             }else if(element is FeatureTyping){
-                val subClassName = element.owningRelatedElement?.declaredName
+                val subClassName = getUsageAllName( element.owningRelatedElement!!)
                 val superClassName = element.type.declaredName
                 if (linkMap[subClassName + "TriangleWithTwoPoints" + superClassName] == null){
                     nodeMap[subClassName]?.let { nodeMap[superClassName]?.let { it1 ->
@@ -266,7 +337,7 @@ class InstanceParse {
                     }
                 }
             }else if(element is Usage){
-                val cur = nodeMap[element.declaredName]
+                val cur = nodeMap[getUsageAllName(element)]
                 if (father != null){
                     if(linkMap[(father as GeneralViewNotation).name + "SolidDiamond" + element.declaredName] == null){
                         cur?.let { Link(it,father,ExtremityType.SolidDiamond) }?.let { innerDiagram.elements.add(it) }

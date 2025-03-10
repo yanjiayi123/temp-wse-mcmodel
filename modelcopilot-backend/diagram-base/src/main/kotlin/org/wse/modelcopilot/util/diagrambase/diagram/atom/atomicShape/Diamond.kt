@@ -18,6 +18,14 @@ class Diamond(
         build()
     }
 
+    /**
+     * Builds the diamond shape by calculating its vertices based on the diagonals.
+     *
+     * The diamond is constructed by adding points for the left, top, right, and bottom vertices,
+     * and then closing the shape by returning to the left vertex.
+     *
+     * @throws IllegalArgumentException if either diagonal is non-positive.
+     */
     override fun build() {
         if (diagonal1 <= 0 || diagonal2 <= 0) {
             throw IllegalArgumentException("Diagonals must be positive numbers.")

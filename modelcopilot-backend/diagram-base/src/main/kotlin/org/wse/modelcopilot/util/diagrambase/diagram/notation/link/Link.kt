@@ -1,7 +1,6 @@
 package org.wse.modelcopilot.util.diagrambase.diagram.notation.link
 
 import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
-import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.CubicCurve
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.line.Curve
 import org.wse.modelcopilot.util.diagrambase.diagram.enum.ExtremityType
@@ -27,15 +26,12 @@ class Link(val start: GraphicalElement, val end: GraphicalElement, val extremity
 
     /**
      * Sets the curve for the link using four control points.
-     *
-     * @param p0 The starting point of the curve.
-     * @param p1 The first control point.
-     * @param p2 The second control point.
-     * @param p3 The ending point of the curve.
      */
-    fun setCurve(p0: MCPoint, p1: MCPoint, p2: MCPoint, p3: MCPoint) {
-        curve = Curve(mutableListOf(CubicCurve(mutableListOf(p0, p1, p2, p3))))
-        setPort(p3, p0, p1)
+    fun setCurveAndExtremity(curve: Curve) {
+        this.curve = curve
+        setPort(curve.cubicList.last().list[3],
+            curve.cubicList.last().list[0],
+            curve.cubicList.last().list[1])
     }
 
     /**

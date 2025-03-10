@@ -27,15 +27,15 @@ class TriangleWithLineExtremity(angle: Double) : Extremity(angle) {
         val angle = manageRound()
 
         // Configure the polygon for the extremity.
-        polygon.addPoint(0.0, yAperture)
-        polygon.addPoint(0.0, -yAperture)
-        polygon.addPoint(xWing, 0.0)
-        polygon.addPoint(0.0, yAperture)
+        polygon.addPoint(0.0, 0.0)
+        polygon.addPoint(-xWing, -yAperture)
+        polygon.addPoint(-xWing, yAperture)
+        polygon.addPoint(0.0, 0.0)
         polygon.rotate(Math.PI - angle)
 
         // Configure the line points for the extremity.
-        linePoints.add(MCPoint(-3.0, yAperture))
-        linePoints.add(MCPoint(-3.0, -yAperture))
+        linePoints.add(MCPoint(-3.0 - xWing, yAperture))
+        linePoints.add(MCPoint(-3.0 - xWing, -yAperture))
         val rotate = AffineTransform.getRotateInstance(Math.PI - angle)
         for (i in linePoints.indices) linePoints[i] = linePoints[i].transform(rotate)
 

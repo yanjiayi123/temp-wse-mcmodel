@@ -4,6 +4,7 @@ import org.jsoup.select.Elements
 import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.CubicCurve
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.line.Curve
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.Link
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.InnerDiagram
@@ -54,8 +55,11 @@ class HierarchicalLayoutEngine {
         sb.append("digraph unix {\n")
         sb.append("remincross=true;\n")
         sb.append("searchsize=500;\n")
+        sb.append("nodesep=1.0;\n")
+        sb.append("ranksep=1.0;\n")
+        sb.append("overlap=false;\n")
         sb.append("rankdir=TB;\n")
-        sb.append("graph [splines=line];\n")
+        sb.append("graph [splines=polyline];\n")
 
         for (child in node.elements) {
             if (child is Link) {
@@ -190,12 +194,40 @@ class HierarchicalLayoutEngine {
 
                     for (link in node.elements) {
                         if (link.id == color) {
-                            (link as Link).setCurve(
+                            val curve = Curve(mutableListOf())
+                            curve.cubicList.add(CubicCurve(listOf(
                                 MCPoint(pointStr[0].toDouble() + translateX, pointStr[1].toDouble() + translateY),
                                 MCPoint(pointStr[2].toDouble() + translateX, pointStr[3].toDouble() + translateY),
                                 MCPoint(pointStr[4].toDouble() + translateX, pointStr[5].toDouble() + translateY),
                                 MCPoint(pointStr[6].toDouble() + translateX, pointStr[7].toDouble() + translateY)
-                            )
+                            )))
+                            if(pointStr.size > 8) {
+                                for(i in 8..pointStr.size-1 step 6) {
+                                    curve.cubicList.add(
+                                        CubicCurve(
+                                            listOf(
+                                                MCPoint(
+                                                    pointStr[-2 + i].toDouble() + translateX,
+                                                    pointStr[-1 + i].toDouble() + translateY
+                                                ),
+                                                MCPoint(
+                                                    pointStr[0 + i].toDouble() + translateX,
+                                                    pointStr[1 + i].toDouble() + translateY
+                                                ),
+                                                MCPoint(
+                                                    pointStr[2 + i].toDouble() + translateX,
+                                                    pointStr[3 + i].toDouble() + translateY
+                                                ),
+                                                MCPoint(
+                                                    pointStr[4 + i].toDouble() + translateX,
+                                                    pointStr[5 + i].toDouble() + translateY
+                                                ),
+                                            )
+                                        )
+                                    )
+                                }
+                            }
+                            (link as Link).setCurveAndExtremity(curve)
 
                             // TODO: Add label support
 

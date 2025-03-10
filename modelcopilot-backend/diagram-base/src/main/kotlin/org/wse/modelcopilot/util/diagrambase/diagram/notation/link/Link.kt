@@ -31,7 +31,7 @@ class Link(val start: GraphicalElement, val end: GraphicalElement, val extremity
         this.curve = curve
         setPort(curve.cubicList.last().list[3],
             curve.cubicList.last().list[0],
-            curve.cubicList.last().list[1])
+            curve.cubicList.last().list[2])
     }
 
     /**

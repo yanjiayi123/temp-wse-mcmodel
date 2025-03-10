@@ -176,7 +176,10 @@ class InstanceParse {
                 }
             }else if(element is Usage){
                 //todo:添加type与数量信息 在存放nodemap时索引字段示例：part cyl : Cylinder[4..6];对应cyl[4..6]，part redefines cyl[4];对应cyl[4]
-                val cur = GeneralViewNotation(mutableListOf(type) , element.declaredName)
+                val usageType = parseUsageType(element)
+                val usageBounder = parseUsageBounder(element)
+                val cur = GeneralViewNotation(mutableListOf(type) ,
+                    element.declaredName + ": " + usageType + "[" + usageBounder + "]")
                 if (nodeMap[element.declaredName] == null){
                     innerDiagram.elements.add(cur)
                     nodeMap[element.declaredName] = cur
@@ -197,6 +200,59 @@ class InstanceParse {
                     }
                 }
             }
+        }
+
+        private fun parseUsageBounder(element: Usage): String {
+            for(subElement in element.ownedElement) {
+                if(subElement is MultiplicityRange) {
+                    return parseMultiplicityRange(subElement)
+                }
+            }
+            return ""
+        }
+
+        private fun parseMultiplicityRange(element: MultiplicityRange) : String {
+            val lowerBound = when(element.lowerBound) {
+                null -> null
+                else -> parseLiteral(element.lowerBound as LiteralExpression)
+            }
+            val upperBound = when(element.upperBound) {
+                null -> null
+                else -> parseLiteral(element.upperBound as LiteralExpression)
+            }
+
+            if(lowerBound == null && upperBound == null) {
+                return ""
+            } else if(lowerBound != null && upperBound != null) {
+                return upperBound + ".." + lowerBound
+            } else{
+                if(upperBound!=null) {
+                    return upperBound
+                } else {
+                    return lowerBound!!
+                }
+            }
+        }
+
+        private fun parseLiteral(element: LiteralExpression) : String {
+            when(element) {
+                is LiteralInfinity -> return "*"
+                is LiteralInteger -> return element.value.toString()
+                else -> return ""
+            }
+        }
+
+        private fun parseUsageType(element: Usage): String {
+            for(subElement in element.ownedRelationship) {
+                if(subElement is FeatureTyping) {
+                    return parseFeatureTyping(subElement)
+                }
+            }
+            return ""
+        }
+
+        private fun parseFeatureTyping(element: FeatureTyping) : String {
+            return element.general.declaredName.toString()
         }
 
         private fun parseInnerDiagramLink(element: Element, innerDiagram: InnerDiagram, nodeMap : MutableMap<String?, GeneralViewNotation>,linkMap : MutableMap<String?, Int>, father: CompositeGraphicalElement? = null) {

@@ -42,7 +42,6 @@ export const menuSolve = defineStore('menu', {
     // 开发测试所使用的函数
     async menuTest() {
       console.log('test begin')
-      await this.newProject()
       console.log('test end')
     },
 

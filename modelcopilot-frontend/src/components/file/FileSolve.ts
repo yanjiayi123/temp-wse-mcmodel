@@ -1,6 +1,7 @@
 // FileSolve.ts
 import { defineStore } from 'pinia'
 import type { HistoryProject } from '@/components/history/HistorySolve'
+import {ElMessage} from "element-plus";
 
 // 项目基本信息接口
 export interface ProjectInfo {
@@ -180,8 +181,9 @@ export const fileSolve = defineStore('file', {
     /**
      * 获取文件句柄
      * @param filePath - 相对路径
+     * @param create - 找不到文件则创建文件
      */
-    async getFileHandle(filePath: string) {
+    async getFileHandle(filePath: string, create = false) {
       if (this.currentProject?.type === 'file') {
         return this.fileHandle!
       }
@@ -190,9 +192,9 @@ export const fileSolve = defineStore('file', {
       const pathSegments = filePath.split('/').filter(p => p)
       let handle = this.directoryHandle
       for (let i = 0; i < pathSegments.length - 1; i++) {
-        handle = await handle.getDirectoryHandle(pathSegments[i])
+        handle = await handle.getDirectoryHandle(pathSegments[i], { create })
       }
-      return handle.getFileHandle(pathSegments[pathSegments.length - 1])
+      return handle.getFileHandle(pathSegments[pathSegments.length - 1], { create })
     },
 
     /**
@@ -204,13 +206,24 @@ export const fileSolve = defineStore('file', {
       if (!await this.checkPermission()) throw new Error('无写入权限')
 
       try {
-        const handle = await this.getFileHandle(filePath)
-        const writable = await handle.createWritable()
+        const pathSegments = filePath.split('/').filter(p => p)
+        let handle = this.directoryHandle!
+        // 自动创建缺失的父目录
+        for (let i = 0; i < pathSegments.length - 1; i++) {
+          try {
+            handle = await handle.getDirectoryHandle(pathSegments[i], { create: true })
+          } catch (error) {
+            console.error('创建父目录失败:', error)
+          }
+        }
+        const fileHandle = await handle.getFileHandle(pathSegments[pathSegments.length - 1], { create: true })
+        const writable = await fileHandle.createWritable()
         await writable.write(content)
         await writable.close()
         this.fileCache.set(filePath, content)
         return true
       } catch (error) {
+        ElMessage.error('Cannot find target file.');
         console.error('保存文件失败:', error)
         return false
       }
@@ -227,8 +240,14 @@ export const fileSolve = defineStore('file', {
       try {
         const pathSegments = path.split('/').filter(p => p)
         let handle = this.directoryHandle!
+        // 自动创建缺失的父目录
         for (let i = 0; i < pathSegments.length - 1; i++) {
-          handle = await handle.getDirectoryHandle(pathSegments[i])
+          try {
+            // 尝试获取或创建目录
+            handle = await handle.getDirectoryHandle(pathSegments[i], { create: true })
+          } catch (error) {
+            console.error('创建父目录失败:', error)
+          }
         }
         const name = pathSegments[pathSegments.length - 1]
         if (type === 'file') {
@@ -239,6 +258,7 @@ export const fileSolve = defineStore('file', {
         await this.buildDirectoryTree()
         return true
       } catch (error) {
+        ElMessage.error('Cannot find target directory.');
         console.error('创建失败:', error)
         return false
       }
@@ -256,17 +276,20 @@ export const fileSolve = defineStore('file', {
         const parentPath = pathSegments.slice(0, -1)
         const name = pathSegments[pathSegments.length - 1]
         let parentHandle = this.directoryHandle!
-        for (const segment of parentPath) {
-          parentHandle = await parentHandle.getDirectoryHandle(segment)
+        try {
+          for (const segment of parentPath) {
+            parentHandle = await parentHandle.getDirectoryHandle(segment)
+          }
+        } catch (error) {
+          console.warn('父目录不存在，刷新目录树')
+          await this.buildDirectoryTree()
+          return false
         }
-
         // 删除前获取节点类型
         const targetNode = this.directoryTree.find(node => node.path === path)
         const isDirectory = targetNode?.type === 'directory'
-
         await parentHandle.removeEntry(name, { recursive: true })
         await this.buildDirectoryTree()
-
         // 清理缓存
         this.clearFileCache(path)
         if (isDirectory) {
@@ -277,9 +300,9 @@ export const fileSolve = defineStore('file', {
             }
           })
         }
-
         return true
       } catch (error) {
+        ElMessage.error('Cannot find target file.');
         console.error('删除失败:', error)
         return false
       }
@@ -508,17 +531,25 @@ export const fileSolve = defineStore('file', {
     async createSampleFiles(handle: FileSystemDirectoryHandle, type: string) {
       const samples: { [key: string]: Array<[string, string]> } = {
         '1': [], // 空模板
-        '2': [['Camera.sysml', 'part def Camera {\n\tprivate import PictureTaking::*;\n\t\n' +
+        '2': [['Camera.sysml', '// The template is from \n' +
+        '// \'https://github.com/Systems-Modeling/SysML-v2-Release/tree/master/sysml/src/examples/Camera%20Example\'\n' +
+        'part def Camera {\n\tprivate import PictureTaking::*;\n\t\n' +
         '\tperform action takePicture[*] :> PictureTaking::takePicture;\n\t\n\tpart focusingSubsystem {\n' +
         '\t\tperform takePicture.focus;\n\t}\n\t\n\tpart imagingSubsystem {\n\t\tperform takePicture.shoot;\n\t}\n' +
-        '\t\n}'], ['PictureTaking.sysml', 'package PictureTaking {\n\tpart def Exposure;\n\t\n' +
+        '\t\n}'], ['PictureTaking.sysml', '// The template is from \n' +
+        '// \'https://github.com/Systems-Modeling/SysML-v2-Release/tree/master/sysml/src/examples/Camera%20Example\'\n' +
+        'package PictureTaking {\n\tpart def Exposure;\n\t\n' +
         '\taction def Focus { out xrsl: Exposure; }\n\taction def Shoot { in xsf: Exposure; }\t\n\t\t\n' +
         '\taction takePicture {\t\t\n\t\taction focus: Focus[1];\n\t\tflow focus.xrsl to shoot.xsf;\n' +
         '\t\taction shoot: Shoot[1];\n\t}\n}']], // 相机模板
-        '3': [ // 组件库模板
+        '3': [
           ['/lib/Core.sysml', 'package Core;'],
           ['/lib/Interfaces.sysml', 'package Interfaces;']
-        ]
+        ], // TODO:手电筒模板
+        '4': [
+          ['/lib/Core.sysml', 'package Core;'],
+          ['/lib/Interfaces.sysml', 'package Interfaces;']
+        ], // TODO:房屋模板
       }
       const files = samples[type] || samples['1']
       for (const [filePath, content] of files) {

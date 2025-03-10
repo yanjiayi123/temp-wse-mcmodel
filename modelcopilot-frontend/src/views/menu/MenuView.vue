@@ -221,9 +221,8 @@ const createNewProject = async () => {
       </el-form-item>
       <el-form-item label="Template">
         <el-select v-model="selectedTemplate" placeholder="Select template">
-          <el-option label="Empty Template" value="1"/>
-          <el-option label="Full Project" value="2"/>
-          <el-option label="Component Library" value="3"/>
+          <el-option label="Empty Project" value="1"/>
+          <el-option label="Camera Project" value="2"/>
         </el-select>
       </el-form-item>
     </el-form>

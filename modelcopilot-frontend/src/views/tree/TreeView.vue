@@ -318,10 +318,10 @@ const handleNodeCollapse = (node) => {
         class="context-menu"
         :style="{ left: `${menuPosition.x}px`, top: `${menuPosition.y}px` }"
     >
-      <div v-if="currentMenuType === 'directory' && file.currentProject?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFile')">New File</div>
-      <div v-if="currentMenuType === 'directory' && file.currentProject?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFolder')">New Folder</div>
-      <div v-if="currentMenuType === 'directory' && file.currentProject?.type !== 'file'" class="menu-item" @click="handleMenuAction('delete')">Delete</div>
-      <div v-if="currentMenuType === 'structure' && tree.canVisualPartial === true" class="menu-item" @click="handleMenuAction('visualize')">Visualize</div>
+      <div v-if="currentMenuType === 'directory' && file.currentProject?.type !== 'file' && currentMenuNode?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFile')">New File</div>
+      <div v-if="currentMenuType === 'directory' && file.currentProject?.type !== 'file' && currentMenuNode?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFolder')">New Folder</div>
+      <div v-if="currentMenuType === 'directory' && file.currentProject?.type !== 'file' && currentMenuNode?.path !== ''" class="menu-item" @click="handleMenuAction('delete')">Delete</div>
+      <div v-if="currentMenuType === 'structure' && tree.canVisualPartial === true && getElementPath(currentMenuNode).length > 1" class="menu-item" @click="handleMenuAction('visualize')">Visualize</div>
     </div>
   </div>
 </template>

@@ -11,26 +11,26 @@ import java.nio.file.Files
 import java.nio.file.Paths
 
 class VehicleVariabilityModelTest {
-//    @Test
-//    fun vehicleVariabilityModelTest() {
-//        val resourcePath = Paths.get(javaClass.classLoader.getResource("SysMLv2/AST2model/real/Variability Examples")!!.toURI())
-//        val codeFileList = mutableListOf<ModelCodeFile>()
-//
-//        Files.list(resourcePath).forEach { filePath ->
-//            if (Files.isRegularFile(filePath)) {
-//                codeFileList.add(SysMLV2File(Files.readString(filePath), filePath.toString()))
-//            }
-//        }
-//
-//        val scope = Scope()
-//        ParseUtil.parseLibrary(scope)
-//
-//        for (file in codeFileList) {
-//            val workingFiles = codeFileList.toMutableList()
-//            workingFiles.remove(file)
-//            val parser = ModelCodeParser()
-//            val namespace = parser.loadProject(file, workingFiles, scope)
-//            assertNotNull(namespace)
-//        }
-//    }
+    @Test
+    fun vehicleVariabilityModelTest() {
+        val resourcePath = Paths.get(javaClass.classLoader.getResource("SysMLv2/AST2model/real/Variability Examples")!!.toURI())
+        val codeFileList = mutableListOf<ModelCodeFile>()
+
+        Files.list(resourcePath).forEach { filePath ->
+            if (Files.isRegularFile(filePath)) {
+                codeFileList.add(SysMLV2File(Files.readString(filePath), filePath.toString()))
+            }
+        }
+
+        val scope = Scope()
+        ParseUtil.parseLibrary(scope)
+
+        for (file in codeFileList) {
+            val workingFiles = codeFileList.toMutableList()
+            workingFiles.remove(file)
+            val parser = ModelCodeParser()
+            val namespace = parser.loadProject(file, workingFiles, scope)
+            assertNotNull(namespace)
+        }
+    }
 }

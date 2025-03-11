@@ -1,0 +1,45 @@
+package org.wse.modelcopilot.util.text2modelparser.base
+
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.VisibilityKind
+
+/**
+ * 用于访问可见性控制的工具类
+ */
+object AccessUtil {
+    fun canAccess(visitorDecl: Decl, visitedDecl: Decl, visibility: VisibilityKind) : Boolean {
+        return when (visibility) {
+            VisibilityKind.PRIVATE -> {
+                isOwner(visitorDecl, visitedDecl)
+            }
+            VisibilityKind.PROTECTED -> {
+                isOwner(visitorDecl, visitedDecl) || isGeneral(visitorDecl, visitedDecl)
+            }
+            else -> { // public
+                true
+            }
+        }
+    }
+
+    /**
+     * 判断两个对象是否是泛化关系
+     */
+    private fun isGeneral(speDecl:Decl, genDecl: Decl) : Boolean {
+        if (speDecl == genDecl) return true
+        speDecl.generalDecl.forEach {
+            if (isGeneral(it, genDecl)) {
+                return true
+            }
+        }
+        return false
+    }
+
+    /**
+     * 判断两个对象是否是持有关系
+     */
+    private fun isOwner(ownedDecl:Decl, owningDecl: Decl) : Boolean {
+        if (ownedDecl == owningDecl) return true
+        ownedDecl.owningScope.owningDecl?.let {
+            return isOwner(it, owningDecl)
+        } ?: return false
+    }
+}

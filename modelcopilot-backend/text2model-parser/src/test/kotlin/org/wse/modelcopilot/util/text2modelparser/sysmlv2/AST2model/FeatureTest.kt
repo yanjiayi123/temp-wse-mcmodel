@@ -4,7 +4,7 @@ import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
-import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
+import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
 import java.nio.file.Files
 import java.nio.file.Paths
 
@@ -15,8 +15,8 @@ class FeatureTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         val partDef = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
         val partUsage = namespace.ownedRelationship[1].ownedRelatedElement[0]
         val feature = partUsage.ownedRelationship[0] as FeatureTyping
@@ -29,9 +29,9 @@ class FeatureTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
+        val parser = ModelCodeParser()
         assertThrows(ModelConstraintViolationException::class.java) {
-            parser.parse(text)
+            parser.parseSysml(text)
         }
     }
 
@@ -41,8 +41,8 @@ class FeatureTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         val partA = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
         val partB = namespace.ownedRelationship[1].ownedRelatedElement[0]
         val subset = partB.ownedRelationship[0] as Subsetting
@@ -55,9 +55,9 @@ class FeatureTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
+        val parser = ModelCodeParser()
         assertThrows(ModelConstraintViolationException::class.java) {
-            parser.parse(text)
+            parser.parseSysml(text)
         }
     }
 
@@ -67,8 +67,8 @@ class FeatureTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         val partA = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
         val partB = namespace.ownedRelationship[1].ownedRelatedElement[0]
         val redefinition = partB.ownedRelationship[0] as Redefinition
@@ -81,9 +81,9 @@ class FeatureTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
+        val parser = ModelCodeParser()
         assertThrows(ModelConstraintViolationException::class.java) {
-            parser.parse(text)
+            parser.parseSysml(text)
         }
     }
 
@@ -93,8 +93,8 @@ class FeatureTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         val partA = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
         val partB = namespace.ownedRelationship[1].ownedRelatedElement[0]
         val multiplicityRange = partB.ownedRelationship[1].ownedRelatedElement[0] as MultiplicityRange
@@ -108,8 +108,8 @@ class FeatureTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         val usage = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
         assertEquals("uncles", usage.declaredName)
         val feature = usage.ownedRelationship[0].ownedRelatedElement[0]
@@ -124,9 +124,9 @@ class FeatureTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
+        val parser = ModelCodeParser()
         assertThrows(ModelConstraintViolationException::class.java) {
-            parser.parse(text)
+            parser.parseSysml(text)
         }
     }
 }

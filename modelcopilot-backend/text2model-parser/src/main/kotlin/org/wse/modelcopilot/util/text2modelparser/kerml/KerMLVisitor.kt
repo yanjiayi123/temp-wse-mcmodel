@@ -10,9 +10,7 @@ import org.wse.modelcopilot.text2modelparser.KerMLParserParser
 import org.wse.modelcopilot.text2modelparser.KerMLParserParser.*
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser
 import org.wse.modelcopilot.util.text2modelparser.base.*
-import org.wse.modelcopilot.util.text2modelparser.base.finder.FeatureChainAssignment
-import org.wse.modelcopilot.util.text2modelparser.base.finder.RedefineAssignment
-import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
+import org.wse.modelcopilot.util.text2modelparser.base.finder.*
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 
 /**
@@ -24,9 +22,9 @@ class KerMLVisitor : BaseVisitor() {
      * 入口函数
      * @param file 要解析的文件
      * @param errorListener 解析的错误监听器，保存解析遇到的错误
-     * @param scope 顶层作用域
+     * @param globalScope 顶层作用域
      */
-    override fun parse(file: CodeFile, errorListener: ErrorListener, scope: Scope): Element? {
+    override fun parse(file: ModelCodeFile, errorListener: ErrorListener, globalScope: Scope): Element? {
         val lexer = KerMLParserLexer(CharStreams.fromString(file.content))
         val tokens = CommonTokenStream(lexer)
         val parser = KerMLParserParser(tokens)
@@ -42,13 +40,16 @@ class KerMLVisitor : BaseVisitor() {
         }
 
         registry.file = file
-        registry.setScope(scope)
+        registry.setScope(globalScope)
         val rootNamespace = visitRootNamespace(root.rootNamespace())
         file.isParsed = true
         registry.importList.forEach {
             file.importList.add(registry.getDecl(it)!!)
         }
         file.referenceList.addAll(registry.getReferenceAssignments())
+        file.rootDecl = rootNamespace.let { registry.getDecl(it) }
+        file.rootDecl?.owningScope = globalScope
+        file.rootDecl?.let { globalScope.merge(it.ownedScope) } // 将该文件下的内容加入全局作用域
         file.globalSymbolTable.putAll(registry.globalSymbolTable)
 
         return rootNamespace
@@ -64,9 +65,11 @@ class KerMLVisitor : BaseVisitor() {
             registry.curNamespace = it
         }
 
+        registry.enterNamespace(namespace)
         ctx!!.namespaceBodyElement()?.forEach { namespaceBodyElementContext ->
             visitNamespaceBodyElement(namespaceBodyElementContext, namespace)
         }
+        registry.exitNamespace(ctx)
 
         registry.createMapForScope()
         return namespace
@@ -1089,19 +1092,10 @@ class KerMLVisitor : BaseVisitor() {
         val subclassification = registry.registerSubclassification(ctx!!)
         ctx.identification()?.let { visitIdentification(it, subclassification) }
         registry.addReferenceAssignment(
-            ReferenceAssignment(
+            SubclassificationAssignment(
                 registry.getDecl(subclassification)!!,
-                "subclassifier",
-                ctx.qualifiedName()[0].text,
-                Classifier::class
-            ), ctx
-        )
-        registry.addReferenceAssignment(
-            ReferenceAssignment(
-                registry.getDecl(subclassification)!!,
-                "superclassifier",
-                ctx.qualifiedName()[1].text,
-                Classifier::class
+                subclassifierName = ctx.qualifiedName()[0].text,
+                superclassifierName = ctx.qualifiedName()[1].text
             ), ctx
         )
         visitRelationshipBody(ctx.relationshipBody(), subclassification)
@@ -1111,11 +1105,9 @@ class KerMLVisitor : BaseVisitor() {
     private fun visitOwnedsubclassification(ctx: OwnedsubclassificationContext?): Element {
         val ownedSubclassification = registry.registerSubclassification(ctx!!)
         registry.addReferenceAssignment(
-            ReferenceAssignment(
+            SubclassificationAssignment(
                 registry.getDecl(ownedSubclassification)!!,
-                "superclassifier",
-                ctx.qualifiedName().text,
-                Classifier::class
+                superclassifierName = ctx.qualifiedName().text
             ), ctx
         )
         return ownedSubclassification
@@ -1378,11 +1370,9 @@ class KerMLVisitor : BaseVisitor() {
         ctx.identification()?.let { visitIdentification(it, featureTyping) }
 
         registry.addReferenceAssignment(
-            ReferenceAssignment(
+            FeatureTypingAssignment(
                 registry.getDecl(featureTyping)!!,
-                "typedFeature",
-                ctx.qualifiedName().text,
-                Feature::class
+                typedFeatureName = ctx.qualifiedName().text
             ), ctx
         )
 
@@ -1402,11 +1392,9 @@ class KerMLVisitor : BaseVisitor() {
             ParseUtil.addRelatedElement(featureTyping, visitOwnedFeatureChain(ctx.ownedFeatureChain()) as Element)
         } else {
             registry.addReferenceAssignment(
-                ReferenceAssignment(
+                FeatureTypingAssignment(
                     registry.getDecl(featureTyping)!!,
-                    "type",
-                    ctx.qualifiedName().text,
-                    Type::class
+                    typeName = ctx.qualifiedName().text
                 ), ctx
             )
         }
@@ -1416,44 +1404,17 @@ class KerMLVisitor : BaseVisitor() {
         val subsetting = registry.registerSubsetting(ctx!!)
         ctx.identification()?.let { visitIdentification(it, subsetting) }
 
-        val chidren = ctx.children
-        var specIndex = 0
-        while (":>" != chidren[specIndex].text && "subsets" != chidren[specIndex].text) {
-            ++specIndex
-        }
-        if (chidren[specIndex - 1] is OwnedFeatureChainContext) {
-            visitOwnedFeatureChain(chidren[specIndex - 1] as OwnedFeatureChainContext)?.let {
-                ParseUtil.addRelatedElement(
-                    subsetting,
-                    it
-                )
-            }
-        } else {
+        if (ctx.subsettedFeature != null || ctx.subsettingFeature != null) {
             registry.addReferenceAssignment(
-                ReferenceAssignment(
+                SubsetAssignment(
                     registry.getDecl(subsetting)!!,
-                    "subsettingFeature",
-                    chidren[specIndex - 1].text,
-                    Feature::class
+                    subsettedFeatureName = ctx.subsettedFeature.text,
+                    subsettingFeatureName = ctx.subsettingFeature.text
                 ), ctx
             )
         }
-        if (chidren[specIndex + 1] is OwnedFeatureChainContext) {
-            visitOwnedFeatureChain(chidren[specIndex + 1] as OwnedFeatureChainContext)?.let {
-                ParseUtil.addRelatedElement(
-                    subsetting,
-                    it
-                )
-            }
-        } else {
-            registry.addReferenceAssignment(
-                ReferenceAssignment(
-                    registry.getDecl(subsetting)!!,
-                    "subsettedFeature",
-                    chidren[specIndex + 1].text,
-                    Feature::class
-                ), ctx
-            )
+        ctx.ownedRelatedElement.forEach { ownedFeatureChainCtx ->
+            visitOwnedFeatureChain(ownedFeatureChainCtx)?.let { ParseUtil.addRelatedElement(subsetting, it) }
         }
 
         visitRelationshipBody(ctx.relationshipBody(), subsetting)
@@ -1466,11 +1427,9 @@ class KerMLVisitor : BaseVisitor() {
             visitOwnedFeatureChain(ctx.ownedFeatureChain())?.let { ParseUtil.addRelatedElement(ownedSubsetting, it) }
         } else {
             registry.addReferenceAssignment(
-                ReferenceAssignment(
+                SubsetAssignment(
                     registry.getDecl(ownedSubsetting)!!,
-                    "subsettedFeature",
-                    ctx.qualifiedName().text,
-                    Feature::class
+                    subsettedFeatureName = ctx.qualifiedName().text
                 ), ctx
             )
         }
@@ -2063,11 +2022,9 @@ class KerMLVisitor : BaseVisitor() {
     private fun visitMetadataTyping(ctx: MetadataTypingContext?): Element {
         val featureTyping = registry.registerFeatureTyping(ctx!!)
         registry.addReferenceAssignment(
-            ReferenceAssignment(
+            FeatureTypingAssignment(
                 registry.getDecl(featureTyping)!!,
-                "type",
-                ctx.qualifiedName().text,
-                Metadata::class
+                typeName = ctx.qualifiedName().text
             ), ctx
         )
         return featureTyping
@@ -2476,11 +2433,9 @@ class KerMLVisitor : BaseVisitor() {
 
         val featureTyping = registry.registerFeatureTyping(ctx)
         registry.addReferenceAssignment(
-            ReferenceAssignment(
+            FeatureTypingAssignment(
                 registry.getDecl(featureTyping)!!,
-                "type",
-                ctx.qualifiedName().text,
-                Type::class
+                typeName = ctx.qualifiedName().text
             ), ctx
         )
         return featureTyping

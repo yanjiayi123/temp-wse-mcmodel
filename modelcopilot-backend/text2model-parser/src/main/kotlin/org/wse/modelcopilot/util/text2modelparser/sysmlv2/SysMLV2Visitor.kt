@@ -11,8 +11,7 @@ import org.wse.modelcopilot.text2modelparser.SysmlParserLexer
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
 import org.wse.modelcopilot.util.text2modelparser.base.*
-import org.wse.modelcopilot.util.text2modelparser.base.finder.RedefineAssignment
-import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
+import org.wse.modelcopilot.util.text2modelparser.base.finder.*
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 
 /**
@@ -25,9 +24,9 @@ class SysMLV2Visitor : BaseVisitor() {
      * 入口函数
      * @param file 要解析的文件
      * @param errorListener 解析的错误监听器，保存解析遇到的错误
-     * @param scope 顶层作用域
+     * @param globalScope 顶层作用域
      */
-    override fun parse(file: CodeFile, errorListener: ErrorListener, scope: Scope): Element? {
+    override fun parse(file: ModelCodeFile, errorListener: ErrorListener, globalScope: Scope): Element? {
         val lexer = SysmlParserLexer(CharStreams.fromString(file.content))
         val tokens = CommonTokenStream(lexer)
         val parser = SysmlParserParser(tokens)
@@ -36,21 +35,29 @@ class SysMLV2Visitor : BaseVisitor() {
         parser.removeErrorListeners()
         parser.addErrorListener(errorListener)
         parser.errorHandler= DefaultErrorStrategy()
-
+        // 词法解析
         val root = parser.root()
         if (errorListener.errors.isNotEmpty()){
             throw Exception(errorListener.errors.joinToString("\n"))
         }
 
+        // 设置一个空的scope作为rootNamespace的scope 没有实际作用
+        val rootNamespaceScope = Scope()
+        registry.setScope(rootNamespaceScope)
+
         registry.file = file
-        registry.setScope(scope)
         val rootNamespace = visitRootNamespace(root.rootNamespace())
         file.isParsed = true
+
+        // 将需要后处理的内容保存进file
         registry.importList.forEach {
             file.importList.add(registry.getDecl(it)!!)
         }
         file.referenceList.addAll(registry.getReferenceAssignments())
-        //file.rootScope = registry.rootScope
+
+        file.rootDecl = rootNamespace?.let { rootNamespaceScope.findDecl(it) } // 保存文件的rootNamespace对应的Decl
+        file.rootDecl?.owningScope = globalScope
+        file.rootDecl?.let { globalScope.merge(it.ownedScope) } // 将该文件下的内容加入全局作用域
         file.globalSymbolTable.putAll(registry.globalSymbolTable)
 
         return rootNamespace
@@ -59,16 +66,16 @@ class SysMLV2Visitor : BaseVisitor() {
     private fun visitRootNamespace(ctx: RootNamespaceContext?): Element? {
         if (ctx == null) return null
 
-        // 如果已有顶层命名空间则不创建
-        val namespace = registry.curNamespace ?: registry.registerNamespace(ctx).also {
+        val namespace = registry.registerNamespace(ctx).also {
             registry.curNamespace = it
         }
 
+        registry.enterNamespace(namespace)
         ctx.packageBodyElement().forEach { packageBodyElementContext ->
             ParseUtil.addRelationship(namespace, visitPackageBodyElement(packageBodyElementContext) as Relationship)
         }
-
-        registry.createMapForScope() // 为顶层scope创建按名称索引的map
+        registry.exitNamespace(ctx)
+        //registry.createMapForScope() // 为顶层scope创建按名称索引的map
         return namespace
     }
 
@@ -229,11 +236,9 @@ class SysMLV2Visitor : BaseVisitor() {
         if(ctx==null) return null
         val featureTyping = registry.registerFeatureTyping(ctx)
         registry.addReferenceAssignment(
-            ReferenceAssignment(
+            FeatureTypingAssignment(
                 registry.getDecl(featureTyping)!!,
-                "type",
-                ctx.qualifiedName().text,
-                Metadata::class
+                typeName = ctx.qualifiedName().text
             ), ctx
         )
         return featureTyping
@@ -567,11 +572,9 @@ class SysMLV2Visitor : BaseVisitor() {
         val subclassification: Subclassification = registry.registerSubclassification(ctx)
 
         registry.addReferenceAssignment(
-            ReferenceAssignment(
+            SubclassificationAssignment(
                 registry.getDecl(subclassification)!!,
-                "superclassifier",
-                ctx.qualifiedName().text,
-                Classifier::class
+                superclassifierName = ctx.qualifiedName().text
             ), ctx
         )
 
@@ -673,11 +676,9 @@ class SysMLV2Visitor : BaseVisitor() {
 
         if (ctx.qualifiedName() != null) {
             registry.addReferenceAssignment(
-                ReferenceAssignment(
+                SubsetAssignment(
                     registry.getDecl(subsetting)!!,
-                    "subsettedFeature",
-                    ctx.qualifiedName().text,
-                    Feature::class
+                    subsettedFeatureName = ctx.qualifiedName().text
                 ), ctx
             )
         } else {

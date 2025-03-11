@@ -3,7 +3,7 @@ package org.wse.modelcopilot.util.text2modelparser.kerml.AST2model
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.LibraryPackage
-import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLCodeParser
+import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
 import java.nio.file.Files
 import java.nio.file.Paths
 
@@ -14,8 +14,8 @@ class KernelFunctionLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("BaseFunctions",libraryPackage.declaredName)
     }
@@ -26,8 +26,8 @@ class KernelFunctionLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("BooleanFunctions",libraryPackage.declaredName)
     }
@@ -38,8 +38,8 @@ class KernelFunctionLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("CollectionFunctions",libraryPackage.declaredName)
     }
@@ -50,8 +50,8 @@ class KernelFunctionLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("ComplexFunctions",libraryPackage.declaredName)
     }
@@ -62,8 +62,8 @@ class KernelFunctionLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("ControlFunctions",libraryPackage.declaredName)
     }
@@ -74,8 +74,8 @@ class KernelFunctionLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("DataFunctions",libraryPackage.declaredName)
     }
@@ -86,8 +86,8 @@ class KernelFunctionLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("IntegerFunctions",libraryPackage.declaredName)
     }
@@ -98,8 +98,8 @@ class KernelFunctionLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("NaturalFunctions",libraryPackage.declaredName)
     }
@@ -110,8 +110,8 @@ class KernelFunctionLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("NumericalFunctions",libraryPackage.declaredName)
     }
@@ -122,8 +122,8 @@ class KernelFunctionLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("OccurrenceFunctions",libraryPackage.declaredName)
     }
@@ -134,8 +134,8 @@ class KernelFunctionLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("RationalFunctions",libraryPackage.declaredName)
     }
@@ -146,8 +146,8 @@ class KernelFunctionLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("ScalarFunctions",libraryPackage.declaredName)
     }
@@ -158,8 +158,8 @@ class KernelFunctionLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("SequenceFunctions",libraryPackage.declaredName)
     }
@@ -170,8 +170,8 @@ class KernelFunctionLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("StringFunctions",libraryPackage.declaredName)
     }
@@ -182,8 +182,8 @@ class KernelFunctionLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("TrigFunctions",libraryPackage.declaredName)
     }
@@ -194,8 +194,8 @@ class KernelFunctionLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("VectorFunctions",libraryPackage.declaredName)
     }

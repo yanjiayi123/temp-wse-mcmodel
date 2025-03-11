@@ -11,12 +11,13 @@ const val LIBRARY_JSON_INDEX_PROPERTY = "index"
 
 const val NAMESPACE_OPERATOR = "::"
 
+// 源码类型
 enum class CodeFileType {
     KERML, SYSMLV2
 }
 
-// 所有系统库
-val ALL_LIBRARIES : Set<String> = setOf("Base", "ScalarValues",
+// 所有KerML库
+val ALL_KERML_LIBRARIES : Set<String> = setOf("Base", "ScalarValues",
     "Collections", "VectorValues",
     "BaseFunctions",
     "BooleanFunctions",
@@ -53,4 +54,8 @@ val ALL_LIBRARIES : Set<String> = setOf("Base", "ScalarValues",
 )
 
 // 目前支持的系统库
-val SUPPORTED_LIBRARIES : Set<String> = setOf("Base", "ScalarValues")
+val SUPPORTED_LIBRARIES : Set<String> = setOf("Base", "ScalarValues",
+    //"Collections", "VectorValues","SequenceFunctions", "IntegerFunctions", "ControlFunctions", "ScalarFunctions", "Occurrences", "DataFunctions",
+    //"Links", "Clocks"
+    //TODO Clocks.kerml中有问题要处理
+    )

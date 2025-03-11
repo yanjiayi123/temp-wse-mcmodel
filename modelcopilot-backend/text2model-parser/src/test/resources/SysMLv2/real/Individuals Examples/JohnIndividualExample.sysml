@@ -28,7 +28,7 @@ package JohnIndividualExample {
 		doc
 		/*
 		 * This is the definition of the class of countries, each of which may have 
-		 * at most one president (at any point in time).
+		 * at most one president (at any Point in time).
 		 */
 		ref presidentOfCountry[0..1] : Person :> presidentOfCountry.asPresident;
 	}

@@ -10,5 +10,3 @@ viewpoint 'system structure perspective' {
 			 */
 		}
 	}
-concern 'system breakdown';
-concern 'modularity';

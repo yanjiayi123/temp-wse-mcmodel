@@ -3,7 +3,7 @@ package org.wse.modelcopilot.util.text2modelparser.kerml.AST2model
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.LibraryPackage
-import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLCodeParser
+import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
 import java.nio.file.Files
 import java.nio.file.Paths
 
@@ -14,8 +14,8 @@ class KernelSemanticLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("Base", libraryPackage.declaredName)
     }
@@ -26,8 +26,8 @@ class KernelSemanticLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("Clocks", libraryPackage.declaredName)
     }
@@ -38,8 +38,8 @@ class KernelSemanticLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("ControlPerformances", libraryPackage.declaredName)
     }
@@ -50,8 +50,8 @@ class KernelSemanticLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("FeatureReferencingPerformances", libraryPackage.declaredName)
     }
@@ -75,8 +75,8 @@ class KernelSemanticLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("Links", libraryPackage.declaredName)
     }
@@ -87,8 +87,8 @@ class KernelSemanticLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("Metaobjects", libraryPackage.declaredName)
     }
@@ -99,8 +99,8 @@ class KernelSemanticLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("Objects", libraryPackage.declaredName)
     }
@@ -111,8 +111,8 @@ class KernelSemanticLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("Observation", libraryPackage.declaredName)
     }
@@ -124,8 +124,8 @@ class KernelSemanticLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("Performances", libraryPackage.declaredName)
     }
@@ -136,8 +136,8 @@ class KernelSemanticLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("SpatialFrames", libraryPackage.declaredName)
     }
@@ -150,8 +150,8 @@ class KernelSemanticLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("Transfers", libraryPackage.declaredName)
     }
@@ -163,8 +163,8 @@ class KernelSemanticLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("TransitionPerformances", libraryPackage.declaredName)
     }
@@ -175,8 +175,8 @@ class KernelSemanticLibraryTest {
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = KerMLCodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseKerml(text)
         val libraryPackage = namespace!!.ownedRelationship[0].ownedRelatedElement[0] as LibraryPackage
         assertEquals("Triggers", libraryPackage.declaredName)
     }

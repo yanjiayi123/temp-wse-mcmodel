@@ -12,7 +12,7 @@ class FeatureChainAssignment(
     decl: Decl,
     targetScopeName: String? = null
 ): ReferenceAssignment(decl, "chainingFeature", "featureChaining", Feature::class, targetScopeName) {
-    override fun setProperty(symbolTable: Map<Element, Decl>, referenceAssignmentList: List<ReferenceAssignment>) {
+    override fun setProperty(referenceAssignmentList: List<ReferenceAssignment>) {
         // 按顺序处理ownedRelationship中的FeatureChaining
         // 先获取所有FeatureChaining
         val featureChainingList = mutableListOf<FeatureChaining>()
@@ -25,11 +25,12 @@ class FeatureChainAssignment(
 
         //处理第一个元素
         val name = featureChainingList[0].chainingFeature.declaredName
+        var curFeatureDecl : Decl? = null
         if (name != null) {
             if (targetScope == null) targetScope = decl.owningScope
-            val firstFeature = targetScope!!.lookup(name, symbolTable, referenceAssignmentList)?.element as? Feature
-            if (firstFeature != null) {
-                featureChainingList[0].chainingFeature = firstFeature
+            curFeatureDecl = targetScope!!.fullResolution(name, referenceAssignmentList, targetScope?.owningDecl)
+            if (curFeatureDecl != null) {
+                featureChainingList[0].chainingFeature = curFeatureDecl.element as Feature
             } else {
                 throw ModelConstraintViolationException("Use undefined feature: '$name'", decl)
             }
@@ -37,18 +38,16 @@ class FeatureChainAssignment(
 
         //处理后面的元素
         var parsedFeatureChain : String = featureChainingList[0].chainingFeature.declaredName!!
-        var curFeature = featureChainingList[0].chainingFeature
         for (i in 1 until featureChainingList.size) {
             parsedFeatureChain = parsedFeatureChain + '.' + featureChainingList[i].chainingFeature.declaredName
             // 从curFeature的作用域及其所有父类的作用域查找
-            val targetDecl = symbolTable[curFeature]?.let {curFeatureDecl ->
-                featureChainingList[i].chainingFeature.declaredName?.let { targetName ->
-                    curFeatureDecl.ownedScope.lookupCur(targetName, symbolTable, referenceAssignmentList)
-                }
+            val targetDecl = featureChainingList[i].chainingFeature.declaredName?.let {
+                curFeatureDecl!!.ownedScope.localResolution(
+                    it, referenceAssignmentList, curFeatureDecl!!)
             }
             if (targetDecl != null) {
                 featureChainingList[i].chainingFeature = targetDecl.element as Feature
-                curFeature = featureChainingList[i].chainingFeature
+                curFeatureDecl = targetDecl
             } else {
                 throw ModelConstraintViolationException("Use undefined feature chain: '$parsedFeatureChain'", decl)
             }

@@ -5,6 +5,7 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser
 import org.wse.modelcopilot.util.text2modelparser.base.finder.FeatureChainAssignment
+import org.wse.modelcopilot.util.text2modelparser.base.finder.FeatureTypingAssignment
 import org.wse.modelcopilot.util.text2modelparser.base.finder.RedefineAssignment
 import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
@@ -21,9 +22,9 @@ abstract class BaseVisitor {
      * 入口函数，实现对单个文件的解析
      * @param file 要解析的文件
      * @param errorListener 解析的错误监听器，保存解析遇到的错误
-     * @param scope 顶层作用域
+     * @param globalScope 顶层作用域
      */
-    abstract fun parse(file: CodeFile, errorListener: ErrorListener, scope: Scope): Element?
+    abstract fun parse(file: ModelCodeFile, errorListener: ErrorListener, globalScope: Scope): Element?
 
 
     /// 以下是KermlExpression的解析
@@ -796,11 +797,9 @@ abstract class BaseVisitor {
 
         if (ctx.qualifiedName() != null) {
             registry.addReferenceAssignment(
-                ReferenceAssignment(
+                FeatureTypingAssignment(
                     registry.getDecl(featureTyping)!!,
-                    "type",
-                    ctx.qualifiedName().text,
-                    Type::class
+                    typeName = ctx.qualifiedName().text
                 ), ctx
             )
         } else {

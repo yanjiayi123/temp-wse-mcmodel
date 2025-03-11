@@ -60,7 +60,7 @@ class RedefineAssignment(
     /**
      * 匿名的重定义元素默认与被重定义元素同名 为这种情况的匿名元素命名
      */
-    fun nameAnonymous() {
+    override fun nameAnonymous() {
         if (redefinedFeatureName != null && owningElementDecl != null && owningElementDecl!!.element.declaredName == null) {
             owningElementDecl!!.element.declaredName = redefinedFeatureName
             owningElementDecl!!.owningScope.createNameMap()

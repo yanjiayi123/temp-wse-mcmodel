@@ -21,4 +21,14 @@ class ReferenceSubsettingAssignment (
             ?: throw ModelConstraintViolationException("Use undefined referenced feature name: '$referencedFeatureName'", decl)
         decl.element.referencingFeature = owningElementDecl!!.element as Feature
     }
+
+    /**
+     * 为匿名的ReferenceUsage命名
+     */
+    override fun nameAnonymous() {
+        if (owningElementDecl != null && owningElementDecl!!.element.declaredName == null) {
+            owningElementDecl!!.element.declaredName = referencedFeatureName
+            owningElementDecl!!.owningScope.createNameMap()
+        }
+    }
 }

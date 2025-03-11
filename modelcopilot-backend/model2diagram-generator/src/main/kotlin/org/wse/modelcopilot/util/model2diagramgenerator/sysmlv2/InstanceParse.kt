@@ -1,12 +1,14 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.AnnotationImpl
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ConjugatedPortTyping
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Definition
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.PortUsage
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Usage
 import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
 import org.wse.modelcopilot.util.diagrambase.diagram.enum.ExtremityType
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.FeatureNotation
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.InnerDiagram
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.Link
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.ParseUtils
@@ -42,6 +44,7 @@ class InstanceParse {
                     is FeatureTyping -> parseFeatureTyping(ownedRelationship)
                     is Subclassification -> parseSubclassification(ownedRelationship)
                     is Subsetting -> parseSubsetting(ownedRelationship)
+                    is Annotation -> parseAnnotation(ownedRelationship)
 
                     else -> for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
                         when(ownedRelatedElement) {
@@ -68,15 +71,16 @@ class InstanceParse {
             }
         }
 
-        private fun parseRedefition(redefinition: Redefinition) {
-            val to = redefinition.general
-            val from = redefinition.specific
+        private fun parseAnnotation(ownedRelationship: Annotation) {
+            val to = (ownedRelationship as AnnotationImpl).annotatedElement
+            val from = (ownedRelationship as AnnotationImpl).annotatingElement
             val toNode = nodeMap[to]
             val fromNode = nodeMap[from]
             if(toNode != null && fromNode != null) {
-                val link = Link(fromNode.second, toNode.second, ExtremityType.TriangleWithLine)
+                val link = Link(fromNode.second, toNode.second, ExtremityType.SolidDiamond)
                 toNode.first.elements.add(link)
             }
+
         }
 
         private fun parseSubsetting(subsetting: Subsetting) {
@@ -245,10 +249,32 @@ class InstanceParse {
         }
 
         private fun parseAnnotatingElement(element: AnnotatingElement, innerDiagram: InnerDiagram){
-            var stereo = when(element) {
-                is Comment -> "comment"
-                else -> "doc"
+            when(element) {
+                is Comment -> parseComment(element, innerDiagram)
+                is TextualRepresentation -> parseTextualRepresentation(element, innerDiagram)
             }
+        }
+
+        private fun parseTextualRepresentation(element: TextualRepresentation, innerDiagram: InnerDiagram) {
+
+        }
+
+        private fun parseComment(element: Comment, innerDiagram: InnerDiagram) {
+            var stereo = "comment"
+            val commentNode = GeneralViewNotation(mutableListOf(stereo),
+                bodies = mutableListOf(FeatureNotation("",
+                    element.body.replace("\t", "").replace("\r", "")
+                        .replace("*", "").replace("\\", "")
+                        .replace("/", "").split("\n").filter { o -> o.isNotEmpty() }.toMutableList())))
+
+            for(ownedRelationship in element.ownedRelationship) {
+                for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
+                    parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
+                }
+            }
+
+            innerDiagram.elements.add(commentNode)
+            nodeMap[element] = Pair(innerDiagram, commentNode)
         }
     }
 }

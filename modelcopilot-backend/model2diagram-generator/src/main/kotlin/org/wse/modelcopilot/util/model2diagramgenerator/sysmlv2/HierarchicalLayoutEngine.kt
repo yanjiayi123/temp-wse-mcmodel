@@ -25,11 +25,11 @@ class HierarchicalLayoutEngine {
      * @param root The root composite graphical element to layout.
      */
     fun performLayout(root: CompositeGraphicalElement) {
+        if(root is Link) return
+
         // Recursively layout child nodes
         for (it in root.elements) {
-            if (it is InnerDiagram) {
-                performLayout(it)
-            }
+            if(it is CompositeGraphicalElement)  performLayout(it)
         }
 
         // Build the notation

@@ -8,8 +8,8 @@ import org.wse.modelcopilot.util.diagrambase.diagram.atom.atomicShape.Polygon
  * @param angle the angle of the extremity.
  */
 class DiamondExtremity(val fill : Boolean, angle: Double) : Extremity(angle) {
-    private val xWing = 3
-    private val yAperture = 2
+    private val xWing = 4
+    private val yAperture = 2.5
 
     init {
         build()

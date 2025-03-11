@@ -25,7 +25,7 @@ class GeneralViewNotation(
     var type: String? = null
     var isSimple: Boolean
     val name = when(nameString) {
-        null -> "NoName"
+        null -> ""
         else -> nameString
     }
 

@@ -1,6 +1,7 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
 import HierarchicalLayoutEngine
+import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.Figure
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement

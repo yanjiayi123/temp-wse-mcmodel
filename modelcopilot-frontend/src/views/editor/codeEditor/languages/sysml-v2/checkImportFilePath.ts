@@ -5,7 +5,7 @@ import { outputSolve } from '@/views/output/OutputSolve';
 import { getLibrary, type LibraryDto } from '@/views/menu/api';
 import { toRaw } from 'vue'
 
-interface fileInfo {
+export interface fileInfo {
     path: string; // 文件路径
     content: string; // 文件内容
 }
@@ -17,7 +17,7 @@ type SysMLType =
     'objective' | 'metadata' | 'render' | 'exhibit' | 'attribute' | 'action' |
     'occurrence' | 'flow' | 'message' | 'verify' | 'variant' | null;
 
-function removeCommentsWithMapping(original: string): { cleaned: string, mapping: number[] } {
+export function removeCommentsWithMapping(original: string): { cleaned: string, mapping: number[] } {
     let cleaned = '';
     const mapping: number[] = [];
     let i = 0;
@@ -124,13 +124,14 @@ export function registerImportValidator() {
                 content: codeEditorStore.getFileContent()
             };
             const menuStore = menuSolve();
-            const allFiles = await menuStore.getAllProjectFiles(); // 获取所有项目文件
+            let allFiles = await menuStore.getAllProjectFiles(); // 获取所有项目文件
+            allFiles = allFiles.filter(p => p.path.endsWith('sysml'));
 
             // 构建所有文件的结构树
             const fileStructures = new Map<string, NamespaceStructure>();
-            for (const file of [currentFile, ...allFiles]) {
+            for (const file of allFiles) {
                 const { cleaned: modifiedContent, mapping: mappingPos } = removeCommentsWithMapping(file.content);
-                fileStructures.set(file.path, parseStructure(file.content, modifiedContent, mappingPos));
+                fileStructures.set(file.path, parseStructure(modifiedContent, mappingPos));
             }
 
             const rawContent = toRaw(model).getValue();
@@ -240,7 +241,7 @@ export function registerImportValidator() {
     });
 }
 
-function removeComments(content: string): string {
+export function removeComments(content: string): string {
     // 移除多行注释 /* ... */
     let cleaned = content.replace(/\/\*[\s\S]*?\*\//g, '');
 
@@ -251,7 +252,7 @@ function removeComments(content: string): string {
 }
 
 // 命名空间结构表示
-interface NamespaceStructure {
+export interface NamespaceStructure {
     children: Map<string, NamespaceStructure>;
     type: SysMLType; // 元素类型
     startPos: number;
@@ -375,8 +376,8 @@ function parseImportPath(importPath: string): string[] {
 }
 
 // 解析文件结构
-function parseStructure(content: string, modifiedContent: string, mappingPos: number[]): NamespaceStructure {
-    const root: NamespaceStructure = { children: new Map(), type: null, startPos:0, endPos: 0};
+export function parseStructure(modifiedContent: string, mappingPos: number[]): NamespaceStructure {
+    const root: NamespaceStructure = { children: new Map(), type: null, startPos:0, endPos: mappingPos.length > 0 ? mappingPos[mappingPos.length - 1] : 0 };
     const stack: NamespaceStructure[] = [root];
     let rec = 0;
 

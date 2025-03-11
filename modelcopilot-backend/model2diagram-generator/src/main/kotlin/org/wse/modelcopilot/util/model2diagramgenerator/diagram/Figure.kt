@@ -25,6 +25,7 @@ import org.wse.modelcopilot.util.diagrambase.diagram.atom.line.Line
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.atomicShape.Ellipse
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.atomicShape.Polygon
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.atomicShape.Rectangle
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.Dimension
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.style.Style
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.text.AtomicText
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
@@ -38,7 +39,8 @@ import java.io.OutputStream
  * @param graphicalElements A list of graphical elements to render (default is empty).
  */
 class Figure(
-    fileFormat: FileFormatType = FileFormatType.SVG,
+    val fileFormat: FileFormatType = FileFormatType.SVG,
+    val maxDimension: Dimension = Dimension(10.0, 10.0),
     val graphicalElements: MutableList<GraphicalElement> = mutableListOf()
 ) {
     private val defaultStyle: Style = Style.default()
@@ -180,7 +182,7 @@ class Figure(
         option = option.withHoverPathColorRGB(null)
         option = option.withBackcolor(HColors.WHITE)
         option = option.withScale(scaleFactor)
-        option = option.withMinDim(XDimension2D(10.0, 10.0))
+        option = option.withMinDim(XDimension2D(maxDimension.width + 4.0, maxDimension.height + 4.0))
         option = option.withColorMapper(fileFormatOption.colorMapper)
         option = option.withLinkTarget(skinParam.svgLinkTarget)
         option = option.withLengthAdjust(skinParam.getlengthAdjust())

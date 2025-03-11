@@ -106,6 +106,9 @@ class PackageNotation(packageNameString: String?=null) : CompositeGraphicalEleme
             elements.add(headerBorder)
             elements.add(packageName)
             elements.add(bodyBorder)
+
+            this.dimension.height = headerHeight + bodyHeight
+            this.dimension.width = bodyWidth
         }
         // If there is an inner diagram, set its position and add it to the elements
         if (innerDiagram != null) {
@@ -113,5 +116,7 @@ class PackageNotation(packageNameString: String?=null) : CompositeGraphicalEleme
             innerDiagram!!.startingPoint.y += bodyBorder.startingPoint.y + heightMargin / 2
             elements.add(innerDiagram!!)
         }
+
+
     }
 }

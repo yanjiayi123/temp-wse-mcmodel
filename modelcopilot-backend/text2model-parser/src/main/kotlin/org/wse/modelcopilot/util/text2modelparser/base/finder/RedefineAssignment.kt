@@ -21,7 +21,7 @@ class RedefineAssignment(
         if (targetScope == null) targetScope = decl.owningScope
         if (redefinedFeatureName != null && redefiningFeatureName == null) { // 寻找被重定义元素
             val targetDecl = if (decl.element.owningRelatedElement?.declaredName == redefinedFeatureName) {
-                targetScope!!.lookupExcept( // 被重定义元素可能和重定义元素同名 搜索时排除重定义元素
+                targetScope!!.fullResolutionWithout( // 被重定义元素可能和重定义元素同名 搜索时排除重定义元素
                     redefinedFeatureName,
                     referenceAssignmentList,
                     owningElementDecl!!

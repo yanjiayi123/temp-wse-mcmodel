@@ -165,15 +165,25 @@ class Scope() {
      * 搜索指定元素以外的元素
      * 只用于重定义元素为匿名元素的情况，目前会直接将匿名重定义元素命名为重定义元素的名称，因此按名称寻找时要避免找到重定义元素
      */
-    fun lookupExcept(name: String, referenceAssignmentList: List<ReferenceAssignment>, exceptDecl: Decl): Decl? {
-        // 在当前作用域查找
-        lookupCurExcept(name, referenceAssignmentList, exceptDecl)?.let { return it }
-        // 递归在父作用域查找
-        owningDecl?.owningScope?.lookupExcept(name, referenceAssignmentList, exceptDecl)?.let { return it }
-        return null
+    fun fullResolutionWithout(name: String, referenceAssignmentList: List<ReferenceAssignment>, exceptDecl: Decl, visitorDecl: Decl? = null): Decl? {
+        val segmentNames = name.split(NAMESPACE_OPERATOR)
+        return when {
+            segmentNames.size > 1 -> { // 是限定名称
+                fullResolutionWithout( // 先找到限定部分对应的作用域
+                    segmentNames.dropLast(1).joinToString(NAMESPACE_OPERATOR),
+                    referenceAssignmentList,
+                    exceptDecl
+                )?.ownedScope?.localResolutionWithout(segmentNames.last(), referenceAssignmentList, exceptDecl) // 在限定部分的作用域中查找最后的段名称
+            }
+
+            else -> { // 是简单名称
+                localResolutionWithout(name, referenceAssignmentList, exceptDecl) // 在本作用域解析
+                    ?: owningDecl?.owningScope?.fullResolutionWithout(name, referenceAssignmentList, exceptDecl) // 否则去父作用域解析
+            }
+        }
     }
 
-    private fun lookupCurExcept(
+    private fun localResolutionWithout(
         name: String,
         referenceAssignmentList: List<ReferenceAssignment>,
         exceptDecl: Decl,
@@ -197,7 +207,7 @@ class Scope() {
         // 从所有父类元素的作用域中查找
         owningDecl?.let { decl ->
             decl.generalDecl.forEach { generalDecl ->
-                generalDecl.ownedScope.lookupCurExcept(
+                generalDecl.ownedScope.localResolutionWithout(
                     name,
                     referenceAssignmentList,
                     exceptDecl,

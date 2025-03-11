@@ -174,12 +174,12 @@ class Scope() {
                     segmentNames.dropLast(1).joinToString(NAMESPACE_OPERATOR),
                     referenceAssignmentList,
                     exceptDecl
-                )?.ownedScope?.localResolutionWithout(segmentNames.last(), referenceAssignmentList, exceptDecl) // 在限定部分的作用域中查找最后的段名称
+                )?.ownedScope?.localResolutionWithout(segmentNames.last(), referenceAssignmentList, exceptDecl, visitorDecl) // 在限定部分的作用域中查找最后的段名称
             }
 
             else -> { // 是简单名称
-                localResolutionWithout(name, referenceAssignmentList, exceptDecl) // 在本作用域解析
-                    ?: owningDecl?.owningScope?.fullResolutionWithout(name, referenceAssignmentList, exceptDecl) // 否则去父作用域解析
+                localResolutionWithout(name, referenceAssignmentList, exceptDecl, visitorDecl) // 在本作用域解析
+                    ?: owningDecl?.owningScope?.fullResolutionWithout(name, referenceAssignmentList, exceptDecl, visitorDecl) // 否则去父作用域解析
             }
         }
     }
@@ -188,6 +188,7 @@ class Scope() {
         name: String,
         referenceAssignmentList: List<ReferenceAssignment>,
         exceptDecl: Decl,
+        visitorDecl: Decl? = null,
         visitedScopes: MutableSet<Scope> = mutableSetOf(),
     ): Decl? {
         // 如果当前作用域已经处理过，直接返回 null，避免循环
@@ -212,6 +213,7 @@ class Scope() {
                     name,
                     referenceAssignmentList,
                     exceptDecl,
+                    visitorDecl,
                     visitedScopes
                 )?.let { return it }
             }

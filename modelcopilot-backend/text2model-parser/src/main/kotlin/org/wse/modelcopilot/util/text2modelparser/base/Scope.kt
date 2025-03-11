@@ -106,13 +106,14 @@ class Scope() {
             segmentNames.size > 1 -> { // 是限定名称
                 fullResolution( // 先找到限定部分对应的作用域
                     segmentNames.dropLast(1).joinToString(NAMESPACE_OPERATOR),
-                    referenceAssignmentList
-                )?.ownedScope?.localResolution(segmentNames.last(), referenceAssignmentList) // 在限定部分的作用域中查找最后的段名称
+                    referenceAssignmentList,
+                    visitorDecl
+                )?.ownedScope?.localResolution(segmentNames.last(), referenceAssignmentList, visitorDecl) // 在限定部分的作用域中查找最后的段名称
             }
 
             else -> { // 是简单名称
-                localResolution(name, referenceAssignmentList) // 在本作用域解析
-                    ?: owningDecl?.owningScope?.fullResolution(name, referenceAssignmentList) // 否则去父作用域解析
+                localResolution(name, referenceAssignmentList, visitorDecl) // 在本作用域解析
+                    ?: owningDecl?.owningScope?.fullResolution(name, referenceAssignmentList, visitorDecl) // 否则去父作用域解析
             }
         }
     }

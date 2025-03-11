@@ -666,18 +666,18 @@ abstract class BaseVisitor {
                 ), ctx
             )
         } else {
-            return visitOwnedFeatureChainMember(ctx.ownedFeatureChainMember())
+            return visitOwnedFeatureChainMember(ctx.ownedFeatureChainMember(), targetCtx)
         }
 
         return membership
     }
 
-    protected fun visitOwnedFeatureChainMember(ctx: SysmlParserParser.OwnedFeatureChainMemberContext?): Element? {
+    protected fun visitOwnedFeatureChainMember(ctx: SysmlParserParser.OwnedFeatureChainMemberContext?, targetCtx: ParserRuleContext? = null): Element? {
         if (ctx == null) return null
 
         val owningMembership = registry.registerOwningMembership(ctx)
 
-        visitOwnedFeatureChain(ctx.ownedFeatureChain())?.let { ParseUtil.addRelatedElement(owningMembership, it) }
+        visitOwnedFeatureChain(ctx.ownedFeatureChain(), targetCtx)?.let { ParseUtil.addRelatedElement(owningMembership, it) }
 
         return owningMembership
     }
@@ -809,10 +809,10 @@ abstract class BaseVisitor {
         return featureTyping
     }
 
-    protected fun visitOwnedFeatureChain(ctx: SysmlParserParser.OwnedFeatureChainContext?): Element? {
+    protected fun visitOwnedFeatureChain(ctx: SysmlParserParser.OwnedFeatureChainContext?, targetCtx: ParserRuleContext? = null): Element? {
         if (ctx == null) return null
         val feature = registry.registerFeature(ctx)
-        registry.addReferenceAssignment(FeatureChainAssignment(registry.getDecl(feature)!!), ctx)
+        registry.addReferenceAssignment(FeatureChainAssignment(registry.getDecl(feature)!!, targetCtx?.text?.removeSuffix(".")), ctx)
         visitFeatureChain(ctx.featureChain(), feature)
         return feature
     }

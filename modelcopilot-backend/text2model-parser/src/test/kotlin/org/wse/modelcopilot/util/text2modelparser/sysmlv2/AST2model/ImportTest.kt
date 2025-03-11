@@ -70,7 +70,7 @@ class ImportTest {
     }
 
     @Test
-    fun CameraTest() {
+    fun cameraTest() {
         val text = Files.readString(Paths.get(javaClass.classLoader.getResource("SysMLv2/AST2model/Import/Camera/Camera.sysml")!!.toURI()))
         val primaryFile = SysMLV2File(text, "Camera.sysml")
         val text2 = Files.readString(Paths.get(javaClass.classLoader.getResource("SysMLv2/AST2model/Import/Camera/PictureTaking.sysml")!!.toURI()))

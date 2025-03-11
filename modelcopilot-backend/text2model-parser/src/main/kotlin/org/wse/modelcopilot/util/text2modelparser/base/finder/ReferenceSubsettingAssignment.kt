@@ -3,7 +3,9 @@ package org.wse.modelcopilot.util.text2modelparser.base.finder
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.ReferenceSubsetting
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ReferenceUsage
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Usage
 import org.wse.modelcopilot.util.text2modelparser.base.Decl
+import org.wse.modelcopilot.util.text2modelparser.base.NAMESPACE_OPERATOR
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 
 class ReferenceSubsettingAssignment (
@@ -29,8 +31,8 @@ class ReferenceSubsettingAssignment (
      * 为匿名的ReferenceUsage命名
      */
     override fun nameAnonymous() {
-        if (owningElementDecl != null && owningElementDecl!!.element is ReferenceUsage && owningElementDecl!!.element.declaredName == null) {
-            owningElementDecl!!.element.declaredName = referencedFeatureName
+        if (owningElementDecl != null && owningElementDecl!!.element is Usage && owningElementDecl!!.element.declaredName == null) {
+            owningElementDecl!!.element.declaredName = referencedFeatureName!!.split(NAMESPACE_OPERATOR).last()
             owningElementDecl!!.owningScope.createNameMap()
         }
     }

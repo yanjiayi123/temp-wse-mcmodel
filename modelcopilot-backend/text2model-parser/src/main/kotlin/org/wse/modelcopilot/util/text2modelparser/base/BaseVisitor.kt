@@ -594,7 +594,7 @@ abstract class BaseVisitor {
                     val newExpression = registry.registerOperatorExpression(ctx)
                     newExpression.argument.add(primaryExpression)
                     newExpression.operator = "["
-                    newExpression.argument.add(visitSequenceExpression(ctx.children[index + 2] as SysmlParserParser.SequenceExpressionContext) as Expression)
+                    newExpression.argument.add(visitSequenceExpression(ctx.children[index + 1] as SysmlParserParser.SequenceExpressionContext) as Expression)
                     primaryExpression = newExpression
                     index += 4
                 }

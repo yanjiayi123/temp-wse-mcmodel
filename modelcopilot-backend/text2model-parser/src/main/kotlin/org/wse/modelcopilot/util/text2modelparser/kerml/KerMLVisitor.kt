@@ -1447,11 +1447,9 @@ class KerMLVisitor : BaseVisitor() {
             }
         } else {
             registry.addReferenceAssignment(
-                ReferenceAssignment(
+                ReferenceSubsettingAssignment(
                     registry.getDecl(ownedReferenceSubsetting)!!,
-                    "referencedFeature",
-                    ctx.qualifiedName().text,
-                    Feature::class
+                    referencedFeatureName = ctx.qualifiedName().text
                 ), ctx
             )
         }
@@ -1930,11 +1928,9 @@ class KerMLVisitor : BaseVisitor() {
             ParseUtil.addRelatedElement(referenceSubsetting, visitFeatureChainPrefix(ctx.featureChainPrefix()))
         } else {
             registry.addReferenceAssignment(
-                ReferenceAssignment(
+                ReferenceSubsettingAssignment(
                     registry.getDecl(referenceSubsetting)!!,
-                    "referencedFeature",
-                    ctx.qualifiedName().text,
-                    Feature::class
+                    referencedFeatureName = ctx.qualifiedName().text
                 ), ctx
             )
         }
@@ -2031,21 +2027,32 @@ class KerMLVisitor : BaseVisitor() {
     }
 
     private fun visitMetadataBody(ctx: MetadataBodyContext?, feature: Feature) {
+        if (ctx == null) return
+
         registry.enterNamespace(feature)
-        ctx?.children?.forEach {
-            ParseUtil.addRelationship(
-                feature, when (it) {
-                    is NonFeatureMemberContext -> visitNonFeatureMember(it)
-                    is MetadataBodyFeatureMemberContext -> visitMetadataBodyFeatureMember(it)
-                    is AliasMemberContext -> visitAliasMember(it)
-                    is ImportRuleContext -> visitImportRule(it)
-                    else -> {
-                        throw ParsingException("metadataBody", ctx, registry.file.name)
-                    }
-                } as Relationship
-            )
+
+        ctx.nonFeatureMember()?.forEach { nonFeatureMemberContext ->
+            visitNonFeatureMember(nonFeatureMemberContext).let {
+                ParseUtil.addRelationship(feature, it as Relationship)
+            }
         }
-        ctx?.let { registry.exitNamespace(it) }
+        ctx.metadataBodyFeatureMember()?.forEach { metadataBodyFeatureMemberContext ->
+            visitMetadataBodyFeatureMember(metadataBodyFeatureMemberContext).let {
+                ParseUtil.addRelationship(feature, it as Relationship)
+            }
+        }
+        ctx.aliasMember()?.forEach { aliasMemberContext ->
+            visitAliasMember(aliasMemberContext).let {
+                ParseUtil.addRelationship(feature, it as Relationship)
+            }
+        }
+        ctx.importRule()?.forEach { importRuleContext ->
+            visitImportRule(importRuleContext).let {
+                ParseUtil.addRelationship(feature, it as Relationship)
+            }
+        }
+
+        registry.exitNamespace(ctx)
     }
 
     private fun visitMetadataBodyFeatureMember(ctx: MetadataBodyFeatureMemberContext?): Element {

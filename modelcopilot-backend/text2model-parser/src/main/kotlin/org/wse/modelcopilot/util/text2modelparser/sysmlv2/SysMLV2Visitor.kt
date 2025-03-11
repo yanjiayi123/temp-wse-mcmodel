@@ -278,17 +278,25 @@ class SysMLV2Visitor : BaseVisitor() {
     private fun visitMetadataBody(ctx: MetadataBodyContext?, usage: Usage) {
         if (ctx != null && ctx.SEMI() == null) {
             registry.enterNamespace(usage)
-            ctx.definitionMember().forEach { definitionMemberCtx ->
-                ParseUtil.addRelationship(usage, visitDefinitionMember(definitionMemberCtx) as Relationship)
+            ctx.definitionMember()?.forEach { definitionMemberContext ->
+                visitDefinitionMember(definitionMemberContext).let {
+                    ParseUtil.addRelationship(usage, it as Relationship)
+                }
             }
-            ctx.metadataBodyUsageMember().forEach { metadataBodyMemberCtx ->
-                ParseUtil.addRelationship(usage, visitMetadataBodyUsageMember(metadataBodyMemberCtx) as Relationship)
+            ctx.metadataBodyUsageMember()?.forEach { metadataBodyUsageMemberContext ->
+                visitMetadataBodyUsageMember(metadataBodyUsageMemberContext).let {
+                    ParseUtil.addRelationship(usage, it as Relationship)
+                }
             }
-            ctx.aliasMember().forEach { aliasMemberCtx ->
-                ParseUtil.addRelationship(usage, visitAliasMember(aliasMemberCtx) as Relationship)
+            ctx.aliasMember()?.forEach { aliasMemberContext ->
+                visitAliasMember(aliasMemberContext).let {
+                    ParseUtil.addRelationship(usage, it as Relationship)
+                }
             }
-            ctx.importRule().forEach { importRuleCtx ->
-                ParseUtil.addRelationship(usage, visitImportRule(importRuleCtx) as Relationship)
+            ctx.importRule()?.forEach { importRuleContext ->
+                visitImportRule(importRuleContext).let {
+                    ParseUtil.addRelationship(usage, it as Relationship)
+                }
             }
             registry.exitNamespace(ctx)
         }
@@ -428,9 +436,11 @@ class SysMLV2Visitor : BaseVisitor() {
     private fun visitAliasMember(ctx: AliasMemberContext?): Element? {
         if (ctx == null) return null
         val membership = registry.registerMembership(ctx)
-        visitMemberPrefix(ctx.memberPrefix(), membership)
-        ctx.memberShortName?.let { membership.memberShortName = it.text }
-        ctx.memberName?.let { membership.memberName = it.text }
+        visitMemberPrefix(ctx.memberPrefix(),membership)
+        if (ctx.memberShortName != null)
+            membership.memberShortName=ctx.memberShortName.text
+        if (ctx.memberName != null)
+            membership.memberName=ctx.memberName.text
         registry.addReferenceAssignment(
             ReferenceAssignment(
                 registry.getDecl(membership)!!,
@@ -722,11 +732,9 @@ class SysMLV2Visitor : BaseVisitor() {
         val referenceSubsetting = registry.registerReferenceSubsetting(ctx)
         if (ctx.qualifiedName() != null) { //TODO 状态机中的"done"找不到
             registry.addReferenceAssignment(
-                ReferenceAssignment(
+                ReferenceSubsettingAssignment(
                     registry.getDecl(referenceSubsetting)!!,
-                    "referencedFeature",
-                    ctx.qualifiedName().text,
-                    Feature::class
+                    referencedFeatureName =  ctx.qualifiedName().text
                 ), ctx
             )
         } else {
@@ -1795,9 +1803,7 @@ class SysMLV2Visitor : BaseVisitor() {
         val eventOccurrenceUsage = registry.registerEventOccurrenceUsage(ctx)
 
         visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting())?.let {
-            eventOccurrenceUsage.ownedRelationship.add(
-                it as Relationship
-            )
+            ParseUtil.addRelationship(eventOccurrenceUsage, it as Relationship)
         }
 
         return eventOccurrenceUsage
@@ -1943,11 +1949,9 @@ class SysMLV2Visitor : BaseVisitor() {
 
         if (ctx.qualifiedName() != null) {
             registry.addReferenceAssignment(
-                ReferenceAssignment(
+                ReferenceSubsettingAssignment(
                     registry.getDecl(referenceSubsetting)!!,
-                    "referencedFeature",
-                    ctx.qualifiedName().text,
-                    Feature::class
+                    referencedFeatureName = ctx.qualifiedName().text
                 ), ctx
             )
         } else {
@@ -3634,9 +3638,7 @@ class SysMLV2Visitor : BaseVisitor() {
             visitUsageDeclaration(ctx.usageDeclaration(), exhibitStateUsage)
         } else {
             visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting())?.let {
-                exhibitStateUsage.ownedRelationship.add(
-                    it as Relationship
-                )
+                ParseUtil.addRelationship(exhibitStateUsage, it as Relationship)
             }
             visitFeatureSpecializationPart(ctx.featureSpecializationPart(), exhibitStateUsage)
         }
@@ -4420,19 +4422,17 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx == null) return null
         val requirementUsage = registry.registerRequirementUsage(ctx)
         ctx.ownedReferenceSubsetting()?.let {
-            ParseUtil.addRelationship(requirementUsage, visitOwnedReferenceSubsetting(it) as Relationship)
-            ctx.featureSpecialization().forEach { featureSpecializationContext ->
-                visitFeatureSpecialization(featureSpecializationContext, requirementUsage)
-            }
-            visitRequirementBody(ctx.requirementBody(), requirementUsage)
-            return requirementUsage
+            ParseUtil.addRelationship(requirementUsage, visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship)
         }
-        if (ctx.usageExtensionKeyword() != null) {
-            ctx.usageExtensionKeyword().forEach { usageExtensionKeywordContext ->
-                visitUsageExtensionKeyword(usageExtensionKeywordContext, requirementUsage)
-            }
+        ctx.featureSpecialization()?.forEach { featureSpecializationContext ->
+            visitFeatureSpecialization(featureSpecializationContext, requirementUsage)
         }
-        visitConstraintUsageDeclaration(ctx.constraintUsageDeclaration(), requirementUsage)
+        ctx.usageExtensionKeyword()?.forEach { usageExtensionKeywordContext ->
+            visitUsageExtensionKeyword(usageExtensionKeywordContext, requirementUsage)
+        }
+        ctx.constraintUsageDeclaration()?.let {
+            visitConstraintUsageDeclaration(ctx.constraintUsageDeclaration(), requirementUsage)
+        }
         visitRequirementBody(ctx.requirementBody(), requirementUsage)
         return requirementUsage
     }

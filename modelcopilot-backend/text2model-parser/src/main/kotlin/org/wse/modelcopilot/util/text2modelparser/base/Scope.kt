@@ -249,6 +249,11 @@ class Scope() {
         decl.ownedScope.declList.forEach {
             importMembership(it, visibility, isRecursive)
         }
+        decl.ownedScope.importedDecl.forEach {
+            if (it.second == VisibilityKind.PUBLIC) {
+                importMembership(it.first, visibility, false)
+            }
+        }
     }
 
     /**

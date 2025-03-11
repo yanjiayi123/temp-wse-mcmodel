@@ -69,6 +69,8 @@ open class ReferenceAssignment(
         }
     }
 
+    open fun nameAnonymous() {}
+
     /**
      * 如果是Relationship 找到持有该relationship的元素 方便特化的处理
      */

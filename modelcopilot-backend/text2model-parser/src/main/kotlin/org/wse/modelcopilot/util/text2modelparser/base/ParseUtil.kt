@@ -56,11 +56,9 @@ object ParseUtil {
         referenceAssignmentList.forEach {
             it.findOwningElementDecl()
         }
-        // 为匿名重定义命名
+        // 为需要命名的匿名元素命名
         referenceAssignmentList.forEach {
-            if (it is RedefineAssignment) {
-                it.nameAnonymous()
-            }
+            it.nameAnonymous()
         }
         // 处理
         referenceAssignmentList.forEach {

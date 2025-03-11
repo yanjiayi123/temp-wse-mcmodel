@@ -1,17 +1,8 @@
 package 'Vehicle Analysis Demo' {
     private import ScalarValues::*;
-    private import ISQ::*;
-    private import USCustomaryUnits::*;
-	    
-    private import VehicleQuantities::*;
-    private import VehicleModel::*;
-    private import FuelEconomyRequirementsModel::*;
-    private import DynamicsModel::*;
-    private import FuelEconomyAnalysisModel::*;	
+
 	
 	package VehicleQuantities {
-    	private import Quantities::*;
-    	private import MeasurementReferences::*;
 
 	    attribute def DistancePerVolumeUnit :> DerivedUnit {
 	    	private attribute distancePF: QuantityPowerFactor[1] { :>> quantity = isq.L; :>> exponent = 1; }
@@ -151,10 +142,10 @@ package 'Vehicle Analysis Demo' {
 	}
 	
 	package FuelEconomyAnalysisModel {
-	    private import SequenceFunctions::size;
-	    private import SampledFunctions::SampledFunction;
-	    private import SampledFunctions::SamplePair;
-	    private import ControlFunctions::forAll;
+	    attribute def size;
+	    attribute def SampledFunction;
+	    attribute def SamplePair;
+	    attribute def forAll;
 	
 		attribute def ScenarioState {
 			position : LengthValue;

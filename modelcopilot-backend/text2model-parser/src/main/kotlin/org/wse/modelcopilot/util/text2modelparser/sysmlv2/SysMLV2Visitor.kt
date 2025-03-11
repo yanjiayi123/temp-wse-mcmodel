@@ -269,14 +269,25 @@ class SysMLV2Visitor : BaseVisitor() {
     private fun visitMetadataBody(ctx: MetadataBodyContext?, usage: Usage) {
         if (ctx != null && ctx.children.size > 0) {
             registry.enterNamespace(usage)
-            ctx.children.forEach {
-                ParseUtil.addRelationship(usage,  when (it) {
-                    is DefinitionMemberContext -> visitDefinitionMember(it)
-                    is MetadataBodyUsageMemberContext -> visitMetadataBodyUsageMember(it)
-                    is AliasMemberContext -> visitAliasMember(it)
-                    is ImportRuleContext -> visitImportRule(it)
-                    else -> throw ParsingException("MetadataBody", ctx, registry.file.name)
-                } as Relationship)
+            ctx.definitionMember()?.forEach { definitionMemberContext ->
+                visitDefinitionMember(definitionMemberContext).let {
+                    ParseUtil.addRelationship(usage, it as Relationship)
+                }
+            }
+            ctx.metadataBodyUsageMember()?.forEach { metadataBodyUsageMemberContext ->
+                visitMetadataBodyUsageMember(metadataBodyUsageMemberContext).let {
+                    ParseUtil.addRelationship(usage, it as Relationship)
+                }
+            }
+            ctx.aliasMember()?.forEach { aliasMemberContext ->
+                visitAliasMember(aliasMemberContext).let {
+                    ParseUtil.addRelationship(usage, it as Relationship)
+                }
+            }
+            ctx.importRule()?.forEach { importRuleContext ->
+                visitImportRule(importRuleContext).let {
+                    ParseUtil.addRelationship(usage, it as Relationship)
+                }
             }
             registry.exitNamespace(ctx)
         }
@@ -406,8 +417,10 @@ class SysMLV2Visitor : BaseVisitor() {
         if(ctx==null) return null
         val membership = registry.registerMembership(ctx)
         visitMemberPrefix(ctx.memberPrefix(),membership)
-        membership.memberShortName=ctx.memberShortName.text
-        membership.memberName=ctx.memberName.text
+        if (ctx.memberShortName != null)
+            membership.memberShortName=ctx.memberShortName.text
+        if (ctx.memberName != null)
+            membership.memberName=ctx.memberName.text
         registry.addReferenceAssignment(
             ReferenceAssignment(
                 registry.getDecl(membership)!!,
@@ -3803,18 +3816,18 @@ class SysMLV2Visitor : BaseVisitor() {
     private fun visitRequirementVerificationUsage(ctx: RequirementVerificationUsageContext?): Element? {
         if (ctx == null) return null
         val requirementUsage = registry.registerRequirementUsage(ctx)
-        ParseUtil.addRelationship(requirementUsage, visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship)
-        ctx.featureSpecialization().forEach { featureSpecializationContext ->
+        ctx.ownedReferenceSubsetting()?.let {
+            ParseUtil.addRelationship(requirementUsage, visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship)
+        }
+        ctx.featureSpecialization()?.forEach { featureSpecializationContext ->
             visitFeatureSpecialization(featureSpecializationContext, requirementUsage)
         }
-        if (ctx.requirementBody() != null) {
-            visitRequirementBody(ctx.requirementBody(), requirementUsage)
-        } else if (ctx.usageExtensionKeyword() != null) {
-            ctx.usageExtensionKeyword().forEach { usageExtensionKeywordContext ->
-                visitUsageExtensionKeyword(usageExtensionKeywordContext, requirementUsage)
-            }
+        ctx.usageExtensionKeyword()?.forEach { usageExtensionKeywordContext ->
+            visitUsageExtensionKeyword(usageExtensionKeywordContext, requirementUsage)
         }
-        visitConstraintUsageDeclaration(ctx.constraintUsageDeclaration(), requirementUsage)
+        ctx.constraintUsageDeclaration()?.let {
+            visitConstraintUsageDeclaration(ctx.constraintUsageDeclaration(), requirementUsage)
+        }
         visitRequirementBody(ctx.requirementBody(), requirementUsage)
         return requirementUsage
     }

@@ -4,6 +4,7 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Redefinition
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
 import org.wse.modelcopilot.util.text2modelparser.base.Decl
+import org.wse.modelcopilot.util.text2modelparser.base.NAMESPACE_OPERATOR
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 
@@ -62,7 +63,7 @@ class RedefineAssignment(
      */
     override fun nameAnonymous() {
         if (redefinedFeatureName != null && owningElementDecl != null && owningElementDecl!!.element.declaredName == null) {
-            owningElementDecl!!.element.declaredName = redefinedFeatureName
+            owningElementDecl!!.element.declaredName = redefinedFeatureName.split(NAMESPACE_OPERATOR).last()
             owningElementDecl!!.owningScope.createNameMap()
         }
     }

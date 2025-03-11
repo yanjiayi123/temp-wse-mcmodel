@@ -1447,11 +1447,9 @@ class KerMLVisitor : BaseVisitor() {
             }
         } else {
             registry.addReferenceAssignment(
-                ReferenceAssignment(
+                ReferenceSubsettingAssignment(
                     registry.getDecl(ownedReferenceSubsetting)!!,
-                    "referencedFeature",
-                    ctx.qualifiedName().text,
-                    Feature::class
+                    referencedFeatureName = ctx.qualifiedName().text
                 ), ctx
             )
         }
@@ -1930,11 +1928,9 @@ class KerMLVisitor : BaseVisitor() {
             ParseUtil.addRelatedElement(referenceSubsetting, visitFeatureChainPrefix(ctx.featureChainPrefix()))
         } else {
             registry.addReferenceAssignment(
-                ReferenceAssignment(
+                ReferenceSubsettingAssignment(
                     registry.getDecl(referenceSubsetting)!!,
-                    "referencedFeature",
-                    ctx.qualifiedName().text,
-                    Feature::class
+                    referencedFeatureName = ctx.qualifiedName().text
                 ), ctx
             )
         }

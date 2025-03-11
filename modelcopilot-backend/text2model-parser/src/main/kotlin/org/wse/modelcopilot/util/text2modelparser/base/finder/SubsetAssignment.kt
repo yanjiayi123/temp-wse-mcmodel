@@ -7,7 +7,7 @@ import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViol
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 
 /// 设置子集化的专有逻辑
-class SubsetAssignment (
+open class SubsetAssignment (
     decl: Decl,
     val subsettedFeatureName: String? = null,
     val subsettingFeatureName: String? = null,

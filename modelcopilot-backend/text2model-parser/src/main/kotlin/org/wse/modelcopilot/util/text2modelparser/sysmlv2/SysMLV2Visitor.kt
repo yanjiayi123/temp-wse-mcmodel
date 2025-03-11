@@ -693,11 +693,9 @@ class SysMLV2Visitor : BaseVisitor() {
         val referenceSubsetting = registry.registerReferenceSubsetting(ctx)
         if (ctx.qualifiedName() != null) { //TODO 状态机中的"done"找不到
             registry.addReferenceAssignment(
-                ReferenceAssignment(
+                ReferenceSubsettingAssignment(
                     registry.getDecl(referenceSubsetting)!!,
-                    "referencedFeature",
-                    ctx.qualifiedName().text,
-                    Feature::class
+                    referencedFeatureName =  ctx.qualifiedName().text
                 ), ctx
             )
         } else {
@@ -1634,9 +1632,7 @@ class SysMLV2Visitor : BaseVisitor() {
         val eventOccurrenceUsage = registry.registerEventOccurrenceUsage(ctx)
 
         visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting())?.let {
-            eventOccurrenceUsage.ownedRelationship.add(
-                it as Relationship
-            )
+            ParseUtil.addRelationship(eventOccurrenceUsage, it as Relationship)
         }
 
         return eventOccurrenceUsage
@@ -1759,11 +1755,9 @@ class SysMLV2Visitor : BaseVisitor() {
 
         if (ctx.qualifiedName() != null) {
             registry.addReferenceAssignment(
-                ReferenceAssignment(
+                ReferenceSubsettingAssignment(
                     registry.getDecl(referenceSubsetting)!!,
-                    "referencedFeature",
-                    ctx.qualifiedName().text,
-                    Feature::class
+                    referencedFeatureName = ctx.qualifiedName().text
                 ), ctx
             )
         } else {
@@ -3155,9 +3149,7 @@ class SysMLV2Visitor : BaseVisitor() {
             visitUsageDeclaration(ctx.usageDeclaration(), exhibitStateUsage)
         } else {
             visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting())?.let {
-                exhibitStateUsage.ownedRelationship.add(
-                    it as Relationship
-                )
+                ParseUtil.addRelationship(exhibitStateUsage, it as Relationship)
             }
             visitFeatureSpecializationPart(ctx.featureSpecializationPart(), exhibitStateUsage)
         }

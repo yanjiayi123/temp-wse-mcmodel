@@ -15,7 +15,7 @@ package ActionTest {
 		first start;		
 		then merge m;
 		then accept S;
-		then accept sig after 10[SI::s]; 
+		then accept sig after 10[SI::s];
 		then accept at Time::Iso8601DateTime("2022-01-30T01:00:00Z");
 		
 		then send S() to b;

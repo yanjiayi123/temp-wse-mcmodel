@@ -34,10 +34,10 @@ class SysMLV2Visitor : BaseVisitor() {
         // 错误监听
         parser.removeErrorListeners()
         parser.addErrorListener(errorListener)
-        parser.errorHandler= DefaultErrorStrategy()
+        parser.errorHandler = DefaultErrorStrategy()
         // 词法解析
         val root = parser.root()
-        if (errorListener.errors.isNotEmpty()){
+        if (errorListener.errors.isNotEmpty()) {
             throw Exception(errorListener.errors.joinToString("\n"))
         }
 
@@ -101,7 +101,12 @@ class SysMLV2Visitor : BaseVisitor() {
     private fun visitRelationshipBody(ctx: RelationshipBodyContext?, relationship: Relationship) {
         if (ctx == null) return
         ctx.ownedAnnotation().forEach { ownedAnnotationContext ->
-            visitOwnedAnnotation(ownedAnnotationContext)?.let { ParseUtil.addRelationship(relationship, it as Relationship) }
+            visitOwnedAnnotation(ownedAnnotationContext)?.let {
+                ParseUtil.addRelationship(
+                    relationship,
+                    it as Relationship
+                )
+            }
         }
     }
 
@@ -112,20 +117,24 @@ class SysMLV2Visitor : BaseVisitor() {
     private fun visitQualification(ctx: QualificationContext?): Element? {
         TODO()
     }
+
     private fun visitDependency(ctx: DependencyContext?): Element? {
-        if(ctx == null) return null
+        if (ctx == null) return null
         val dependency = registry.registerDependency(ctx)
         ctx.prefixMetadataAnnotation().forEach { prefixMetadataAnnotationContext ->
-            ParseUtil.addRelationship(dependency, visitPrefixMetadataAnnotation(prefixMetadataAnnotationContext) as Relationship)
+            ParseUtil.addRelationship(
+                dependency,
+                visitPrefixMetadataAnnotation(prefixMetadataAnnotationContext) as Relationship
+            )
         }
-        visitDependencyDeclaration(ctx.dependencyDeclaration(),dependency)
-        visitRelationshipBody(ctx.relationshipBody(),dependency)
+        visitDependencyDeclaration(ctx.dependencyDeclaration(), dependency)
+        visitRelationshipBody(ctx.relationshipBody(), dependency)
         return dependency
     }
 
-    private fun visitDependencyDeclaration(ctx: DependencyDeclarationContext?,dependency:Dependency) {
-        if(ctx==null) return
-        if(ctx.identification() !=null) visitIdentification(ctx.identification(),dependency)
+    private fun visitDependencyDeclaration(ctx: DependencyDeclarationContext?, dependency: Dependency) {
+        if (ctx == null) return
+        if (ctx.identification() != null) visitIdentification(ctx.identification(), dependency)
         ctx.client.forEach { qualifiedNameContext ->
             registry.addReferenceAssignment(
                 ReferenceAssignment(
@@ -176,7 +185,7 @@ class SysMLV2Visitor : BaseVisitor() {
         return owningMembership
     }
 
-     private fun visitAnnotatingElement(ctx: AnnotatingElementContext?): Element? {
+    private fun visitAnnotatingElement(ctx: AnnotatingElementContext?): Element? {
         if (ctx == null) return null
         return when {
             ctx.comment() != null -> visitComment(ctx.comment())
@@ -233,7 +242,7 @@ class SysMLV2Visitor : BaseVisitor() {
     }
 
     private fun visitMetadataTyping(ctx: MetadataTypingContext?): Element? {
-        if(ctx==null) return null
+        if (ctx == null) return null
         val featureTyping = registry.registerFeatureTyping(ctx)
         registry.addReferenceAssignment(
             FeatureTypingAssignment(
@@ -267,16 +276,19 @@ class SysMLV2Visitor : BaseVisitor() {
     }
 
     private fun visitMetadataBody(ctx: MetadataBodyContext?, usage: Usage) {
-        if (ctx != null && ctx.children.size > 0) {
+        if (ctx != null && ctx.SEMI() == null) {
             registry.enterNamespace(usage)
-            ctx.children.forEach {
-                ParseUtil.addRelationship(usage,  when (it) {
-                    is DefinitionMemberContext -> visitDefinitionMember(it)
-                    is MetadataBodyUsageMemberContext -> visitMetadataBodyUsageMember(it)
-                    is AliasMemberContext -> visitAliasMember(it)
-                    is ImportRuleContext -> visitImportRule(it)
-                    else -> throw ParsingException("MetadataBody", ctx, registry.file.name)
-                } as Relationship)
+            ctx.definitionMember().forEach { definitionMemberCtx ->
+                ParseUtil.addRelationship(usage, visitDefinitionMember(definitionMemberCtx) as Relationship)
+            }
+            ctx.metadataBodyUsageMember().forEach { metadataBodyMemberCtx ->
+                ParseUtil.addRelationship(usage, visitMetadataBodyUsageMember(metadataBodyMemberCtx) as Relationship)
+            }
+            ctx.aliasMember().forEach { aliasMemberCtx ->
+                ParseUtil.addRelationship(usage, visitAliasMember(aliasMemberCtx) as Relationship)
+            }
+            ctx.importRule().forEach { importRuleCtx ->
+                ParseUtil.addRelationship(usage, visitImportRule(importRuleCtx) as Relationship)
             }
             registry.exitNamespace(ctx)
         }
@@ -341,7 +353,10 @@ class SysMLV2Visitor : BaseVisitor() {
             libraryPackage.isStandard = true
         }
         ctx.prefixMetadataMember().forEach { prefixMetadataMemberCtx ->
-            ParseUtil.addRelationship(libraryPackage, visitPrefixMetadataMember(prefixMetadataMemberCtx) as Relationship)
+            ParseUtil.addRelationship(
+                libraryPackage,
+                visitPrefixMetadataMember(prefixMetadataMemberCtx) as Relationship
+            )
         }
         visitPackageDeclaration(ctx.packageDeclaration(), libraryPackage)
         visitPackageBody(ctx.packageBody(), libraryPackage)
@@ -361,8 +376,16 @@ class SysMLV2Visitor : BaseVisitor() {
         registry.enterNamespace(packageElement)
         ctx.children.forEach {
             when (it) {
-                is PackageMemberContext -> ParseUtil.addRelationship(packageElement, visitPackageMember(it) as Relationship)
-                is ElementFilterMemberContext -> ParseUtil.addRelationship(packageElement, visitElementFilterMember(it) as Relationship)
+                is PackageMemberContext -> ParseUtil.addRelationship(
+                    packageElement,
+                    visitPackageMember(it) as Relationship
+                )
+
+                is ElementFilterMemberContext -> ParseUtil.addRelationship(
+                    packageElement,
+                    visitElementFilterMember(it) as Relationship
+                )
+
                 is AliasMemberContext -> ParseUtil.addRelationship(packageElement, visitAliasMember(it) as Relationship)
                 is ImportRuleContext -> ParseUtil.addRelationship(packageElement, visitImportRule(it) as Relationship)
             }
@@ -395,19 +418,19 @@ class SysMLV2Visitor : BaseVisitor() {
     }
 
     private fun visitElementFilterMember(ctx: ElementFilterMemberContext?): Element? {
-        if(ctx==null) return null
+        if (ctx == null) return null
         val elementFilterMember = registry.registerElementFilterMembership(ctx)
-        visitMemberPrefix(ctx.memberPrefix(),elementFilterMember)
+        visitMemberPrefix(ctx.memberPrefix(), elementFilterMember)
         visitOwnedExpression(ctx.ownedExpression())?.let { ParseUtil.addRelatedElement(elementFilterMember, it) }
         return elementFilterMember
     }
 
     private fun visitAliasMember(ctx: AliasMemberContext?): Element? {
-        if(ctx==null) return null
+        if (ctx == null) return null
         val membership = registry.registerMembership(ctx)
-        visitMemberPrefix(ctx.memberPrefix(),membership)
-        membership.memberShortName=ctx.memberShortName.text
-        membership.memberName=ctx.memberName.text
+        visitMemberPrefix(ctx.memberPrefix(), membership)
+        ctx.memberShortName?.let { membership.memberShortName = it.text }
+        ctx.memberName?.let { membership.memberName = it.text }
         registry.addReferenceAssignment(
             ReferenceAssignment(
                 registry.getDecl(membership)!!,
@@ -416,7 +439,7 @@ class SysMLV2Visitor : BaseVisitor() {
                 Element::class
             ), ctx
         )
-        visitRelationshipBody(ctx.relationshipBody(),membership)
+        visitRelationshipBody(ctx.relationshipBody(), membership)
         return membership
     }
 
@@ -563,7 +586,10 @@ class SysMLV2Visitor : BaseVisitor() {
     private fun visitSubclassificationPart(ctx: SubclassificationPartContext?, classifier: Classifier) {
         if (ctx == null) return
         ctx.ownedRelationship.forEach { ownedSubclassificationCtx ->
-            ParseUtil.addRelationship(classifier, visitOwnedSubclassification(ownedSubclassificationCtx) as Relationship)
+            ParseUtil.addRelationship(
+                classifier,
+                visitOwnedSubclassification(ownedSubclassificationCtx) as Relationship
+            )
         }
     }
 
@@ -649,7 +675,10 @@ class SysMLV2Visitor : BaseVisitor() {
 
     private fun visitReferences(ctx: ReferencesContext?, feature: Feature) {
         if (ctx == null) return
-        ParseUtil.addRelationship(feature, visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship)
+        ParseUtil.addRelationship(
+            feature,
+            visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship
+        )
     }
 
     private fun visitRedefinitions(ctx: RedefinitionsContext, feature: Feature) {
@@ -751,7 +780,10 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx.literalExpression() != null) {
             ParseUtil.addRelatedElement(owningMembership, visitLiteralExpression(ctx.literalExpression())!!)
         } else {
-            ParseUtil.addRelatedElement(owningMembership, visitFeatureReferenceExpression(ctx.featureReferenceExpression())!!)
+            ParseUtil.addRelatedElement(
+                owningMembership,
+                visitFeatureReferenceExpression(ctx.featureReferenceExpression())!!
+            )
         }
         return owningMembership
     }
@@ -804,18 +836,37 @@ class SysMLV2Visitor : BaseVisitor() {
     private fun visitDefinitionBodyItem(ctx: DefinitionBodyItemContext?, type: Type) {
         if (ctx == null) return
         when {
-            ctx.definitionMember() != null -> ParseUtil.addRelationship(type, visitDefinitionMember(ctx.definitionMember()) as Relationship)
-            ctx.variantUsageMember() != null -> ParseUtil.addRelationship(type, visitVariantUsageMember(ctx.variantUsageMember()) as Relationship)
-            ctx.nonOccurrenceUsageMember() != null -> ParseUtil.addRelationship(type, visitNonOccurrenceUsageMember(ctx.nonOccurrenceUsageMember()) as Relationship)
+            ctx.definitionMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitDefinitionMember(ctx.definitionMember()) as Relationship
+            )
+
+            ctx.variantUsageMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitVariantUsageMember(ctx.variantUsageMember()) as Relationship
+            )
+
+            ctx.nonOccurrenceUsageMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitNonOccurrenceUsageMember(ctx.nonOccurrenceUsageMember()) as Relationship
+            )
+
             ctx.occurrenceUsageMember() != null -> {
                 ParseUtil.addRelationship(type, visitOccurrenceUsageMember(ctx.occurrenceUsageMember()) as Relationship)
                 if (ctx.emptySuccessionMember() != null) {
-                    ParseUtil.addRelationship(type, visitEmptySuccessionMember(ctx.emptySuccessionMember()) as Relationship)
+                    ParseUtil.addRelationship(
+                        type,
+                        visitEmptySuccessionMember(ctx.emptySuccessionMember()) as Relationship
+                    )
                 }
 
             }
 
-            ctx.aliasMember() != null -> ParseUtil.addRelationship(type, visitAliasMember(ctx.aliasMember()) as Relationship)
+            ctx.aliasMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitAliasMember(ctx.aliasMember()) as Relationship
+            )
+
             else -> ParseUtil.addRelationship(type, visitImportRule(ctx.importRule()) as Relationship)
         }
     }
@@ -858,7 +909,12 @@ class SysMLV2Visitor : BaseVisitor() {
         val featureMembership = registry.registerFeatureMembership(ctx)
 
         visitMemberPrefix(ctx.memberPrefix(), featureMembership)
-        visitOccurrenceUsageElement(ctx.occurrenceUsageElement())?.let { ParseUtil.addRelatedElement(featureMembership, it) }
+        visitOccurrenceUsageElement(ctx.occurrenceUsageElement())?.let {
+            ParseUtil.addRelatedElement(
+                featureMembership,
+                it
+            )
+        }
 
         return featureMembership
     }
@@ -869,7 +925,12 @@ class SysMLV2Visitor : BaseVisitor() {
         val featureMembership = registry.registerFeatureMembership(ctx)
 
         visitMemberPrefix(ctx.memberPrefix(), featureMembership)
-        visitStructureUsageElement(ctx.structureUsageElement())?.let { ParseUtil.addRelatedElement(featureMembership, it) }
+        visitStructureUsageElement(ctx.structureUsageElement())?.let {
+            ParseUtil.addRelatedElement(
+                featureMembership,
+                it
+            )
+        }
 
         return featureMembership
     }
@@ -880,7 +941,12 @@ class SysMLV2Visitor : BaseVisitor() {
         val featureMembership = registry.registerFeatureMembership(ctx)
 
         visitMemberPrefix(ctx.memberPrefix(), featureMembership)
-        visitBehaviorUsageElement(ctx.behaviorUsageElement())?.let { ParseUtil.addRelatedElement(featureMembership, it) }
+        visitBehaviorUsageElement(ctx.behaviorUsageElement())?.let {
+            ParseUtil.addRelatedElement(
+                featureMembership,
+                it
+            )
+        }
 
         return featureMembership
     }
@@ -910,7 +976,12 @@ class SysMLV2Visitor : BaseVisitor() {
 
     private fun visitUsageExtensionKeyword(ctx: UsageExtensionKeywordContext?, usage: Usage) {
         if (ctx == null) return
-        visitPrefixMetadataMember(ctx.prefixMetadataMember())?.let { ParseUtil.addRelationship(usage, it as Relationship) }
+        visitPrefixMetadataMember(ctx.prefixMetadataMember())?.let {
+            ParseUtil.addRelationship(
+                usage,
+                it as Relationship
+            )
+        }
     }
 
     private fun visitUsagePrefix(ctx: UsagePrefixContext?, usage: Usage) {
@@ -978,7 +1049,10 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx == null) return null
         val referenceUsage = registry.registerReferenceUsage(ctx)
 
-        ParseUtil.addRelationship(referenceUsage, visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship)
+        ParseUtil.addRelationship(
+            referenceUsage,
+            visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship
+        )
         ctx.featureSpecialization().forEach { featureSpecializationCtx ->
             visitFeatureSpecialization(featureSpecializationCtx, referenceUsage)
         }
@@ -1083,24 +1157,24 @@ class SysMLV2Visitor : BaseVisitor() {
     }
 
     private fun visitExtendedDefinition(ctx: ExtendedDefinitionContext?): Element? {
-        if(ctx == null) return null
+        if (ctx == null) return null
         val definition = registry.registerDefinition(ctx)
-        visitBasicDefinitionPrefix(ctx.basicDefinitionPrefix(),definition)
+        visitBasicDefinitionPrefix(ctx.basicDefinitionPrefix(), definition)
         ctx.definitionExtensionKeyword().forEach { definitionExtensionKeywordContext ->
-            visitDefinitionExtensionKeyword(definitionExtensionKeywordContext,definition)
+            visitDefinitionExtensionKeyword(definitionExtensionKeywordContext, definition)
         }
-        visitDefinition(ctx.definition(),definition)
+        visitDefinition(ctx.definition(), definition)
         return definition
     }
 
     private fun visitExtendedUsage(ctx: ExtendedUsageContext?): Element? {
-        if(ctx==null) return null
+        if (ctx == null) return null
         val usage = registry.registerUsage(ctx)
-        visitBasicUsagePrefix(ctx.basicUsagePrefix(),usage)
+        visitBasicUsagePrefix(ctx.basicUsagePrefix(), usage)
         ctx.usageExtensionKeyword().forEach { usageExtensionKeywordContext ->
-            visitUsageExtensionKeyword(usageExtensionKeywordContext,usage)
+            visitUsageExtensionKeyword(usageExtensionKeywordContext, usage)
         }
-        visitUsage(ctx.usage(),usage)
+        visitUsage(ctx.usage(), usage)
         return usage
     }
 
@@ -1142,10 +1216,20 @@ class SysMLV2Visitor : BaseVisitor() {
 
         registry.enterNamespace(enumerationDefinition)
         ctx.annotatingMember().forEach { annotatingMemberContext ->
-            visitAnnotatingMember(annotatingMemberContext)?.let { ParseUtil.addRelationship(enumerationDefinition, it as Relationship) }
+            visitAnnotatingMember(annotatingMemberContext)?.let {
+                ParseUtil.addRelationship(
+                    enumerationDefinition,
+                    it as Relationship
+                )
+            }
         }
         ctx.enumerationUsageMember().forEach { enumerationUsageMemberCtx ->
-            visitEnumerationUsageMember(enumerationUsageMemberCtx)?.let { ParseUtil.addRelationship(enumerationDefinition, it as Relationship) }
+            visitEnumerationUsageMember(enumerationUsageMemberCtx)?.let {
+                ParseUtil.addRelationship(
+                    enumerationDefinition,
+                    it as Relationship
+                )
+            }
         }
         registry.exitNamespace(ctx)
     }
@@ -1277,7 +1361,10 @@ class SysMLV2Visitor : BaseVisitor() {
 
         visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), occurrenceUsage)
         if (ctx.ownedReferenceSubsetting() != null) {
-            ParseUtil.addRelationship(occurrenceUsage, visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship)
+            ParseUtil.addRelationship(
+                occurrenceUsage,
+                visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship
+            )
             if (ctx.featureSpecializationPart() != null) {
                 visitFeatureSpecializationPart(ctx.featureSpecializationPart(), occurrenceUsage)
             }
@@ -1311,7 +1398,12 @@ class SysMLV2Visitor : BaseVisitor() {
                 it as Relationship
             )
         }
-        visitEmptyTargetEndMember(ctx.emptyTargetEndMember())?.let { ParseUtil.addRelationship(successionAsUsage, it as Relationship) }
+        visitEmptyTargetEndMember(ctx.emptyTargetEndMember())?.let {
+            ParseUtil.addRelationship(
+                successionAsUsage,
+                it as Relationship
+            )
+        }
 
         return successionAsUsage
     }
@@ -1321,7 +1413,12 @@ class SysMLV2Visitor : BaseVisitor() {
 
         val endFeatureMembership = registry.registerEndFeatureMembership(ctx)
 
-        visitMultiplicitySourceEnd(ctx.multiplicitySourceEnd())?.let { ParseUtil.addRelatedElement(endFeatureMembership, it) }
+        visitMultiplicitySourceEnd(ctx.multiplicitySourceEnd())?.let {
+            ParseUtil.addRelatedElement(
+                endFeatureMembership,
+                it
+            )
+        }
 
         return endFeatureMembership
     }
@@ -1330,7 +1427,12 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx == null) return null
 
         val referenceUsage = registry.registerReferenceUsage(ctx)
-        visitOwnedMultiplicity(ctx.ownedMultiplicity())?.let { ParseUtil.addRelationship(referenceUsage, it as Relationship) }
+        visitOwnedMultiplicity(ctx.ownedMultiplicity())?.let {
+            ParseUtil.addRelationship(
+                referenceUsage,
+                it as Relationship
+            )
+        }
 
         return referenceUsage
     }
@@ -1402,14 +1504,23 @@ class SysMLV2Visitor : BaseVisitor() {
         return portDefinition
     }
 
-    private fun visitConjugatedPortDefinitionMember(ctx: ConjugatedPortDefinitionMemberContext?, portDefinition: PortDefinition): Element? {
+    private fun visitConjugatedPortDefinitionMember(
+        ctx: ConjugatedPortDefinitionMemberContext?,
+        portDefinition: PortDefinition
+    ): Element? {
         if (ctx == null) return null
         val owningMembership = registry.registerOwningMembership(ctx)
-        ParseUtil.addRelatedElement(owningMembership, visitConjugatedPortDefinition(ctx.conjugatedPortDefinition(), portDefinition) as Element)
+        ParseUtil.addRelatedElement(
+            owningMembership,
+            visitConjugatedPortDefinition(ctx.conjugatedPortDefinition(), portDefinition) as Element
+        )
         return owningMembership
     }
 
-    private fun visitConjugatedPortDefinition(ctx: ConjugatedPortDefinitionContext?, portDefinition: PortDefinition): Element? {
+    private fun visitConjugatedPortDefinition(
+        ctx: ConjugatedPortDefinitionContext?,
+        portDefinition: PortDefinition
+    ): Element? {
         if (ctx == null) return null
 
         val conjugatedPortDefinition: ConjugatedPortDefinition = registry.registerConjugatedPortDefinition(ctx)
@@ -1473,7 +1584,12 @@ class SysMLV2Visitor : BaseVisitor() {
 
         if (ctx.referencesKeyword() != null)
             referenceUsage.declaredName = ctx.name().text
-        visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting())?.let { ParseUtil.addRelationship(referenceUsage, it as Relationship) }
+        visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting())?.let {
+            ParseUtil.addRelationship(
+                referenceUsage,
+                it as Relationship
+            )
+        }
         if (ctx.ownedMultiplicity() != null)
             ParseUtil.addRelationship(referenceUsage, visitOwnedMultiplicity(ctx.ownedMultiplicity()) as Relationship)
 
@@ -1489,8 +1605,18 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx.bindingKeyword() != null) {
             visitUsageDeclaration(ctx.usageDeclaration(), bindingConnectorAsUsage)
         }
-        visitConnectorEndMember(ctx.connectorEndMember()[0])?.let { ParseUtil.addRelationship(bindingConnectorAsUsage, it as Relationship) }
-        visitConnectorEndMember(ctx.connectorEndMember()[1])?.let { ParseUtil.addRelationship(bindingConnectorAsUsage, it as Relationship) }
+        visitConnectorEndMember(ctx.connectorEndMember()[0])?.let {
+            ParseUtil.addRelationship(
+                bindingConnectorAsUsage,
+                it as Relationship
+            )
+        }
+        visitConnectorEndMember(ctx.connectorEndMember()[1])?.let {
+            ParseUtil.addRelationship(
+                bindingConnectorAsUsage,
+                it as Relationship
+            )
+        }
         visitUsageBody(ctx.usageBody(), bindingConnectorAsUsage)
 
         return bindingConnectorAsUsage
@@ -1505,8 +1631,18 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx.successionKeyword() != null) {
             visitUsageDeclaration(ctx.usageDeclaration(), successionAsUsage)
         }
-        visitConnectorEndMember(ctx.connectorEndMember()[0])?.let { ParseUtil.addRelationship(successionAsUsage, it as Relationship) }
-        visitConnectorEndMember(ctx.connectorEndMember()[1])?.let { ParseUtil.addRelationship(successionAsUsage, it as Relationship) }
+        visitConnectorEndMember(ctx.connectorEndMember()[0])?.let {
+            ParseUtil.addRelationship(
+                successionAsUsage,
+                it as Relationship
+            )
+        }
+        visitConnectorEndMember(ctx.connectorEndMember()[1])?.let {
+            ParseUtil.addRelationship(
+                successionAsUsage,
+                it as Relationship
+            )
+        }
         visitUsageBody(ctx.usageBody(), successionAsUsage)
 
         return successionAsUsage
@@ -1552,15 +1688,30 @@ class SysMLV2Visitor : BaseVisitor() {
     private fun visitBinaryConnectorPart(ctx: BinaryConnectorPartContext?, connector: Connector) {
         if (ctx == null) return
 
-        visitConnectorEndMember(ctx.connectorEndMember()[0])?.let { ParseUtil.addRelationship(connector, it as Relationship) }
-        visitConnectorEndMember(ctx.connectorEndMember()[1])?.let { ParseUtil.addRelationship(connector, it as Relationship) }
+        visitConnectorEndMember(ctx.connectorEndMember()[0])?.let {
+            ParseUtil.addRelationship(
+                connector,
+                it as Relationship
+            )
+        }
+        visitConnectorEndMember(ctx.connectorEndMember()[1])?.let {
+            ParseUtil.addRelationship(
+                connector,
+                it as Relationship
+            )
+        }
     }
 
     private fun visitNaryConnectorPart(ctx: NaryConnectorPartContext?, connector: Connector) {
         if (ctx == null) return
 
         ctx.connectorEndMember()?.forEach { connectorEndMemberContext ->
-            visitConnectorEndMember(connectorEndMemberContext)?.let { ParseUtil.addRelationship(connector, it as Relationship) }
+            visitConnectorEndMember(connectorEndMemberContext)?.let {
+                ParseUtil.addRelationship(
+                    connector,
+                    it as Relationship
+                )
+            }
         }
     }
 
@@ -1612,9 +1763,19 @@ class SysMLV2Visitor : BaseVisitor() {
 
         visitUsageDeclaration(ctx.usageDeclaration(), flowConnectionUsage)
         visitValuePart(ctx.valuePart(), flowConnectionUsage)
-        visitItemFeatureMember(ctx.itemFeatureMember())?.let { ParseUtil.addRelationship(flowConnectionUsage, it as Relationship) }
+        visitItemFeatureMember(ctx.itemFeatureMember())?.let {
+            ParseUtil.addRelationship(
+                flowConnectionUsage,
+                it as Relationship
+            )
+        }
         ctx.messageEventMember()?.forEach { messageEventMemberContext ->
-            visitMessageEventMember(messageEventMemberContext)?.let { ParseUtil.addRelationship(flowConnectionUsage, it as Relationship) }
+            visitMessageEventMember(messageEventMemberContext)?.let {
+                ParseUtil.addRelationship(
+                    flowConnectionUsage,
+                    it as Relationship
+                )
+            }
         }
     }
 
@@ -1675,10 +1836,20 @@ class SysMLV2Visitor : BaseVisitor() {
         visitUsageDeclaration(ctx.usageDeclaration(), flowConnectionUsage)
         visitValuePart(ctx.valuePart(), flowConnectionUsage)
         if (ctx.OF() != null) {
-            visitItemFeatureMember(ctx.itemFeatureMember())?.let { ParseUtil.addRelationship(flowConnectionUsage, it as Relationship) }
+            visitItemFeatureMember(ctx.itemFeatureMember())?.let {
+                ParseUtil.addRelationship(
+                    flowConnectionUsage,
+                    it as Relationship
+                )
+            }
         }
         ctx.flowEndMember()?.forEach { flowEndMemberContext ->
-            visitFlowEndMember(flowEndMemberContext)?.let { ParseUtil.addRelationship(flowConnectionUsage, it as Relationship) }
+            visitFlowEndMember(flowEndMemberContext)?.let {
+                ParseUtil.addRelationship(
+                    flowConnectionUsage,
+                    it as Relationship
+                )
+            }
         }
     }
 
@@ -1716,7 +1887,12 @@ class SysMLV2Visitor : BaseVisitor() {
                 visitValuePart(ctx.valuePart(), feature)
             }
         }
-        visitOwnedFeatureTyping(ctx.ownedFeatureTyping())?.let { ParseUtil.addRelationship(feature, it as Relationship) }
+        visitOwnedFeatureTyping(ctx.ownedFeatureTyping())?.let {
+            ParseUtil.addRelationship(
+                feature,
+                it as Relationship
+            )
+        }
         visitOwnedMultiplicity(ctx.ownedMultiplicity())?.let { ParseUtil.addRelationship(feature, it as Relationship) }
     }
 
@@ -1746,8 +1922,16 @@ class SysMLV2Visitor : BaseVisitor() {
 
         val itemFlowEnd = registry.registerItemFlowEnd(ctx)
 
-        visitFlowEndSubsetting(ctx.flowEndSubsetting())?.let { ParseUtil.addRelationship(itemFlowEnd, it as Relationship) }
-        visitFlowFeatureMember(ctx.flowFeatureMember(), ctx.flowEndSubsetting().qualifiedName())?.let { ParseUtil.addRelationship(itemFlowEnd, it as Relationship) }
+        visitFlowEndSubsetting(ctx.flowEndSubsetting())?.let {
+            ParseUtil.addRelationship(
+                itemFlowEnd,
+                it as Relationship
+            )
+        }
+        visitFlowFeatureMember(
+            ctx.flowFeatureMember(),
+            ctx.flowEndSubsetting().qualifiedName()
+        )?.let { ParseUtil.addRelationship(itemFlowEnd, it as Relationship) }
 
         return itemFlowEnd
     }
@@ -1782,7 +1966,12 @@ class SysMLV2Visitor : BaseVisitor() {
         val feature = registry.registerFeature(ctx)
 
         ctx.ownedFeatureChaining()?.forEach { ownedFeatureChainingContext ->
-            visitOwnedFeatureChaining(ownedFeatureChainingContext)?.let { ParseUtil.addRelationship(feature, it as Relationship) }
+            visitOwnedFeatureChaining(ownedFeatureChainingContext)?.let {
+                ParseUtil.addRelationship(
+                    feature,
+                    it as Relationship
+                )
+            }
         }
 
         return feature
@@ -1803,7 +1992,12 @@ class SysMLV2Visitor : BaseVisitor() {
 
         val referenceUsage = registry.registerReferenceUsage(ctx)
 
-        visitFlowRedefinition(ctx.flowRedefinition(), targetCtx)?.let { ParseUtil.addRelationship(referenceUsage, it as Relationship) }
+        visitFlowRedefinition(ctx.flowRedefinition(), targetCtx)?.let {
+            ParseUtil.addRelationship(
+                referenceUsage,
+                it as Relationship
+            )
+        }
 
         return referenceUsage
     }
@@ -1872,7 +2066,12 @@ class SysMLV2Visitor : BaseVisitor() {
             }
 
             ctx.interfaceOccurrenceUsageMember() != null -> {
-                visitEmptySuccessionMember(ctx.emptySuccessionMember())?.let { ParseUtil.addRelationship(type, it as Relationship) }
+                visitEmptySuccessionMember(ctx.emptySuccessionMember())?.let {
+                    ParseUtil.addRelationship(
+                        type,
+                        it as Relationship
+                    )
+                }
                 visitInterfaceOccurrenceUsageMember(ctx.interfaceOccurrenceUsageMember())?.let {
                     type.ownedRelationship.add(
                         it as Relationship
@@ -1880,8 +2079,19 @@ class SysMLV2Visitor : BaseVisitor() {
                 }
             }
 
-            ctx.aliasMember() != null -> visitAliasMember(ctx.aliasMember())?.let { ParseUtil.addRelationship(type, it as Relationship) }
-            ctx.importRule() != null -> visitImportRule(ctx.importRule())?.let { ParseUtil.addRelationship(type, it as Relationship) }
+            ctx.aliasMember() != null -> visitAliasMember(ctx.aliasMember())?.let {
+                ParseUtil.addRelationship(
+                    type,
+                    it as Relationship
+                )
+            }
+
+            ctx.importRule() != null -> visitImportRule(ctx.importRule())?.let {
+                ParseUtil.addRelationship(
+                    type,
+                    it as Relationship
+                )
+            }
         }
     }
 
@@ -1991,7 +2201,12 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx == null) return
 
         ctx.interfaceEndMember()?.forEach { interfaceEndMemberContext ->
-            visitInterfaceEndMember(interfaceEndMemberContext)?.let { ParseUtil.addRelationship(interfaceUsage, it as Relationship) }
+            visitInterfaceEndMember(interfaceEndMemberContext)?.let {
+                ParseUtil.addRelationship(
+                    interfaceUsage,
+                    it as Relationship
+                )
+            }
         }
     }
 
@@ -1999,7 +2214,12 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx == null) return
 
         ctx.interfaceEndMember()?.forEach { interfaceEndMemberContext ->
-            visitInterfaceEndMember(interfaceEndMemberContext)?.let { ParseUtil.addRelationship(interfaceUsage, it as Relationship) }
+            visitInterfaceEndMember(interfaceEndMemberContext)?.let {
+                ParseUtil.addRelationship(
+                    interfaceUsage,
+                    it as Relationship
+                )
+            }
         }
     }
 
@@ -2019,8 +2239,18 @@ class SysMLV2Visitor : BaseVisitor() {
         val portUsage = registry.registerPortUsage(ctx)
 
         if (ctx.referencesKeyword() != null) portUsage.declaredName = ctx.name().text
-        visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting())?.let { ParseUtil.addRelationship(portUsage, it as Relationship) }
-        visitOwnedMultiplicity(ctx.ownedMultiplicity())?.let { ParseUtil.addRelationship(portUsage, it as Relationship) }
+        visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting())?.let {
+            ParseUtil.addRelationship(
+                portUsage,
+                it as Relationship
+            )
+        }
+        visitOwnedMultiplicity(ctx.ownedMultiplicity())?.let {
+            ParseUtil.addRelationship(
+                portUsage,
+                it as Relationship
+            )
+        }
 
         return portUsage
     }
@@ -2082,11 +2312,31 @@ class SysMLV2Visitor : BaseVisitor() {
     private fun visitActionBodyItem(ctx: ActionBodyItemContext?, type: Type) {
         if (ctx == null) return
         when {
-            ctx.importRule() != null -> ParseUtil.addRelationship(type, visitImportRule(ctx.importRule()) as Relationship)
-            ctx.aliasMember() != null -> ParseUtil.addRelationship(type, visitAliasMember(ctx.aliasMember()) as Relationship)
-            ctx.definitionMember() != null -> ParseUtil.addRelationship(type, visitDefinitionMember(ctx.definitionMember()) as Relationship)
-            ctx.variantUsageMember() != null -> ParseUtil.addRelationship(type, visitVariantUsageMember(ctx.variantUsageMember()) as Relationship)
-            ctx.nonOccurrenceUsageMember() != null -> ParseUtil.addRelationship(type, visitNonOccurrenceUsageMember(ctx.nonOccurrenceUsageMember()) as Relationship)
+            ctx.importRule() != null -> ParseUtil.addRelationship(
+                type,
+                visitImportRule(ctx.importRule()) as Relationship
+            )
+
+            ctx.aliasMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitAliasMember(ctx.aliasMember()) as Relationship
+            )
+
+            ctx.definitionMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitDefinitionMember(ctx.definitionMember()) as Relationship
+            )
+
+            ctx.variantUsageMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitVariantUsageMember(ctx.variantUsageMember()) as Relationship
+            )
+
+            ctx.nonOccurrenceUsageMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitNonOccurrenceUsageMember(ctx.nonOccurrenceUsageMember()) as Relationship
+            )
+
             ctx.structureUsageMember() != null -> {
                 /*ctx.emptySuccessionMember()
                     ?.let { SysmlParseUtil.addRelationship(type, visitEmptySuccessionMember(ctx.emptySuccessionMember()) as Relationship) }*/
@@ -2096,7 +2346,10 @@ class SysMLV2Visitor : BaseVisitor() {
             ctx.initialNodeMember() != null -> {
                 ParseUtil.addRelationship(type, visitInitialNodeMember(ctx.initialNodeMember()) as Relationship)
                 ctx.targetSuccessionMember()?.forEach { targetSuccessionMemberContext ->
-                    ParseUtil.addRelationship(type, visitTargetSuccessionMember(targetSuccessionMemberContext) as Relationship)
+                    ParseUtil.addRelationship(
+                        type,
+                        visitTargetSuccessionMember(targetSuccessionMemberContext) as Relationship
+                    )
                 }
             }
 
@@ -2105,14 +2358,21 @@ class SysMLV2Visitor : BaseVisitor() {
                                     ?.let { SysmlParseUtil.addRelationship(type, visitEmptySuccessionMember(ctx.emptySuccessionMember()) as Relationship) }*/
                 ctx.behaviorUsageMember()
                     ?.let { ParseUtil.addRelationship(type, visitBehaviorUsageMember(it) as Relationship) }
-                ctx.actionNodeMember()?.let { ParseUtil.addRelationship(type, visitActionNodeMember(it) as Relationship) }
+                ctx.actionNodeMember()
+                    ?.let { ParseUtil.addRelationship(type, visitActionNodeMember(it) as Relationship) }
                 ctx.targetSuccessionMember()?.forEach { targetSuccessionMemberContext ->
-                    ParseUtil.addRelationship(type, visitTargetSuccessionMember(targetSuccessionMemberContext) as Relationship)
+                    ParseUtil.addRelationship(
+                        type,
+                        visitTargetSuccessionMember(targetSuccessionMemberContext) as Relationship
+                    )
                 }
             }
 
             ctx.guardedSuccessionMember() != null -> {
-                ParseUtil.addRelationship(type, visitGuardedSuccessionMember(ctx.guardedSuccessionMember()) as Relationship)
+                ParseUtil.addRelationship(
+                    type,
+                    visitGuardedSuccessionMember(ctx.guardedSuccessionMember()) as Relationship
+                )
             }
 
         }
@@ -2156,7 +2416,12 @@ class SysMLV2Visitor : BaseVisitor() {
         val featureMembership = registry.registerFeatureMembership(ctx)
 
         visitMemberPrefix(ctx.memberPrefix(), featureMembership)
-        visitActionTargetSuccession(ctx.actionTargetSuccession())?.let { ParseUtil.addRelatedElement(featureMembership, it) }
+        visitActionTargetSuccession(ctx.actionTargetSuccession())?.let {
+            ParseUtil.addRelatedElement(
+                featureMembership,
+                it
+            )
+        }
 
         return featureMembership
     }
@@ -2202,7 +2467,12 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx == null) return
 
         if (ctx.ownedReferenceSubsetting() != null) {
-            visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting())?.let { ParseUtil.addRelationship(actionUsage, it as Relationship) }
+            visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting())?.let {
+                ParseUtil.addRelationship(
+                    actionUsage,
+                    it as Relationship
+                )
+            }
             visitFeatureSpecializationPart(ctx.featureSpecializationPart(), actionUsage)
         } else if (ctx.actionUsageKeyword() != null) {
             visitUsageDeclaration(ctx.usageDeclaration(), actionUsage)
@@ -2270,9 +2540,19 @@ class SysMLV2Visitor : BaseVisitor() {
     private fun visitAcceptParameterPart(ctx: AcceptParameterPartContext?, actionUsage: ActionUsage) {
         if (ctx == null) return
 
-        visitPayloadParameterMember(ctx.payloadParameterMember())?.let { ParseUtil.addRelationship(actionUsage, it as Relationship) }
+        visitPayloadParameterMember(ctx.payloadParameterMember())?.let {
+            ParseUtil.addRelationship(
+                actionUsage,
+                it as Relationship
+            )
+        }
         if (ctx.VIA() != null) {
-            visitNodeParameterMember(ctx.nodeParameterMember())?.let { ParseUtil.addRelationship(actionUsage, it as Relationship) }
+            visitNodeParameterMember(ctx.nodeParameterMember())?.let {
+                ParseUtil.addRelationship(
+                    actionUsage,
+                    it as Relationship
+                )
+            }
         }
 
     }
@@ -2306,7 +2586,12 @@ class SysMLV2Visitor : BaseVisitor() {
 
     private fun visitTriggerValuePart(ctx: TriggerValuePartContext?, feature: Feature) {
         if (ctx == null) return
-        visitTriggerFeatureValue(ctx.triggerFeatureValue())?.let { ParseUtil.addRelationship(feature, it as Relationship) }
+        visitTriggerFeatureValue(ctx.triggerFeatureValue())?.let {
+            ParseUtil.addRelationship(
+                feature,
+                it as Relationship
+            )
+        }
     }
 
     private fun visitTriggerFeatureValue(ctx: TriggerFeatureValueContext?): Element? {
@@ -2326,7 +2611,12 @@ class SysMLV2Visitor : BaseVisitor() {
 
         if (ctx.timeTriggerKind() != null) {
             triggerInvocationExpression.kind = SysMLV2ParseUtil.triggerKindFromStr(ctx.timeTriggerKind().text)
-            visitArgumentMember(ctx.argumentMember())?.let { ParseUtil.addRelationship(triggerInvocationExpression, it as Relationship) }
+            visitArgumentMember(ctx.argumentMember())?.let {
+                ParseUtil.addRelationship(
+                    triggerInvocationExpression,
+                    it as Relationship
+                )
+            }
         } else {
             triggerInvocationExpression.kind = SysMLV2ParseUtil.triggerKindFromStr(ctx.changeTriggerKind().text)
             visitArgumentExpressionMember(ctx.argumentExpressionMember())?.let {
@@ -2362,7 +2652,12 @@ class SysMLV2Visitor : BaseVisitor() {
 
         val feature = registry.registerFeature(ctx)
 
-        visitArgumentExpressionValue(ctx.argumentExpressionValue())?.let { ParseUtil.addRelationship(feature, it as Relationship) }
+        visitArgumentExpressionValue(ctx.argumentExpressionValue())?.let {
+            ParseUtil.addRelationship(
+                feature,
+                it as Relationship
+            )
+        }
 
         return feature
     }
@@ -2372,7 +2667,12 @@ class SysMLV2Visitor : BaseVisitor() {
 
         val featureValue = registry.registerFeatureValue(ctx)
 
-        visitOwnedExpressionReference(ctx.ownedExpressionReference())?.let { ParseUtil.addRelatedElement(featureValue, it) }
+        visitOwnedExpressionReference(ctx.ownedExpressionReference())?.let {
+            ParseUtil.addRelatedElement(
+                featureValue,
+                it
+            )
+        }
 
         return featureValue
     }
@@ -2398,14 +2698,34 @@ class SysMLV2Visitor : BaseVisitor() {
         val iterator = ctx.nodeParameterMember().iterator()
         visitNodeParameterMember(iterator.next())?.let { ParseUtil.addRelationship(actionUsage, it as Relationship) }
         if (ctx.VIA() != null) {
-            visitNodeParameterMember(iterator.next())?.let { ParseUtil.addRelationship(actionUsage, it as Relationship) }
+            visitNodeParameterMember(iterator.next())?.let {
+                ParseUtil.addRelationship(
+                    actionUsage,
+                    it as Relationship
+                )
+            }
         } else {
-            visitEmptyParameterMember(ctx.emptyParameterMember()[0])?.let { ParseUtil.addRelationship(actionUsage, it as Relationship) }
+            visitEmptyParameterMember(ctx.emptyParameterMember()[0])?.let {
+                ParseUtil.addRelationship(
+                    actionUsage,
+                    it as Relationship
+                )
+            }
         }
         if (ctx.TO() != null) {
-            visitNodeParameterMember(iterator.next())?.let { ParseUtil.addRelationship(actionUsage, it as Relationship) }
+            visitNodeParameterMember(iterator.next())?.let {
+                ParseUtil.addRelationship(
+                    actionUsage,
+                    it as Relationship
+                )
+            }
         } else {
-            visitEmptyParameterMember(ctx.emptyParameterMember()[0])?.let { ParseUtil.addRelationship(actionUsage, it as Relationship) }
+            visitEmptyParameterMember(ctx.emptyParameterMember()[0])?.let {
+                ParseUtil.addRelationship(
+                    actionUsage,
+                    it as Relationship
+                )
+            }
         }
     }
 
@@ -2484,9 +2804,19 @@ class SysMLV2Visitor : BaseVisitor() {
         val referenceUsage = registry.registerReferenceUsage(ctx)
 
         if (ctx.targetBinding() != null) {
-            visitTargetBinding(ctx.targetBinding())?.let { ParseUtil.addRelationship(referenceUsage, it as Relationship) }
+            visitTargetBinding(ctx.targetBinding())?.let {
+                ParseUtil.addRelationship(
+                    referenceUsage,
+                    it as Relationship
+                )
+            }
         }
-        visitTargetFeatureMember(ctx.targetFeatureMember())?.let { ParseUtil.addRelationship(referenceUsage, it as Relationship) }
+        visitTargetFeatureMember(ctx.targetFeatureMember())?.let {
+            ParseUtil.addRelationship(
+                referenceUsage,
+                it as Relationship
+            )
+        }
 
         return referenceUsage
     }
@@ -2551,6 +2881,7 @@ class SysMLV2Visitor : BaseVisitor() {
                             targetExpression = newExpression
                             index += 2
                         }
+
                         is ExpressionBodyMemberContext -> {
                             val newExpression = registry.registerCollectExpression(ctx)
                             newExpression.argument.add(targetExpression)
@@ -2560,6 +2891,7 @@ class SysMLV2Visitor : BaseVisitor() {
                         }
                     }
                 }
+
                 "[" -> {
                     val newExpression = registry.registerOperatorExpression(ctx)
                     newExpression.argument.add(targetExpression)
@@ -2568,18 +2900,28 @@ class SysMLV2Visitor : BaseVisitor() {
                     targetExpression = newExpression
                     index += 4
                 }
+
                 "->" -> {
                     val newExpression = registry.registerInvocationExpression(ctx)
                     newExpression.argument.add(targetExpression)
                     newExpression.ownedRelationship.add(visitReferenceTyping(ctx.children[index + 1] as ReferenceTypingContext) as Relationship)
                     when (val tree = ctx.children[index + 2]) {
-                        is ExpressionBodyMemberContext -> newExpression.ownedRelationship.add(visitExpressionBodyMember(tree) as Relationship)
-                        is FunctionReferenceMemberContext -> newExpression.ownedRelationship.add(visitFunctionReferenceMember(tree) as Relationship)
+                        is ExpressionBodyMemberContext -> newExpression.ownedRelationship.add(
+                            visitExpressionBodyMember(
+                                tree
+                            ) as Relationship
+                        )
+
+                        is FunctionReferenceMemberContext -> newExpression.ownedRelationship.add(
+                            visitFunctionReferenceMember(tree) as Relationship
+                        )
+
                         is ArgumentListContext -> visitArgumentList(tree, newExpression)
                     }
                     targetExpression = newExpression
                     index += 3
                 }
+
                 ".?" -> {
                     val newExpression = registry.registerSelectExpression(ctx)
                     newExpression.argument.add(targetExpression)
@@ -2609,11 +2951,26 @@ class SysMLV2Visitor : BaseVisitor() {
         val ifActionUsage = registry.registerIfActionUsage(ctx)
 
         visitActionNodePrefix(ctx.actionNodePrefix(), ifActionUsage)
-        visitExpressionParameterMember(ctx.expressionParameterMember())?.let { ParseUtil.addRelationship(ifActionUsage, it as Relationship) }
-        visitActionBodyParameterMember(ctx.actionBodyParameterMember()[0])?.let { ParseUtil.addRelationship(ifActionUsage, it as Relationship) }
+        visitExpressionParameterMember(ctx.expressionParameterMember())?.let {
+            ParseUtil.addRelationship(
+                ifActionUsage,
+                it as Relationship
+            )
+        }
+        visitActionBodyParameterMember(ctx.actionBodyParameterMember()[0])?.let {
+            ParseUtil.addRelationship(
+                ifActionUsage,
+                it as Relationship
+            )
+        }
         if (ctx.ELSE() != null) {
             if (ctx.ifNodeParameterMember() != null) {
-                visitIfNodeParameterMember(ctx.ifNodeParameterMember())?.let { ParseUtil.addRelationship(ifActionUsage, it as Relationship) }
+                visitIfNodeParameterMember(ctx.ifNodeParameterMember())?.let {
+                    ParseUtil.addRelationship(
+                        ifActionUsage,
+                        it as Relationship
+                    )
+                }
             } else {
                 visitActionBodyParameterMember(ctx.actionBodyParameterMember()[1]).let {
                     ifActionUsage.ownedRelationship.add(
@@ -2631,7 +2988,12 @@ class SysMLV2Visitor : BaseVisitor() {
 
         val parameterMembership = registry.registerParameterMembership(ctx)
 
-        visitActionBodyParameter(ctx.actionBodyParameter())?.let { ParseUtil.addRelatedElement(parameterMembership, it) }
+        visitActionBodyParameter(ctx.actionBodyParameter())?.let {
+            ParseUtil.addRelatedElement(
+                parameterMembership,
+                it
+            )
+        }
 
         return parameterMembership
     }
@@ -2670,9 +3032,19 @@ class SysMLV2Visitor : BaseVisitor() {
         visitActionNodePrefix(ctx.actionNodePrefix(), whileLoopActionUsage)
         val iterator = ctx.expressionParameterMember().iterator()
         if (ctx.WHILE() != null) {
-            visitExpressionParameterMember(iterator.next())?.let { ParseUtil.addRelationship(whileLoopActionUsage, it as Relationship) }
+            visitExpressionParameterMember(iterator.next())?.let {
+                ParseUtil.addRelationship(
+                    whileLoopActionUsage,
+                    it as Relationship
+                )
+            }
         } else if (ctx.LOOP() != null) {
-            visitEmptyParameterMember(ctx.emptyParameterMember())?.let { ParseUtil.addRelationship(whileLoopActionUsage, it as Relationship) }
+            visitEmptyParameterMember(ctx.emptyParameterMember())?.let {
+                ParseUtil.addRelationship(
+                    whileLoopActionUsage,
+                    it as Relationship
+                )
+            }
         }
         visitActionBodyParameterMember(ctx.actionBodyParameterMember())?.let {
             whileLoopActionUsage.ownedRelationship.add(
@@ -2680,7 +3052,12 @@ class SysMLV2Visitor : BaseVisitor() {
             )
         }
         if (ctx.UNTIL() != null) {
-            visitExpressionParameterMember(iterator.next())?.let { ParseUtil.addRelationship(whileLoopActionUsage, it as Relationship) }
+            visitExpressionParameterMember(iterator.next())?.let {
+                ParseUtil.addRelationship(
+                    whileLoopActionUsage,
+                    it as Relationship
+                )
+            }
         }
 
         return whileLoopActionUsage
@@ -2697,7 +3074,12 @@ class SysMLV2Visitor : BaseVisitor() {
                 it as Relationship
             )
         }
-        visitNodeParameterMember(ctx.nodeParameterMember())?.let { ParseUtil.addRelationship(forLoopActionUsage, it as Relationship) }
+        visitNodeParameterMember(ctx.nodeParameterMember())?.let {
+            ParseUtil.addRelationship(
+                forLoopActionUsage,
+                it as Relationship
+            )
+        }
         visitActionBodyParameterMember(ctx.actionBodyParameterMember())?.let {
             forLoopActionUsage.ownedRelationship.add(
                 it as Relationship
@@ -2712,7 +3094,12 @@ class SysMLV2Visitor : BaseVisitor() {
 
         val featureMembership = registry.registerFeatureMembership(ctx)
 
-        visitForVariableDeclaration(ctx.forVariableDeclaration())?.let { ParseUtil.addRelatedElement(featureMembership, it) }
+        visitForVariableDeclaration(ctx.forVariableDeclaration())?.let {
+            ParseUtil.addRelatedElement(
+                featureMembership,
+                it
+            )
+        }
 
         return featureMembership
     }
@@ -2806,7 +3193,12 @@ class SysMLV2Visitor : BaseVisitor() {
 
         registry.enterNamespace(controlNode)
         ctx.annotatingMember().forEach { annotatingMemberContext ->
-            visitAnnotatingMember(annotatingMemberContext)?.let { ParseUtil.addRelationship(controlNode, it as Relationship) }
+            visitAnnotatingMember(annotatingMemberContext)?.let {
+                ParseUtil.addRelationship(
+                    controlNode,
+                    it as Relationship
+                )
+            }
         }
         registry.exitNamespace(ctx)
     }
@@ -2856,7 +3248,12 @@ class SysMLV2Visitor : BaseVisitor() {
                 it as Relationship
             )
         }
-        visitConnectorEndMember(ctx.connectorEndMember())?.let { ParseUtil.addRelationship(successionAsUsage, it as Relationship) }
+        visitConnectorEndMember(ctx.connectorEndMember())?.let {
+            ParseUtil.addRelationship(
+                successionAsUsage,
+                it as Relationship
+            )
+        }
 
         return successionAsUsage
     }
@@ -2866,8 +3263,18 @@ class SysMLV2Visitor : BaseVisitor() {
 
         val transitionUsage = registry.registerTransitionUsage(ctx)
 
-        visitEmptyParameterMember(ctx.emptyParameterMember())?.let { ParseUtil.addRelationship(transitionUsage, it as Relationship) }
-        visitGuardExpressionMember(ctx.guardExpressionMember())?.let { ParseUtil.addRelationship(transitionUsage, it as Relationship) }
+        visitEmptyParameterMember(ctx.emptyParameterMember())?.let {
+            ParseUtil.addRelationship(
+                transitionUsage,
+                it as Relationship
+            )
+        }
+        visitGuardExpressionMember(ctx.guardExpressionMember())?.let {
+            ParseUtil.addRelationship(
+                transitionUsage,
+                it as Relationship
+            )
+        }
         visitTransitionSuccessionMember(ctx.transitionSuccessionMember())?.let {
             transitionUsage.ownedRelationship.add(
                 it as Relationship
@@ -2882,7 +3289,12 @@ class SysMLV2Visitor : BaseVisitor() {
 
         val transitionUsage = registry.registerTransitionUsage(ctx)
 
-        visitEmptyParameterMember(ctx.emptyParameterMember())?.let { ParseUtil.addRelationship(transitionUsage, it as Relationship) }
+        visitEmptyParameterMember(ctx.emptyParameterMember())?.let {
+            ParseUtil.addRelationship(
+                transitionUsage,
+                it as Relationship
+            )
+        }
         visitTransitionSuccessionMember(ctx.transitionSuccessionMember())?.let {
             transitionUsage.ownedRelationship.add(
                 it as Relationship
@@ -2898,9 +3310,24 @@ class SysMLV2Visitor : BaseVisitor() {
         val transitionUsage = registry.registerTransitionUsage(ctx)
 
         visitUsageDeclaration(ctx.usageDeclaration(), transitionUsage)
-        visitTransitionSourceMember(ctx.transitionSourceMember())?.let { ParseUtil.addRelationship(transitionUsage, it as Relationship) }
-        visitEmptyParameterMember(ctx.emptyParameterMember())?.let { ParseUtil.addRelationship(transitionUsage, it as Relationship) }
-        visitGuardExpressionMember(ctx.guardExpressionMember())?.let { ParseUtil.addRelationship(transitionUsage, it as Relationship) }
+        visitTransitionSourceMember(ctx.transitionSourceMember())?.let {
+            ParseUtil.addRelationship(
+                transitionUsage,
+                it as Relationship
+            )
+        }
+        visitEmptyParameterMember(ctx.emptyParameterMember())?.let {
+            ParseUtil.addRelationship(
+                transitionUsage,
+                it as Relationship
+            )
+        }
+        visitGuardExpressionMember(ctx.guardExpressionMember())?.let {
+            ParseUtil.addRelationship(
+                transitionUsage,
+                it as Relationship
+            )
+        }
         visitTransitionSuccessionMember(ctx.transitionSuccessionMember())?.let {
             transitionUsage.ownedRelationship.add(
                 it as Relationship
@@ -2944,36 +3371,83 @@ class SysMLV2Visitor : BaseVisitor() {
     private fun visitStateBodyItem(ctx: StateBodyItemContext?, type: Type) {
         if (ctx == null) return
         when {
-            ctx.importRule() != null -> ParseUtil.addRelationship(type, visitImportRule(ctx.importRule()) as Relationship)
-            ctx.aliasMember() != null -> ParseUtil.addRelationship(type, visitAliasMember(ctx.aliasMember()) as Relationship)
-            ctx.definitionMember() != null -> ParseUtil.addRelationship(type, visitDefinitionMember(ctx.definitionMember()) as Relationship)
-            ctx.variantUsageMember() != null -> ParseUtil.addRelationship(type, visitVariantUsageMember(ctx.variantUsageMember()) as Relationship)
-            ctx.nonOccurrenceUsageMember() != null -> ParseUtil.addRelationship(type, visitNonOccurrenceUsageMember(ctx.nonOccurrenceUsageMember()) as Relationship)
+            ctx.importRule() != null -> ParseUtil.addRelationship(
+                type,
+                visitImportRule(ctx.importRule()) as Relationship
+            )
+
+            ctx.aliasMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitAliasMember(ctx.aliasMember()) as Relationship
+            )
+
+            ctx.definitionMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitDefinitionMember(ctx.definitionMember()) as Relationship
+            )
+
+            ctx.variantUsageMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitVariantUsageMember(ctx.variantUsageMember()) as Relationship
+            )
+
+            ctx.nonOccurrenceUsageMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitNonOccurrenceUsageMember(ctx.nonOccurrenceUsageMember()) as Relationship
+            )
+
             ctx.structureUsageMember() != null -> {
                 ParseUtil.addRelationship(type, visitStructureUsageMember(ctx.structureUsageMember()) as Relationship)
                 ctx.emptySuccessionMember()
-                    ?.let { ParseUtil.addRelationship(type, visitEmptySuccessionMember(ctx.emptySuccessionMember()) as Relationship) }
+                    ?.let {
+                        ParseUtil.addRelationship(
+                            type,
+                            visitEmptySuccessionMember(ctx.emptySuccessionMember()) as Relationship
+                        )
+                    }
             }
 
             ctx.behaviorUsageMember() != null -> {
                 ParseUtil.addRelationship(type, visitBehaviorUsageMember(ctx.behaviorUsageMember()) as Relationship)
                 ctx.emptySuccessionMember()
-                    ?.let { ParseUtil.addRelationship(type, visitEmptySuccessionMember(ctx.emptySuccessionMember()) as Relationship) }
+                    ?.let {
+                        ParseUtil.addRelationship(
+                            type,
+                            visitEmptySuccessionMember(ctx.emptySuccessionMember()) as Relationship
+                        )
+                    }
                 ctx.targetTransitionUsageMember()?.forEach { targetTransitionUsageMemberContext ->
-                    ParseUtil.addRelationship(type, visitTargetTransitionUsageMember(targetTransitionUsageMemberContext) as Relationship)
+                    ParseUtil.addRelationship(
+                        type,
+                        visitTargetTransitionUsageMember(targetTransitionUsageMemberContext) as Relationship
+                    )
                 }
             }
 
-            ctx.transitionUsageMember() != null -> ParseUtil.addRelationship(type, visitTransitionUsageMember(ctx.transitionUsageMember()) as Relationship)
+            ctx.transitionUsageMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitTransitionUsageMember(ctx.transitionUsageMember()) as Relationship
+            )
+
             ctx.entryActionMember() != null -> {
                 ParseUtil.addRelationship(type, visitEntryActionMember(ctx.entryActionMember()) as Relationship)
                 ctx.entryTransitionMember()?.forEach { entryTransitionMemberContext ->
-                    ParseUtil.addRelationship(type, visitEntryTransitionMember(entryTransitionMemberContext) as Relationship)
+                    ParseUtil.addRelationship(
+                        type,
+                        visitEntryTransitionMember(entryTransitionMemberContext) as Relationship
+                    )
                 }
             }
 
-            ctx.doActionMember() != null -> ParseUtil.addRelationship(type, visitDoActionMember(ctx.doActionMember()) as Relationship)
-            ctx.exitActionMember() != null -> ParseUtil.addRelationship(type, visitExitActionMember(ctx.exitActionMember()) as Relationship)
+            ctx.doActionMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitDoActionMember(ctx.doActionMember()) as Relationship
+            )
+
+            ctx.exitActionMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitExitActionMember(ctx.exitActionMember()) as Relationship
+            )
         }
     }
 
@@ -3112,7 +3586,12 @@ class SysMLV2Visitor : BaseVisitor() {
         val featureMembership = registry.registerFeatureMembership(ctx)
 
         visitMemberPrefix(ctx.memberPrefix(), featureMembership)
-        visitTargetTransitionUsage(ctx.targetTransitionUsage())?.let { ParseUtil.addRelatedElement(featureMembership, it) }
+        visitTargetTransitionUsage(ctx.targetTransitionUsage())?.let {
+            ParseUtil.addRelatedElement(
+                featureMembership,
+                it
+            )
+        }
 
         return featureMembership
     }
@@ -3177,10 +3656,30 @@ class SysMLV2Visitor : BaseVisitor() {
             visitUsageDeclaration(ctx.usageDeclaration(), transitionUsage)
         }
         registry.enterNamespace(transitionUsage)
-        visitTransitionSourceMember(ctx.transitionSourceMember())?.let { ParseUtil.addRelationship(transitionUsage, it as Relationship) }
-        visitTriggerActionMember(ctx.triggerActionMember())?.let { ParseUtil.addRelationship(transitionUsage, it as Relationship) }
-        visitGuardExpressionMember(ctx.guardExpressionMember())?.let { ParseUtil.addRelationship(transitionUsage, it as Relationship) }
-        visitEffectBehaviorMember(ctx.effectBehaviorMember())?.let { ParseUtil.addRelationship(transitionUsage, it as Relationship) }
+        visitTransitionSourceMember(ctx.transitionSourceMember())?.let {
+            ParseUtil.addRelationship(
+                transitionUsage,
+                it as Relationship
+            )
+        }
+        visitTriggerActionMember(ctx.triggerActionMember())?.let {
+            ParseUtil.addRelationship(
+                transitionUsage,
+                it as Relationship
+            )
+        }
+        visitGuardExpressionMember(ctx.guardExpressionMember())?.let {
+            ParseUtil.addRelationship(
+                transitionUsage,
+                it as Relationship
+            )
+        }
+        visitEffectBehaviorMember(ctx.effectBehaviorMember())?.let {
+            ParseUtil.addRelationship(
+                transitionUsage,
+                it as Relationship
+            )
+        }
         visitTransitionSuccessionMember(ctx.transitionSuccessionMember())?.let {
             transitionUsage.ownedRelationship.add(
                 it as Relationship
@@ -3198,9 +3697,24 @@ class SysMLV2Visitor : BaseVisitor() {
 
         val transitionUsage = registry.registerTransitionUsage(ctx)
 
-        visitTriggerActionMember(ctx.triggerActionMember())?.let { ParseUtil.addRelationship(transitionUsage, it as Relationship) }
-        visitGuardExpressionMember(ctx.guardExpressionMember())?.let { ParseUtil.addRelationship(transitionUsage, it as Relationship) }
-        visitEffectBehaviorMember(ctx.effectBehaviorMember())?.let { ParseUtil.addRelationship(transitionUsage, it as Relationship) }
+        visitTriggerActionMember(ctx.triggerActionMember())?.let {
+            ParseUtil.addRelationship(
+                transitionUsage,
+                it as Relationship
+            )
+        }
+        visitGuardExpressionMember(ctx.guardExpressionMember())?.let {
+            ParseUtil.addRelationship(
+                transitionUsage,
+                it as Relationship
+            )
+        }
+        visitEffectBehaviorMember(ctx.effectBehaviorMember())?.let {
+            ParseUtil.addRelationship(
+                transitionUsage,
+                it as Relationship
+            )
+        }
         visitTransitionSuccessionMember(ctx.transitionSuccessionMember())?.let {
             transitionUsage.ownedRelationship.add(
                 it as Relationship
@@ -3230,7 +3744,10 @@ class SysMLV2Visitor : BaseVisitor() {
 
             ctx.ownedFeatureChain() != null -> {
                 val owningMembership = registry.registerOwningMembership(ctx)
-                ParseUtil.addRelatedElement(owningMembership, visitOwnedFeatureChain(ctx.ownedFeatureChain()) as Element)
+                ParseUtil.addRelatedElement(
+                    owningMembership,
+                    visitOwnedFeatureChain(ctx.ownedFeatureChain()) as Element
+                )
                 return owningMembership
             }
         }
@@ -3265,7 +3782,12 @@ class SysMLV2Visitor : BaseVisitor() {
         val transitionFeatureMembership = registry.registerTransitionFeatureMembership(ctx)
 
         transitionFeatureMembership.kind = SysMLV2ParseUtil.transitionFeatureKindFromStr(ctx.IF().text)
-        visitOwnedExpression(ctx.ownedExpression())?.let { ParseUtil.addRelatedElement(transitionFeatureMembership, it) }
+        visitOwnedExpression(ctx.ownedExpression())?.let {
+            ParseUtil.addRelatedElement(
+                transitionFeatureMembership,
+                it
+            )
+        }
 
         return transitionFeatureMembership
     }
@@ -3317,8 +3839,18 @@ class SysMLV2Visitor : BaseVisitor() {
 
         val successionAsUsage = registry.registerSuccessionAsUsage(ctx)
 
-        visitEmptySourceEndMember(ctx.emptySourceEndMember())?.let { ParseUtil.addRelationship(successionAsUsage, it as Relationship) }
-        visitConnectorEndMember(ctx.connectorEndMember())?.let { ParseUtil.addRelationship(successionAsUsage, it as Relationship) }
+        visitEmptySourceEndMember(ctx.emptySourceEndMember())?.let {
+            ParseUtil.addRelationship(
+                successionAsUsage,
+                it as Relationship
+            )
+        }
+        visitConnectorEndMember(ctx.connectorEndMember())?.let {
+            ParseUtil.addRelationship(
+                successionAsUsage,
+                it as Relationship
+            )
+        }
 
         return successionAsUsage
     }
@@ -3349,13 +3881,23 @@ class SysMLV2Visitor : BaseVisitor() {
             visitCalculationBodyItem(calculationBodyItemContext, type)
         }
         if (ctx.resultExpressionMember() != null)
-            visitResultExpressionMember(ctx.resultExpressionMember())?.let { ParseUtil.addRelationship(type, it as Relationship) }
+            visitResultExpressionMember(ctx.resultExpressionMember())?.let {
+                ParseUtil.addRelationship(
+                    type,
+                    it as Relationship
+                )
+            }
     }
 
     private fun visitCalculationBodyItem(ctx: CalculationBodyItemContext?, type: Type) {
         if (ctx == null) return
         visitActionBodyItem(ctx.actionBodyItem(), type)
-        visitReturnParameterMember(ctx.returnParameterMember())?.let { ParseUtil.addRelationship(type, it as Relationship) }
+        visitReturnParameterMember(ctx.returnParameterMember())?.let {
+            ParseUtil.addRelationship(
+                type,
+                it as Relationship
+            )
+        }
     }
 
     private fun visitReturnParameterMember(ctx: ReturnParameterMemberContext?): Element? {
@@ -3407,7 +3949,10 @@ class SysMLV2Visitor : BaseVisitor() {
         visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), assertConstraintUsage)
         assertConstraintUsage.isNegated = (ctx.isNegated != null)
         if (ctx.ownedReferenceSubsetting() != null) {
-            ParseUtil.addRelationship(assertConstraintUsage, visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship)
+            ParseUtil.addRelationship(
+                assertConstraintUsage,
+                visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship
+            )
             if (ctx.featureSpecializationPart() != null) visitFeatureSpecializationPart(
                 ctx.featureSpecializationPart(),
                 assertConstraintUsage
@@ -3459,16 +4004,37 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx == null) return
 
         when {
-            ctx.subjectMember() != null -> ParseUtil.addRelationship(type, visitSubjectMember(ctx.subjectMember()) as Relationship)
+            ctx.subjectMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitSubjectMember(ctx.subjectMember()) as Relationship
+            )
+
             ctx.requirementConstraintMember() != null ->
-                ParseUtil.addRelationship(type, visitRequirementConstraintMember(ctx.requirementConstraintMember()) as Relationship)
+                ParseUtil.addRelationship(
+                    type,
+                    visitRequirementConstraintMember(ctx.requirementConstraintMember()) as Relationship
+                )
 
-            ctx.framedConcernMember() != null -> ParseUtil.addRelationship(type, visitFramedConcernMember(ctx.framedConcernMember()) as Relationship)
+            ctx.framedConcernMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitFramedConcernMember(ctx.framedConcernMember()) as Relationship
+            )
+
             ctx.requirementVerificationMember() != null ->
-                ParseUtil.addRelationship(type, visitRequirementVerificationMember(ctx.requirementVerificationMember()) as Relationship)
+                ParseUtil.addRelationship(
+                    type,
+                    visitRequirementVerificationMember(ctx.requirementVerificationMember()) as Relationship
+                )
 
-            ctx.actorMember() != null -> ParseUtil.addRelationship(type, visitActorMember(ctx.actorMember()) as Relationship)
-            ctx.stakeholderMember() != null -> ParseUtil.addRelationship(type, visitStakeholderMember(ctx.stakeholderMember()) as Relationship)
+            ctx.actorMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitActorMember(ctx.actorMember()) as Relationship
+            )
+
+            ctx.stakeholderMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitStakeholderMember(ctx.stakeholderMember()) as Relationship
+            )
         }
     }
 
@@ -3516,7 +4082,10 @@ class SysMLV2Visitor : BaseVisitor() {
 
         val constraintUsage: ConstraintUsage = registry.registerConstraintUsage(ctx)
         if (ctx.ownedReferenceSubsetting() != null) {
-            ParseUtil.addRelationship(constraintUsage, visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship)
+            ParseUtil.addRelationship(
+                constraintUsage,
+                visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship
+            )
             // xtext spec diff
             visitFeatureSpecializationPart(ctx.featureSpecializationPart(), constraintUsage)
             visitRequirementBody(ctx.requirementBody(), constraintUsage)
@@ -3538,7 +4107,10 @@ class SysMLV2Visitor : BaseVisitor() {
             registry.registerFramedConcernMembership(ctx)
         visitMemberPrefix(ctx.memberPrefix(), framedConcernMembership)
         framedConcernMembership.kind = RequirementConstraintKind.REQUIREMENT
-        ParseUtil.addRelatedElement(framedConcernMembership, visitFramedConcernUsage(ctx.framedConcernUsage()) as Element)
+        ParseUtil.addRelatedElement(
+            framedConcernMembership,
+            visitFramedConcernUsage(ctx.framedConcernUsage()) as Element
+        )
 
         return framedConcernMembership
     }
@@ -3548,7 +4120,10 @@ class SysMLV2Visitor : BaseVisitor() {
 
         val concernUsage: ConcernUsage = registry.registerConcernUsage(ctx)
         if (ctx.ownedReferenceSubsetting() != null) {
-            ParseUtil.addRelationship(concernUsage, visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship)
+            ParseUtil.addRelationship(
+                concernUsage,
+                visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship
+            )
             // xtext spec diff
             visitFeatureSpecializationPart(ctx.featureSpecializationPart(), concernUsage)
             visitCalculationBody(ctx.calculationBody(), concernUsage)
@@ -3625,14 +4200,20 @@ class SysMLV2Visitor : BaseVisitor() {
         visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), satisfyRequirementUsage)
         satisfyRequirementUsage.isNegated = (ctx.isNegated != null)
         if (ctx.ownedReferenceSubsetting() != null) {
-            ParseUtil.addRelationship(satisfyRequirementUsage, visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship)
+            ParseUtil.addRelationship(
+                satisfyRequirementUsage,
+                visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship
+            )
             visitFeatureSpecializationPart(ctx.featureSpecializationPart(), satisfyRequirementUsage)
         } else {
             visitUsageDeclaration(ctx.usageDeclaration(), satisfyRequirementUsage)
         }
         visitValuePart(ctx.valuePart(), satisfyRequirementUsage)
         if (ctx.satisfactionSubjectMember() != null) {
-            ParseUtil.addRelationship(satisfyRequirementUsage, visitSatisfactionSubjectMember(ctx.satisfactionSubjectMember()) as Relationship)
+            ParseUtil.addRelationship(
+                satisfyRequirementUsage,
+                visitSatisfactionSubjectMember(ctx.satisfactionSubjectMember()) as Relationship
+            )
         }
         visitRequirementBody(ctx.requirementBody(), satisfyRequirementUsage)
 
@@ -3643,7 +4224,10 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx == null) return null
 
         val subjectMembership: SubjectMembership = registry.registerSubjectMembership(ctx)
-        ParseUtil.addRelatedElement(subjectMembership, visitSatisfactionParameter(ctx.satisfactionParameter()) as Element)
+        ParseUtil.addRelatedElement(
+            subjectMembership,
+            visitSatisfactionParameter(ctx.satisfactionParameter()) as Element
+        )
 
         return subjectMembership
     }
@@ -3652,7 +4236,10 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx == null) return null
 
         val referenceUsage: ReferenceUsage = registry.registerReferenceUsage(ctx)
-        ParseUtil.addRelationship(referenceUsage, visitSatisfactionFeatureValue(ctx.satisfactionFeatureValue()) as Relationship)
+        ParseUtil.addRelationship(
+            referenceUsage,
+            visitSatisfactionFeatureValue(ctx.satisfactionFeatureValue()) as Relationship
+        )
 
         return referenceUsage
     }
@@ -3661,7 +4248,10 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx == null) return null
 
         val featureValue: FeatureValue = registry.registerFeatureValue(ctx)
-        ParseUtil.addRelatedElement(featureValue, visitSatisfactionReferenceExpression(ctx.satisfactionReferenceExpression()) as Element)
+        ParseUtil.addRelatedElement(
+            featureValue,
+            visitSatisfactionReferenceExpression(ctx.satisfactionReferenceExpression()) as Element
+        )
 
         return featureValue
     }
@@ -3670,7 +4260,10 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx == null) return null
 
         val featureReferenceExpression: FeatureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
-        ParseUtil.addRelationship(featureReferenceExpression, visitFeatureChainMember(ctx.featureChainMember()) as Relationship)
+        ParseUtil.addRelationship(
+            featureReferenceExpression,
+            visitFeatureChainMember(ctx.featureChainMember()) as Relationship
+        )
 
         return featureReferenceExpression
     }
@@ -3720,9 +4313,21 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx == null) return
         when {
             ctx.calculationBodyItem() != null -> visitCalculationBodyItem(ctx.calculationBodyItem(), type)
-            ctx.subjectMember() != null -> ParseUtil.addRelationship(type, visitSubjectMember(ctx.subjectMember()) as Relationship)
-            ctx.actorMember() != null -> ParseUtil.addRelationship(type, visitActorMember(ctx.actorMember()) as Relationship)
-            ctx.objectiveMember() != null -> ParseUtil.addRelationship(type, visitObjectiveMember(ctx.objectiveMember()) as Relationship)
+            ctx.subjectMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitSubjectMember(ctx.subjectMember()) as Relationship
+            )
+
+            ctx.actorMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitActorMember(ctx.actorMember()) as Relationship
+            )
+
+            ctx.objectiveMember() != null -> ParseUtil.addRelationship(
+                type,
+                visitObjectiveMember(ctx.objectiveMember()) as Relationship
+            )
+
             else -> throw ParsingException("CaseBodyItem", ctx, registry.file.name)
         }
     }
@@ -3732,7 +4337,10 @@ class SysMLV2Visitor : BaseVisitor() {
         val objectiveMembership = registry.registerObjectiveMembership(ctx)
 
         visitMemberPrefix(ctx.memberPrefix(), objectiveMembership)
-        ParseUtil.addRelatedElement(objectiveMembership, visitObjectiveRequirementUsage(ctx.objectiveRequirementUsage())!!)
+        ParseUtil.addRelatedElement(
+            objectiveMembership,
+            visitObjectiveRequirementUsage(ctx.objectiveRequirementUsage())!!
+        )
 
         return objectiveMembership
     }
@@ -3811,13 +4419,15 @@ class SysMLV2Visitor : BaseVisitor() {
     private fun visitRequirementVerificationUsage(ctx: RequirementVerificationUsageContext?): Element? {
         if (ctx == null) return null
         val requirementUsage = registry.registerRequirementUsage(ctx)
-        ParseUtil.addRelationship(requirementUsage, visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship)
-        ctx.featureSpecialization().forEach { featureSpecializationContext ->
-            visitFeatureSpecialization(featureSpecializationContext, requirementUsage)
-        }
-        if (ctx.requirementBody() != null) {
+        ctx.ownedReferenceSubsetting()?.let {
+            ParseUtil.addRelationship(requirementUsage, visitOwnedReferenceSubsetting(it) as Relationship)
+            ctx.featureSpecialization().forEach { featureSpecializationContext ->
+                visitFeatureSpecialization(featureSpecializationContext, requirementUsage)
+            }
             visitRequirementBody(ctx.requirementBody(), requirementUsage)
-        } else if (ctx.usageExtensionKeyword() != null) {
+            return requirementUsage
+        }
+        if (ctx.usageExtensionKeyword() != null) {
             ctx.usageExtensionKeyword().forEach { usageExtensionKeywordContext ->
                 visitUsageExtensionKeyword(usageExtensionKeywordContext, requirementUsage)
             }
@@ -3850,7 +4460,10 @@ class SysMLV2Visitor : BaseVisitor() {
         val includeUseCaseUsage = registry.registerIncludeUseCaseUsage(ctx)
         visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), includeUseCaseUsage)
         if (ctx.ownedReferenceSubsetting() != null) {
-            ParseUtil.addRelationship(includeUseCaseUsage, visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship)
+            ParseUtil.addRelationship(
+                includeUseCaseUsage,
+                visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship
+            )
             if (ctx.featureSpecializationPart() != null) visitFeatureSpecializationPart(
                 ctx.featureSpecializationPart(),
                 includeUseCaseUsage
@@ -3886,22 +4499,39 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx == null) return
         when {
             ctx.definitionBodyItem() != null -> visitDefinitionBodyItem(ctx.definitionBodyItem(), viewDefinition)
-            ctx.elementFilterMember() != null -> ParseUtil.addRelationship(viewDefinition, visitElementFilterMember(ctx.elementFilterMember()) as Relationship)
-            ctx.viewRenderingMember() != null -> ParseUtil.addRelationship(viewDefinition, visitViewRenderingMember(ctx.viewRenderingMember()) as Relationship)
+            ctx.elementFilterMember() != null -> ParseUtil.addRelationship(
+                viewDefinition,
+                visitElementFilterMember(ctx.elementFilterMember()) as Relationship
+            )
+
+            ctx.viewRenderingMember() != null -> ParseUtil.addRelationship(
+                viewDefinition,
+                visitViewRenderingMember(ctx.viewRenderingMember()) as Relationship
+            )
         }
     }
 
     private fun visitViewRenderingMember(ctx: ViewRenderingMemberContext?): Element? {
         if (ctx == null) return null
         val viewRenderingMembership = registry.registerViewRenderingMembership(ctx)
-        visitViewRenderingUsage(ctx.viewRenderingUsage())?.let { ParseUtil.addRelatedElement(viewRenderingMembership, it) }
+        visitViewRenderingUsage(ctx.viewRenderingUsage())?.let {
+            ParseUtil.addRelatedElement(
+                viewRenderingMembership,
+                it
+            )
+        }
         return viewRenderingMembership
     }
 
     private fun visitViewRenderingUsage(ctx: ViewRenderingUsageContext?): Element? {
         if (ctx == null) return null
         val renderingUsage = registry.registerRenderingUsage(ctx)
-        visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting())?.let { ParseUtil.addRelationship(renderingUsage, it as Relationship) }
+        visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting())?.let {
+            ParseUtil.addRelationship(
+                renderingUsage,
+                it as Relationship
+            )
+        }
         ctx.featureSpecialization().forEach { featureSpecializationCtx ->
             visitFeatureSpecialization(featureSpecializationCtx, renderingUsage)
         }
@@ -3939,9 +4569,16 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx == null) return
         when {
             ctx.definitionBodyItem() != null -> visitDefinitionBodyItem(ctx.definitionBodyItem(), viewUsage)
-            ctx.elementFilterMember() != null -> ParseUtil.addRelationship(viewUsage, visitElementFilterMember(ctx.elementFilterMember()) as Relationship)
+            ctx.elementFilterMember() != null -> ParseUtil.addRelationship(
+                viewUsage,
+                visitElementFilterMember(ctx.elementFilterMember()) as Relationship
+            )
+
             ctx.expose() != null -> ParseUtil.addRelationship(viewUsage, visitExpose(ctx.expose()) as Relationship)
-            ctx.viewRenderingMember() != null -> ParseUtil.addRelationship(viewUsage, visitViewRenderingMember(ctx.viewRenderingMember()) as Relationship)
+            ctx.viewRenderingMember() != null -> ParseUtil.addRelationship(
+                viewUsage,
+                visitViewRenderingMember(ctx.viewRenderingMember()) as Relationship
+            )
         }
     }
 
@@ -3966,21 +4603,21 @@ class SysMLV2Visitor : BaseVisitor() {
 
             ctx.namespaceExpose() != null -> {
                 val namespaceExpose = registry.registerNamespaceExpose(ctx)
-                visitNamespaceExpose(ctx.namespaceExpose(),namespaceExpose)
-                visitRelationshipBody(ctx.relationshipBody(),namespaceExpose)
+                visitNamespaceExpose(ctx.namespaceExpose(), namespaceExpose)
+                visitRelationshipBody(ctx.relationshipBody(), namespaceExpose)
                 return namespaceExpose
             }
         }
         return null
     }
 
-    private fun visitMembershipExpose(ctx: MembershipExposeContext?,membershipExpose: MembershipExpose) {
+    private fun visitMembershipExpose(ctx: MembershipExposeContext?, membershipExpose: MembershipExpose) {
         if (ctx == null) return
         visitExposePrefix(ctx.exposePrefix(), membershipExpose)
         visitImportedMembership(ctx.importedMembership(), membershipExpose)
     }
 
-    private fun visitNamespaceExpose(ctx: NamespaceExposeContext?,namespaceExpose: NamespaceExpose) {
+    private fun visitNamespaceExpose(ctx: NamespaceExposeContext?, namespaceExpose: NamespaceExpose) {
         if (ctx == null) return
         visitExposePrefix(ctx.exposePrefix(), namespaceExpose)
         when {

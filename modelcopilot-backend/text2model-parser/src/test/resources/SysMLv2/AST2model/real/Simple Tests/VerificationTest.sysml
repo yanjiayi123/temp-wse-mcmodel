@@ -9,7 +9,7 @@ package VerificationTest {
 	requirement def R {
 		doc /* ... */
 	}
-	
+
 	requirement r : R;
 
 	verification def VerificationCase {		

@@ -1,7 +1,14 @@
 package 'Turbojet Stage Analysis' {
-	private import Quantities::ScalarQuantityValue;
-	private import MeasurementReferences::DimensionOneValue;
-	private import ISQ::*;
+	attribute def ScalarQuantityValue;
+	attribute def DimensionOneValue;
+    attribute def PowerValue;
+    attribute def SpeedValue;
+    attribute def MassValue;
+    attribute def TimeValue;
+    attribute def AccelerationValue;
+    attribute def LengthValue;
+    attribute def TemperatureValue;
+    attribute def VolumeValue;
 	
 	package 'Thermodynamic Functions' {
 	    calc def 'Ideal Gas Law' { in rho; in R_bar; in T;
@@ -65,14 +72,17 @@ package 'Turbojet Stage Analysis' {
 	    }
 	    
 	    action def 'Thermodynamic Process'; // need start and end shots to show beginning and end attributes
+
 	    
 	    action def 'Adiabatic Process' specializes 'Thermodynamic Process' {
 	        /*
 	        Thermodynamic process typically have their states defined at beginning and end
 	        of the process (since these starts are path-independent)
 	        */
-	        action 'Stage 1' :>> start;
-	        action 'Stage 2' :>> done;
+
+
+	        action 'Stage 1'; //:>> start;
+	        action 'Stage 2';//:>> done;
 	    }
 	    
 	    action def 'Reversible Adiabatic Process' specializes 'Adiabatic Process';

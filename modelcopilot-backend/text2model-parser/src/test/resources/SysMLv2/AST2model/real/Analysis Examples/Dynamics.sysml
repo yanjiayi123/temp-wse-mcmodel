@@ -1,6 +1,11 @@
 package Dynamics {
 	private import ScalarValues::Real;
-	private import ISQ::*;
+    attribute def PowerValue;
+    attribute def SpeedValue;
+    attribute def MassValue;
+    attribute def TimeValue;
+    attribute def AccelerationValue;
+    attribute def LengthValue;
 	
 	// Function definitions
 	

@@ -15,7 +15,7 @@ class RedefineAssignment(
     val redefiningFeatureName: String? = null,
     targetScopeName: String? = null
 ) : SpecializationAssignment(decl, targetScopeName) {
-    override fun setProperty(referenceAssignmentList: List<ReferenceAssignment>) {
+    override fun setProperty() {
         if (decl.element !is Redefinition) {
             throw ModelConstraintViolationException("Find define for ${(decl.element as Relationship).owningRelatedElement?.declaredName} but Relationship is not Redefine", decl)
         }
@@ -24,13 +24,11 @@ class RedefineAssignment(
             val targetDecl = if (decl.element.owningRelatedElement?.declaredName == redefinedFeatureName) {
                 targetScope!!.fullResolutionWithout( // 被重定义元素可能和重定义元素同名 搜索时排除重定义元素
                     redefinedFeatureName,
-                    referenceAssignmentList,
                     owningElementDecl!!
                 )
             } else {
                 targetScope!!.fullResolution(
                     redefinedFeatureName,
-                    referenceAssignmentList,
                     targetScope?.owningDecl
                 )
             }
@@ -43,11 +41,11 @@ class RedefineAssignment(
             decl.element.redefiningFeature = owningElementDecl!!.element as Feature
             setSpecialization(owningElementDecl!!, targetDecl)
         } else if (redefinedFeatureName != null && redefiningFeatureName != null) { // 双向寻找
-            val redefinedDecl = targetScope!!.fullResolution(redefinedFeatureName, referenceAssignmentList, targetScope?.owningDecl)
+            val redefinedDecl = targetScope!!.fullResolution(redefinedFeatureName, targetScope?.owningDecl)
             decl.element.redefinedFeature = redefinedDecl?.element as? Feature
                 ?: throw ModelConstraintViolationException(
                     "Use undefined redefinedFeature name: '$redefinedFeatureName'", decl)
-            val redefiningDecl = targetScope!!.fullResolution(redefiningFeatureName, referenceAssignmentList, targetScope?.owningDecl)
+            val redefiningDecl = targetScope!!.fullResolution(redefiningFeatureName, targetScope?.owningDecl)
             decl.element.redefiningFeature = redefiningDecl?.element as? Feature
                 ?: throw ModelConstraintViolationException(
                     "Use undefined redefiningFeature name: '$redefiningFeatureName'", decl

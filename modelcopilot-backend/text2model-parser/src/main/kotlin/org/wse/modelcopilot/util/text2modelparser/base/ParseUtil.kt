@@ -51,19 +51,25 @@ object ParseUtil {
     /**
      * 处理一组referenceAssignment 需要提供相关的所有元素到Decl的map
      */
-    fun processReferenceAssignment(referenceAssignmentList: List<ReferenceAssignment>) {
+    fun preProcessReferenceAssignment(referenceAssignmentList: List<ReferenceAssignment>) {
         // 设置拥有的要设置属性的元素的decl
         referenceAssignmentList.forEach {
             it.findOwningElementDecl()
+        }
+        // 将referenceAssignment加入其owningElementDecl
+        referenceAssignmentList.forEach {
+            it.owningElementDecl?.referenceAssignmentList?.add(it)
         }
         // 为需要命名的匿名元素命名
         referenceAssignmentList.forEach {
             it.nameAnonymous()
         }
-        // 处理
+    }
+
+    fun processReferenceAssignment(referenceAssignmentList: List<ReferenceAssignment>) {
         referenceAssignmentList.forEach {
             if (!it.isProcessed) {
-                it.process(referenceAssignmentList)
+                it.process()
             }
         }
     }
@@ -118,6 +124,7 @@ object ParseUtil {
                 importDecl.owningScope.importNamespace(importedDecl, importDecl.element.visibility, importDecl.element.isRecursive)
             }
         }
+        preProcessReferenceAssignment(file.referenceList)
         processReferenceAssignment(file.referenceList)
         file.isProcessImport = true
     }

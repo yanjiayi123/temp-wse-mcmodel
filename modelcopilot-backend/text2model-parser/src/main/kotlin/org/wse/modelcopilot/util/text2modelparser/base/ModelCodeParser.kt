@@ -35,6 +35,12 @@ class ModelCodeParser {
             parseFile(it, globalScope)
         }
 
+        // referenceAssignment预处理
+        ParseUtil.preProcessReferenceAssignment(primaryFile.referenceList)
+        otherFiles.forEach {
+            ParseUtil.preProcessReferenceAssignment(it.referenceList)
+        }
+
         // 处理import
         processImport(primaryFile, otherFiles.toMutableList().apply { add(primaryFile) })
 

@@ -31,30 +31,30 @@ open class ReferenceAssignment(
     /**
      * 处理入口函数
      */
-    fun process(referenceAssignmentList: List<ReferenceAssignment>) {
+    fun process() {
         isProcessed = true
         // 如果指定了feature chain的前一个元素，将这个元素设为目标作用域
         if (!targetScopeName.isNullOrEmpty()) {
             // 先找到targetScope对应的decl
-            val targetDecl = decl.owningScope.fullResolution(targetScopeName, referenceAssignmentList, decl)
+            val targetDecl = decl.owningScope.fullResolution(targetScopeName, decl)
                 ?: throw ModelConstraintViolationException(
                     "Feature chain member can't find target feature: $targetScopeName",
                     decl
                 )
             targetScope = targetDecl.ownedScope
         }
-        setProperty(referenceAssignmentList)
+        setProperty()
     }
 
     /**
      * 在element的作用域内查找对应名称和类型的元素，并赋值给指定的属性
      */
-    open fun setProperty(referenceAssignmentList: List<ReferenceAssignment>) {
+    open fun setProperty() {
         val property =
             decl.element::class.memberProperties.find { it.name == propertyName } as KProperty1<Element, *>? // 找到element需要赋值的属性
         if (property != null && property is KMutableProperty1) {
             if (targetScope == null) targetScope = decl.owningScope // 没有feature chain，从当前作用域查找
-            val targetElement = targetScope!!.fullResolution(targetElementName, referenceAssignmentList, targetScope?.owningDecl)?.takeIf { type.isInstance(it.element) }?.element
+            val targetElement = targetScope!!.fullResolution(targetElementName, targetScope?.owningDecl)?.takeIf { type.isInstance(it.element) }?.element
 
             if (targetElement != null ) {
                 property.setter.call(decl.element, targetElement) // 将对应属性赋值为查找到的元素

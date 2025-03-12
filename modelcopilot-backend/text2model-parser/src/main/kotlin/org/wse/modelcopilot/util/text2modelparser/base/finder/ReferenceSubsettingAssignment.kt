@@ -14,16 +14,16 @@ class ReferenceSubsettingAssignment (
     val referencingFeatureName: String? = null,
     targetScopeName: String? = null
 ) : SubsetAssignment(decl, referencedFeatureName, referencingFeatureName, targetScopeName) {
-    override fun setProperty(referenceAssignmentList: List<ReferenceAssignment>) {
+    override fun setProperty() {
         if (decl.element !is ReferenceSubsetting) {
             throw ModelConstraintViolationException("Find referencedFeature for ${owningElementDecl!!.element.declaredName} but Relationship is not ReferenceSubsetting", decl)
         }
         if (targetScope == null) targetScope = decl.owningScope
         // 可能与被引用元素同名
         val targetDecl = if (decl.element.owningRelatedElement?.declaredName == referencedFeatureName) {
-            targetScope!!.fullResolutionWithout(referencedFeatureName!!, referenceAssignmentList, owningElementDecl!!, targetScope?.owningDecl)
+            targetScope!!.fullResolutionWithout(referencedFeatureName!!, owningElementDecl!!, targetScope?.owningDecl)
         } else {
-            targetScope!!.fullResolution(referencedFeatureName!!, referenceAssignmentList, owningElementDecl!!)
+            targetScope!!.fullResolution(referencedFeatureName!!, owningElementDecl!!)
         }
 
         decl.element.referencedFeature = targetDecl?.element as? Feature
@@ -36,9 +36,9 @@ class ReferenceSubsettingAssignment (
      * 为匿名的ReferenceUsage命名
      */
     override fun nameAnonymous() {
-        if (owningElementDecl != null && owningElementDecl!!.element is Usage && owningElementDecl!!.element.declaredName == null) {
+/*        if (owningElementDecl != null && owningElementDecl!!.element is Usage && owningElementDecl!!.element.declaredName == null) {
             owningElementDecl!!.element.declaredName = referencedFeatureName!!.split(NAMESPACE_OPERATOR).last()
             owningElementDecl!!.owningScope.createNameMap()
-        }
+        }*/
     }
 }

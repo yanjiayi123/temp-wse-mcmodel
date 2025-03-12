@@ -61,14 +61,17 @@ class InstanceParse {
                                     toNode.first.elements.add(link)
                                 }
                             }
-                            else ->{
+                            is Definition -> {
                                 val toNode = nodeMap[ownedRelatedElement]
                                 for (ownedElement in ownedRelatedElement.ownedElement){
-                                    val fromNode = nodeMap[ownedElement]
-                                    if(toNode != null && fromNode != null) {
-                                        val link = Link(fromNode.second, toNode.second, ExtremityType.SolidDiamond)
-                                        toNode.first.elements.add(link)
+                                    if(ownedElement is Definition) {
+                                        val fromNode = nodeMap[ownedElement]
+                                        if(toNode != null && fromNode != null && toNode.first == fromNode.first) {
+                                            val link = Link(fromNode.second, toNode.second, ExtremityType.CircleWithCross)
+                                            toNode.first.elements.add(link)
+                                        }
                                     }
+
                                 }
                             }
                         }
@@ -167,8 +170,9 @@ class InstanceParse {
                 val owner = element.owner
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null){
-                    (ownerNode.second as GeneralViewNotation).addBody(compartmentType,
-                        arrayListOf(element.declaredName.toString()))
+                    var name = getUsageAllName(element)
+                    if(name == null) name = ""
+                    (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
                 }
             }
         }

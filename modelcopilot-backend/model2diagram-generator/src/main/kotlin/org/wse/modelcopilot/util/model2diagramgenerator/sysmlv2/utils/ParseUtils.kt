@@ -11,7 +11,11 @@ class ParseUtils {
         fun transClassNameToStereo(string: String) : String {
             when(string) {
 
-                else -> return string.replace("Usage", "")
+                else -> {
+                    var string = string.lowercase()
+                    if(string.contains("Usage")) return string.replace("Usage", "")
+                    else return string.replace("Definition", "def")
+                }
             }
         }
     }

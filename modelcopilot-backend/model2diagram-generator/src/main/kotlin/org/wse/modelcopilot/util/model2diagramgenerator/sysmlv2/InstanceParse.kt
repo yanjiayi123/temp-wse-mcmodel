@@ -19,21 +19,36 @@ class InstanceParse {
         private val nodeMap = mutableMapOf<Element, Pair<InnerDiagram, GraphicalElement>>()
 
         fun parseRoot(instance : Element) : MutableList<Pair<String, GraphicalElement>>{
-            val graphicalElementList : MutableList<Pair<String, GraphicalElement>> = mutableListOf()
-            for(ownedRelationShip in instance.ownedRelationship) {
-                for(ownedRelatedElement in ownedRelationShip.ownedRelatedElement) {
-                    val innerDiagram = InnerDiagram()
-                    parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
-                    when(innerDiagram.elements[0]) {
-                        is GeneralViewNotation -> graphicalElementList.add(
-                            Pair((innerDiagram.elements[0] as GeneralViewNotation).name, innerDiagram))
-                        is PackageNotation -> graphicalElementList.add(
-                            Pair((innerDiagram.elements[0] as PackageNotation).name, innerDiagram))
+            if (instance is Namespace){
+                val graphicalElementList : MutableList<Pair<String, GraphicalElement>> = mutableListOf()
+                for(ownedRelationShip in instance.ownedRelationship) {
+                    for(ownedRelatedElement in ownedRelationShip.ownedRelatedElement) {
+                        val innerDiagram = InnerDiagram()
+                        parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
+                        when(innerDiagram.elements[0]) {
+                            is GeneralViewNotation -> graphicalElementList.add(
+                                Pair((innerDiagram.elements[0] as GeneralViewNotation).name, innerDiagram))
+                            is PackageNotation -> graphicalElementList.add(
+                                Pair((innerDiagram.elements[0] as PackageNotation).name, innerDiagram))
+                        }
                     }
                 }
+                parseLink(instance)
+                return graphicalElementList
             }
-            parseLink(instance)
-            return graphicalElementList
+            else{
+                val graphicalElementList : MutableList<Pair<String, GraphicalElement>> = mutableListOf()
+                val innerDiagram = InnerDiagram()
+                parseOwnedRelatedElement(instance, innerDiagram)
+                when(innerDiagram.elements[0]) {
+                    is GeneralViewNotation -> graphicalElementList.add(
+                        Pair((innerDiagram.elements[0] as GeneralViewNotation).name, innerDiagram))
+                    is PackageNotation -> graphicalElementList.add(
+                        Pair((innerDiagram.elements[0] as PackageNotation).name, innerDiagram))
+                }
+                parseLink(instance)
+                return graphicalElementList
+            }
         }
 
         private fun parseLink(instance: Element) {
@@ -250,7 +265,7 @@ class InstanceParse {
 
         private fun parseDefinition(element : Definition, innerDiagram: InnerDiagram) {
             var stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
-            stereo = stereo.replace("Definition", " def")
+            stereo = ParseUtils.transClassNameToStereo(stereo)
             val name = ParseUtils.removeQuotation(element.declaredName)
             val defNode = GeneralViewNotation(mutableListOf(stereo), name)
             innerDiagram.elements.add(defNode)
@@ -293,7 +308,12 @@ class InstanceParse {
             if (element is Documentation){
                 stereo = "doc"
             }
-            val commentNode = GeneralViewNotation(mutableListOf(stereo),
+            var name = ""
+            if (element.declaredName != null){
+                name = ParseUtils.removeQuotation(element.declaredName).toString()
+            }
+
+            val commentNode = GeneralViewNotation(mutableListOf(stereo),name,
                 bodies = mutableListOf(FeatureNotation("",
                     element.body.replace("\t", "").replace("\r", "")
                         .replace("*", "").replace("\\", "")

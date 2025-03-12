@@ -63,6 +63,16 @@ class InstanceParse {
                                     toNode.first.elements.add(link)
                                 }
                             }
+                            else ->{
+                                val toNode = nodeMap[ownedRelatedElement]
+                                for (ownedElement in ownedRelatedElement.ownedElement){
+                                    val fromNode = nodeMap[ownedElement]
+                                    if(toNode != null && fromNode != null) {
+                                        val link = Link(fromNode.second, toNode.second, ExtremityType.SolidDiamond)
+                                        toNode.first.elements.add(link)
+                                    }
+                                }
+                            }
                         }
                         parseLink(ownedRelatedElement)
                     }

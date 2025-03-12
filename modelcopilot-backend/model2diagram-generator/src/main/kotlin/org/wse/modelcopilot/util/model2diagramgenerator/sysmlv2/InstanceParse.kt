@@ -1,6 +1,7 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.AnnotationImpl
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.NamespaceImpl
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
@@ -58,8 +59,7 @@ class InstanceParse {
                     is FeatureTyping -> parseFeatureTyping(ownedRelationship)
                     is Subclassification -> parseSubclassification(ownedRelationship)
                     is Subsetting -> parseSubsetting(ownedRelationship)
-                    is Annotation -> parseAnnotation(ownedRelationship)
-
+                    is Annotation -> parseAnnotation(ownedRelationship,instance)
                     else -> for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
                         when(ownedRelatedElement) {
                             is Usage -> {
@@ -98,9 +98,8 @@ class InstanceParse {
             }
         }
 
-        private fun parseAnnotation(ownedRelationship: Annotation) {
+        private fun parseAnnotation(ownedRelationship: Annotation,from : Element) {
             val to = (ownedRelationship as AnnotationImpl).annotatedElement
-            val from = (ownedRelationship as AnnotationImpl).annotatingElement
             val toNode = nodeMap[to]
             val fromNode = nodeMap[from]
             if(toNode != null && fromNode != null) {

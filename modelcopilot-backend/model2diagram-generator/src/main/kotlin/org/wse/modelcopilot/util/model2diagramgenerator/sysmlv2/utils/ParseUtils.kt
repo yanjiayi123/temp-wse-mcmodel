@@ -8,15 +8,24 @@ class ParseUtils {
             return string
         }
 
-        fun transClassNameToStereo(string: String) : String {
+        fun transClassNameToStereo(string: String) : MutableList<String>  {
+            val result = mutableListOf<String>()
             when(string) {
-
+                "EnumerationDefinition"  ->{
+                    result.add("variation")
+                    result.add("enum def")
+                }
                 else -> {
                     var string = string.lowercase()
-                    if(string.contains("usage")) return string.replace("usage", "")
-                    else return string.replace("definition", " def")
+                    if(string.contains("usage")){
+                        result.add(string.replace("usage", ""))
+                    }
+                    else{
+                        result.add(string.replace("definition", " def"))
+                    }
                 }
             }
+            return result
         }
     }
 }

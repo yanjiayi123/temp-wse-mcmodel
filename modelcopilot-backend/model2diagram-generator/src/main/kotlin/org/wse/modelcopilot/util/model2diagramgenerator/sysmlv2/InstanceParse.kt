@@ -165,10 +165,10 @@ class InstanceParse {
                 is ExhibitStateUsageImpl -> parseFeatureMembership(element, "exhibit states")
                 is EnumerationUsageImpl -> parseFeatureMembership(element, "enums")
                 else -> {
-                    var stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
-                    stereo = ParseUtils.transClassNameToStereo(stereo)
+                    val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
+                    val stereos = ParseUtils.transClassNameToStereo(stereo)
                     val name = getUsageAllName(element)
-                    val usageNode = GeneralViewNotation(mutableListOf(stereo), name)
+                    val usageNode = GeneralViewNotation(stereos, name)
                     innerDiagram.elements.add(usageNode)
                     nodeMap[element] = Pair(innerDiagram, usageNode)
                 }
@@ -264,10 +264,10 @@ class InstanceParse {
         }
 
         private fun parseDefinition(element : Definition, innerDiagram: InnerDiagram) {
-            var stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
-            stereo = ParseUtils.transClassNameToStereo(stereo)
+            val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
+            val stereos = ParseUtils.transClassNameToStereo(stereo)
             val name = ParseUtils.removeQuotation(element.declaredName)
-            val defNode = GeneralViewNotation(mutableListOf(stereo), name)
+            val defNode = GeneralViewNotation(stereos, name)
             innerDiagram.elements.add(defNode)
             nodeMap[element] = Pair(innerDiagram, defNode)
 

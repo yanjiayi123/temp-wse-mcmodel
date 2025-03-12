@@ -1,6 +1,7 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.diagram
 
 import junit.framework.Assert.assertTrue
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.ImageGenerator
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.ImageMessage
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.Instance2Diagram
@@ -78,16 +79,16 @@ class TestUtil {
             try {
                 val sysMLV2CodeParser = ModelCodeParser()
                 val instance = sysMLV2CodeParser.parseSysml(sysmlText) ?: return
-                val packageNotationList = InstanceParse.parseInstance(instance)
-                for(packageNotation in packageNotationList){
-                    val filePath = prefix + packageNotation.first + ".svg"
+                val graphicalElementList = InstanceParse.parseRoot(instance)
+                for(graphicalElement in graphicalElementList){
+                    val filePath = prefix + graphicalElement.first + ".svg"
                     val resourcePath = Paths.get("${DIAGRAMS_OUTPUT_PATH}/$filePath")
                     // 创建文件
                     if (!Files.exists(resourcePath)) {
                         Files.createFile(resourcePath)
                         println("File created at: $resourcePath")
                     }
-                    ImageGenerator().generateSvg(packageNotation.second,resourcePath.toFile())
+                    ImageGenerator().generateSvg(graphicalElement.second as CompositeGraphicalElement,resourcePath.toFile())
                 }
                 return
             } catch (e: IOException) {

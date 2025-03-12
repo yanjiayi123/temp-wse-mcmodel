@@ -207,6 +207,9 @@ const handleNodeCollapse = (node) => {
     <div class="split-container">
       <!-- 上部分：目录树 -->
       <div class="tree-container" :style="{ height: `${splitterY}%` }">
+        <div class="current-file-path">
+          Current Path: {{ tree.getCurrentFilePath() }}
+        </div>
         <el-tree
             v-if="tree.directoryTree.length > 0"
             class="tree-self"
@@ -240,7 +243,7 @@ const handleNodeCollapse = (node) => {
       </div>
 
       <!-- 分割线 -->
-      <div class="splitter" @mousedown="startDrag" :style="{ top: `${splitterY}%` }"></div>
+      <div class="splitter" @mousedown="startDrag" ></div>
       <div class="top-bar">
         <div class="tabs">
           <el-button class="switch-button" size="small" :type="tree.activeLowerTree === 'structure' ? 'primary' : 'default'"
@@ -410,12 +413,23 @@ const handleNodeCollapse = (node) => {
   position: relative;
   height: calc(100% - 32px);
   background-color: var(--vt-c-white-mute);
+  display: flex;
+  flex-direction: column;
 }
 
 .tree-container {
   position: relative;
-  padding: 8px;
+  padding-left: 8px;
+  padding-top: 8px;
   overflow: hidden;
+}
+
+.current-file-path{
+  /* 隐藏滚动条 */
+  overflow: auto;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+  white-space: nowrap;
 }
 
 .tree-self {
@@ -423,12 +437,11 @@ const handleNodeCollapse = (node) => {
 }
 
 .splitter {
-  position: absolute;
+  position: relative;
   height: 4px;
   width: 100%;
   background-color: var(--button-background-grey-2);
   cursor: row-resize;
-  z-index: 2000;
 }
 
 .tabs {

@@ -88,6 +88,15 @@ export const treeSolve = defineStore('tree', {
         ]
       }]
     },
+
+    // 获取当前文件路径
+    getCurrentFilePath() {
+      if (this.currentDirectoryNode) {
+        return ([fileSolve().currentProject?.name].concat(this.currentDirectoryNode?.path.split('/'))).filter(Boolean).join('>')
+      }
+      return ''
+    },
+
     // 目录树右键操作
     handleDirectoryAction(actionType: 'createFile' | 'createFolder' | 'delete', path: string) {
       const fileStore = fileSolve()

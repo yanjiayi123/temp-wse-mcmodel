@@ -13,7 +13,7 @@ import java.nio.file.Paths
 class MassRollUpExampleTest {
     @Test
     fun massRollUpExampleTest() {
-        val resourcePath = Paths.get(javaClass.classLoader.getResource("SysMLv2/AST2model/real/Mass Roll-Up Example")!!.toURI())
+        val resourcePath = Paths.get(javaClass.classLoader.getResource("SysMLv2/AST2model/real/Mass Roll-up Example")!!.toURI())
         val codeFileList = mutableListOf<ModelCodeFile>()
 
         Files.list(resourcePath).forEach { filePath ->

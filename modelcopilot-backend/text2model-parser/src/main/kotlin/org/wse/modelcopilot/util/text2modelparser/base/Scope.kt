@@ -187,7 +187,7 @@ class Scope() {
                     referenceAssignment.process()
                 }
             }
-        }
+        } //FIXME 可能会有循环依赖的情况：处理a的reference中遇到了b的reference要处理，但b的处理需要a处理完毕（a的处理实际上不需要b处理完毕）
 
         // 从作用域直接持有的元素中查找
         findDecl(name, visitorDecl)?.let { return it }

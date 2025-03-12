@@ -35,6 +35,8 @@ open class ReferenceAssignment(
         isProcessed = true
         // 如果指定了feature chain的前一个元素，将这个元素设为目标作用域
         if (!targetScopeName.isNullOrEmpty()) {
+            //FIXME 这里以ctx中的字符串作为targetScopeName查找，但存在字符串不是一个简单变量名的情况，会找不到
+
             // 先找到targetScope对应的decl
             val targetDecl = decl.owningScope.fullResolution(targetScopeName, decl)
                 ?: throw ModelConstraintViolationException(

@@ -1,8 +1,14 @@
 package ExternalShapeRefExample {
 	private import ScalarValues::String;
-	private import ShapeItems::*;
-	private import ISQ::mass;
-	private import SI::mm;
+	//private import ShapeItems::*;
+	//private import ISQ::mass;
+	//private import SI::mm;
+
+	//temp added
+	private import CarWithShapeAndCSG::*;
+	attribute def Shell;
+	attribute envelopingShapes;
+	item shape;
 
 	metadata def ExternalShapeRef {
 		doc

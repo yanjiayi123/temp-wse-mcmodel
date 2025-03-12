@@ -1,5 +1,6 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2.AST2model.real
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Test
 import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeFile
@@ -7,31 +8,17 @@ import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
 import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
 import org.wse.modelcopilot.util.text2modelparser.base.Scope
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
+import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 import java.nio.file.Files
 import java.nio.file.Paths
 
 class IndividualsExamplesTest {
     @Test
     fun individualsExamples() {
-        val resourcePath = Paths.get(javaClass.classLoader.getResource("SysMLv2/AST2model/real/Individuals Examples")!!.toURI())
-        val codeFileList = mutableListOf<ModelCodeFile>()
-
-        Files.list(resourcePath).forEach { filePath ->
-            if (Files.isRegularFile(filePath)) {
-                codeFileList.add(SysMLV2File(Files.readString(filePath), filePath.toString()))
-            }
+        val results = TestUtil.parseSysmlProject("SysMLv2/AST2model/real/Individuals Examples")
+        assertEquals(2, results.size)
+        results.forEach {
+            assertNotNull(it)
         }
-
-        val scope = Scope()
-        ParseUtil.parseLibrary(scope)
-
-        for (file in codeFileList) {
-            val workingFiles = codeFileList.toMutableList()
-            workingFiles.remove(file)
-            val parser = ModelCodeParser()
-            val namespace = parser.resolveSingleFile(file, workingFiles, scope)
-            assertNotNull(namespace)
-        }
-
     }
 }

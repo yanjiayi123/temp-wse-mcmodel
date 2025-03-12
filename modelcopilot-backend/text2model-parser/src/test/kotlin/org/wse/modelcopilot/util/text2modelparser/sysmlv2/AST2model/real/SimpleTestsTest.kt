@@ -17,18 +17,18 @@ class SimpleTestsTest {
         val codeFileList = mutableListOf<ModelCodeFile>()
         // 目前支持的文件
         val supportedFileList = mutableListOf(
-//            "ActionTest.sysml",
-//            "AllocationTest.sysml",
+            "ActionTest.sysml",
+            "AllocationTest.sysml",
             "AnalysisTest.sysml",
 //            "AssignmentTest.sysml",
             "CommentTest.sysml",
             "ConjugationTest.sysml",
-//            "ConnectionTest.sysml",
+            "ConnectionTest.sysml",
             "ConstraintTest.sysml",
             "ControlNodeTest.sysml",
-//            "DecisionTest.sysml",
+            "DecisionTest.sysml",
             "DefaultValueTest.sysml",
-//            "DependencyTest.sysml"
+            "DependencyTest.sysml"
 
 
         )

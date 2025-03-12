@@ -7,6 +7,7 @@ import org.wse.modelcopilot.util.text2modelparser.base.Scope
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 import kotlin.reflect.KClass
 import kotlin.reflect.KMutableProperty1
+import kotlin.reflect.KMutableProperty2
 import kotlin.reflect.KProperty1
 import kotlin.reflect.full.memberProperties
 
@@ -59,7 +60,15 @@ open class ReferenceAssignment(
             val targetElement = targetScope!!.fullResolution(targetElementName, targetScope?.owningDecl)?.takeIf { type.isInstance(it.element) }?.element
 
             if (targetElement != null ) {
-                property.setter.call(decl.element, targetElement) // 将对应属性赋值为查找到的元素
+                // property数据类型为列表
+                if (property.returnType.classifier == List::class) {
+                    val list = property.get(decl.element) as MutableList<Element>
+                    list.add(targetElement)
+                    property.setter.call(decl.element, list)
+                } else {
+                    property.setter.call(decl.element, targetElement) // 将对应属性赋值为查找到的元素
+                }
+
             } else { // 找不到
                 throw ModelConstraintViolationException(
                     "Use undefined $propertyName: '$targetElementName'",

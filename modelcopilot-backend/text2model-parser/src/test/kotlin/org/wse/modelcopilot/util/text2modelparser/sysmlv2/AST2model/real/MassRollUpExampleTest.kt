@@ -29,7 +29,7 @@ class MassRollUpExampleTest {
             val workingFiles = codeFileList.toMutableList()
             workingFiles.remove(file)
             val parser = ModelCodeParser()
-            val namespace = parser.loadProject(file, workingFiles, scope)
+            val namespace = parser.resolveSingleFile(file, workingFiles, scope)
             assertNotNull(namespace)
         }
 

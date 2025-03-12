@@ -41,7 +41,7 @@ class ImportTest {
         val otherFiles = mutableListOf<SysMLV2File>()
         otherFiles.add(SysMLV2File("package p{part def A;}", ""))
         val parser = ModelCodeParser()
-        val rootNamespace = parser.loadProject(primaryFile, otherFiles)
+        val rootNamespace = parser.resolveSingleFile(primaryFile, otherFiles)
         val featureTyping = rootNamespace!!.ownedRelationship[1].ownedRelatedElement[0].ownedRelationship[0] as FeatureTyping
         assertEquals("A", featureTyping.type.declaredName)
     }
@@ -52,7 +52,7 @@ class ImportTest {
         val otherFiles = mutableListOf<SysMLV2File>()
         otherFiles.add(SysMLV2File("package p{part def A;}", ""))
         val parser = ModelCodeParser()
-        val rootNamespace = parser.loadProject(primaryFile, otherFiles)
+        val rootNamespace = parser.resolveSingleFile(primaryFile, otherFiles)
         val featureTyping = rootNamespace!!.ownedRelationship[1].ownedRelatedElement[0].ownedRelationship[0] as FeatureTyping
         assertEquals("A", featureTyping.type.declaredName)
     }
@@ -80,7 +80,7 @@ class ImportTest {
         val scope = Scope()
         ParseUtil.parseLibrary(scope)
         val parser = ModelCodeParser()
-        parser.loadProject(primaryFile, otherFiles, scope)
+        parser.resolveSingleFile(primaryFile, otherFiles, scope)
     }
 
 /*    @Test

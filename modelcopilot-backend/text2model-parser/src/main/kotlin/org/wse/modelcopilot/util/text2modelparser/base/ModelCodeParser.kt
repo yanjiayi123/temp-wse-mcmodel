@@ -15,13 +15,49 @@ import java.util.*
 class ModelCodeParser {
     private val errorListener = ErrorListener() // antlr解析的错误监听器
 
+    fun resolveProject(fileList: MutableList<ModelCodeFile>, libraryScope: Scope) : List<Element>{
+        val globalScope = Scope()
+
+        // 加载系统库
+        globalScope.merge(libraryScope)
+
+        // 解析每个文件的元素声明
+        fileList.forEach {
+            parseFile(it, globalScope)
+        }
+
+        // referenceAssignment预处理
+        fileList.forEach {
+            ParseUtil.preProcessReferenceAssignment(it.referenceList)
+        }
+
+        // 处理import
+        fileList.forEach {
+            if (!it.isProcessImport) {
+                processImport(it)
+            }
+        }
+
+        // 设置派生属性
+        fileList.forEach {
+            it.rootDecl?.element?.let { SysMLV2ParseUtil.processElement(it) }
+        }
+
+        // 返回每个文件的rootNamespace
+        val results = mutableListOf<Element>()
+        fileList.forEach {
+            results.add(it.rootDecl!!.element)
+        }
+        return results
+    }
+
     /**
-     * 项目解析入口
+     * 解析项目中的单个文件
      * @param primaryFile 用户当前编译的文件
      * @param otherFiles 项目中的所有其他文件
      * @param libraryScope 解析完成的系统库的作用域
      */
-    fun loadProject(primaryFile: ModelCodeFile, otherFiles: List<ModelCodeFile>, libraryScope: Scope? = null): Element? {
+    fun resolveSingleFile(primaryFile: ModelCodeFile, otherFiles: List<ModelCodeFile>, libraryScope: Scope? = null): Element? {
         val globalScope = Scope()
 
         // 加载系统库
@@ -42,7 +78,7 @@ class ModelCodeParser {
         }
 
         // 处理import
-        processImport(primaryFile, otherFiles.toMutableList().apply { add(primaryFile) })
+        processImport(primaryFile)
 
         // 设置派生属性
         if (rootNamespace != null) SysMLV2ParseUtil.processElement(rootNamespace)
@@ -67,7 +103,7 @@ class ModelCodeParser {
      * @param fileList 项目中的所有文件
      * @param visitedFile 已经访问过的文件列表，保证每个文件只访问一次，避免循环导入
      */
-    private fun processImport(file: ModelCodeFile, fileList: MutableList<ModelCodeFile>, visitedFile: MutableSet<ModelCodeFile> = mutableSetOf()) {
+    private fun processImport(file: ModelCodeFile, visitedFile: MutableSet<ModelCodeFile> = mutableSetOf()) {
         if (file in visitedFile) return
         visitedFile.add(file)
 
@@ -96,7 +132,7 @@ class ModelCodeParser {
                     throw ModelConstraintViolationException("A circular import occurred. Please check the import dependencies.", importDecl)
                 }
                 visitedFile.add(importedFile)
-                processImport(importedFile, fileList, visitedFile) // 递归处理import
+                processImport(importedFile, visitedFile) // 递归处理import
                 visitedFile.remove(importedFile)
             }
 
@@ -123,7 +159,7 @@ class ModelCodeParser {
      * 目前只用于测试的接口
      */
     fun parseSysml(text: String, scope: Scope? = null) : Element? {
-        return loadProject(SysMLV2File(text, ""), listOf<SysMLV2File>(), scope)
+        return resolveSingleFile(SysMLV2File(text, ""), listOf<SysMLV2File>(), scope)
     }
 
     /**
@@ -131,6 +167,6 @@ class ModelCodeParser {
      * 目前只用于测试的接口
      */
     fun parseKerml(text: String, scope: Scope? = null) : Element? {
-        return loadProject(KerMLFile(text, ""), listOf<KerMLFile>(), scope)
+        return resolveSingleFile(KerMLFile(text, ""), listOf<KerMLFile>(), scope)
     }
 }

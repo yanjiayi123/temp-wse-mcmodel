@@ -21,7 +21,7 @@ class RealExampleTest {
                 try {
                     parser!!.root()
                 }
-                catch (e: TestUtil.Companion.MyErrorListener.ParseException) {
+                catch (e: TestUtil.MyErrorListener.ParseException) {
                     fail("Error parsing file $relativePath \nError message : ${e.message}")
                 }
             }

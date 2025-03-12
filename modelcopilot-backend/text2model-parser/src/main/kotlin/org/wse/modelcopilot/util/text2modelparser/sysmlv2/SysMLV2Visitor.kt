@@ -2305,11 +2305,17 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx == null) return
         if (ctx.SEMI() != null) return
 
-        registry.enterNamespace(type)
-        ctx.actionBodyItem()?.forEach { actionBodyItemContext ->
-            visitActionBodyItem(actionBodyItemContext, type)
+        if (registry.curNamespace != type) {
+            registry.enterNamespace(type)
+            ctx.actionBodyItem()?.forEach { actionBodyItemContext ->
+                visitActionBodyItem(actionBodyItemContext, type)
+            }
+            registry.exitNamespace(ctx)
+        } else {
+            ctx.actionBodyItem()?.forEach { actionBodyItemContext ->
+                visitActionBodyItem(actionBodyItemContext, type)
+            }
         }
-        registry.exitNamespace(ctx)
     }
 
     // Ignore EmptySuccessionMember

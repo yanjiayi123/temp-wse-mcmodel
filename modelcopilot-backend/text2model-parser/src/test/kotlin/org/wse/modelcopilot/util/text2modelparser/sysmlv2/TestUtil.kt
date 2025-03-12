@@ -73,4 +73,14 @@ object TestUtil {
         val parser = ModelCodeParser()
         return parser.resolveProject(codeFileList, scope)
     }
+
+    fun parseSysmlFile(path: String) : Element?{
+        val text = Files.readString(Paths.get(javaClass.classLoader.getResource(path)!!.toURI()))
+        val codeFile = SysMLV2File(text, path.split("/").last())
+
+        val scope = Scope()
+        ParseUtil.parseLibrary(scope)
+        val parser = ModelCodeParser()
+        return parser.resolveSingleFile(codeFile, mutableListOf(), scope)
+    }
 }

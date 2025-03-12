@@ -50,11 +50,12 @@ class InstanceParse {
                                 //todo 白箭头的确定条件到底是什么？
                                 val isReference = ownedRelatedElement.isReference == true
                                 val isPort = ownedRelatedElement is PortUsage
+                                val isPerformAction = ownedRelatedElement is PerformActionUsage
                                 val fromNode = nodeMap[ownedRelatedElement]
                                 val toNode = nodeMap[ownedRelatedElement.owner]
                                 if(toNode != null && fromNode != null) {
                                     val link = Link(fromNode.second, toNode.second,
-                                        when(isReference || isPort) {
+                                        when(isReference || isPort || isPerformAction) {
                                             true -> ExtremityType.Diamond
                                             else -> ExtremityType.SolidDiamond
                                         })
@@ -145,7 +146,7 @@ class InstanceParse {
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram) {
             when(element){
                 is AttributeUsageImpl -> parseFeatureMembership(element, "attributes")
-                is PerformActionUsageImpl -> parseFeatureMembership(element, "actions")
+//                is PerformActionUsageImpl -> parseFeatureMembership(element, "actions")
                 is TransitionUsageImpl ->  parseFeatureMembership(element, "transitions")
                 is ExhibitStateUsageImpl -> parseFeatureMembership(element, "exhibit states")
                 is EnumerationUsageImpl -> parseFeatureMembership(element, "enums")

@@ -2,6 +2,7 @@ package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.AnnotationImpl
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.NamespaceImpl
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
@@ -19,7 +20,7 @@ class InstanceParse {
         private val nodeMap = mutableMapOf<Element, Pair<InnerDiagram, GraphicalElement>>()
 
         fun parseRoot(instance : Element) : MutableList<Pair<String, GraphicalElement>>{
-            if (instance is Namespace){
+            if (instance is NamespaceImpl){
                 val graphicalElementList : MutableList<Pair<String, GraphicalElement>> = mutableListOf()
                 for(ownedRelationShip in instance.ownedRelationship) {
                     for(ownedRelatedElement in ownedRelationShip.ownedRelatedElement) {

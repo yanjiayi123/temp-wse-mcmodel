@@ -3,9 +3,7 @@ package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.AnnotationImpl
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.ExhibitStateUsageImpl
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.PerformActionUsageImpl
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.TransitionUsageImpl
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
 import org.wse.modelcopilot.util.diagrambase.diagram.enum.ExtremityType
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.FeatureNotation
@@ -143,10 +141,11 @@ class InstanceParse {
 
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram) {
             when(element){
-                is AttributeUsage -> parseFeatureMembership(element, "attributes")
+                is AttributeUsageImpl -> parseFeatureMembership(element, "attributes")
                 is PerformActionUsageImpl -> parseFeatureMembership(element, "actions")
                 is TransitionUsageImpl ->  parseFeatureMembership(element, "transitions")
                 is ExhibitStateUsageImpl -> parseFeatureMembership(element, "exhibit states")
+                is EnumerationUsageImpl -> parseFeatureMembership(element, "enums")
                 else -> {
                     var stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
                     stereo = ParseUtils.transClassNameToStereo(stereo)

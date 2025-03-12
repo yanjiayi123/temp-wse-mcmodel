@@ -11,8 +11,8 @@ import java.awt.Color
  * Represents a general view notation used in diagram generation.
  * This class defines a structured shape with a header and optional body sections.
  *
- * @param stereos A list of stereotypes associated with the notation.
- * @param name The name of the notation (optional).
+ * @param stereosStringList A list of stereotypes associated with the notation.
+ * @param nameString The name of the notation (optional).
  * @param bodies A list of feature notations representing compartments (optional).
  */
 class GeneralViewNotation(

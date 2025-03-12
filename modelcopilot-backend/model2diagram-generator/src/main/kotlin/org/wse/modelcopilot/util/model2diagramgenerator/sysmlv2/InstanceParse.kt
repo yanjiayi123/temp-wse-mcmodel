@@ -2,10 +2,10 @@ package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.AnnotationImpl
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ConjugatedPortTyping
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Definition
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.PortUsage
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Usage
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.ExhibitStateUsageImpl
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.PerformActionUsageImpl
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.TransitionUsageImpl
 import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
 import org.wse.modelcopilot.util.diagrambase.diagram.enum.ExtremityType
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.FeatureNotation
@@ -132,19 +132,36 @@ class InstanceParse {
         }
 
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram) {
-            var stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
-            stereo = ParseUtils.transClassNameToStereo(stereo)
-            val name = getUsageAllName(element)
-            val usageNode = GeneralViewNotation(mutableListOf(stereo), name)
-
+            when(element){
+                is AttributeUsage -> parseFeatureMembership(element, "attributes")
+                is PerformActionUsageImpl -> parseFeatureMembership(element, "actions")
+                is TransitionUsageImpl ->  parseFeatureMembership(element, "transitions")
+                is ExhibitStateUsageImpl -> parseFeatureMembership(element, "exhibit states")
+                else -> {
+                    var stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
+                    stereo = ParseUtils.transClassNameToStereo(stereo)
+                    val name = getUsageAllName(element)
+                    val usageNode = GeneralViewNotation(mutableListOf(stereo), name)
+                    innerDiagram.elements.add(usageNode)
+                    nodeMap[element] = Pair(innerDiagram, usageNode)
+                }
+            }
             for(ownedRelationship in element.ownedRelationship) {
                 for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
                     parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
                 }
             }
+        }
 
-            innerDiagram.elements.add(usageNode)
-            nodeMap[element] = Pair(innerDiagram, usageNode)
+        private fun parseFeatureMembership(element: Element, compartmentType : String){
+            if (element.owner != null ){
+                val owner = element.owner
+                val ownerNode = nodeMap[owner]
+                if (ownerNode != null){
+                    (ownerNode.second as GeneralViewNotation).addBody(compartmentType,
+                        arrayListOf(element.declaredName.toString()))
+                }
+            }
         }
 
         private fun getUsageAllName(element: Element) : String? {
@@ -223,15 +240,14 @@ class InstanceParse {
             stereo = stereo.replace("Definition", " def")
             val name = ParseUtils.removeQuotation(element.declaredName)
             val defNode = GeneralViewNotation(mutableListOf(stereo), name)
+            innerDiagram.elements.add(defNode)
+            nodeMap[element] = Pair(innerDiagram, defNode)
 
             for(ownedRelationship in element.ownedRelationship) {
                 for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
                     parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
                 }
             }
-
-            innerDiagram.elements.add(defNode)
-            nodeMap[element] = Pair(innerDiagram, defNode)
         }
 
         private fun parsePackage(element : Package, innerDiagram: InnerDiagram) {
@@ -261,6 +277,9 @@ class InstanceParse {
 
         private fun parseComment(element: Comment, innerDiagram: InnerDiagram) {
             var stereo = "comment"
+            if (element is Documentation){
+                stereo = "doc"
+            }
             val commentNode = GeneralViewNotation(mutableListOf(stereo),
                 bodies = mutableListOf(FeatureNotation("",
                     element.body.replace("\t", "").replace("\r", "")

@@ -1,6 +1,9 @@
 package CalculationExample {
-	private import ISQ::*;
-	private import NumericalFunctions::*;
+
+	// imported from ISQ.sysml.
+	attribute def MassValue;
+	// imported from NumericalFunctions.kerml.
+    item def sum;
 	
 	part def VehiclePart {
 		attribute m : MassValue;

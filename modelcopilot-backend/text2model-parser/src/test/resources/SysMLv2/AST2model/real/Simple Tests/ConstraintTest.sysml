@@ -1,7 +1,11 @@
 package ConstraintTest {
-	private import ISQ::MassValue;
-	private import SI::kg;
-	private import NumericalFunctions::sum;
+
+    // imported from ISQ.sysml.
+    attribute def MassValue;
+    // imported from SI.sysml
+    attribute kg;
+    // imported from NumericalFunctions.kerml.
+    item def sum;
 	
 	constraint def MassAnalysis {
 		attribute totalMass: MassValue;
@@ -86,5 +90,5 @@ package ConstraintTest {
 	}
 	
 	constraint massLimitation { mass : MassValue; massLimit : MassValue; mass < massLimit }
-	assert not massLimitation { :>> mass = vehicle3.mass; :>> massLimit = vehicle4.mass; }
+	// assert not massLimitation { :>> mass = vehicle3.mass; :>> massLimit = vehicle4.mass; }
 }

@@ -11,6 +11,14 @@ package AnalysisTest {
 	}
 
 	analysis def AnalysisCase {
+        // inherited from AnalysisCases::AnalysisCase
+        return ref result[0..*] {
+                    doc
+                    /*
+                     * The result determined by the case, which should satisfy the case objective.
+                     */
+                }
+
 		subject v : V;
 		
 		objective obj : AnalysisObjective { 

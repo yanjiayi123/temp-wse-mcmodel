@@ -1,4 +1,5 @@
 package ActionTest {
+    // inherited from Actions::actions
     action start;
     action done;
 

@@ -83,6 +83,12 @@ class Scope() {
             decl.element.declaredName?.let { name ->
                 nameMap[name] = decl
             }
+            // 支持alias
+//            if (decl.element is Membership) {
+//                decl.element.memberName?.let { name ->
+//                    nameMap[name] = decl
+//                }
+//            }
         }
     }
 

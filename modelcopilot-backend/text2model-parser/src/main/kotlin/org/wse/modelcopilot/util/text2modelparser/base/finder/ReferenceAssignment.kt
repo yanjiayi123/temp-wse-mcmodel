@@ -7,7 +7,6 @@ import org.wse.modelcopilot.util.text2modelparser.base.Scope
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 import kotlin.reflect.KClass
 import kotlin.reflect.KMutableProperty1
-import kotlin.reflect.KMutableProperty2
 import kotlin.reflect.KProperty1
 import kotlin.reflect.full.memberProperties
 

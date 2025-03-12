@@ -1,8 +1,13 @@
 package RequirementMetadataExample {
-	private import Metaobjects::SemanticMetadata;
-	private import ModelingMetadata::*;
-	private import RiskMetadata::*;
-	private import RiskLevelEnum::*;
+	//private import Metaobjects::SemanticMetadata;
+	//private import ModelingMetadata::*;
+	//private import RiskMetadata::*;
+	//private import RiskLevelEnum::*;
+	//temp added
+	metadata def SemanticMetadata {
+	    attribute baseType;
+	}
+
 	
 	requirement def Goal;
 	requirement goals : Goal[*] nonunique;

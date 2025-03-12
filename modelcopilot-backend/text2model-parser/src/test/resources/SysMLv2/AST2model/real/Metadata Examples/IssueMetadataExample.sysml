@@ -1,5 +1,20 @@
 package IssueMetadataExample {
-	private import ModelingMetadata::Issue;
+	//private import ModelingMetadata::Issue;
+	//temp added
+	private import ScalarValues::String;
+	metadata def Issue {
+    		doc
+    		/*
+    		 * Issue is used to record some issue concerning the annotated element.
+    		 */
+
+    		attribute text : String {
+    		doc
+    		/*
+    		 * A textual description of the issue.
+    		 */
+    		}
+    	}
 	
     //Example: the following identifies an issue with the interface
     

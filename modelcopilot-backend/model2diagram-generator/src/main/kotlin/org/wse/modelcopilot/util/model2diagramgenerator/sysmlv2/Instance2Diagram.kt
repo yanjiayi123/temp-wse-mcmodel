@@ -1,6 +1,7 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
 import java.io.*
 import java.nio.file.Files
 import java.nio.file.Paths
@@ -28,11 +29,11 @@ class Instance2Diagram {
 
             try {
                 targetDir.mkdirs() // 创建输出目录，如果不存在
-                val packageNotationList = InstanceParse.parseInstance(instance)
+                val graphicalElementList = InstanceParse.parseRoot(instance)
 
-                for (packageNotation in packageNotationList) {
+                for (graphicalElementPair in graphicalElementList) {
                     val imageMessage = ImageMessage()
-                    val filePath = "$prefix${packageNotation.first}.svg"
+                    val filePath = "$prefix${graphicalElementPair.first}.svg"
                     val resourcePath = Paths.get("${DIAGRAMS_OUTPUT_PATH}/$filePath")
 
                     try {
@@ -50,9 +51,9 @@ class Instance2Diagram {
 
                         try {
                             // 生成 SVG 图像
-                            ImageGenerator().generateSvg(packageNotation.second, resourcePath.toFile())
+                            ImageGenerator().generateSvg(graphicalElementPair.second as CompositeGraphicalElement, resourcePath.toFile())
                         } catch (e: Exception) {
-                            println("Error generating SVG for ${packageNotation.first}: ${e.message}")
+                            println("Error generating SVG for ${graphicalElementPair.first}: ${e.message}")
                             continue // 跳过当前图像生成
                         }
 
@@ -60,16 +61,16 @@ class Instance2Diagram {
                             // 将 SVG 转换为 base64 字符串
                             imageMessage.imageData = svg2Base64(resourcePath.toString())
                         } catch (e: Exception) {
-                            println("Error converting SVG to base64 for ${packageNotation.first}: ${e.message}")
+                            println("Error converting SVG to base64 for ${graphicalElementPair.first}: ${e.message}")
                             continue // 跳过当前图像处理
                         }
 
                         imageMessage.imageFilePath = prefix
-                        imageMessage.imageStruPath = packageNotation.first
+                        imageMessage.imageStruPath = graphicalElementPair.first
                         result.add(imageMessage)
 
                     } catch (e: Exception) {
-                        println("Error processing packageNotation ${packageNotation.first}: ${e.message}")
+                        println("Error processing packageNotation ${graphicalElementPair.first}: ${e.message}")
                         continue // 跳过当前文件的处理，继续下一个 packageNotation
                     }
                 }

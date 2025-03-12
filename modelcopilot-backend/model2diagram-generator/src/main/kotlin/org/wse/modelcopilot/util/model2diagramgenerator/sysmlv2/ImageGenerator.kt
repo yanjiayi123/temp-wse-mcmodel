@@ -1,6 +1,7 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
 import HierarchicalLayoutEngine
+import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
 import org.wse.modelcopilot.util.model2diagramgenerator.diagram.Figure
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
@@ -25,8 +26,8 @@ class ImageGenerator {
         layoutEngine.performLayout(root)
 
         // Create drawing context and configure output
-        val figure = Figure()
-        root.startingPoint = MCPoint(0.0, 0.0)
+        val figure = Figure(maxDimension = root.dimension)
+        root.startingPoint = MCPoint(2.0, 2.0)
         figure.addGraphicalElement(root)
 
         // Render and write to file

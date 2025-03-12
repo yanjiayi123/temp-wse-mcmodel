@@ -41,6 +41,7 @@ class FeatureNotation(val compartmentString: String, val attributes: MutableList
      * @param string The attribute to be added.
      */
     fun addAttribute(string: String) {
+        attributes.add(string)
         features.add(AtomicText(string))
         setPosition()
     }

@@ -13,8 +13,8 @@ class ParseUtils {
 
                 else -> {
                     var string = string.lowercase()
-                    if(string.contains("Usage")) return string.replace("Usage", "")
-                    else return string.replace("Definition", "def")
+                    if(string.contains("usage")) return string.replace("usage", "")
+                    else return string.replace("definition", " def")
                 }
             }
         }

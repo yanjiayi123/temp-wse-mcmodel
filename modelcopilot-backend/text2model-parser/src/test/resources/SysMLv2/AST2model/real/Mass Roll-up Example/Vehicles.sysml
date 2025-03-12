@@ -21,7 +21,11 @@ package VehicleMasses {
 	}
 
 	// Example usage
-	private import SI::*;	
+	//private import SI::*;
+
+	//temp added
+	attribute kg;
+
 	part c :> car {
 		redefines mass = 1000 [kg];
 		part redefines engine {

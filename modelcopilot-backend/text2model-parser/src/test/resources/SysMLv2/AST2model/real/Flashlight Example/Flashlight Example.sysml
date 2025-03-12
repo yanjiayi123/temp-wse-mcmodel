@@ -21,7 +21,7 @@ package 'Flashlight Example' {
 		
 		interface userToFlashlight connect user.onOffCmdPort to flashlight.onOffCmdPort {
 			ref flow references illuminateRegion.onOffCmdFlow
-				from source.onOffCmd to target.onOffCmd; 
+				from user.onOffCmdPort.onOffCmd to flashlight.onOffCmdPort.onOffCmd;
 		}
 		
 		part flashlight {

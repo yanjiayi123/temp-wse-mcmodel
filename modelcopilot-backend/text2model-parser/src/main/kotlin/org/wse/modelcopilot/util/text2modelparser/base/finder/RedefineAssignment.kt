@@ -4,6 +4,7 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Redefinition
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
 import org.wse.modelcopilot.util.text2modelparser.base.Decl
+import org.wse.modelcopilot.util.text2modelparser.base.NAMESPACE_OPERATOR
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 
@@ -21,7 +22,7 @@ class RedefineAssignment(
         if (targetScope == null) targetScope = decl.owningScope
         if (redefinedFeatureName != null && redefiningFeatureName == null) { // 寻找被重定义元素
             val targetDecl = if (decl.element.owningRelatedElement?.declaredName == redefinedFeatureName) {
-                targetScope!!.lookupExcept( // 被重定义元素可能和重定义元素同名 搜索时排除重定义元素
+                targetScope!!.fullResolutionWithout( // 被重定义元素可能和重定义元素同名 搜索时排除重定义元素
                     redefinedFeatureName,
                     referenceAssignmentList,
                     owningElementDecl!!
@@ -62,7 +63,7 @@ class RedefineAssignment(
      */
     override fun nameAnonymous() {
         if (redefinedFeatureName != null && owningElementDecl != null && owningElementDecl!!.element.declaredName == null) {
-            owningElementDecl!!.element.declaredName = redefinedFeatureName
+            owningElementDecl!!.element.declaredName = redefinedFeatureName.split(NAMESPACE_OPERATOR).last()
             owningElementDecl!!.owningScope.createNameMap()
         }
     }

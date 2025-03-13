@@ -1,7 +1,10 @@
 package EnumerationTest {
-	
+    // import from ScalarValues.kerml
+	item def Natural;
+	item def Real;
+
 	attribute def Color {
-		attribute val : ScalarValues::Natural;
+		attribute val : Natural;
 	}
 	
 	enum def ColorKind :> Color {
@@ -37,7 +40,7 @@ package EnumerationTest {
 	
 	enum def E2;
 	
-	attribute def Size :> ScalarValues::Real {
+	attribute def Size :> Real {
 		doc
 		/*
 		 * An EnumerationDefinition can also be used to restrict a supertype to

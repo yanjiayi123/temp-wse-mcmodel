@@ -20,7 +20,7 @@ class SimpleTestsTest {
             "ActionTest.sysml",
             "AllocationTest.sysml",
             "AnalysisTest.sysml",
-//            "AssignmentTest.sysml",
+//           "AssignmentTest.sysml",
             "CommentTest.sysml",
             "ConjugationTest.sysml",
             "ConnectionTest.sysml",
@@ -28,7 +28,19 @@ class SimpleTestsTest {
             "ControlNodeTest.sysml",
             "DecisionTest.sysml",
             "DefaultValueTest.sysml",
-            "DependencyTest.sysml"
+            "DependencyTest.sysml",
+            "EnumerationTest.sysml",
+//           "FeaturePathTest.sysml",
+            "ImportTest.sysml",
+            "ItemTest.sysml",
+            "MetadataTest.sysml",
+            "MultiplicityTest.sysml",
+            "OccurrenceTest.sysml",
+//            "ParameterTest.sysml",
+            "PartTest.sysml",
+            "RequirementTest.sysml",
+            "RootPackageTest.sysml",
+            "StateTest.sysml"
 
 
         )

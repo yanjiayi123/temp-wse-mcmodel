@@ -1,4 +1,6 @@
 package PartTest {
+    // imported from ScalarValues.kerml
+    item def Integer;
 	
 	part f: A;
 
@@ -7,7 +9,7 @@ package PartTest {
 		protected port c: C;
 		readonly attribute x[0..2];
 		derived ref attribute y :> x;
-		ref z : ScalarValues::Integer;
+		ref z : Integer;
 	}
 	
 	abstract part def <xx> B {

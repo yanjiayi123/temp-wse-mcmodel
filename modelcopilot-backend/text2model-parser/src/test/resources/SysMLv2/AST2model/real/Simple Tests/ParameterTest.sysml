@@ -1,12 +1,16 @@
 package ParameterTest {
+    // imported from ScalarValues.kerml
+    item def String;
+    item def Integer;
+
 	attribute def A {
-		attribute x : ScalarValues::String;
+		attribute x : String;
 		attribute y : A;
 	}
 	
 	attribute a : A;
 	
-	calc def F { in p : A; in q : ScalarValues::Integer; return :  ScalarValues::Integer; }
+	calc def F { in p : A; in q : Integer; return :  Integer; }
 	
 	attribute f = F(a, 2);
 	attribute g = F(q = 1, p = a);

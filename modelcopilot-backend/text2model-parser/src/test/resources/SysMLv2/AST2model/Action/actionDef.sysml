@@ -1,12 +1,16 @@
 action def TakePicture {
+    first start;
+    then merge m;
+    then accept S;
+
     then send S() to b;
-    then accept when b.f;
-    assign record.names := entries.names;
     then decide;
         if true then m;
         else done;
 }
+action b;
 action m;
+action start;
 action done;
 part record {
     attribute names;
@@ -14,8 +18,4 @@ part record {
 part entries {
     attribute names;
 }
-item S;
-
-action b {
-    attribute f;
-}
+attribute def S;

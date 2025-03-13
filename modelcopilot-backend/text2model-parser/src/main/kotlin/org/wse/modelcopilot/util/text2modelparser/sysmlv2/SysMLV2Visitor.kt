@@ -4043,6 +4043,8 @@ class SysMLV2Visitor : BaseVisitor() {
                 type,
                 visitStakeholderMember(ctx.stakeholderMember()) as Relationship
             )
+
+            else -> {visitDefinitionBodyItem(ctx.definitionBodyItem(), type)}
         }
     }
 

@@ -100,7 +100,6 @@ class ImportTest {
     @Test
     fun parseLibraryTest() {
         val scope = Scope()
-        val parser = ModelCodeParser()
         ParseUtil.parseLibrary(scope)
     }
 }

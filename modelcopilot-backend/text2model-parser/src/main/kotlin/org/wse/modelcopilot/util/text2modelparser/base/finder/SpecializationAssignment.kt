@@ -1,6 +1,5 @@
 package org.wse.modelcopilot.util.text2modelparser.base.finder
 
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Specialization
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Type

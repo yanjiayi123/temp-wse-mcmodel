@@ -293,18 +293,6 @@ class Scope() {
     }
 
     /**
-     * 查找import的qualified name
-     */
-    fun lookupImport(name: String): Decl? {
-        val names = name.split(NAMESPACE_OPERATOR)
-        if (names.size > 1) {
-            findDecl(names[0])?.let { return it.ownedScope.lookupImport(names.drop(1).joinToString(NAMESPACE_OPERATOR)) } ?: return owningDecl?.owningScope?.lookupImport(name)
-        } else {
-            return findDecl(name) ?: owningDecl?.owningScope?.lookupImport(name)
-        }
-    }
-
-    /**
      * 导入单个元素
      */
     fun importMembership(decl: Decl, visibilityKind: VisibilityKind? = VisibilityKind.PUBLIC, isRecursive: Boolean? = false) {

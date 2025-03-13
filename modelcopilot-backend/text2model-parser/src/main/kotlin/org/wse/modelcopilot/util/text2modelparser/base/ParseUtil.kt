@@ -28,26 +28,6 @@ object ParseUtil {
     }
 
     /**
-     * 返回一个element的所有父类element
-     */
-    fun findParentClass(element: Element) : List<Element> {
-        val list = mutableListOf<Element>()
-        element.ownedRelationship.forEach { relationShip ->
-            val targetElement = when (relationShip) {
-                is FeatureTyping -> relationShip.type
-                is Subclassification -> relationShip.superclassifier
-                is Redefinition -> relationShip.redefinedFeature
-                is Subsetting -> relationShip.subsettedFeature
-                else -> null
-            }
-            targetElement?.let { element -> // 存在父类元素
-                list.add(element)
-            }
-        }
-        return list
-    }
-
-    /**
      * 处理一组referenceAssignment 需要提供相关的所有元素到Decl的map
      */
     fun preProcessReferenceAssignment(referenceAssignmentList: List<ReferenceAssignment>) {

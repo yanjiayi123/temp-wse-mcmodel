@@ -1,6 +1,5 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2.AST2model.real
 
-import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Test
 import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeFile
 import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser

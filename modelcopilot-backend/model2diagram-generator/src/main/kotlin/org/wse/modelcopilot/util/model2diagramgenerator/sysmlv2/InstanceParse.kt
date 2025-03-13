@@ -145,12 +145,7 @@ class InstanceParse {
 
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram) {
             when(element){
-                is AttributeUsageImpl -> parseFeatureMembership(element, "attributes")
-//                is PerformActionUsageImpl -> parseFeatureMembership(element, "actions")
-                is TransitionUsageImpl ->  parseFeatureMembership(element, "transitions")
-                is ExhibitStateUsageImpl -> parseFeatureMembership(element, "exhibit states")
-                is EnumerationUsageImpl -> parseFeatureMembership(element, "enums")
-                else -> {
+                is PartUsageImpl,is CaseUsageImpl,is StateUsageImpl ->{
                     var stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
                     stereo = ParseUtils.transClassNameToStereo(stereo)
                     val name = getUsageAllName(element)
@@ -158,6 +153,13 @@ class InstanceParse {
                     innerDiagram.elements.add(usageNode)
                     nodeMap[element] = Pair(innerDiagram, usageNode)
                 }
+                is AttributeUsageImpl -> parseFeatureMembership(element, "attributes")
+//                is PerformActionUsageImpl -> parseFeatureMembership(element, "actions")
+                is TransitionUsageImpl ->  parseFeatureMembership(element, "transitions")
+                is ExhibitStateUsageImpl -> parseFeatureMembership(element, "exhibit states")
+                is EnumerationUsageImpl -> parseFeatureMembership(element, "enums")
+                is RequirementUsageImpl -> parseFeatureMembership(element, "requirements")
+                else -> parseFeatureMembership(element, element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4))
             }
             for(ownedRelationship in element.ownedRelationship) {
                 for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {

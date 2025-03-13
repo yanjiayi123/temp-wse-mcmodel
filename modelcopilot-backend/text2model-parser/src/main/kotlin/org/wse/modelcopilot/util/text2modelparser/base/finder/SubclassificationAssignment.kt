@@ -12,22 +12,22 @@ class SubclassificationAssignment(
     private val subclassifierName: String? = null,
     targetScopeName: String? = null
 ): SpecializationAssignment(decl, targetScopeName) {
-    override fun setProperty(referenceAssignmentList: List<ReferenceAssignment>) {
+    override fun setProperty() {
         if (decl.element !is Subclassification) {
             throw ModelConstraintViolationException("Find superclass for ${owningElementDecl!!.element.declaredName} but Relationship is not Subclassification", decl)
         }
         if (targetScope == null) targetScope = decl.owningScope
         if (superclassifierName != null && subclassifierName == null) { // 寻找父类元素 //TODO 可能还需要判断是否持有featureChain来确认是否是仅赋值父类元素
-            val targetDecl = targetScope!!.fullResolution(superclassifierName, referenceAssignmentList, targetScope?.owningDecl)
+            val targetDecl = targetScope!!.fullResolution(superclassifierName, targetScope?.owningDecl)
             decl.element.superclassifier = targetDecl?.element as? Classifier
                 ?: throw ModelConstraintViolationException("Use undefined superclassifier name: '$superclassifierName'.", decl)
             decl.element.subclassifier = owningElementDecl!!.element as Classifier
             setSpecialization(owningElementDecl!!, targetDecl)
         } else if (superclassifierName != null && subclassifierName != null) { // KerML中的双向关系
-            val superDecl = targetScope!!.fullResolution(superclassifierName, referenceAssignmentList, targetScope?.owningDecl)
+            val superDecl = targetScope!!.fullResolution(superclassifierName, targetScope?.owningDecl)
             decl.element.superclassifier = superDecl?.element as? Classifier
                 ?: throw ModelConstraintViolationException("Use undefined superclassifier name: '$superclassifierName'.", decl)
-            val subDecl = targetScope!!.fullResolution(subclassifierName, referenceAssignmentList, targetScope?.owningDecl)
+            val subDecl = targetScope!!.fullResolution(subclassifierName, targetScope?.owningDecl)
             decl.element.subclassifier = subDecl?.element as? Classifier
                 ?: throw ModelConstraintViolationException("Use undefined subclassifier name: '$subclassifierName'.", decl)
             setSpecialization(subDecl, superDecl)

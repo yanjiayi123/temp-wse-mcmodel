@@ -12,7 +12,7 @@ class FeatureChainAssignment(
     decl: Decl,
     targetScopeName: String? = null
 ): ReferenceAssignment(decl, "chainingFeature", "featureChaining", Feature::class, targetScopeName) {
-    override fun setProperty(referenceAssignmentList: List<ReferenceAssignment>) {
+    override fun setProperty() {
         // 按顺序处理ownedRelationship中的FeatureChaining
         // 先获取所有FeatureChaining
         val featureChainingList = mutableListOf<FeatureChaining>()
@@ -28,7 +28,7 @@ class FeatureChainAssignment(
         var curFeatureDecl : Decl? = null
         if (name != null) {
             if (targetScope == null) targetScope = decl.owningScope
-            curFeatureDecl = targetScope!!.fullResolution(name, referenceAssignmentList, targetScope?.owningDecl)
+            curFeatureDecl = targetScope!!.fullResolution(name, targetScope?.owningDecl)
             if (curFeatureDecl != null) {
                 featureChainingList[0].chainingFeature = curFeatureDecl.element as Feature
             } else {
@@ -37,13 +37,13 @@ class FeatureChainAssignment(
         }
 
         //处理后面的元素
-        var parsedFeatureChain : String = featureChainingList[0].chainingFeature.declaredName!!
+        var parsedFeatureChain : String = name!!
         for (i in 1 until featureChainingList.size) {
             parsedFeatureChain = parsedFeatureChain + '.' + featureChainingList[i].chainingFeature.declaredName
             // 从curFeature的作用域及其所有父类的作用域查找
             val targetDecl = featureChainingList[i].chainingFeature.declaredName?.let {
                 curFeatureDecl!!.ownedScope.localResolution(
-                    it, referenceAssignmentList, curFeatureDecl!!)
+                    it, curFeatureDecl!!)
             }
             if (targetDecl != null) {
                 featureChainingList[i].chainingFeature = targetDecl.element as Feature

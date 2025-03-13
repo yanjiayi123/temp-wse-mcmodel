@@ -88,7 +88,7 @@ class Text2SysMLV2ParserController {
         try {
             // 解析
             val parser = ModelCodeParser()
-            val rootElement = parser.loadProject(codeFileList[0], codeFileList.drop(1), ModelCopilotApp.libraryScope)
+            val rootElement = parser.resolveSingleFile(codeFileList[0], codeFileList.drop(1), ModelCopilotApp.libraryScope)
             // 构造树状结构
             val rootModelDto = SysMLV2ModelDto(codeFileList[0].name, "root", "Namespace")
             ControllerUtil.constructJsonTree(codeFileList[0].rootDecl!!, rootModelDto)

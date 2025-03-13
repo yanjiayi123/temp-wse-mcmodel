@@ -31,33 +31,43 @@ open class ReferenceAssignment(
     /**
      * 处理入口函数
      */
-    fun process(referenceAssignmentList: List<ReferenceAssignment>) {
+    fun process() {
         isProcessed = true
         // 如果指定了feature chain的前一个元素，将这个元素设为目标作用域
         if (!targetScopeName.isNullOrEmpty()) {
+            //FIXME 这里以ctx中的字符串作为targetScopeName查找，但存在字符串不是一个简单变量名的情况，会找不到
+
             // 先找到targetScope对应的decl
-            val targetDecl = decl.owningScope.fullResolution(targetScopeName, referenceAssignmentList, decl)
+            val targetDecl = decl.owningScope.fullResolution(targetScopeName, decl)
                 ?: throw ModelConstraintViolationException(
                     "Feature chain member can't find target feature: $targetScopeName",
                     decl
                 )
             targetScope = targetDecl.ownedScope
         }
-        setProperty(referenceAssignmentList)
+        setProperty()
     }
 
     /**
      * 在element的作用域内查找对应名称和类型的元素，并赋值给指定的属性
      */
-    open fun setProperty(referenceAssignmentList: List<ReferenceAssignment>) {
+    open fun setProperty() {
         val property =
             decl.element::class.memberProperties.find { it.name == propertyName } as KProperty1<Element, *>? // 找到element需要赋值的属性
         if (property != null && property is KMutableProperty1) {
             if (targetScope == null) targetScope = decl.owningScope // 没有feature chain，从当前作用域查找
-            val targetElement = targetScope!!.fullResolution(targetElementName, referenceAssignmentList, targetScope?.owningDecl)?.takeIf { type.isInstance(it.element) }?.element
+            val targetElement = targetScope!!.fullResolution(targetElementName, targetScope?.owningDecl)?.takeIf { type.isInstance(it.element) }?.element
 
             if (targetElement != null ) {
-                property.setter.call(decl.element, targetElement) // 将对应属性赋值为查找到的元素
+                // property数据类型为列表
+                if (property.returnType.classifier == List::class) {
+                    val list = property.get(decl.element) as MutableList<Element>
+                    list.add(targetElement)
+                    property.setter.call(decl.element, list)
+                } else {
+                    property.setter.call(decl.element, targetElement) // 将对应属性赋值为查找到的元素
+                }
+
             } else { // 找不到
                 throw ModelConstraintViolationException(
                     "Use undefined $propertyName: '$targetElementName'",
@@ -68,6 +78,8 @@ open class ReferenceAssignment(
             throw ModelConstraintViolationException("Element ${decl.element::class.simpleName} property $propertyName set failed.", decl)
         }
     }
+
+    open fun nameAnonymous() {}
 
     /**
      * 如果是Relationship 找到持有该relationship的元素 方便特化的处理

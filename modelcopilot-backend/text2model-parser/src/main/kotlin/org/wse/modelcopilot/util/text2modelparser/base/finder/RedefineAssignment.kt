@@ -7,6 +7,7 @@ import org.wse.modelcopilot.util.text2modelparser.base.Decl
 import org.wse.modelcopilot.util.text2modelparser.base.NAMESPACE_OPERATOR
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
+import java.util.*
 
 /// 设置重定义的专有逻辑
 class RedefineAssignment(
@@ -14,8 +15,8 @@ class RedefineAssignment(
     val redefinedFeatureName: String? = null,
     val redefiningFeatureName: String? = null,
     targetScopeName: String? = null
-) : SpecializationAssignment(decl, targetScopeName) {
-    override fun setProperty() {
+) : SpecializationAssignment(decl, redefinedFeatureName, targetScopeName) {
+    override fun setProperty(resolvingStack: Stack<ReferenceAssignment>): Boolean {
         if (decl.element !is Redefinition) {
             throw ModelConstraintViolationException("Find define for ${(decl.element as Relationship).owningRelatedElement?.declaredName} but Relationship is not Redefine", decl)
         }
@@ -24,37 +25,48 @@ class RedefineAssignment(
             val targetDecl = if (decl.element.owningRelatedElement?.declaredName == redefinedFeatureName) {
                 targetScope!!.fullResolution( // 被重定义元素可能和重定义元素同名 搜索时排除重定义元素
                     name = redefinedFeatureName,
+                    resolvingStack = resolvingStack,
                     visitorDecl = targetScope?.owningDecl,
                     exceptDecl = owningElementDecl!!
                 )
             } else {
                 targetScope!!.fullResolution(
                     name = redefinedFeatureName,
+                    resolvingStack = resolvingStack,
                     visitorDecl = targetScope?.owningDecl
                 )
             }
             decl.element.redefinedFeature = targetDecl?.element as? Feature
-                ?: throw ModelConstraintViolationException(
+                ?: return false/*throw ModelConstraintViolationException(
                     "Use undefined redefinedFeature name: '$redefinedFeatureName'",
                     decl
-                )
+                )*/
 
             decl.element.redefiningFeature = owningElementDecl!!.element as Feature
             setSpecialization(owningElementDecl!!, targetDecl)
         } else if (redefinedFeatureName != null && redefiningFeatureName != null) { // 双向寻找
-            val redefinedDecl = targetScope!!.fullResolution(redefinedFeatureName, targetScope?.owningDecl)
+            val redefinedDecl = targetScope!!.fullResolution(
+                name = redefinedFeatureName,
+                resolvingStack = resolvingStack,
+                visitorDecl = targetScope?.owningDecl
+            )
             decl.element.redefinedFeature = redefinedDecl?.element as? Feature
-                ?: throw ModelConstraintViolationException(
-                    "Use undefined redefinedFeature name: '$redefinedFeatureName'", decl)
-            val redefiningDecl = targetScope!!.fullResolution(redefiningFeatureName, targetScope?.owningDecl)
+                ?: return false/*throw ModelConstraintViolationException(
+                    "Use undefined redefinedFeature name: '$redefinedFeatureName'", decl)*/
+            val redefiningDecl = targetScope!!.fullResolution(
+                name = redefiningFeatureName,
+                resolvingStack = resolvingStack,
+                visitorDecl = targetScope?.owningDecl
+            )
             decl.element.redefiningFeature = redefiningDecl?.element as? Feature
-                ?: throw ModelConstraintViolationException(
+                ?: return false/*throw ModelConstraintViolationException(
                     "Use undefined redefiningFeature name: '$redefiningFeatureName'", decl
-                )
+                )*/
             setSpecialization(redefiningDecl, redefinedDecl)
         } else {
             throw ParsingException("RedefineAssignment", decl)
         }
+        return true
     }
 
     /**

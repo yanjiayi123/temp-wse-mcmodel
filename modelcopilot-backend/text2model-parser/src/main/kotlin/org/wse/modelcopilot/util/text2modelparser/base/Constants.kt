@@ -16,6 +16,13 @@ enum class CodeFileType {
     KERML, SYSMLV2
 }
 
+// referenceAssignment的处理状态
+enum class ResolveState {
+    UNRESOLVED,
+    RESOLVING,
+    RESOLVED
+}
+
 // 所有KerML库
 val ALL_KERML_LIBRARIES : Set<String> = setOf("Base", "ScalarValues",
     "Collections", "VectorValues",

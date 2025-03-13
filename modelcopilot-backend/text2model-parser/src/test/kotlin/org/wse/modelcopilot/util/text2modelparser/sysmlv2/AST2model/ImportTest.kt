@@ -8,6 +8,7 @@ import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
 import org.wse.modelcopilot.util.text2modelparser.base.Scope
 import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
+import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 import java.nio.file.Files
 import java.nio.file.Paths
 
@@ -81,6 +82,12 @@ class ImportTest {
         ParseUtil.parseLibrary(scope)
         val parser = ModelCodeParser()
         parser.resolveSingleFile(primaryFile, otherFiles, scope)
+    }
+
+    @Test
+    fun circularImportTest() {
+        val namespace = TestUtil.parseSysmlFile("SysMLv2/AST2model/Import/CircularImport.sysml")
+        assertNotNull(namespace)
     }
 
 /*    @Test

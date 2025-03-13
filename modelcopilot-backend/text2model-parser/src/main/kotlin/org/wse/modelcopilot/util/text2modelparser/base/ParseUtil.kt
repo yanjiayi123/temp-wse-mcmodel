@@ -1,7 +1,6 @@
 package org.wse.modelcopilot.util.text2modelparser.base
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
-import org.wse.modelcopilot.util.text2modelparser.base.finder.RedefineAssignment
 import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import com.google.gson.JsonParser
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
@@ -68,8 +67,13 @@ object ParseUtil {
 
     fun processReferenceAssignment(referenceAssignmentList: List<ReferenceAssignment>) {
         referenceAssignmentList.forEach {
-            if (!it.isProcessed) {
+            if (it.resolveState == ResolveState.UNRESOLVED) {
                 it.process()
+            }
+        }
+        referenceAssignmentList.forEach {
+            if (it.resolveState != ResolveState.RESOLVED) {
+                throw ModelConstraintViolationException("Can't find reference.type: ${it::class.simpleName} name: ${it.propertyName}", it.decl)
             }
         }
     }
@@ -88,45 +92,14 @@ object ParseUtil {
             visitor.parse(codeFile, ErrorListener(), libraryScope)
 
         }
-        // 逐个文件处理import
-        libraryFileMap.values.forEach{ codeFile ->
-            processLibraryImport(codeFile, libraryScope)
-        }
-    }
 
-    /**
-     * 处理一个系统库文件中的import
-     */
-    private fun processLibraryImport(file: ModelCodeFile, libraryScope: Scope, visitedFiles: MutableSet<ModelCodeFile> = mutableSetOf()) {
-        if (file in visitedFiles) return
-        visitedFiles.add(file)
-        file.importList.forEach { importDecl ->
-            val name : String = when (importDecl.element) {
-                is MembershipImport -> {
-                    importDecl.element.importedMembership.declaredName!!
-                }
-                is NamespaceImport -> {
-                    importDecl.element.importedNamespace.declaredName!!
-                }
-                else -> {throw ModelConstraintViolationException("Import isn't MembershipImport or NamespaceImport.", importDecl)
-                }
-            }
-            val importedDecl = libraryScope.lookupImport(name)
-                ?: throw ModelConstraintViolationException("Import $name isn't found.", importDecl)
-            if (!importedDecl.file.isProcessImport) {
-                processLibraryImport(importedDecl.file, libraryScope, visitedFiles)
-            }
-            if (importDecl.element is MembershipImport) {
-                importDecl.element.importedMembership = importedDecl.element.owningRelationship as Membership
-                importDecl.owningScope.importMembership(importedDecl, importDecl.element.visibility, importDecl.element.isRecursive)
-            } else if (importDecl.element is NamespaceImport) {
-                importDecl.element.importedNamespace = importedDecl.element as Namespace
-                importDecl.owningScope.importNamespace(importedDecl, importDecl.element.visibility, importDecl.element.isRecursive)
-            }
+        // 处理reference
+        libraryFileMap.values.forEach{ codeFile ->
+            preProcessReferenceAssignment(codeFile.referenceList)
         }
-        preProcessReferenceAssignment(file.referenceList)
-        processReferenceAssignment(file.referenceList)
-        file.isProcessImport = true
+        libraryFileMap.values.forEach{ codeFile ->
+            processReferenceAssignment(codeFile.referenceList)
+        }
     }
 
     /**

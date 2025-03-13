@@ -485,8 +485,14 @@ class SysMLV2Visitor : BaseVisitor() {
     }
 
     private fun visitImportedMembership(ctx: ImportedMembershipContext?, membershipImport: MembershipImport) {
-        membershipImport.importedMembership.declaredName = ctx!!.qualifiedName().text
+        if (ctx == null) return
         if (ctx.isRecursive != null) membershipImport.isRecursive = true
+        registry.addReferenceAssignment(
+            ImportAssignment(
+                registry.getDecl(membershipImport)!!,
+                importedName = ctx.qualifiedName().text
+            ), ctx
+        )
     }
 
     private fun visitNamespaceImport(ctx: NamespaceImportContext?): Element? {
@@ -502,8 +508,15 @@ class SysMLV2Visitor : BaseVisitor() {
     }
 
     private fun visitImportedNamespace(ctx: ImportedNamespaceContext?, namespaceImport: NamespaceImport) {
-        namespaceImport.importedNamespace.declaredName = ctx!!.qualifiedName().text
+        if (ctx == null) return
+
         if (ctx.isRecursive != null) namespaceImport.isRecursive = true
+        registry.addReferenceAssignment(
+            ImportAssignment(
+                registry.getDecl(namespaceImport)!!,
+                importedName = ctx.qualifiedName().text
+            ), ctx
+        )
     }
 
     private fun visitFilterPackage(ctx: FilterPackageContext?): Element? {

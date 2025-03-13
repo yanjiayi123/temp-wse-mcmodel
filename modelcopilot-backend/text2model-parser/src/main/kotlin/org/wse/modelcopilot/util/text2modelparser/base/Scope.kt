@@ -2,6 +2,7 @@ package org.wse.modelcopilot.util.text2modelparser.base
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.VisibilityKind
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceSubsettingAssignment
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 import java.util.*
@@ -12,8 +13,6 @@ import java.util.*
  */
 //TODO 不支持shortname
 //TODO 不支持alias
-//TODO 不支持可见性解析
-//TODO 不支持循环import
 class Scope() {
     private val declList = mutableListOf<Decl>() // 持有的元素声明
     val symbolTable = mutableMapOf<Element, Decl>() // 用于找到作用域内元素对应的decl
@@ -128,21 +127,16 @@ class Scope() {
     }
 
     /**
-     * 处理可见性 未完成
-     */
-    fun visibleResolution() {
-        TODO()
-    }
-
-    /**
      * 按名称查找当前作用域能访问的元素 范围包含当前作用域及其所有父作用域，和它们的父类的作用域
      * @param name 要查找的元素的名称
+     * @param resolvingStack
      * @param visitorDecl 访问方元素 用于检查可访问性
      * @param exceptDecl 特定情况下 查找需要排除指定元素
      * @return 找到的decl 找不到则返回null
      */
     fun fullResolution(
         name: String,
+        resolvingStack: Stack<ReferenceAssignment>,
         visitorDecl: Decl? = null,
         exceptDecl: Decl? = null
     ): Decl? {
@@ -151,10 +145,12 @@ class Scope() {
             segmentNames.size > 1 -> { // 是限定名称
                 fullResolution( // 先找到限定部分对应的作用域
                     name = segmentNames.dropLast(1).joinToString(NAMESPACE_OPERATOR),
+                    resolvingStack = resolvingStack,
                     visitorDecl = visitorDecl,
                     exceptDecl = exceptDecl
                 )?.ownedScope?.localResolution(
                     name = segmentNames.last(),
+                    resolvingStack = resolvingStack,
                     visitorDecl = visitorDecl,
                     exceptDecl = exceptDecl
                 ) // 在限定部分的作用域中查找最后的段名称
@@ -163,11 +159,13 @@ class Scope() {
             else -> { // 是简单名称
                 localResolution(
                     name = name,
+                    resolvingStack = resolvingStack,
                     visitorDecl = visitorDecl,
                     exceptDecl = exceptDecl
                 ) // 在本作用域解析
                     ?: owningDecl?.owningScope?.fullResolution(
                         name = name,
+                        resolvingStack = resolvingStack,
                         visitorDecl = visitorDecl,
                         exceptDecl = exceptDecl
                     ) // 否则去父作用域解析
@@ -179,6 +177,7 @@ class Scope() {
      * 在当前作用域查找
      * @note 在当前作用域及其所有的父类中查找，而不在父作用域查找
      * @param name 要查找的元素的名称
+     * @param resolvingStack
      * @param visitorDecl 访问方元素 用于检查可访问性
      * @param exceptDecl 特定情况下 查找需要排除指定元素
      * @param visitedScopes 记录已经处理的作用域，避免作用域有循环而无限递归
@@ -186,27 +185,28 @@ class Scope() {
      */
     fun localResolution(
         name: String,
+        resolvingStack: Stack<ReferenceAssignment>,
         visitorDecl: Decl? = null,
         exceptDecl: Decl? = null,
         visitedScopes: MutableSet<Scope> = mutableSetOf()
     ): Decl? {
-        // 如果当前作用域已经处理过，直接返回 null，避免循环
+        // 如果当前作用域已经处理过，直接返回 null，避免父类循环
         if (this in visitedScopes) return null
         visitedScopes.add(this)
 
-        // 先确保所有依赖的reference都已经找到
+        // 先尝试查找所有依赖的reference
         owningDecl?.referenceAssignmentList?.forEach { referenceAssignment ->
-            if (!referenceAssignment.isProcessed) {
-                referenceAssignment.process()
+            if (referenceAssignment.resolveState == ResolveState.UNRESOLVED) {
+                referenceAssignment.process(resolvingStack)
             }
         }
         declList.forEach { decl ->
             decl.referenceAssignmentList.forEach { referenceAssignment ->
-                if (!referenceAssignment.isProcessed && referenceAssignment is ReferenceSubsettingAssignment) {
-                    referenceAssignment.process()
+                if (referenceAssignment.resolveState == ResolveState.UNRESOLVED && referenceAssignment is ReferenceSubsettingAssignment) {
+                    referenceAssignment.process(resolvingStack)
                 }
             }
-        } //FIXME 可能会有循环依赖的情况：处理a的reference中遇到了b的reference要处理，但b的处理需要a处理完毕（a的处理实际上不需要b处理完毕）
+        }
 
         // 从作用域直接持有的元素中查找
         if (exceptDecl == null) {
@@ -220,6 +220,7 @@ class Scope() {
             decl.generalDecl.forEach { generalDecl ->
                 generalDecl.ownedScope.localResolution(
                     name = name,
+                    resolvingStack = resolvingStack,
                     visitorDecl = visitorDecl,
                     exceptDecl = exceptDecl,
                     visitedScopes = visitedScopes

@@ -12,8 +12,9 @@ import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViol
  */
 open class SpecializationAssignment(
     decl: Decl,
+    generalName: String? = null,
     targetScopeName: String? = null
-):ReferenceAssignment(decl, "", "", Feature::class, targetScopeName) {
+):ReferenceAssignment(decl, generalName?:"", "", Feature::class, targetScopeName) {
     /**
      * 设置特化和泛化关系
      */

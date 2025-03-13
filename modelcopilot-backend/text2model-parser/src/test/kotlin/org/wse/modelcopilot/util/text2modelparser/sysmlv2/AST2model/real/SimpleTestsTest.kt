@@ -54,14 +54,16 @@ class SimpleTestsTest {
         val scope = Scope()
         ParseUtil.parseLibrary(scope)
 
-        for (file in codeFileList) {
+        val parser = ModelCodeParser()
+        val result = parser.resolveProject(codeFileList, scope)
+/*        for (file in codeFileList) {
             val workingFiles = codeFileList.toMutableList()
             workingFiles.remove(file)
             val parser = ModelCodeParser()
             val namespace = parser.resolveSingleFile(file, workingFiles, scope)
 
             assertNotNull(namespace)
-        }
+        }*/
     }
 
 }

@@ -21,9 +21,9 @@ class ReferenceSubsettingAssignment (
         if (targetScope == null) targetScope = decl.owningScope
         // 可能与被引用元素同名
         val targetDecl = if (decl.element.owningRelatedElement?.declaredName == referencedFeatureName) {
-            targetScope!!.fullResolutionWithout(referencedFeatureName!!, owningElementDecl!!, targetScope?.owningDecl)
+            targetScope!!.fullResolution(name = referencedFeatureName!!, visitorDecl = targetScope?.owningDecl, exceptDecl = owningElementDecl!!)
         } else {
-            targetScope!!.fullResolution(referencedFeatureName!!, owningElementDecl!!)
+            targetScope!!.fullResolution(name = referencedFeatureName!!, visitorDecl = targetScope?.owningDecl)
         }
 
         decl.element.referencedFeature = targetDecl?.element as? Feature

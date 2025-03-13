@@ -272,7 +272,7 @@ export const menuSolve = defineStore('menu', {
           const errorMsg = msg.slice(locEnd + 2);
           const parts = location.split(/,\s+|\s+/);
           if (parts.length >= 3) {
-            const filePath = '/' + parts[1];
+            const filePath = '/' + parts.slice(1, parts.length - 2).filter(Boolean).join(' ');
             const lineNumber = parts[parts.length - 1]; // 提取行号
             this.addOutput('error', errorMsg, filePath, Number(lineNumber))
           } else this.addOutput('error', errorMsg)

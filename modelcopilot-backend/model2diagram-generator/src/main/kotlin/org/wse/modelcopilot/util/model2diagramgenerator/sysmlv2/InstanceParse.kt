@@ -1,7 +1,9 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.AnnotationImpl
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.NamespaceImpl
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
@@ -19,21 +21,36 @@ class InstanceParse {
         private val nodeMap = mutableMapOf<Element, Pair<InnerDiagram, GraphicalElement>>()
 
         fun parseRoot(instance : Element) : MutableList<Pair<String, GraphicalElement>>{
-            val graphicalElementList : MutableList<Pair<String, GraphicalElement>> = mutableListOf()
-            for(ownedRelationShip in instance.ownedRelationship) {
-                for(ownedRelatedElement in ownedRelationShip.ownedRelatedElement) {
-                    val innerDiagram = InnerDiagram()
-                    parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
-                    when(innerDiagram.elements[0]) {
-                        is GeneralViewNotation -> graphicalElementList.add(
-                            Pair((innerDiagram.elements[0] as GeneralViewNotation).name, innerDiagram))
-                        is PackageNotation -> graphicalElementList.add(
-                            Pair((innerDiagram.elements[0] as PackageNotation).name, innerDiagram))
+            if (instance is NamespaceImpl){
+                val graphicalElementList : MutableList<Pair<String, GraphicalElement>> = mutableListOf()
+                for(ownedRelationShip in instance.ownedRelationship) {
+                    for(ownedRelatedElement in ownedRelationShip.ownedRelatedElement) {
+                        val innerDiagram = InnerDiagram()
+                        parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
+                        when(innerDiagram.elements[0]) {
+                            is GeneralViewNotation -> graphicalElementList.add(
+                                Pair((innerDiagram.elements[0] as GeneralViewNotation).name, innerDiagram))
+                            is PackageNotation -> graphicalElementList.add(
+                                Pair((innerDiagram.elements[0] as PackageNotation).name, innerDiagram))
+                        }
                     }
                 }
+                parseLink(instance)
+                return graphicalElementList
             }
-            parseLink(instance)
-            return graphicalElementList
+            else{
+                val graphicalElementList : MutableList<Pair<String, GraphicalElement>> = mutableListOf()
+                val innerDiagram = InnerDiagram()
+                parseOwnedRelatedElement(instance, innerDiagram)
+                when(innerDiagram.elements[0]) {
+                    is GeneralViewNotation -> graphicalElementList.add(
+                        Pair((innerDiagram.elements[0] as GeneralViewNotation).name, innerDiagram))
+                    is PackageNotation -> graphicalElementList.add(
+                        Pair((innerDiagram.elements[0] as PackageNotation).name, innerDiagram))
+                }
+                parseLink(instance)
+                return graphicalElementList
+            }
         }
 
         private fun parseLink(instance: Element) {
@@ -42,8 +59,7 @@ class InstanceParse {
                     is FeatureTyping -> parseFeatureTyping(ownedRelationship)
                     is Subclassification -> parseSubclassification(ownedRelationship)
                     is Subsetting -> parseSubsetting(ownedRelationship)
-                    is Annotation -> parseAnnotation(ownedRelationship)
-
+                    is Annotation -> parseAnnotation(ownedRelationship,instance)
                     else -> for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
                         when(ownedRelatedElement) {
                             is Usage -> {
@@ -83,9 +99,8 @@ class InstanceParse {
             }
         }
 
-        private fun parseAnnotation(ownedRelationship: Annotation) {
+        private fun parseAnnotation(ownedRelationship: Annotation,from : Element) {
             val to = (ownedRelationship as AnnotationImpl).annotatedElement
-            val from = (ownedRelationship as AnnotationImpl).annotatingElement
             val toNode = nodeMap[to]
             val fromNode = nodeMap[from]
             if(toNode != null && fromNode != null) {
@@ -146,10 +161,10 @@ class InstanceParse {
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram) {
             when(element){
                 is PartUsageImpl,is CaseUsageImpl,is StateUsageImpl ->{
-                    var stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
-                    stereo = ParseUtils.transClassNameToStereo(stereo)
+                    val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
+                    val stereos = ParseUtils.transClassNameToStereo(stereo)
                     val name = getUsageAllName(element)
-                    val usageNode = GeneralViewNotation(mutableListOf(stereo), name)
+                    val usageNode = GeneralViewNotation(stereos, name)
                     innerDiagram.elements.add(usageNode)
                     nodeMap[element] = Pair(innerDiagram, usageNode)
                 }
@@ -252,10 +267,10 @@ class InstanceParse {
         }
 
         private fun parseDefinition(element : Definition, innerDiagram: InnerDiagram) {
-            var stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
-            stereo = stereo.replace("Definition", " def")
+            val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
+            val stereos = ParseUtils.transClassNameToStereo(stereo)
             val name = ParseUtils.removeQuotation(element.declaredName)
-            val defNode = GeneralViewNotation(mutableListOf(stereo), name)
+            val defNode = GeneralViewNotation(stereos, name)
             innerDiagram.elements.add(defNode)
             nodeMap[element] = Pair(innerDiagram, defNode)
 
@@ -296,7 +311,12 @@ class InstanceParse {
             if (element is Documentation){
                 stereo = "doc"
             }
-            val commentNode = GeneralViewNotation(mutableListOf(stereo),
+            var name = ""
+            if (element.declaredName != null){
+                name = ParseUtils.removeQuotation(element.declaredName).toString()
+            }
+
+            val commentNode = GeneralViewNotation(mutableListOf(stereo),name,
                 bodies = mutableListOf(FeatureNotation("",
                     element.body.replace("\t", "").replace("\r", "")
                         .replace("*", "").replace("\\", "")

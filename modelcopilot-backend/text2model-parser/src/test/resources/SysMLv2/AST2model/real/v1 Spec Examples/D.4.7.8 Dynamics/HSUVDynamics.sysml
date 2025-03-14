@@ -1,8 +1,10 @@
 package HSUVDynamics {
 	private import ScalarValues::*;
-	private import SequenceFunctions::size;
-	private import ControlFunctions::*;
-	
+	//private import SequenceFunctions::size;
+	//private import ControlFunctions::*;
+	//temp added
+	attribute size;
+
 	attribute def Horsepwr :> Real;
 	attribute def Weight :> Real;
 	attribute def Accel :> Real;

@@ -181,13 +181,30 @@ class InstanceParse {
                 is ExhibitStateUsageImpl -> parseFeatureMembership(element, "exhibit states")
                 is EnumerationUsageImpl -> parseFeatureMembership(element, "enums")
                 is RequirementUsageImpl -> parseFeatureMembership(element, "requirements")
-                is ConnectionUsageImpl -> parseFeatureMembership(element, "connections")
+                is ConnectionUsageImpl -> parseConnectionUsage(element, "connections")
                 is ReferenceUsageImpl -> parseFeatureMembership(element, "references")
                 else -> parseFeatureMembership(element, element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4))
             }
             for(ownedRelationship in element.ownedRelationship) {
                 for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
                     parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
+                }
+            }
+        }
+
+        private fun parseConnectionUsage(element: Element, compartmentType : String){
+            if (element.owner != null ){
+                val owner = element.owner
+                val ownerNode = nodeMap[owner]
+                if (ownerNode != null){
+                    var name = getUsageAllName(element)
+                    if(name == null) name = "NonameConnection"
+                    var from = element.ownedRelationship[0].qualifiedName
+                    if(from == null) from = "NonameReference"
+                    var to = element.ownedRelationship[0].qualifiedName
+                    if(to == null) to = "NonameReference"
+                    (ownerNode.second as GeneralViewNotation).addBody(compartmentType,
+                        mutableListOf(name + " connect " + from + " to " + to))
                 }
             }
         }
@@ -205,12 +222,13 @@ class InstanceParse {
         }
 
         private fun getUsageAllName(element: Element) : String? {
+            var elementDeclareName = element.declaredName
             if(element.declaredName == null) {
-                return null
+                elementDeclareName = "UsageNoname"
             }
             val usageType = parseUsageType(element as Usage)
             val usageBounder = parseUsageBounder(element)
-            var elementName = ParseUtils.removeQuotation(element.declaredName)
+            var elementName = ParseUtils.removeQuotation(elementDeclareName)
             if(usageType != "") {
                 elementName += ": $usageType"
 

@@ -891,8 +891,11 @@ abstract class BaseVisitor {
     protected fun visitArgumentList(ctx: SysmlParserParser.ArgumentListContext?, expression: Expression) {
         if (ctx == null) return
 
+        // TODO: Is it necessary to enter its namespace whenever encountering an LBRACE?
+        registry.enterNamespace(expression)
         visitPositionalArgumentList(ctx.positionalArgumentList(), expression)
         visitNamedArgumentList(ctx.namedArgumentList(), expression)
+        registry.exitNamespace(ctx)
     }
 
     protected fun visitPositionalArgumentList(ctx: SysmlParserParser.PositionalArgumentListContext?, expression: Expression) {

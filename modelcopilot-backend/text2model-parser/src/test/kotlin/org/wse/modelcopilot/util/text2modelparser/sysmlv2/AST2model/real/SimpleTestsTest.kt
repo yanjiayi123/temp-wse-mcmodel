@@ -19,6 +19,7 @@ class SimpleTestsTest {
         // 目前支持的文件
         val supportedFileList = mutableListOf(
             "ActionTest.sysml",
+//            "AliasTest.sysml",
             "AllocationTest.sysml",
             "AnalysisTest.sysml",
 //           "AssignmentTest.sysml",
@@ -37,7 +38,7 @@ class SimpleTestsTest {
             "MetadataTest.sysml",
             "MultiplicityTest.sysml",
             "OccurrenceTest.sysml",
-//            "ParameterTest.sysml",
+            "ParameterTest.sysml",
             "PartTest.sysml",
             "RequirementTest.sysml",
             "RootPackageTest.sysml",

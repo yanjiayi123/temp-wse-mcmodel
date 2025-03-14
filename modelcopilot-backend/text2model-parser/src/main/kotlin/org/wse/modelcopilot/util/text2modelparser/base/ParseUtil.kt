@@ -53,7 +53,7 @@ object ParseUtil {
         }
         referenceAssignmentList.forEach {
             if (it.resolveState != ResolveState.RESOLVED) {
-                throw ModelConstraintViolationException("Can't find reference.type: ${it::class.simpleName} name: ${it.propertyName}", it.decl)
+                throw ModelConstraintViolationException("Can't find reference.type: ${it::class.simpleName} name: ${it.targetElementName}", it.decl)
             }
         }
     }

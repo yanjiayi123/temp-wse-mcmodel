@@ -32,7 +32,7 @@ class SimpleTestsTest {
             "DefaultValueTest.sysml",
             "DependencyTest.sysml",
             "EnumerationTest.sysml",
-//           "FeaturePathTest.sysml",
+//            "FeaturePathTest.sysml",
             "ImportTest.sysml",
             "ItemTest.sysml",
             "MetadataTest.sysml",
@@ -63,7 +63,7 @@ class SimpleTestsTest {
 
         val parser = ModelCodeParser()
         val results = parser.resolveProject(codeFileList, scope)
-//        assertEquals(28, results.size)
+//        assertEquals(29, results.size)
 //        results.forEach {
 //            assertNotNull(it)
 //        }

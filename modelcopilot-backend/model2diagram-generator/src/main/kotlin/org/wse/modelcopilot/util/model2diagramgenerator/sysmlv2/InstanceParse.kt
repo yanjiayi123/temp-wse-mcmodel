@@ -64,16 +64,23 @@ class InstanceParse {
                         when(ownedRelatedElement) {
                             is Usage -> {
                                 //todo 白箭头的确定条件到底是什么？
-                                val isReference = ownedRelatedElement.isReference == true
-                                val isPort = ownedRelatedElement is PortUsage
-                                val isPerformAction = ownedRelatedElement is PerformActionUsage
+                                //判断feature的isComposite属性
+//                                val isReference = ownedRelatedElement.isReference == true
+//                                val isPort = ownedRelatedElement is PortUsage || ownedRelatedElement.owner is PortDefinition
+//                                val isPerformAction = ownedRelatedElement is PerformActionUsage
+                                var isComposite = true
+                                if (ownedRelatedElement.isComposite != null){
+                                    if (ownedRelatedElement.isComposite == false){
+                                        isComposite = false
+                                    }
+                                }
                                 val fromNode = nodeMap[ownedRelatedElement]
                                 val toNode = nodeMap[ownedRelatedElement.owner]
                                 if(toNode != null && fromNode != null) {
                                     val link = Link(fromNode.second, toNode.second,
-                                        when(isReference || isPort || isPerformAction) {
-                                            true -> ExtremityType.Diamond
-                                            else -> ExtremityType.SolidDiamond
+                                        when(isComposite) {
+                                            true -> ExtremityType.SolidDiamond
+                                            else -> ExtremityType.Diamond
                                         })
                                     toNode.first.elements.add(link)
                                 }
@@ -160,7 +167,7 @@ class InstanceParse {
 
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram) {
             when(element){
-                is PartUsageImpl,is CaseUsageImpl,is StateUsageImpl ->{
+                is PartUsageImpl,is CaseUsageImpl,is StateUsageImpl,is ItemUsageImpl,is PortUsageImpl ->{
                     val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
                     val stereos = ParseUtils.transClassNameToStereo(stereo)
                     val name = getUsageAllName(element)
@@ -174,6 +181,8 @@ class InstanceParse {
                 is ExhibitStateUsageImpl -> parseFeatureMembership(element, "exhibit states")
                 is EnumerationUsageImpl -> parseFeatureMembership(element, "enums")
                 is RequirementUsageImpl -> parseFeatureMembership(element, "requirements")
+                is ConnectionUsageImpl -> parseFeatureMembership(element, "connections")
+                is ReferenceUsageImpl -> parseFeatureMembership(element, "references")
                 else -> parseFeatureMembership(element, element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4))
             }
             for(ownedRelationship in element.ownedRelationship) {
@@ -267,13 +276,14 @@ class InstanceParse {
         }
 
         private fun parseDefinition(element : Definition, innerDiagram: InnerDiagram) {
-            val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
-            val stereos = ParseUtils.transClassNameToStereo(stereo)
-            val name = ParseUtils.removeQuotation(element.declaredName)
-            val defNode = GeneralViewNotation(stereos, name)
-            innerDiagram.elements.add(defNode)
-            nodeMap[element] = Pair(innerDiagram, defNode)
-
+            if (element !is ConjugatedPortDefinition){
+                val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
+                val stereos = ParseUtils.transClassNameToStereo(stereo)
+                val name = ParseUtils.removeQuotation(element.declaredName)
+                val defNode = GeneralViewNotation(stereos, name)
+                innerDiagram.elements.add(defNode)
+                nodeMap[element] = Pair(innerDiagram, defNode)
+            }
             for(ownedRelationship in element.ownedRelationship) {
                 for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
                     parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)

@@ -1,5 +1,7 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2.AST2model.real
 
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Test
 import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeFile
 import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
@@ -19,7 +21,9 @@ class SimpleTestsTest {
             "ActionTest.sysml",
             "AllocationTest.sysml",
             "AnalysisTest.sysml",
+
 //           "AssignmentTest.sysml",
+
             "CommentTest.sysml",
             "ConjugationTest.sysml",
             "ConnectionTest.sysml",
@@ -29,19 +33,28 @@ class SimpleTestsTest {
             "DefaultValueTest.sysml",
             "DependencyTest.sysml",
             "EnumerationTest.sysml",
+
 //           "FeaturePathTest.sysml",
+
             "ImportTest.sysml",
             "ItemTest.sysml",
             "MetadataTest.sysml",
             "MultiplicityTest.sysml",
             "OccurrenceTest.sysml",
+
 //            "ParameterTest.sysml",
+
             "PartTest.sysml",
             "RequirementTest.sysml",
             "RootPackageTest.sysml",
-            "StateTest.sysml"
-
-
+            "StateTest.sysml",
+            "StructuredControlTest.sysml",
+            "TextualRepresentationTest.sysml",
+            "TradeStudyTest.sysml",
+            "UseCaseTest.sysml",
+            "VariabilityTest.sysml",
+            "VerificationTest.sysml",
+            "ViewTest.sysml"
         )
 
         Files.list(resourcePath).forEach { filePath ->
@@ -54,15 +67,11 @@ class SimpleTestsTest {
         ParseUtil.parseLibrary(scope)
 
         val parser = ModelCodeParser()
-        val result = parser.resolveProject(codeFileList, scope)
-/*        for (file in codeFileList) {
-            val workingFiles = codeFileList.toMutableList()
-            workingFiles.remove(file)
-            val parser = ModelCodeParser()
-            val namespace = parser.resolveSingleFile(file, workingFiles, scope)
-
-            assertNotNull(namespace)
-        }*/
+        val results = parser.resolveProject(codeFileList, scope)
+        assertEquals(28, results.size)
+        results.forEach {
+            assertNotNull(it)
+        }
     }
 
 }

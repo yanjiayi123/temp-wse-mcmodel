@@ -32,7 +32,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val featureMembership = registry.registerFeatureMembership(ctx)
-        featureMembership.ownedRelatedElement.add(visitOwnedExpression(ctx.ownedExpression()) as Element)
+        visitOwnedExpression(ctx.ownedExpression())?.let {
+            ParseUtil.addRelatedElement(featureMembership, it)
+        }
 
         return featureMembership
     }
@@ -47,7 +49,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val featureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
-        featureReferenceExpression.ownedRelationship.add(visitOwnedExpressionMember(ctx.ownedExpressionMember()) as Relationship)
+        visitOwnedExpressionMember(ctx.ownedExpressionMember())?.let {
+            ParseUtil.addRelationship(featureReferenceExpression, it as Relationship)
+        }
 
         return featureReferenceExpression
     }
@@ -108,7 +112,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val featureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
-        featureReferenceExpression.ownedRelationship.add(visitImpliesExpressionMember(ctx.impliesExpressionMember()) as Relationship)
+        visitImpliesExpressionMember(ctx.impliesExpressionMember())?.let {
+            ParseUtil.addRelationship(featureReferenceExpression, it as Relationship)
+        }
 
         return featureReferenceExpression
     }
@@ -117,7 +123,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val featureMembership = registry.registerFeatureMembership(ctx)
-        featureMembership.ownedRelatedElement.add(visitImpliesExpression(ctx.impliesExpression()) as Element)
+        visitImpliesExpression(ctx.impliesExpression())?.let {
+            ParseUtil.addRelatedElement(featureMembership, it)
+        }
 
         return featureMembership
     }
@@ -144,7 +152,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val featureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
-        featureReferenceExpression.ownedRelationship.add(visitOrExpressionMember(ctx.orExpressionMember()) as Relationship)
+        visitOrExpressionMember(ctx.orExpressionMember())?.let {
+            ParseUtil.addRelationship(featureReferenceExpression, it as Relationship)
+        }
 
         return featureReferenceExpression
     }
@@ -153,7 +163,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val featureMembership = registry.registerFeatureMembership(ctx)
-        featureMembership.ownedRelatedElement.add(visitOrExpression(ctx.orExpression()) as Element)
+        visitOrExpression(ctx.orExpression())?.let {
+            ParseUtil.addRelatedElement(featureMembership, it)
+        }
 
         return featureMembership
     }
@@ -188,7 +200,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val featureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
-        featureReferenceExpression.ownedRelationship.add(visitXorExpressionMember(ctx.xorExpressionMember()) as Relationship)
+        visitXorExpressionMember(ctx.xorExpressionMember())?.let {
+            ParseUtil.addRelationship(featureReferenceExpression, it as Relationship)
+        }
 
         return featureReferenceExpression
     }
@@ -197,7 +211,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val featureMembership = registry.registerFeatureMembership(ctx)
-        featureMembership.ownedRelatedElement.add(visitXorExpression(ctx.xorExpression()) as Element)
+        visitXorExpression(ctx.xorExpression())?.let {
+            ParseUtil.addRelatedElement(featureMembership, it)
+        }
 
         return featureMembership
     }
@@ -291,14 +307,18 @@ abstract class BaseVisitor {
                 val newExpression = registry.registerOperatorExpression(ctx)
                 newExpression.argument.add(classificationExpression as Expression)
                 newExpression.operator = ctx.classificationTestOperator().text
-                newExpression.ownedRelationship.add(visitTypeReferenceMember(ctx.typeReferenceMember()) as Relationship)
+                visitTypeReferenceMember(ctx.typeReferenceMember())?.let {
+                    ParseUtil.addRelationship(newExpression, it as Relationship)
+                }
                 classificationExpression = newExpression
             }
             ctx.castOperator()?.let {
                 val newExpression = registry.registerOperatorExpression(ctx)
                 newExpression.argument.add(classificationExpression as Expression)
                 newExpression.operator = "as"
-                newExpression.ownedRelationship.add(visitTypeResultMember(ctx.typeResultMember()) as Relationship)
+                visitTypeResultMember(ctx.typeResultMember())?.let {
+                    ParseUtil.addRelationship(newExpression, it as Relationship)
+                }
                 classificationExpression = newExpression
             }
             return classificationExpression
@@ -308,7 +328,9 @@ abstract class BaseVisitor {
             val classificationExpression = registry.registerOperatorExpression(ctx)
             classificationExpression.argument.add(visitSelfReferenceExpression(ctx.selfReferenceExpression()) as Expression)
             classificationExpression.operator = ctx.classificationTestOperator().text
-            classificationExpression.ownedRelationship.add(visitTypeReferenceMember(ctx.typeReferenceMember()) as Relationship)
+            visitTypeReferenceMember(ctx.typeReferenceMember())?.let {
+                ParseUtil.addRelationship(classificationExpression, it as Relationship)
+            }
             return classificationExpression
         }
 
@@ -316,7 +338,9 @@ abstract class BaseVisitor {
             val classificationExpression = registry.registerOperatorExpression(ctx)
             classificationExpression.argument.add(visitMetadataReference(ctx.metadataReference()) as Expression)
             classificationExpression.operator = "@@"
-            classificationExpression.ownedRelationship.add(visitTypeReferenceMember(ctx.typeReferenceMember()) as Relationship)
+            visitTypeReferenceMember(ctx.typeReferenceMember())?.let {
+                ParseUtil.addRelationship(classificationExpression, it as Relationship)
+            }
             return classificationExpression
         }
 
@@ -324,7 +348,9 @@ abstract class BaseVisitor {
             val classificationExpression = registry.registerOperatorExpression(ctx)
             classificationExpression.argument.add(visitSelfReferenceExpression(ctx.selfReferenceExpression()) as Expression)
             classificationExpression.operator = "as"
-            classificationExpression.ownedRelationship.add(visitTypeResultMember(ctx.typeResultMember()) as Relationship)
+            visitTypeResultMember(ctx.typeResultMember())?.let {
+                ParseUtil.addRelationship(classificationExpression, it as Relationship)
+            }
             return classificationExpression
         }
 
@@ -332,7 +358,9 @@ abstract class BaseVisitor {
             val classificationExpression = registry.registerOperatorExpression(ctx)
             classificationExpression.argument.add(visitMetadataReference(ctx.metadataReference()) as Expression)
             classificationExpression.operator = "meta"
-            classificationExpression.ownedRelationship.add(visitTypeResultMember(ctx.typeResultMember()) as Relationship)
+            visitTypeResultMember(ctx.typeResultMember())?.let {
+                ParseUtil.addRelationship(classificationExpression, it as Relationship)
+            }
             return classificationExpression
         }
 
@@ -375,7 +403,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val featureMembership = registry.registerFeatureMembership(ctx)
-        featureMembership.ownedRelatedElement.add(visitTypeReference(ctx.typeReference()) as Element)
+        visitTypeReference(ctx.typeReference())?.let {
+            ParseUtil.addRelatedElement(featureMembership, it)
+        }
 
         return featureMembership
     }
@@ -384,7 +414,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val returnParameterMemberShip = registry.registerReturnParameterMembership(ctx)
-        returnParameterMemberShip.ownedRelatedElement.add(visitTypeReference(ctx.typeReference()) as Element)
+        visitTypeReference(ctx.typeReference())?.let {
+            ParseUtil.addRelatedElement(returnParameterMemberShip, it)
+        }
 
         return returnParameterMemberShip
     }
@@ -393,7 +425,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val feature = registry.registerFeature(ctx)
-        feature.ownedRelationship.add(visitReferenceTyping(ctx.referenceTyping()) as Relationship)
+        visitReferenceTyping(ctx.referenceTyping())?.let {
+            ParseUtil.addRelationship(feature, it as Relationship)
+        }
 
         return feature
     }
@@ -418,7 +452,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val featureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
-        featureReferenceExpression.ownedRelationship.add(visitSelfReferenceMember(ctx.selfReferenceMember()) as Relationship)
+        visitSelfReferenceMember(ctx.selfReferenceMember())?.let {
+            ParseUtil.addRelationship(featureReferenceExpression, it as Relationship)
+        }
 
         return featureReferenceExpression
     }
@@ -427,7 +463,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val returnParameterMembership = registry.registerReturnParameterMembership(ctx)
-        returnParameterMembership.ownedRelatedElement.add(visitEmptyFeature(ctx.emptyFeature()) as Element)
+        visitEmptyFeature(ctx.emptyFeature())?.let {
+            ParseUtil.addRelatedElement(returnParameterMembership, it)
+        }
 
         return returnParameterMembership
     }
@@ -550,7 +588,9 @@ abstract class BaseVisitor {
         ctx.typeResultMember()?.let {
             val extentExpression = registry.registerOperatorExpression(ctx)
             extentExpression.operator = "all"
-            extentExpression.ownedRelationship.add(visitTypeResultMember(ctx.typeResultMember) as Relationship)
+            visitTypeResultMember(ctx.typeResultMember)?.let {
+                ParseUtil.addRelationship(extentExpression, it as Relationship)
+            }
             return extentExpression
         }
 
@@ -569,7 +609,9 @@ abstract class BaseVisitor {
                         is SysmlParserParser.FeatureChainMemberContext -> {
                             val newExpression = registry.registerFeatureChainExpression(ctx)
                             newExpression.argument.add(primaryExpression)
-                            newExpression.ownedRelationship.add(visitFeatureChainMember(tree, ctx.baseExpression()) as Relationship)
+                            visitFeatureChainMember(tree, ctx.baseExpression())?.let {
+                                ParseUtil.addRelationship(newExpression, it as Relationship)
+                            }
                             primaryExpression = newExpression
                             index += 2
                         }
@@ -601,7 +643,9 @@ abstract class BaseVisitor {
                 "->" -> {
                     val newExpression = registry.registerInvocationExpression(ctx)
                     newExpression.argument.add(primaryExpression)
-                    newExpression.ownedRelationship.add(visitReferenceTyping(ctx.children[index + 1] as SysmlParserParser.ReferenceTypingContext) as Relationship)
+                    visitReferenceTyping(ctx.children[index + 1] as SysmlParserParser.ReferenceTypingContext)?.let {
+                        ParseUtil.addRelationship(newExpression, it as Relationship)
+                    }
                     when (val tree = ctx.children[index + 2]) {
                         is SysmlParserParser.BodyExpressionContext -> newExpression.argument.add(visitBodyExpression(tree) as Expression)
                         is SysmlParserParser.FunctionReferenceExpressionContext -> newExpression.argument.add(visitFunctionReferenceExpression(tree) as Expression)
@@ -627,7 +671,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val featureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
-        featureReferenceExpression.ownedRelationship.add(visitFunctionReferenceMember(ctx.functionReferenceMember()) as Relationship)
+        visitFunctionReferenceMember(ctx.functionReferenceMember())?.let {
+            ParseUtil.addRelationship(featureReferenceExpression, it as Relationship)
+        }
 
         return featureReferenceExpression
     }
@@ -636,7 +682,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val featureMembership = registry.registerFeatureMembership(ctx)
-        featureMembership.ownedRelatedElement.add(visitFunctionReference(ctx.functionReference()) as Element)
+        visitFunctionReference(ctx.functionReference())?.let {
+            ParseUtil.addRelatedElement(featureMembership, it)
+        }
 
         return featureMembership
     }
@@ -645,7 +693,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val expression = registry.registerExpression(ctx)
-        expression.ownedRelationship.add(visitReferenceTyping(ctx.referenceTyping()) as Relationship)
+        visitReferenceTyping(ctx.referenceTyping())?.let {
+            ParseUtil.addRelationship(expression, it as Relationship)
+        }
 
         return expression
     }
@@ -700,7 +750,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val featureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
-        featureReferenceExpression.ownedRelationship.add(visitExpressionBodyMember(ctx.expressionBodyMember()) as Relationship)
+        visitExpressionBodyMember(ctx.expressionBodyMember())?.let {
+            ParseUtil.addRelationship(featureReferenceExpression, it as Relationship)
+        }
 
         return featureReferenceExpression
     }
@@ -709,7 +761,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val featureMembership = registry.registerFeatureMembership(ctx)
-        featureMembership.ownedRelatedElement.add(visitExpressionBody(ctx.expressionBody()) as Element)
+        visitExpressionBody(ctx.expressionBody())?.let {
+            ParseUtil.addRelatedElement(featureMembership, it)
+        }
 
         return featureMembership
     }
@@ -743,7 +797,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val featureReferenceExpression = registry.registerFeatureReferenceExpression(ctx)
-        featureReferenceExpression.ownedRelationship.add(visitFeatureReferenceMember(ctx.featureReferenceMember()) as Relationship)
+        visitFeatureReferenceMember(ctx.featureReferenceMember())?.let {
+            ParseUtil.addRelationship(featureReferenceExpression, it as Relationship)
+        }
 
         return featureReferenceExpression
     }
@@ -784,7 +840,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val invocationExpression = registry.registerInvocationExpression(ctx)
-        invocationExpression.ownedRelationship.add(visitOwnedFeatureTyping(ctx.ownedFeatureTyping) as Relationship)
+        visitOwnedFeatureTyping(ctx.ownedFeatureTyping)?.let {
+            ParseUtil.addRelationship(invocationExpression, it as Relationship)
+        }
         visitArgumentList(ctx.argumentList(), invocationExpression)
 
         return invocationExpression
@@ -841,7 +899,9 @@ abstract class BaseVisitor {
         if (ctx == null) return
 
         ctx.argumentMember().forEach { argumentMemberContext ->
-            expression.ownedRelationship.add(visitArgumentMember(argumentMemberContext) as Relationship)
+            visitArgumentMember(argumentMemberContext)?.let {
+                ParseUtil.addRelationship(expression, it as Relationship)
+            }
         }
     }
 
@@ -849,7 +909,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val parameterMembership = registry.registerParameterMembership(ctx)
-        parameterMembership.ownedRelatedElement.add(visitArgument(ctx.argument()) as Element)
+        visitArgument(ctx.argument())?.let {
+            ParseUtil.addRelatedElement(parameterMembership, it)
+        }
 
         return parameterMembership
     }
@@ -858,7 +920,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val feature = registry.registerFeature(ctx)
-        feature.ownedRelationship.add(visitArgumentValue(ctx.argumentValue()) as Relationship)
+        visitArgumentValue(ctx.argumentValue())?.let {
+            ParseUtil.addRelationship(feature, it as Relationship)
+        }
 
         return feature
     }
@@ -867,7 +931,9 @@ abstract class BaseVisitor {
         if (ctx == null) return
 
         ctx.namedArgumentMember().forEach { namedArgumentMemberContext ->
-            expression.ownedRelationship.add(visitNamedArgumentMember(namedArgumentMemberContext) as Relationship)
+            visitNamedArgumentMember(namedArgumentMemberContext)?.let {
+                ParseUtil.addRelationship(expression, it as Relationship)
+            }
         }
     }
 
@@ -875,7 +941,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val parameterMembership = registry.registerParameterMembership(ctx)
-        parameterMembership.ownedRelatedElement.add(visitNamedArgument(ctx.namedArgument()) as Element)
+        visitNamedArgument(ctx.namedArgument())?.let {
+            ParseUtil.addRelatedElement(parameterMembership, it)
+        }
 
         return parameterMembership
     }
@@ -884,8 +952,12 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val feature = registry.registerFeature(ctx)
-        feature.ownedRelationship.add(visitParameterRedefinition(ctx.parameterRedefinition()) as Relationship)
-        feature.ownedRelationship.add(visitArgumentValue(ctx.argumentValue()) as Relationship)
+        visitParameterRedefinition(ctx.parameterRedefinition())?.let {
+            ParseUtil.addRelationship(feature, it as Relationship)
+        }
+        visitArgumentValue(ctx.argumentValue())?.let {
+            ParseUtil.addRelationship(feature, it as Relationship)
+        }
 
         return feature
     }
@@ -908,7 +980,9 @@ abstract class BaseVisitor {
         if (ctx == null) return null
 
         val featureValue = registry.registerFeatureValue(ctx)
-        featureValue.ownedRelatedElement.add(visitOwnedExpression(ctx.ownedExpression()) as Element)
+        visitOwnedExpression(ctx.ownedExpression())?.let {
+            ParseUtil.addRelatedElement(featureValue, it)
+        }
 
         return featureValue
     }

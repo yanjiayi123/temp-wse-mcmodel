@@ -60,49 +60,49 @@ class InstanceParse {
                     is Subclassification -> parseSubclassification(ownedRelationship)
                     is Subsetting -> parseSubsetting(ownedRelationship)
                     is Annotation -> parseAnnotation(ownedRelationship,instance)
-                    else -> for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
-                        when(ownedRelatedElement) {
-                            is Usage -> {
-                                //todo 白箭头的确定条件到底是什么？
-                                //判断feature的isComposite属性
-//                                val isReference = ownedRelatedElement.isReference == true
-//                                val isPort = ownedRelatedElement is PortUsage || ownedRelatedElement.owner is PortDefinition
-//                                val isPerformAction = ownedRelatedElement is PerformActionUsage
-                                var isComposite = true
-                                if (ownedRelatedElement.isComposite != null){
-                                    if (ownedRelatedElement.isComposite == false){
-                                        isComposite = false
-                                    }
-                                }
-                                val fromNode = nodeMap[ownedRelatedElement]
-                                val toNode = nodeMap[ownedRelatedElement.owner]
-                                if(toNode != null && fromNode != null) {
-                                    val link = Link(fromNode.second, toNode.second,
-                                        when(isComposite) {
-                                            true -> ExtremityType.SolidDiamond
-                                            else -> ExtremityType.Diamond
-                                        })
+                    is FeatureMembership -> parseFeatureMembership(ownedRelationship)
+                }
+
+            }
+        }
+
+        private fun parseFeatureMembership(ownedRelationship : FeatureMembership){
+            for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
+                when(ownedRelatedElement) {
+                    is Usage -> {
+                        //判断feature的isComposite属性
+                        var isComposite = true
+                        if (ownedRelatedElement.isComposite != null){
+                            if (ownedRelatedElement.isComposite == false){
+                                isComposite = false
+                            }
+                        }
+                        val fromNode = nodeMap[ownedRelatedElement]
+                        val toNode = nodeMap[ownedRelatedElement.owner]
+                        if(toNode != null && fromNode != null) {
+                            val link = Link(fromNode.second, toNode.second,
+                                when(isComposite) {
+                                    true -> ExtremityType.SolidDiamond
+                                    else -> ExtremityType.Diamond
+                                })
+                            toNode.first.elements.add(link)
+                        }
+                    }
+                    is Definition -> {
+                        val toNode = nodeMap[ownedRelatedElement]
+                        for (ownedElement in ownedRelatedElement.ownedElement){
+                            if(ownedElement is Definition) {
+                                val fromNode = nodeMap[ownedElement]
+                                if(toNode != null && fromNode != null && toNode.first == fromNode.first) {
+                                    val link = Link(fromNode.second, toNode.second, ExtremityType.CircleWithCross)
                                     toNode.first.elements.add(link)
                                 }
                             }
-                            is Definition -> {
-                                val toNode = nodeMap[ownedRelatedElement]
-                                for (ownedElement in ownedRelatedElement.ownedElement){
-                                    if(ownedElement is Definition) {
-                                        val fromNode = nodeMap[ownedElement]
-                                        if(toNode != null && fromNode != null && toNode.first == fromNode.first) {
-                                            val link = Link(fromNode.second, toNode.second, ExtremityType.CircleWithCross)
-                                            toNode.first.elements.add(link)
-                                        }
-                                    }
 
-                                }
-                            }
                         }
-                        parseLink(ownedRelatedElement)
                     }
                 }
-
+                parseLink(ownedRelatedElement)
             }
         }
 
@@ -167,7 +167,7 @@ class InstanceParse {
 
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram) {
             when(element){
-                is PartUsageImpl,is CaseUsageImpl,is StateUsageImpl,is ItemUsageImpl,is PortUsageImpl ->{
+                is PartUsageImpl,is CaseUsageImpl,is StateUsageImpl,is ItemUsageImpl,is PortUsageImpl,is IncludeUseCaseUsageImpl ->{
                     val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
                     val stereos = ParseUtils.transClassNameToStereo(stereo)
                     val name = getUsageAllName(element)
@@ -175,15 +175,8 @@ class InstanceParse {
                     innerDiagram.elements.add(usageNode)
                     nodeMap[element] = Pair(innerDiagram, usageNode)
                 }
-                is AttributeUsageImpl -> parseFeatureMembership(element, "attributes")
-//                is PerformActionUsageImpl -> parseFeatureMembership(element, "actions")
-                is TransitionUsageImpl ->  parseFeatureMembership(element, "transitions")
-                is ExhibitStateUsageImpl -> parseFeatureMembership(element, "exhibit states")
-                is EnumerationUsageImpl -> parseFeatureMembership(element, "enums")
-                is RequirementUsageImpl -> parseFeatureMembership(element, "requirements")
-                is ConnectionUsageImpl -> parseConnectionUsage(element, "connections")
-                is ReferenceUsageImpl -> parseFeatureMembership(element, "references")
-                else -> parseFeatureMembership(element, element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4))
+                is ConnectionUsageImpl -> parseConnectionUsage(element,"connections")
+                else -> parseDefaultUsage(element,innerDiagram)
             }
             for(ownedRelationship in element.ownedRelationship) {
                 for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
@@ -209,15 +202,24 @@ class InstanceParse {
             }
         }
 
-        private fun parseFeatureMembership(element: Element, compartmentType : String){
-            if (element.owner != null ){
+        private fun parseDefaultUsage(element: Element, innerDiagram: InnerDiagram){
+            val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
+            if (element.owner != null && isLeaf(element)){
                 val owner = element.owner
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null){
                     var name = getUsageAllName(element)
                     if(name == null) name = ""
+                    val compartmentType = ParseUtils.transClassNameToCompartmentName(stereo)
                     (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
                 }
+            }
+            else{
+                val stereos = ParseUtils.transClassNameToStereo(stereo)
+                val name = getUsageAllName(element)
+                val usageNode = GeneralViewNotation(stereos, name)
+                innerDiagram.elements.add(usageNode)
+                nodeMap[element] = Pair(InnerDiagram(), usageNode)
             }
         }
 
@@ -358,6 +360,10 @@ class InstanceParse {
 
             innerDiagram.elements.add(commentNode)
             nodeMap[element] = Pair(innerDiagram, commentNode)
+        }
+
+        private fun isLeaf(element: Element): Boolean {
+            return element.ownedRelationship.isEmpty()
         }
     }
 }

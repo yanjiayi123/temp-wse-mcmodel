@@ -1,6 +1,5 @@
 package A{
-    part a{
-        part b;
-    }
-    part c = a.b;
+    part part1;
+    part part2;
+    allocate part1 to part2;
 }

@@ -54,19 +54,58 @@ class InstanceParse {
         }
 
         private fun parseLink(instance: Element) {
+            if (instance is AllocationUsage){
+                parseAllocationUsage(instance)
+                return
+            }
             for(ownedRelationship in instance.ownedRelationship) {
                 when(ownedRelationship) {
                     is FeatureTyping -> parseFeatureTyping(ownedRelationship)
                     is Subclassification -> parseSubclassification(ownedRelationship)
                     is Subsetting -> parseSubsetting(ownedRelationship)
                     is Annotation -> parseAnnotation(ownedRelationship,instance)
-                    is FeatureMembership -> parseFeatureMembership(ownedRelationship)
+                    else -> parseFeatureMembership(ownedRelationship)
                 }
 
             }
         }
 
-        private fun parseFeatureMembership(ownedRelationship : FeatureMembership){
+        private fun parseAllocationUsage(instance: AllocationUsage){
+            val fromNode = nodeMap[(instance.ownedElement[0].ownedRelationship[0] as ReferenceSubsetting).general]
+            val toNode = nodeMap[(instance.ownedElement[1].ownedRelationship[0] as ReferenceSubsetting).general]
+            if(toNode != null && fromNode != null) {
+                //todo:增加箭头样式 增减link文字
+                val link = Link(fromNode.second, toNode.second, ExtremityType.Triangle)
+                toNode.first.elements.add(link)
+            }
+        }
+
+        private fun parseActorMembership(actorMembership: ActorMembership, innerDiagram: InnerDiagram){
+            for(element in actorMembership.ownedRelatedElement) {
+                val owner = element.owner
+                val ownerNode = nodeMap[owner]
+                if (ownerNode != null) {
+                    var name = getUsageAllName(element)
+                    if (name == null) name = ""
+                    (ownerNode.second as GeneralViewNotation).addBody("actors", mutableListOf(name))
+                }
+                for(ownedRelationship in actorMembership.ownedRelationship) {
+                    if (ownedRelationship is ActorMembership){
+                        parseActorMembership(ownedRelationship,innerDiagram)
+                    }
+                    else{
+                        for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
+                            parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
+                        }
+                    }
+                }
+            }
+        }
+
+        private fun parseFeatureMembership(ownedRelationship : Relationship){
+            if(ownedRelationship is RequirementConstraintMembershipImpl){
+                return
+            }
             for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
                 when(ownedRelatedElement) {
                     is Usage -> {
@@ -145,6 +184,9 @@ class InstanceParse {
 
 
         private fun parseFeatureTyping(featureTyping: FeatureTyping) {
+            if (featureTyping is ConjugatedPortDefinition){
+                return
+            }
             val to = featureTyping.general
             val from = featureTyping.specific
             val toNode = nodeMap[to]
@@ -167,7 +209,7 @@ class InstanceParse {
 
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram) {
             when(element){
-                is PartUsageImpl,is CaseUsageImpl,is StateUsageImpl,is ItemUsageImpl,is PortUsageImpl,is IncludeUseCaseUsageImpl ->{
+                is PartUsageImpl,is IncludeUseCaseUsageImpl ->{
                     val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
                     val stereos = ParseUtils.transClassNameToStereo(stereo)
                     val name = getUsageAllName(element)
@@ -176,11 +218,18 @@ class InstanceParse {
                     nodeMap[element] = Pair(innerDiagram, usageNode)
                 }
                 is ConnectionUsageImpl -> parseConnectionUsage(element,"connections")
+                is AllocationUsageImpl -> {}
+                is ReferenceUsageImpl ->{}
                 else -> parseDefaultUsage(element,innerDiagram)
             }
             for(ownedRelationship in element.ownedRelationship) {
-                for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
-                    parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
+                if (ownedRelationship is ActorMembership){
+                    parseActorMembership(ownedRelationship,innerDiagram)
+                }
+                else{
+                    for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
+                        parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
+                    }
                 }
             }
         }
@@ -305,8 +354,13 @@ class InstanceParse {
                 nodeMap[element] = Pair(innerDiagram, defNode)
             }
             for(ownedRelationship in element.ownedRelationship) {
-                for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
-                    parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
+                if (ownedRelationship is ActorMembership){
+                    parseActorMembership(ownedRelationship,innerDiagram)
+                }
+                else{
+                    for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
+                        parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
+                    }
                 }
             }
         }

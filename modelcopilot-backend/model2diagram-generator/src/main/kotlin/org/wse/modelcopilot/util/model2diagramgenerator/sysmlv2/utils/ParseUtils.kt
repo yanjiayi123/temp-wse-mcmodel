@@ -44,6 +44,8 @@ class ParseUtils {
                 "JoinNode" -> "actions"
                 "LoopActionUsage" -> "actions"
                 "MergeNode" -> "actions"
+                "SendActionUsage" -> "actions"
+                "SuccessionAsUsage" -> "successions"
                 else -> string.replace(Regex("(?<=.)([A-Z])"), " $1") // 在非首字母的大写字母前加空格
                     .replace(Regex("Usage$"), "") // 移除 "Usage" 结尾
                     .lowercase() // 转换为小写

@@ -15,7 +15,7 @@ class RedefineAssignment(
     val redefinedFeatureName: String? = null,
     val redefiningFeatureName: String? = null,
     targetScopeName: String? = null
-) : SpecializationAssignment(decl, redefinedFeatureName, targetScopeName) {
+) : SpecializationAssignment(decl, generalName = redefinedFeatureName, specificName = redefiningFeatureName, targetScopeName = targetScopeName) {
     override fun setProperty(resolvingStack: Stack<ReferenceAssignment>): Boolean {
         if (decl.element !is Redefinition) {
             throw ModelConstraintViolationException("Find define for ${(decl.element as Relationship).owningRelatedElement?.declaredName} but Relationship is not Redefine", decl)

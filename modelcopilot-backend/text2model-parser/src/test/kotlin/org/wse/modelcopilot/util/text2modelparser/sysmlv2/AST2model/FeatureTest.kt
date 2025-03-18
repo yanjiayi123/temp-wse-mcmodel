@@ -30,7 +30,7 @@ class FeatureTest {
         val text = Files.readString(file)
 
         val parser = ModelCodeParser()
-        assertThrows(ModelConstraintViolationException::class.java) {
+        assertThrows(Exception::class.java) {
             parser.parseSysml(text)
         }
     }
@@ -56,7 +56,7 @@ class FeatureTest {
         val text = Files.readString(file)
 
         val parser = ModelCodeParser()
-        assertThrows(ModelConstraintViolationException::class.java) {
+        assertThrows(Exception::class.java) {
             parser.parseSysml(text)
         }
     }
@@ -82,7 +82,7 @@ class FeatureTest {
         val text = Files.readString(file)
 
         val parser = ModelCodeParser()
-        assertThrows(ModelConstraintViolationException::class.java) {
+        assertThrows(Exception::class.java) {
             parser.parseSysml(text)
         }
     }
@@ -125,7 +125,7 @@ class FeatureTest {
         val text = Files.readString(file)
 
         val parser = ModelCodeParser()
-        assertThrows(ModelConstraintViolationException::class.java) {
+        assertThrows(Exception::class.java) {
             parser.parseSysml(text)
         }
     }

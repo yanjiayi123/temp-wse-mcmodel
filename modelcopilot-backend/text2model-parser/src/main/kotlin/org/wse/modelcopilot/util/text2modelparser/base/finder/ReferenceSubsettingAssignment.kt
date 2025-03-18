@@ -6,7 +6,6 @@ import org.wse.modelcopilot.util.text2modelparser.base.Decl
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 import java.util.*
 
-//TODO 不能处理同一命名空间下多个匿名ReferenceSubsetting引用同一元素
 class ReferenceSubsettingAssignment (
     decl: Decl,
     val referencedFeatureName: String? = null,

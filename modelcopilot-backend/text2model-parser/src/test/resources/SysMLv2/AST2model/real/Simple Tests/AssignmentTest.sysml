@@ -47,6 +47,7 @@ package AssignmentTest {
 	action a {
 		state counting : Counting;
 		assign counting.counter.count := counting.counter.count + 1;
+		//TODO: need to resolve the return type in Increment.
 		assign counting.counter.count := Increment(counting.counter).count;
 	}
 }

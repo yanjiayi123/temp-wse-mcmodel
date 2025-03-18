@@ -4,39 +4,39 @@ library package AHFCoreLib {
 	private import ScalarValues::*;
 	private import AHFProfileMetadata::*;
 
-	#service port def ServiceDiscovery {
+	port def ServiceDiscovery {
 		// The functionalities as Requests (Operations) cannot be defined yet
 		// We could consider using flows to designate the functionalities
 	}
 	
-	#service port def ServiceDiscoveryDD :> ServiceDiscovery{
+	port def ServiceDiscoveryDD :> ServiceDiscovery{
 	}
 		
-	#service port def Authorisation {
+	port def Authorisation {
 		attribute publickey:String; // just as examples
 	}
 
-	#service port def AuthorisationDD :> Authorisation{
+	port def AuthorisationDD :> Authorisation{
 	}
 
 	
-	#clouddd ArrowheadCore{
+	ArrowheadCore{
 		// /** Design Level */
 		// First the system definitions (SysD) of core systems
 		
-		#system service_registry {
+		service_registry {
 			#service serviceDiscovery : ServiceDiscovery ;
 		}
 		
-		#system authorization{
+		authorization{
 			#service authorisation : Authorisation;
 			attribute protocol:String = "HTTP";
 		}
 		
-		#system orchestrationDesign; // just indicated for now
+		orchestrationDesign; // just indicated for now
 		
 		// /** Design Description level */		
-		#systemdd service_registry_DD :> service_registry{
+		service_registry_DD :> service_registry{
 			#servicedd :>> serviceDiscovery:ServiceDiscoveryDD {
 				#idd serviceDiscovery_HTTP ;// nested port for HTTP protocol
 				// here we refer the functionalities like operation Register etc.
@@ -44,7 +44,7 @@ library package AHFCoreLib {
 			}
 		}
 		
-		#systemdd authorization_DD :> authorization{
+		authorization_DD :> authorization{
 			#servicedd :>> authorisation {
 				#idd authorisation_HTTP ; // nested port for HTTP protocol
 				#idd authorisation_MQTT ; // nested port for MQTT protocol

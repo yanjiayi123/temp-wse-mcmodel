@@ -518,6 +518,7 @@ class ElementRegistry {
 
     fun registerFeature(ctx: ParserRuleContext) : Feature {
         val feature: Feature = FeatureImpl()
+        feature.featureTarget = feature
         register(feature, ctx)
         return feature
     }

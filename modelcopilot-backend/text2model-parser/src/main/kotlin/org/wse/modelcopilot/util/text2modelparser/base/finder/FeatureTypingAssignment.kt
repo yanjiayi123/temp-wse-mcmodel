@@ -11,37 +11,30 @@ class FeatureTypingAssignment (
     val typeName: String? = null,
     val typedFeatureName: String? = null,
     targetScopeName: String? = null
-): SpecializationAssignment(decl, typeName, targetScopeName) {
+): SpecializationAssignment(decl, generalName = typeName, specificName = typedFeatureName, targetScopeName = targetScopeName) {
     override fun setProperty(resolvingStack: Stack<ReferenceAssignment>): Boolean {
         if (decl.element !is FeatureTyping) {
             throw ModelConstraintViolationException("Find type for featureTyping but Relationship is not FeatureTyping", decl)
         }
-        if (targetScope == null) targetScope = decl.owningScope
+        if (!super.findElement(resolvingStack)) return false
+
         if (typeName != null) {
-            val targetDecl = targetScope!!.fullResolution(
-                name = typeName,
-                resolvingStack = resolvingStack,
-                visitorDecl = targetScope?.owningDecl
-            )
-            decl.element.type = targetDecl?.element as? Type
-                ?: return false//throw ModelConstraintViolationException("Use undefined type name: '$typeName'", decl)
+            decl.element.type = generalDecl!!.element as Type
             if (owningElementDecl != null && owningElementDecl!!.element is Feature) {
                 decl.element.typedFeature = owningElementDecl!!.element as Feature
-                setSpecialization(owningElementDecl!!, targetDecl)
+                setSpecialization(owningElementDecl!!, generalDecl!!)
             }
         } else if (typedFeatureName != null) {
-            val targetDecl = targetScope!!.fullResolution(
-                name = typedFeatureName,
-                resolvingStack = resolvingStack,
-                visitorDecl = targetScope?.owningDecl
-            )
-            decl.element.typedFeature = targetDecl?.element as? Feature
-                ?: return false//throw ModelConstraintViolationException("Use undefined typedFeature name: '$typedFeatureName'", decl)
+            decl.element.typedFeature = specificDecl!!.element as Feature
             if (owningElementDecl != null && owningElementDecl!!.element is Type) {
                 decl.element.type = owningElementDecl!!.element as Type
-                setSpecialization(targetDecl, owningElementDecl!!)
+                setSpecialization(specificDecl!!, owningElementDecl!!)
             }
         }
         return true
+    }
+
+    override fun errorMessage(): String {
+        return "[File ${decl.file.name} , Line ${decl.lineNumber}] Use undefined type name: '$typeName'.\n"
     }
 }

@@ -80,18 +80,33 @@ class InstanceParse {
             }
         }
 
-        private fun parseActorMembership(actorMembership: ActorMembership, innerDiagram: InnerDiagram){
-            for(element in actorMembership.ownedRelatedElement) {
-                val owner = element.owner
+        private fun parseMembership2Compartment(featureMembership: Relationship, innerDiagram: InnerDiagram){
+            if (featureMembership is MembershipExpose){
+                val membership = featureMembership::class.simpleName!!.substring(0, featureMembership::class.simpleName!!.length - 4)
+                val element = featureMembership.importedMembership.ownedRelatedElement[0]
+                val owner = featureMembership.owningRelatedElement
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
                     var name = getUsageAllName(element)
                     if (name == null) name = ""
-                    (ownerNode.second as GeneralViewNotation).addBody("actors", mutableListOf(name))
+                    val compartmentType = ParseUtils.transMembershipToCompartmentName(membership)
+                    (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
                 }
-                for(ownedRelationship in actorMembership.ownedRelationship) {
+            }
+            for(element in featureMembership.ownedRelatedElement) {
+                val membership = featureMembership::class.simpleName!!.substring(0, featureMembership::class.simpleName!!.length - 4)
+                val owner = element.owner
+                val ownerNode = nodeMap[owner]
+                if (ownerNode != null) {
+                    //todo: FramedConcernMembership拿不到ConcernUsage的名字
+                    var name = getUsageAllName(element)
+                    if (name == null) name = ""
+                    val compartmentType = ParseUtils.transMembershipToCompartmentName(membership)
+                    (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
+                }
+                for(ownedRelationship in featureMembership.ownedRelationship) {
                     if (ownedRelationship is ActorMembership){
-                        parseActorMembership(ownedRelationship,innerDiagram)
+                        parseMembership2Compartment(ownedRelationship,innerDiagram)
                     }
                     else{
                         for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
@@ -223,8 +238,8 @@ class InstanceParse {
                 else -> parseDefaultUsage(element,innerDiagram)
             }
             for(ownedRelationship in element.ownedRelationship) {
-                if (ownedRelationship is ActorMembership){
-                    parseActorMembership(ownedRelationship,innerDiagram)
+                if (ownedRelationship is ActorMembership || ownedRelationship is FramedConcernMembership || ownedRelationship is MembershipExpose){
+                    parseMembership2Compartment(ownedRelationship,innerDiagram)
                 }
                 else{
                     for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
@@ -253,7 +268,7 @@ class InstanceParse {
 
         private fun parseDefaultUsage(element: Element, innerDiagram: InnerDiagram){
             val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
-            if (element.owner != null && isLeaf(element)){
+            if (element.owner != null  && element.owner !is Package && isLeaf(element)){
                 val owner = element.owner
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null){
@@ -354,8 +369,8 @@ class InstanceParse {
                 nodeMap[element] = Pair(innerDiagram, defNode)
             }
             for(ownedRelationship in element.ownedRelationship) {
-                if (ownedRelationship is ActorMembership){
-                    parseActorMembership(ownedRelationship,innerDiagram)
+                if (ownedRelationship is ActorMembership || ownedRelationship is FramedConcernMembership || ownedRelationship is MembershipExpose){
+                    parseMembership2Compartment(ownedRelationship,innerDiagram)
                 }
                 else{
                     for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {

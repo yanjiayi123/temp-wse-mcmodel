@@ -51,5 +51,14 @@ class ParseUtils {
                     .lowercase() // 转换为小写
             }
         }
+
+        fun transMembershipToCompartmentName(string: String) : String {
+            return when(string) {
+                "FramedConcernMembership" -> "frames"
+                "ActorMembership" -> "actors"
+                "MembershipExpose" -> "exposes"
+                else -> string
+            }
+        }
     }
 }

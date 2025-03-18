@@ -1,6 +1,8 @@
 package org.wse.modelcopilot.util.text2modelparser.base.finder
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureChaining
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
 import org.wse.modelcopilot.util.text2modelparser.base.Decl
 import org.wse.modelcopilot.util.text2modelparser.base.ResolveState
@@ -94,10 +96,6 @@ open class ReferenceAssignment(
 
             } else { // 找不到
                 return false
-/*                throw ModelConstraintViolationException(
-                    "Use undefined $propertyName: '$targetElementName'",
-                    decl
-                )*/
             }
         } else { // 指定了无法赋值的属性
             throw ModelConstraintViolationException("Element ${decl.element::class.simpleName} property $propertyName set failed.", decl)
@@ -112,5 +110,78 @@ open class ReferenceAssignment(
     open fun findOwningElementDecl() {
         if (decl.element !is Relationship) return
         owningElementDecl = decl.owningScope.symbolTable[decl.element.owningRelatedElement]
+    }
+
+    /**
+     * 处理FeatureChain
+     * @param featureDecl 持有featureChain的feature的Decl，featureChain保存在其持有的featureChaining中
+     * @param resolvingStack 目前正在处理的ReferenceAssignment
+     * @return featureChain处理是否成功
+     */
+    protected fun parseFeatureChain(featureDecl: Decl, resolvingStack: Stack<ReferenceAssignment>): Boolean {
+        // 先判断featureChain是否已经解析完成 避免重复解析
+        val feature = featureDecl.element as Feature
+        if (feature.chainingFeature.isNotEmpty()) {
+            return true
+        }
+
+        // 先获取所有FeatureChaining
+        val featureChainingList = mutableListOf<FeatureChaining>()
+        feature.ownedRelationship.forEach{
+            if (it is FeatureChaining) featureChainingList.add(it)
+        }
+        if (featureChainingList.size < 2) { // 数量检查
+            throw ModelConstraintViolationException("Feature ${decl.element.declaredName}'s feature chaining must have at least two elements", decl)
+        }
+
+        //处理第一个元素
+        val name = featureChainingList[0].chainingFeature.declaredName
+        var curFeatureDecl : Decl?
+        if (name != null) {
+            if (targetScope == null) targetScope = decl.owningScope
+            curFeatureDecl = targetScope!!.fullResolution(
+                name = name,
+                resolvingStack = resolvingStack,
+                visitorDecl = targetScope?.owningDecl
+            )
+            if (curFeatureDecl != null) {
+                featureChainingList[0].chainingFeature = curFeatureDecl.element as Feature
+            } else {
+                return false//throw ModelConstraintViolationException("Use undefined feature: '$name'", decl)
+            }
+        } else {
+            throw ModelConstraintViolationException("featureChain的第一个元素没有设定名字", featureDecl)
+        }
+
+        //处理后面的元素
+        var parsedFeatureChain : String = name
+        for (i in 1 until featureChainingList.size) {
+            parsedFeatureChain = parsedFeatureChain + '.' + featureChainingList[i].chainingFeature.declaredName
+            // 从curFeature的作用域及其所有父类的作用域查找
+            val targetDecl = featureChainingList[i].chainingFeature.declaredName?.let {
+                curFeatureDecl!!.ownedScope.localResolution(
+                    name = it,
+                    resolvingStack = resolvingStack,
+                    visitorDecl = curFeatureDecl!!
+                )
+            }
+            if (targetDecl != null) {
+                featureChainingList[i].chainingFeature = targetDecl.element as Feature
+                curFeatureDecl = targetDecl
+            } else {
+                return false
+            }
+        }
+
+        // 解析成功 设置featureChain相关的派生属性
+        featureChainingList.forEach {
+            feature.chainingFeature.add(it.chainingFeature)
+        }
+        feature.featureTarget = featureChainingList.last().chainingFeature
+        return true
+    }
+
+    open fun errorMessage(): String{
+        return "[File ${decl.file.name} , Line ${decl.lineNumber}] Use undefined $propertyName: '$targetElementName'.\n"
     }
 }

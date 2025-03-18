@@ -1,19 +1,62 @@
 package org.wse.modelcopilot.util.text2modelparser.base.finder
 
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.Specialization
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.Type
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.util.text2modelparser.base.Decl
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
+import java.util.*
 
 /**
  * 和特化相关的ReferenceAssignment的共同父类
  */
 open class SpecializationAssignment(
     decl: Decl,
-    generalName: String? = null,
+    val generalName: String? = null,
+    val specificName: String? = null,
     targetScopeName: String? = null
 ):ReferenceAssignment(decl, generalName?:"", "", Feature::class, targetScopeName) {
+
+    var generalDecl: Decl? = null
+    var specificDecl: Decl? = null
+
+    /**
+     * 寻找父类和子类元素
+     */
+    protected fun findElement(resolvingStack: Stack<ReferenceAssignment>): Boolean {
+        decl.element as Specialization
+        if (targetScope == null) targetScope = decl.owningScope
+        //todo chain
+        if (generalName != null) { // 有父类元素要按名查找
+            generalDecl = if ((decl.element is Redefinition || decl.element is ReferenceSubsetting) && decl.element.owningRelatedElement?.declaredName == generalName) { // redefine和referenceSubsetting中可能有和父类元素重名的情况
+                targetScope!!.fullResolution(
+                    name = generalName,
+                    resolvingStack = resolvingStack,
+                    visitorDecl = targetScope?.owningDecl,
+                    exceptDecl = owningElementDecl!!
+                )
+            } else {
+                targetScope!!.fullResolution(
+                    name = generalName,
+                    resolvingStack = resolvingStack,
+                    visitorDecl = targetScope?.owningDecl
+                )
+            }
+            if (generalDecl == null) { // 查找失败
+                return false
+            }
+        }
+        if (specificName != null) { // 有子类元素要按名查找
+            specificDecl = targetScope!!.fullResolution(
+                name = specificName,
+                resolvingStack = resolvingStack,
+                visitorDecl = targetScope?.owningDecl
+            )
+            if (specificDecl == null) { // 查找失败
+                return false
+            }
+        }
+        return true
+    }
+
     /**
      * 设置特化和泛化关系
      */

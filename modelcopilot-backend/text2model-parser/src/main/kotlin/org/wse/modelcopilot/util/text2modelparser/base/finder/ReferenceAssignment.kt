@@ -123,19 +123,16 @@ open class ReferenceAssignment(
 
     /**
      * 处理FeatureChain
-     * @param featureDecl 持有featureChain的feature的Decl，featureChain保存在其持有的featureChaining中
+     * @param feature 持有featureChain的feature，featureChain保存在其持有的featureChaining中
      * @param resolvingStack 目前正在处理的ReferenceAssignment
-     * @return featureChain处理是否成功
+     * @return featureChain最终指向元素的decl 查找失败则返回null
      */
-    protected fun parseFeatureChain(featureDecl: Decl, resolvingStack: Stack<ReferenceAssignment>): Boolean {
-        // 先判断featureChain是否已经解析完成 避免重复解析
-        val feature = featureDecl.element as Feature
-        if (feature.chainingFeature.isNotEmpty()) {
-            return true
-        }
+    protected fun parseFeatureChain(feature: Feature, resolvingStack: Stack<ReferenceAssignment>): Decl? {
+        //fixme 可以先判断featureChain是否已经解析完成 避免重复解析 目前不这样的问题是可以通过feature的chainingFeature不为空判断已经解析过，但判断后无法返回需要的decl
 
         // 先获取所有FeatureChaining
         val featureChainingList = mutableListOf<FeatureChaining>()
+        val chainingFeatureList = mutableListOf<Feature>()
         feature.ownedRelationship.forEach{
             if (it is FeatureChaining) featureChainingList.add(it)
         }
@@ -144,28 +141,22 @@ open class ReferenceAssignment(
         }
 
         //处理第一个元素
+        var curFeatureDecl: Decl?
         val name = featureChainingList[0].chainingFeature.declaredName
-        var curFeatureDecl : Decl?
-        if (name != null) {
-            if (targetScope == null) targetScope = decl.owningScope
-            curFeatureDecl = targetScope!!.fullResolution(
-                name = name,
-                resolvingStack = resolvingStack,
-                visitorDecl = targetScope?.owningDecl
-            )
-            if (curFeatureDecl != null) {
-                featureChainingList[0].chainingFeature = curFeatureDecl.element as Feature
-            } else {
-                return false
-            }
+        if (targetScope == null) targetScope = decl.owningScope
+        curFeatureDecl = targetScope!!.fullResolution(
+            name = name!!,
+            resolvingStack = resolvingStack,
+            visitorDecl = targetScope?.owningDecl
+        )
+        if (curFeatureDecl != null) {
+            chainingFeatureList.add(curFeatureDecl.element as Feature)
         } else {
-            throw ParsingException("featureChain的第一个元素没有设定名字", featureDecl)
+            return null
         }
 
         //处理后面的元素
-        var parsedFeatureChain : String = name
         for (i in 1 until featureChainingList.size) {
-            parsedFeatureChain = parsedFeatureChain + '.' + featureChainingList[i].chainingFeature.declaredName
             // 从curFeature的作用域及其所有父类的作用域查找
             val targetDecl = featureChainingList[i].chainingFeature.declaredName?.let {
                 curFeatureDecl!!.ownedScope.localResolution(
@@ -175,19 +166,22 @@ open class ReferenceAssignment(
                 )
             }
             if (targetDecl != null) {
-                featureChainingList[i].chainingFeature = targetDecl.element as Feature
+                chainingFeatureList.add(targetDecl.element as Feature)
                 curFeatureDecl = targetDecl
             } else {
-                return false
+                return null
             }
         }
 
         // 解析成功 设置featureChain相关的派生属性
+        for (i in 0 until featureChainingList.size) {
+            featureChainingList[i].chainingFeature = chainingFeatureList[i]
+        }
         featureChainingList.forEach {
             feature.chainingFeature.add(it.chainingFeature)
         }
         feature.featureTarget = featureChainingList.last().chainingFeature
-        return true
+        return curFeatureDecl
     }
 
     /**

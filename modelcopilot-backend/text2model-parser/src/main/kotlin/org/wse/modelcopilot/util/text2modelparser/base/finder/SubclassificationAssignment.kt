@@ -19,11 +19,11 @@ class SubclassificationAssignment(
         }
         if (!super.findElement(resolvingStack)) return false
 
-        if (superclassifierName != null && subclassifierName == null) { // 寻找父类元素 //TODO 可能还需要判断是否持有featureChain来确认是否是仅赋值父类元素
+        if (generalDecl != null && specificDecl == null) { // 寻找父类元素
             decl.element.superclassifier = generalDecl!!.element as Classifier
             decl.element.subclassifier = owningElementDecl!!.element as Classifier
             setSpecialization(owningElementDecl!!, generalDecl!!)
-        } else if (superclassifierName != null && subclassifierName != null) { // KerML中的双向关系
+        } else if (specificDecl != null) { // KerML中的双向关系
             decl.element.superclassifier = generalDecl!!.element as Classifier
             decl.element.subclassifier = specificDecl!!.element as Classifier
             setSpecialization(specificDecl!!, generalDecl!!)

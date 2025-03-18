@@ -28,7 +28,7 @@ object ParseUtil {
     }
 
     /**
-     * 处理一组referenceAssignment 需要提供相关的所有元素到Decl的map
+     * 预处理referenceAssignment 为一些查找中需要用到的属性赋好值
      */
     fun preProcessReferenceAssignment(referenceAssignmentList: List<ReferenceAssignment>) {
         // 设置拥有的要设置属性的元素的decl
@@ -45,6 +45,9 @@ object ParseUtil {
         }
     }
 
+    /**
+     * 处理reference的查找 抛出包含每个失败查找的报错信息
+     */
     fun processReferenceAssignment(referenceAssignmentList: List<ReferenceAssignment>) {
         referenceAssignmentList.forEach {
             if (it.resolveState == ResolveState.UNRESOLVED) {

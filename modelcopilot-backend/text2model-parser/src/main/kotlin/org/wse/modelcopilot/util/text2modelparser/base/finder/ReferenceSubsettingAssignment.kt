@@ -11,7 +11,7 @@ class ReferenceSubsettingAssignment (
     val referencedFeatureName: String? = null,
     val referencingFeatureName: String? = null,
     targetScopeName: String? = null
-) : SubsetAssignment(decl, referencedFeatureName, referencingFeatureName, targetScopeName) {
+) : SubsettingAssignment(decl, referencedFeatureName, referencingFeatureName, targetScopeName) {
     override fun setProperty(resolvingStack: Stack<ReferenceAssignment>): Boolean {
         if (decl.element !is ReferenceSubsetting) {
             throw ModelConstraintViolationException("Find referencedFeature for ${owningElementDecl!!.element.declaredName} but Relationship is not ReferenceSubsetting", decl)
@@ -22,5 +22,9 @@ class ReferenceSubsettingAssignment (
         decl.element.referencingFeature = owningElementDecl!!.element as Feature
         setSpecialization(owningElementDecl!!, generalDecl!!)
         return true
+    }
+
+    override fun errorMessage(): String {
+        return "[File ${decl.file.name} , Line ${decl.lineNumber}] Use undefined reference subsetting: '$referencedFeatureName'.\n"
     }
 }

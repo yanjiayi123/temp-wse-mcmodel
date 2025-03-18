@@ -45,4 +45,8 @@ class RedefineAssignment(
             owningElementDecl!!.owningScope.createNameMap()
         }
     }
+
+    override fun errorMessage(): String {
+        return "[File ${decl.file.name} , Line ${decl.lineNumber}] Use undefined redefinition: '$redefinedFeatureName'.\n"
+    }
 }

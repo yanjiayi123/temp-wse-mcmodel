@@ -8,6 +8,7 @@ import org.wse.modelcopilot.util.text2modelparser.base.Decl
 import org.wse.modelcopilot.util.text2modelparser.base.ResolveState
 import org.wse.modelcopilot.util.text2modelparser.base.Scope
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
+import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 import java.util.Stack
 import kotlin.reflect.KClass
 import kotlin.reflect.KMutableProperty1
@@ -28,8 +29,13 @@ open class ReferenceAssignment(
     val type: KClass<*>,
     val targetScopeName: String? = null
 ) {
+    /// owning element的decl
     var owningElementDecl: Decl? = null
+
+    /// 要进行查找的目标作用域
     var targetScope: Scope? = null
+
+    /// 目前的处理状态
     var resolveState: ResolveState = ResolveState.UNRESOLVED
 
     /**
@@ -102,6 +108,9 @@ open class ReferenceAssignment(
         }
     }
 
+    /**
+     * 处理需要为匿名元素命名的情况
+     */
     open fun nameAnonymous() {}
 
     /**
@@ -147,10 +156,10 @@ open class ReferenceAssignment(
             if (curFeatureDecl != null) {
                 featureChainingList[0].chainingFeature = curFeatureDecl.element as Feature
             } else {
-                return false//throw ModelConstraintViolationException("Use undefined feature: '$name'", decl)
+                return false
             }
         } else {
-            throw ModelConstraintViolationException("featureChain的第一个元素没有设定名字", featureDecl)
+            throw ParsingException("featureChain的第一个元素没有设定名字", featureDecl)
         }
 
         //处理后面的元素
@@ -181,6 +190,9 @@ open class ReferenceAssignment(
         return true
     }
 
+    /**
+     * 该查找没有完成时提示的错误信息
+     */
     open fun errorMessage(): String{
         return "[File ${decl.file.name} , Line ${decl.lineNumber}] Use undefined $propertyName: '$targetElementName'.\n"
     }

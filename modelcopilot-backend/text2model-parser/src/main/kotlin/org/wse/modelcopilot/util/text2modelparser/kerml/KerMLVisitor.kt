@@ -1416,7 +1416,7 @@ class KerMLVisitor : BaseVisitor() {
 
         if (ctx.subsettedFeature != null || ctx.subsettingFeature != null) {
             registry.addReferenceAssignment(
-                SubsetAssignment(
+                SubsettingAssignment(
                     registry.getDecl(subsetting)!!,
                     subsettedFeatureName = ctx.subsettedFeature.text,
                     subsettingFeatureName = ctx.subsettingFeature.text
@@ -1437,7 +1437,7 @@ class KerMLVisitor : BaseVisitor() {
             visitOwnedFeatureChain(ctx.ownedFeatureChain())?.let { ParseUtil.addRelatedElement(ownedSubsetting, it) }
         } else {
             registry.addReferenceAssignment(
-                SubsetAssignment(
+                SubsettingAssignment(
                     registry.getDecl(ownedSubsetting)!!,
                     subsettedFeatureName = ctx.qualifiedName().text
                 ), ctx

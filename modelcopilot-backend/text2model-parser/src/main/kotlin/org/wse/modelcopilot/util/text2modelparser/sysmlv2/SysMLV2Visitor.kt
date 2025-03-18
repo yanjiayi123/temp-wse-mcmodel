@@ -728,7 +728,7 @@ class SysMLV2Visitor : BaseVisitor() {
 
         if (ctx.qualifiedName() != null) {
             registry.addReferenceAssignment(
-                SubsetAssignment(
+                SubsettingAssignment(
                     registry.getDecl(subsetting)!!,
                     subsettedFeatureName = ctx.qualifiedName().text
                 ), ctx

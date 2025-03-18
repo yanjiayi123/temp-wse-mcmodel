@@ -86,6 +86,7 @@ class Link(val start: GraphicalElement, val end: GraphicalElement, val extremity
             ExtremityType.TriangleWithLine -> TriangleWithLineExtremity(angle)
             ExtremityType.Circle -> CircleExtremity(angle)
             ExtremityType.CircleWithCross -> CircleWithCrossExtremity(angle)
+            ExtremityType.Arrow -> ArrowExtremity(angle)
             else -> DiamondExtremity(true, angle)
         }
     }

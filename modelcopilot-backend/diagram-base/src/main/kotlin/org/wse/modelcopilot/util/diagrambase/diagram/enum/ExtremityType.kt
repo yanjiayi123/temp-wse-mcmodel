@@ -28,5 +28,6 @@ enum class ExtremityType {
     /** A simple circular extremity. */
     Circle,
 
+    /** An arrow extremity. */
     Arrow
 }

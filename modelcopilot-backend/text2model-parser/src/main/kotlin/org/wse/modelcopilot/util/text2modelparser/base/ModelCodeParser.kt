@@ -1,10 +1,12 @@
 package org.wse.modelcopilot.util.text2modelparser.base
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
+import org.wse.modelcopilot.util.text2modelparser.constraints.DerivationConstraints
+import org.wse.modelcopilot.util.text2modelparser.constraints.SemanticConstraints
+import org.wse.modelcopilot.util.text2modelparser.constraints.ValidationConstraints
 import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLFile
 import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLVisitor
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
-import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2ParseUtil
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2Visitor
 
 /**
@@ -34,9 +36,13 @@ class ModelCodeParser {
             ParseUtil.processReferenceAssignment(it.referenceList)
         }
 
-        // 设置派生属性
+        // 处理约束
         fileList.forEach {
-            it.rootDecl?.element?.let { SysMLV2ParseUtil.processElement(it) }
+            it.rootDecl?.element?.let {
+                DerivationConstraints.processElement(it)
+                SemanticConstraints.processElement(it)
+                ValidationConstraints.processElement(it)
+            }
         }
 
         // 返回每个文件的rootNamespace
@@ -76,8 +82,12 @@ class ModelCodeParser {
         // 处理reference
         ParseUtil.processReferenceAssignment(primaryFile.referenceList)
 
-        // 设置派生属性
-        if (rootNamespace != null) SysMLV2ParseUtil.processElement(rootNamespace)
+        // 处理约束
+        if (rootNamespace != null) {
+            DerivationConstraints.processElement(rootNamespace)
+            SemanticConstraints.processElement(rootNamespace)
+            ValidationConstraints.processElement(rootNamespace)
+        }
 
         return rootNamespace
     }

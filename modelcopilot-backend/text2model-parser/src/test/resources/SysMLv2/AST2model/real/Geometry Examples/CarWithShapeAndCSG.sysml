@@ -1,13 +1,63 @@
 package CarWithShapeAndCSG {
-	private import SpatialItems::*;
-	private import ShapeItems::*;
-	private import Objects::Point;
-	private import Quantities::VectorQuantityValue;
-	private import MeasurementReferences::CoordinateFrame;
-	private import MeasurementReferences::TranslationRotationSequence;
-	private import MeasurementReferences::Translation;
-	private import MeasurementReferences::Rotation;
-	private import SI::*;
+	//private import SpatialItems::*;
+	//private import ShapeItems::*;
+	//private import Objects::Point;
+	//private import Quantities::VectorQuantityValue;
+	//private import MeasurementReferences::CoordinateFrame;
+	//private import MeasurementReferences::TranslationRotationSequence;
+	//private import MeasurementReferences::Translation;
+	//private import MeasurementReferences::Rotation;
+	//private import SI::*;
+
+    //temp added
+	item def Box {
+	    attribute length;
+	    attribute width;
+	    attribute height;
+	}
+	attribute mm;
+	item boundingShapes;
+    part def Cuboid;
+    part def SpatialItem {
+        item shape {
+            attribute length;
+            attribute width;
+        }
+        attribute coordinateFrame {
+            attribute mRefs;
+            attribute def TranslationRotationSequence;
+            attribute transformation {
+                attribute source;
+                attribute def Translation;
+                attribute elements;
+            }
+        }
+        attribute self;
+        attribute radius;
+        attribute planeAngle;
+        attribute intersectionsOf {
+            attribute elements;
+        }
+        part def Engine {
+        }
+            attribute ecf {
+                attribute mRefs;
+                attribute def TranslationRotationSequence;
+                attribute transformation {
+                    attribute source;
+                    attribute def Translation;
+                    attribute elements;
+                }
+            }
+        part componentItems : Engine[1];
+        attribute differencesOf {
+            attribute elements;
+        }
+    }
+    part def Cylinder {
+        attribute radius;
+        attribute height;
+    }
 
 	part def Car :> SpatialItem {
 		doc

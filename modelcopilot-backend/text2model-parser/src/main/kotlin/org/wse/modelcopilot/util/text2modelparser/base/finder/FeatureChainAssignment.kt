@@ -3,6 +3,7 @@ package org.wse.modelcopilot.util.text2modelparser.base.finder
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.util.text2modelparser.base.Decl
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
+import java.util.*
 
 /**
  * 查找引用对象中对featureChain对象的特殊处理，需要逐层查找
@@ -12,7 +13,7 @@ class FeatureChainAssignment(
     decl: Decl,
     targetScopeName: String? = null
 ): ReferenceAssignment(decl, "chainingFeature", "featureChaining", Feature::class, targetScopeName) {
-    override fun setProperty(referenceAssignmentList: List<ReferenceAssignment>) {
+    override fun setProperty(resolvingStack: Stack<ReferenceAssignment>): Boolean {
         // 按顺序处理ownedRelationship中的FeatureChaining
         // 先获取所有FeatureChaining
         val featureChainingList = mutableListOf<FeatureChaining>()
@@ -28,29 +29,37 @@ class FeatureChainAssignment(
         var curFeatureDecl : Decl? = null
         if (name != null) {
             if (targetScope == null) targetScope = decl.owningScope
-            curFeatureDecl = targetScope!!.fullResolution(name, referenceAssignmentList, targetScope?.owningDecl)
+            curFeatureDecl = targetScope!!.fullResolution(
+                name = name,
+                resolvingStack = resolvingStack,
+                visitorDecl = targetScope?.owningDecl
+            )
             if (curFeatureDecl != null) {
                 featureChainingList[0].chainingFeature = curFeatureDecl.element as Feature
             } else {
-                throw ModelConstraintViolationException("Use undefined feature: '$name'", decl)
+                return false//throw ModelConstraintViolationException("Use undefined feature: '$name'", decl)
             }
         }
 
         //处理后面的元素
-        var parsedFeatureChain : String = featureChainingList[0].chainingFeature.declaredName!!
+        var parsedFeatureChain : String = name!!
         for (i in 1 until featureChainingList.size) {
             parsedFeatureChain = parsedFeatureChain + '.' + featureChainingList[i].chainingFeature.declaredName
             // 从curFeature的作用域及其所有父类的作用域查找
             val targetDecl = featureChainingList[i].chainingFeature.declaredName?.let {
                 curFeatureDecl!!.ownedScope.localResolution(
-                    it, referenceAssignmentList, curFeatureDecl!!)
+                    name = it,
+                    resolvingStack = resolvingStack,
+                    visitorDecl = curFeatureDecl!!
+                )
             }
             if (targetDecl != null) {
                 featureChainingList[i].chainingFeature = targetDecl.element as Feature
                 curFeatureDecl = targetDecl
             } else {
-                throw ModelConstraintViolationException("Use undefined feature chain: '$parsedFeatureChain'", decl)
+                return false//throw ModelConstraintViolationException("Use undefined feature chain: '$parsedFeatureChain'", decl)
             }
         }
+        return true
     }
 }

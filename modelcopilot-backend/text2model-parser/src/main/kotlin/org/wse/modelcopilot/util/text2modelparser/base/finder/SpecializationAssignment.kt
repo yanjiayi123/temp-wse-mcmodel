@@ -1,6 +1,5 @@
 package org.wse.modelcopilot.util.text2modelparser.base.finder
 
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Specialization
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Type
@@ -12,8 +11,9 @@ import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViol
  */
 open class SpecializationAssignment(
     decl: Decl,
+    generalName: String? = null,
     targetScopeName: String? = null
-):ReferenceAssignment(decl, "", "", Feature::class, targetScopeName) {
+):ReferenceAssignment(decl, generalName?:"", "", Feature::class, targetScopeName) {
     /**
      * 设置特化和泛化关系
      */

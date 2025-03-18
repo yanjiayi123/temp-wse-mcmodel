@@ -1,6 +1,10 @@
 package HSUVRequirements {
-	private import Requirements::*;
-	
+	//private import Requirements::*;
+
+	//temp added
+	requirement def FunctionalRequirementCheck;
+	requirement def PerformanceRequirementCheck;
+
 	requirement <'UR1.1'> Load: FunctionalRequirementCheck {
 		// The following requirements are composite sub-requirements.
 		requirement Passengers;

@@ -1,7 +1,6 @@
 package org.wse.modelcopilot.util.text2modelparser.base
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
-import org.wse.modelcopilot.util.text2modelparser.base.finder.RedefineAssignment
 import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import com.google.gson.JsonParser
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
@@ -29,41 +28,32 @@ object ParseUtil {
     }
 
     /**
-     * 返回一个element的所有父类element
-     */
-    fun findParentClass(element: Element) : List<Element> {
-        val list = mutableListOf<Element>()
-        element.ownedRelationship.forEach { relationShip ->
-            val targetElement = when (relationShip) {
-                is FeatureTyping -> relationShip.type
-                is Subclassification -> relationShip.superclassifier
-                is Redefinition -> relationShip.redefinedFeature
-                is Subsetting -> relationShip.subsettedFeature
-                else -> null
-            }
-            targetElement?.let { element -> // 存在父类元素
-                list.add(element)
-            }
-        }
-        return list
-    }
-
-    /**
      * 处理一组referenceAssignment 需要提供相关的所有元素到Decl的map
      */
-    fun processReferenceAssignment(referenceAssignmentList: List<ReferenceAssignment>) {
+    fun preProcessReferenceAssignment(referenceAssignmentList: List<ReferenceAssignment>) {
         // 设置拥有的要设置属性的元素的decl
         referenceAssignmentList.forEach {
             it.findOwningElementDecl()
+        }
+        // 将referenceAssignment加入其owningElementDecl
+        referenceAssignmentList.forEach {
+            it.owningElementDecl?.referenceAssignmentList?.add(it)
         }
         // 为需要命名的匿名元素命名
         referenceAssignmentList.forEach {
             it.nameAnonymous()
         }
-        // 处理
+    }
+
+    fun processReferenceAssignment(referenceAssignmentList: List<ReferenceAssignment>) {
         referenceAssignmentList.forEach {
-            if (!it.isProcessed) {
-                it.process(referenceAssignmentList)
+            if (it.resolveState == ResolveState.UNRESOLVED) {
+                it.process()
+            }
+        }
+        referenceAssignmentList.forEach {
+            if (it.resolveState != ResolveState.RESOLVED) {
+                throw ModelConstraintViolationException("Can't find reference.type: ${it::class.simpleName} name: ${it.targetElementName}", it.decl)
             }
         }
     }
@@ -82,44 +72,14 @@ object ParseUtil {
             visitor.parse(codeFile, ErrorListener(), libraryScope)
 
         }
-        // 逐个文件处理import
-        libraryFileMap.values.forEach{ codeFile ->
-            processLibraryImport(codeFile, libraryScope)
-        }
-    }
 
-    /**
-     * 处理一个系统库文件中的import
-     */
-    private fun processLibraryImport(file: ModelCodeFile, libraryScope: Scope, visitedFiles: MutableSet<ModelCodeFile> = mutableSetOf()) {
-        if (file in visitedFiles) return
-        visitedFiles.add(file)
-        file.importList.forEach { importDecl ->
-            val name : String = when (importDecl.element) {
-                is MembershipImport -> {
-                    importDecl.element.importedMembership.declaredName!!
-                }
-                is NamespaceImport -> {
-                    importDecl.element.importedNamespace.declaredName!!
-                }
-                else -> {throw ModelConstraintViolationException("Import isn't MembershipImport or NamespaceImport.", importDecl)
-                }
-            }
-            val importedDecl = libraryScope.lookupImport(name)
-                ?: throw ModelConstraintViolationException("Import $name isn't found.", importDecl)
-            if (!importedDecl.file.isProcessImport) {
-                processLibraryImport(importedDecl.file, libraryScope, visitedFiles)
-            }
-            if (importDecl.element is MembershipImport) {
-                importDecl.element.importedMembership = importedDecl.element.owningRelationship as Membership
-                importDecl.owningScope.importMembership(importedDecl, importDecl.element.visibility, importDecl.element.isRecursive)
-            } else if (importDecl.element is NamespaceImport) {
-                importDecl.element.importedNamespace = importedDecl.element as Namespace
-                importDecl.owningScope.importNamespace(importedDecl, importDecl.element.visibility, importDecl.element.isRecursive)
-            }
+        // 处理reference
+        libraryFileMap.values.forEach{ codeFile ->
+            preProcessReferenceAssignment(codeFile.referenceList)
         }
-        processReferenceAssignment(file.referenceList)
-        file.isProcessImport = true
+        libraryFileMap.values.forEach{ codeFile ->
+            processReferenceAssignment(codeFile.referenceList)
+        }
     }
 
     /**

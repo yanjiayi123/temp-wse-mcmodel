@@ -8,6 +8,7 @@ import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
 import org.wse.modelcopilot.util.text2modelparser.base.Scope
 import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
+import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 import java.nio.file.Files
 import java.nio.file.Paths
 
@@ -41,7 +42,7 @@ class ImportTest {
         val otherFiles = mutableListOf<SysMLV2File>()
         otherFiles.add(SysMLV2File("package p{part def A;}", ""))
         val parser = ModelCodeParser()
-        val rootNamespace = parser.loadProject(primaryFile, otherFiles)
+        val rootNamespace = parser.resolveSingleFile(primaryFile, otherFiles)
         val featureTyping = rootNamespace!!.ownedRelationship[1].ownedRelatedElement[0].ownedRelationship[0] as FeatureTyping
         assertEquals("A", featureTyping.type.declaredName)
     }
@@ -52,7 +53,7 @@ class ImportTest {
         val otherFiles = mutableListOf<SysMLV2File>()
         otherFiles.add(SysMLV2File("package p{part def A;}", ""))
         val parser = ModelCodeParser()
-        val rootNamespace = parser.loadProject(primaryFile, otherFiles)
+        val rootNamespace = parser.resolveSingleFile(primaryFile, otherFiles)
         val featureTyping = rootNamespace!!.ownedRelationship[1].ownedRelatedElement[0].ownedRelationship[0] as FeatureTyping
         assertEquals("A", featureTyping.type.declaredName)
     }
@@ -80,7 +81,13 @@ class ImportTest {
         val scope = Scope()
         ParseUtil.parseLibrary(scope)
         val parser = ModelCodeParser()
-        parser.loadProject(primaryFile, otherFiles, scope)
+        parser.resolveSingleFile(primaryFile, otherFiles, scope)
+    }
+
+    @Test
+    fun circularImportTest() {
+        val namespace = TestUtil.parseSysmlFile("SysMLv2/AST2model/Import/CircularImport.sysml")
+        assertNotNull(namespace)
     }
 
 /*    @Test
@@ -93,7 +100,6 @@ class ImportTest {
     @Test
     fun parseLibraryTest() {
         val scope = Scope()
-        val parser = ModelCodeParser()
         ParseUtil.parseLibrary(scope)
     }
 }

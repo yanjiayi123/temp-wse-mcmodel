@@ -1,23 +1,36 @@
 package VehicleGeometryAndCoordinateFrames {
-    private import TrigFunctions::*;
-    private import ISQ::*;
-    private import SI::*;
-    private import Time::*;
+    //private import TrigFunctions::*;
+    //private import ISQ::*;
+    //private import SI::*;
+    //private import Time::*;
 
-    private import ShapeItems::*;
-    private import SpatialItems::*;
+    //private import ShapeItems::*;
+    //private import SpatialItems::*;
 
-    private import MeasurementReferences::CoordinateFrame;
-    private import MeasurementReferences::TranslationRotationSequence;
-    private import MeasurementReferences::Translation;
-    private import MeasurementReferences::Rotation;
+    //private import MeasurementReferences::CoordinateFrame;
+    //private import MeasurementReferences::TranslationRotationSequence;
+    //private import MeasurementReferences::Translation;
+    //private import MeasurementReferences::Rotation;
     
-    private import Collections::Array;
+    //private import Collections::Array;
     private import ScalarValues::Boolean;
     private import ScalarValues::Real;
     private import ScalarValues::Natural;
-	private import ControlFunctions::forAll;
-    
+	//private import ControlFunctions::forAll;
+
+    //temp added
+    private import CarWithShapeAndCSG::*;
+    private import SimpleQuadcopter::*;
+    part def Array {
+        attribute dimensions;
+        attribute elements;
+    }
+    attribute wcf;
+    attribute lbpr;
+    attribute lbda;
+    attribute cos;
+    attribute sin;
+
     part def Vehicle :> SpatialItem;
 
     part def Chassis :> SpatialItem {
@@ -54,7 +67,10 @@ package VehicleGeometryAndCoordinateFrames {
 		assert constraint {
 			(1..numberOfBolts)->forAll {
 				in i : Natural;
-				private attribute lbcf = lugBolts#(i).coordinateFrame; 
+				private attribute lbcf = lugBolts#(i).coordinateFrame {
+				    //temp modified
+				    attribute transformation;
+				}
 				private attribute trs : TranslationRotationSequence {
 					:>> source = wcf;
 					:>> target = lbcf;
@@ -85,7 +101,8 @@ package VehicleGeometryAndCoordinateFrames {
 			attribute :>> coordinateFrame {
 				attribute :>> transformation : TranslationRotationSequence {
 	 	          	attribute :>> source = datum;
-                	attribute :>> elements = Translation((-(shape as Box).length/2, -(shape as Box).width/2, 0)[datum]);
+	 	          	//todo
+                	//attribute :>> elements = Translation((-(shape as Box).length/2, -(shape as Box).width/2, 0)[datum]);
                 }
 			}
         }

@@ -414,8 +414,13 @@ class KerMLVisitor : BaseVisitor() {
     private fun visitImportedMembership(ctx: ImportedMembershipContext?, membershipImport: MembershipImport) {
         if (ctx == null) return
 
-        membershipImport.importedMembership.declaredName = ctx.qualifiedName().text
         membershipImport.isRecursive = ctx.DOUBLE_STAR() != null
+        registry.addReferenceAssignment(
+            ImportAssignment(
+                registry.getDecl(membershipImport)!!,
+                importedName = ctx.qualifiedName().text
+            ), ctx
+        )
     }
 
     private fun visitNamespaceImport(ctx: NamespaceImportContext?): Element? {
@@ -435,8 +440,13 @@ class KerMLVisitor : BaseVisitor() {
     private fun visitImportedNamespace(ctx: ImportedNamespaceContext?, namespaceImport: NamespaceImport) {
         if (ctx == null) return
 
-        namespaceImport.importedNamespace.declaredName = ctx.qualifiedName().text
         namespaceImport.isRecursive = ctx.DOUBLE_STAR() != null
+        registry.addReferenceAssignment(
+            ImportAssignment(
+                registry.getDecl(namespaceImport)!!,
+                importedName = ctx.qualifiedName().text
+            ), ctx
+        )
     }
 
     private fun visitFilterPackage(ctx: FilterPackageContext?): Element? {

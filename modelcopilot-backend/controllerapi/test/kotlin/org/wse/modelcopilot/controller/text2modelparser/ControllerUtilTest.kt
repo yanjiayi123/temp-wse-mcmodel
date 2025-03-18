@@ -16,7 +16,7 @@ class ControllerUtilTest {
 
         val parser = ModelCodeParser()
         val codeFile = SysMLV2File(text, "test.sysml")
-        parser.loadProject(codeFile, listOf())
+        parser.resolveSingleFile(codeFile, listOf())
         val jsonRoot = SysMLV2ModelDto("path", "rootNamespace", "Namespace")
         ControllerUtil.constructJsonTree(codeFile.rootDecl!!, jsonRoot)
 

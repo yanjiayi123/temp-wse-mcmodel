@@ -485,8 +485,14 @@ class SysMLV2Visitor : BaseVisitor() {
     }
 
     private fun visitImportedMembership(ctx: ImportedMembershipContext?, membershipImport: MembershipImport) {
-        membershipImport.importedMembership.declaredName = ctx!!.qualifiedName().text
+        if (ctx == null) return
         if (ctx.isRecursive != null) membershipImport.isRecursive = true
+        registry.addReferenceAssignment(
+            ImportAssignment(
+                registry.getDecl(membershipImport)!!,
+                importedName = ctx.qualifiedName().text
+            ), ctx
+        )
     }
 
     private fun visitNamespaceImport(ctx: NamespaceImportContext?): Element? {
@@ -502,8 +508,15 @@ class SysMLV2Visitor : BaseVisitor() {
     }
 
     private fun visitImportedNamespace(ctx: ImportedNamespaceContext?, namespaceImport: NamespaceImport) {
-        namespaceImport.importedNamespace.declaredName = ctx!!.qualifiedName().text
+        if (ctx == null) return
+
         if (ctx.isRecursive != null) namespaceImport.isRecursive = true
+        registry.addReferenceAssignment(
+            ImportAssignment(
+                registry.getDecl(namespaceImport)!!,
+                importedName = ctx.qualifiedName().text
+            ), ctx
+        )
     }
 
     private fun visitFilterPackage(ctx: FilterPackageContext?): Element? {
@@ -2305,11 +2318,17 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx == null) return
         if (ctx.SEMI() != null) return
 
-        registry.enterNamespace(type)
-        ctx.actionBodyItem()?.forEach { actionBodyItemContext ->
-            visitActionBodyItem(actionBodyItemContext, type)
+        if (registry.curNamespace != type) {
+            registry.enterNamespace(type)
+            ctx.actionBodyItem()?.forEach { actionBodyItemContext ->
+                visitActionBodyItem(actionBodyItemContext, type)
+            }
+            registry.exitNamespace(ctx)
+        } else {
+            ctx.actionBodyItem()?.forEach { actionBodyItemContext ->
+                visitActionBodyItem(actionBodyItemContext, type)
+            }
         }
-        registry.exitNamespace(ctx)
     }
 
     // Ignore EmptySuccessionMember
@@ -4037,6 +4056,8 @@ class SysMLV2Visitor : BaseVisitor() {
                 type,
                 visitStakeholderMember(ctx.stakeholderMember()) as Relationship
             )
+
+            else -> {visitDefinitionBodyItem(ctx.definitionBodyItem(), type)}
         }
     }
 

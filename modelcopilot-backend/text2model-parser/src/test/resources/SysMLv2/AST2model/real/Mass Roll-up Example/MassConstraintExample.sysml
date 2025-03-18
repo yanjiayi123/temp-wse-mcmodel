@@ -1,8 +1,14 @@
 package MassConstraintExample {
-	private import ISQ::*;
-	private import SI::*;
-	private import NumericalFunctions::*;
-	
+	//private import ISQ::*;
+	//private import SI::*;
+	//private import NumericalFunctions::*;
+
+    //temp added
+	attribute mass;
+	attribute def MassValue;
+	attribute sum;
+	attribute kg;
+
 	part def Engine {
 		attribute m :> mass;
 	}

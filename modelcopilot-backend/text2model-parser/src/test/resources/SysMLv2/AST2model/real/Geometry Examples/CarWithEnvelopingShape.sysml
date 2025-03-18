@@ -1,6 +1,15 @@
 package CarWithEnvelopingShape {
-	private import ShapeItems::Box;
-	private import SI::mm;
+	//private import ShapeItems::Box;
+	//private import SI::mm;
+
+    //temp added
+	item def Box {
+	    attribute length;
+	    attribute width;
+	    attribute height;
+	}
+	attribute mm;
+	item boundingShapes;
 
 	part def Car {
 		doc

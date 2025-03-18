@@ -1,7 +1,24 @@
 // State Space Representation EV example
 package EVSample {
-    private import SI::*;
-    private import StateSpaceRepresentation::*;
+    //private import SI::*;
+    //private import StateSpaceRepresentation::*;
+    //temp added
+    private import CartSample::*;
+    attribute def ElectricChargeUnit;
+    attribute A;
+    attribute h;
+    attribute H;
+    package Quantities {
+        attribute scalarQuantities;
+    }
+    attribute def LengthValue;
+    attribute kg;
+    attribute V;
+    attribute 'A⋅h';
+    attribute 'Ω';
+    attribute 'kg⋅m²';
+    attribute m;
+    attribute km;
 
     attribute <'A⋅h'> 'ampere hour'  : ElectricChargeUnit = A*h;
 
@@ -179,8 +196,9 @@ package EVSample {
             }
         }
 
-        flow battery.batteryBehavior.output.voltage to motor.motorBehavior.input.voltage;
-        flow motor.motorBehavior.output.current to battery.batteryBehavior.input.current;
+        //todo
+        //flow battery.batteryBehavior.output.voltage to motor.motorBehavior.input.voltage;
+        //flow motor.motorBehavior.output.current to battery.batteryBehavior.input.current;
 
         part motor: Motor {
             :>> motR = 4['Ω'];
@@ -193,8 +211,9 @@ package EVSample {
             }
         }
 
-        flow motor.motorBehavior.output.torque to tire.tireBehavior.input.torque;
-        flow vehicleBehavior.output.accel to tire.tireBehavior.input.accel;
+        //todo
+        //flow motor.motorBehavior.output.torque to tire.tireBehavior.input.torque;
+        //flow vehicleBehavior.output.accel to tire.tireBehavior.input.accel;
 
         part tire: Tire {
             :>> moment default 300['kg⋅m²'];
@@ -205,8 +224,9 @@ package EVSample {
             }
         }
 
-        flow tire.tireBehavior.output.outTorque to motor.motorBehavior.input.friction;
-        flow tire.tireBehavior.output.force to vehicleBehavior.input.force;
+        //todo
+        //flow tire.tireBehavior.output.outTorque to motor.motorBehavior.input.friction;
+        //flow tire.tireBehavior.output.force to vehicleBehavior.input.force;
     }
 
     part vehicle_compact :> vehicle {

@@ -1,7 +1,10 @@
 package Packets {
 	private import ScalarValues::*;
-	private import Time::DateTime;
-	
+	//private import Time::DateTime;
+
+	//temp added
+    abstract attribute def DateTime;
+
 	attribute 'packet header' { }
 	
 	attribute 'packet data field' {	

@@ -1,6 +1,12 @@
 package MassRollup {
-	private import NumericalFunctions::*;
-	
+	//private import NumericalFunctions::*;
+
+    //temp added
+    package ISQ {
+        attribute mass;
+    }
+    private import MassConstraintExample::*;
+
 	part def MassedThing {
 		attribute mass :> ISQ::mass; 
 		attribute totalMass :> ISQ::mass;

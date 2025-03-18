@@ -1,15 +1,38 @@
 package SimpleQuadcopter {
-    private import ISQ::*;
-    private import SI::*;
-    private import SpatialItems::*;
-    private import ShapeItems::*;
-    private import RealFunctions::sqrt;
-    private import TrigFunctions::pi;
-    private import TrigFunctions::tan;
-    private import MeasurementReferences::CoordinateFrame;
-    private import MeasurementReferences::TranslationRotationSequence;
-    private import MeasurementReferences::Translation;
-    private import MeasurementReferences::Rotation;
+    //private import ISQ::*;
+    //private import SI::*;
+    //private import SpatialItems::*;
+    //private import ShapeItems::*;
+    //private import RealFunctions::sqrt;
+    //private import TrigFunctions::pi;
+    //private import TrigFunctions::tan;
+    //private import MeasurementReferences::CoordinateFrame;
+    //private import MeasurementReferences::TranslationRotationSequence;
+    //private import MeasurementReferences::Translation;
+    //private import MeasurementReferences::Rotation;
+
+    //temp added
+    private import CarWithShapeAndCSG::*;
+    private import ExternalShapeRefExample::*;
+    private import CarWithEnvelopingShape::*;
+    part def Cone {
+        attribute radius;
+        attribute height;
+    }
+    attribute tan;
+    attribute pi;
+    attribute Rotation;
+    attribute Translation;
+    attribute TranslationRotationSequence {
+        attribute source;
+        attribute target;
+        attribute elements;
+    }
+    attribute CoordinateFrame;
+    attribute '°';
+    attribute sqrt;
+    part def LengthValue;
+    attribute num;
 
     part motorShape : SpatialItem {
         item :>> shape : Cylinder {

@@ -3,6 +3,7 @@ package org.wse.modelcopilot.util.text2modelparser.base
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.VisibilityKind
 import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceSubsettingAssignment
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 import java.util.*
 
@@ -12,8 +13,6 @@ import java.util.*
  */
 //TODO 不支持shortname
 //TODO 不支持alias
-//TODO 不支持可见性解析
-//TODO 不支持循环import
 class Scope() {
     private val declList = mutableListOf<Decl>() // 持有的元素声明
     val symbolTable = mutableMapOf<Element, Decl>() // 用于找到作用域内元素对应的decl
@@ -42,7 +41,25 @@ class Scope() {
      * @param name 要查找的元素名称
      */
     fun findDecl(name: String): Decl? {
-        return nameMap[name] ?: importedDecl.find { it.first.element.declaredName == name }?.first
+        // 从直接持有的元素中找有符合访问级别的
+        nameMap[name]?.let { return it }
+
+        // 从import的元素中寻找符合访问级别的
+        importedDecl.find {
+            it.first.element.declaredName == name
+        }?.let { return it.first }
+
+        // 从持有的元素的referenceSubsetting中查找
+        declList.forEach { decl ->
+            if (decl.element.declaredName == null && decl.generalDecl.find {
+                    it.element.declaredName == name
+                } != null) {
+                return decl
+            }
+        }
+
+        // 找不到
+        return null
     }
 
     /**
@@ -51,19 +68,36 @@ class Scope() {
      * @param visitorDecl 访问方 用于判断是否有访问权限
      */
     private fun findDecl(name: String, visitorDecl: Decl? = null): Decl? {
-        if (visitorDecl == null) return findDecl(name)
+        if (visitorDecl == null) return findDecl(name) // 不需要访问级别控制
+        // 从直接持有的元素中找有符合访问级别的
         nameMap[name]?.takeIf {
-            it.element.owningMembership?.visibility?.let { it1 ->
-                AccessUtil.canAccess(visitorDecl, it, it1)
-            } ?: true // 没有设置访问级别视为public
-        }?.let { return it } // 直接持有的元素中有符合访问级别的
-            ?: return importedDecl.find { // 从import的元素中寻找符合访问级别的
-                it.first.element.declaredName == name && AccessUtil.canAccess(
-                    visitorDecl,
-                    this.owningDecl!!,
-                    it.second
-                )
-            }?.first
+            AccessUtil.canAccess(visitorDecl, it, it.element.owningMembership?.visibility)
+        }?.let { return it }
+
+        // 从import的元素中寻找符合访问级别的
+        importedDecl.find {
+            it.first.element.declaredName == name && AccessUtil.canAccess(
+                visitorDecl,
+                this.owningDecl!!,
+                it.second
+            )
+        }?.let { return it.first }
+
+        // 从持有的元素的referenceSubsetting中查找
+        declList.forEach { decl ->
+            if (decl.element.declaredName == null && decl.generalDecl.find {
+                    it.element.declaredName == name && AccessUtil.canAccess(
+                        visitorDecl,
+                        it,
+                        it.element.owningMembership?.visibility
+                    )
+                } != null) {
+                return decl
+            }
+        }
+
+        // 找不到
+        return null
     }
 
     /**
@@ -93,33 +127,48 @@ class Scope() {
     }
 
     /**
-     * 处理可见性 未完成
-     */
-    fun visibleResolution() {
-        TODO()
-    }
-
-    /**
      * 按名称查找当前作用域能访问的元素 范围包含当前作用域及其所有父作用域，和它们的父类的作用域
      * @param name 要查找的元素的名称
-     * @param referenceAssignmentList 所有待赋值的引用，查找中遇到还未完成完成赋值的元素要先处理引用赋值
+     * @param resolvingStack
      * @param visitorDecl 访问方元素 用于检查可访问性
-     * @return 找到的decl
+     * @param exceptDecl 特定情况下 查找需要排除指定元素
+     * @return 找到的decl 找不到则返回null
      */
-    fun fullResolution(name: String, referenceAssignmentList: List<ReferenceAssignment>? = null, visitorDecl: Decl? = null): Decl? {
+    fun fullResolution(
+        name: String,
+        resolvingStack: Stack<ReferenceAssignment>,
+        visitorDecl: Decl? = null,
+        exceptDecl: Decl? = null
+    ): Decl? {
         val segmentNames = name.split(NAMESPACE_OPERATOR)
         return when {
             segmentNames.size > 1 -> { // 是限定名称
                 fullResolution( // 先找到限定部分对应的作用域
-                    segmentNames.dropLast(1).joinToString(NAMESPACE_OPERATOR),
-                    referenceAssignmentList,
-                    visitorDecl
-                )?.ownedScope?.localResolution(segmentNames.last(), referenceAssignmentList, visitorDecl) // 在限定部分的作用域中查找最后的段名称
+                    name = segmentNames.dropLast(1).joinToString(NAMESPACE_OPERATOR),
+                    resolvingStack = resolvingStack,
+                    visitorDecl = visitorDecl,
+                    exceptDecl = exceptDecl
+                )?.ownedScope?.localResolution(
+                    name = segmentNames.last(),
+                    resolvingStack = resolvingStack,
+                    visitorDecl = visitorDecl,
+                    exceptDecl = exceptDecl
+                ) // 在限定部分的作用域中查找最后的段名称
             }
 
             else -> { // 是简单名称
-                localResolution(name, referenceAssignmentList, visitorDecl) // 在本作用域解析
-                    ?: owningDecl?.owningScope?.fullResolution(name, referenceAssignmentList, visitorDecl) // 否则去父作用域解析
+                localResolution(
+                    name = name,
+                    resolvingStack = resolvingStack,
+                    visitorDecl = visitorDecl,
+                    exceptDecl = exceptDecl
+                ) // 在本作用域解析
+                    ?: owningDecl?.owningScope?.fullResolution(
+                        name = name,
+                        resolvingStack = resolvingStack,
+                        visitorDecl = visitorDecl,
+                        exceptDecl = exceptDecl
+                    ) // 否则去父作用域解析
             }
         }
     }
@@ -128,99 +177,53 @@ class Scope() {
      * 在当前作用域查找
      * @note 在当前作用域及其所有的父类中查找，而不在父作用域查找
      * @param name 要查找的元素的名称
-     * @param referenceAssignmentList 所有待赋值的引用，查找中遇到还未完成完成赋值的元素要先处理引用赋值
+     * @param resolvingStack
      * @param visitorDecl 访问方元素 用于检查可访问性
+     * @param exceptDecl 特定情况下 查找需要排除指定元素
      * @param visitedScopes 记录已经处理的作用域，避免作用域有循环而无限递归
+     * @return 找到的decl 找不到则返回null
      */
     fun localResolution(
         name: String,
-        referenceAssignmentList: List<ReferenceAssignment>? = null,
-        visitorDecl: Decl? = null, // 访问方元素
-        visitedScopes: MutableSet<Scope> = mutableSetOf() // 记录已处理的作用域
+        resolvingStack: Stack<ReferenceAssignment>,
+        visitorDecl: Decl? = null,
+        exceptDecl: Decl? = null,
+        visitedScopes: MutableSet<Scope> = mutableSetOf()
     ): Decl? {
-        // 如果当前作用域已经处理过，直接返回 null，避免循环
+        // 如果当前作用域已经处理过，直接返回 null，避免父类循环
         if (this in visitedScopes) return null
         visitedScopes.add(this)
 
-        // 从作用域直接持有的元素中查找
-        findDecl(name)?.let { return it }
-
-        // 从作用域的父类元素的作用域中查找
-        // 先确保所有父类元素都已找到
-        owningDecl?.element?.let {
-            referenceAssignmentList?.filter { it.owningElementDecl == owningDecl && !it.isProcessed }?.forEach {
-                it.process(referenceAssignmentList)
+        // 先尝试查找所有依赖的reference
+        owningDecl?.referenceAssignmentList?.forEach { referenceAssignment ->
+            if (referenceAssignment.resolveState == ResolveState.UNRESOLVED) {
+                referenceAssignment.process(resolvingStack)
             }
         }
-        // 从所有父类元素的作用域中查找
+        declList.forEach { decl ->
+            decl.referenceAssignmentList.forEach { referenceAssignment ->
+                if (referenceAssignment.resolveState == ResolveState.UNRESOLVED && referenceAssignment is ReferenceSubsettingAssignment) {
+                    referenceAssignment.process(resolvingStack)
+                }
+            }
+        }
+
+        // 从作用域直接持有的元素中查找
+        if (exceptDecl == null) {
+            findDecl(name, visitorDecl)?.let { return it }
+        } else {
+            findDeclExcept(name,exceptDecl, visitorDecl)?.let { return it }
+        }
+
+        // 从作用域的父类元素的作用域中查找
         owningDecl?.let { decl ->
             decl.generalDecl.forEach { generalDecl ->
                 generalDecl.ownedScope.localResolution(
-                    name,
-                    referenceAssignmentList,
-                    visitorDecl,
-                    visitedScopes
-                )?.let { return it }
-            }
-        }
-
-        // 找不到
-        return null
-    }
-
-    /**
-     * 搜索指定元素以外的元素
-     * 只用于重定义元素为匿名元素的情况，目前会直接将匿名重定义元素命名为重定义元素的名称，因此按名称寻找时要避免找到重定义元素
-     */
-    fun fullResolutionWithout(name: String, referenceAssignmentList: List<ReferenceAssignment>, exceptDecl: Decl, visitorDecl: Decl? = null): Decl? {
-        val segmentNames = name.split(NAMESPACE_OPERATOR)
-        return when {
-            segmentNames.size > 1 -> { // 是限定名称
-                fullResolutionWithout( // 先找到限定部分对应的作用域
-                    segmentNames.dropLast(1).joinToString(NAMESPACE_OPERATOR),
-                    referenceAssignmentList,
-                    exceptDecl
-                )?.ownedScope?.localResolutionWithout(segmentNames.last(), referenceAssignmentList, exceptDecl, visitorDecl) // 在限定部分的作用域中查找最后的段名称
-            }
-
-            else -> { // 是简单名称
-                localResolutionWithout(name, referenceAssignmentList, exceptDecl, visitorDecl) // 在本作用域解析
-                    ?: owningDecl?.owningScope?.fullResolutionWithout(name, referenceAssignmentList, exceptDecl, visitorDecl) // 否则去父作用域解析
-            }
-        }
-    }
-
-    private fun localResolutionWithout(
-        name: String,
-        referenceAssignmentList: List<ReferenceAssignment>,
-        exceptDecl: Decl,
-        visitorDecl: Decl? = null,
-        visitedScopes: MutableSet<Scope> = mutableSetOf(),
-    ): Decl? {
-        // 如果当前作用域已经处理过，直接返回 null，避免循环
-        if (this in visitedScopes) return null
-        visitedScopes.add(this)
-
-        // 从作用域直接持有的元素中查找
-        findDeclExcept(name,exceptDecl)?.let { return it }
-
-        // 从作用域的父类元素的作用域中查找
-        // 先确保所有父类元素都已找到
-        owningDecl?.element?.let {
-            referenceAssignmentList.filter { it.owningElementDecl?.element == owningDecl?.element && !it.isProcessed }
-                .forEach {
-                    it.process(referenceAssignmentList)
-                }
-        }
-        // 从所有父类元素的作用域中查找
-        owningDecl?.let { decl ->
-            decl.generalDecl.forEach { generalDecl ->
-                generalDecl.ownedScope.localResolutionWithout(
-                    name,
-                    referenceAssignmentList,
-                    exceptDecl,
-                    visitorDecl,
-                    visitedScopes
+                    name = name,
+                    resolvingStack = resolvingStack,
+                    visitorDecl = visitorDecl,
+                    exceptDecl = exceptDecl,
+                    visitedScopes = visitedScopes
                 )?.let { return it }
             }
         }
@@ -232,20 +235,61 @@ class Scope() {
     /**
      * 用于需要排除指定元素的查找情况
      */
-    private fun findDeclExcept(name: String, exceptDecl: Decl): Decl? {
-        return nameMap[name]?.takeIf { it != exceptDecl } ?: importedDecl.find { it.first.element.declaredName == name && it.first != exceptDecl }?.first
+    private fun findDeclExcept(name: String, exceptDecl: Decl, visitorDecl: Decl? = null): Decl? {
+        if (visitorDecl == null) return findDeclExcept(name, exceptDecl) // 不需要访问级别控制
+        // 从直接持有的元素中找有符合访问级别的
+        nameMap[name]?.takeIf {
+            it != exceptDecl &&
+            AccessUtil.canAccess(visitorDecl, it, it.element.owningMembership?.visibility)
+        }?.let { return it }
+
+        // 从import的元素中寻找符合访问级别的
+        importedDecl.find {
+            it.first != exceptDecl &&
+            it.first.element.declaredName == name && AccessUtil.canAccess(
+                visitorDecl,
+                this.owningDecl!!,
+                it.second
+            )
+        }?.let { return it.first }
+
+        // 从持有的元素的referenceSubsetting中查找
+        declList.forEach { decl ->
+            if (decl != exceptDecl && decl.element.declaredName == null && decl.generalDecl.find {
+                    it.element.declaredName == name && AccessUtil.canAccess(
+                        visitorDecl,
+                        it,
+                        it.element.owningMembership?.visibility
+                    )
+                } != null) {
+                return decl
+            }
+        }
+
+        // 找不到
+        return null
     }
 
-    /**
-     * 查找import的qualified name
-     */
-    fun lookupImport(name: String): Decl? {
-        val names = name.split(NAMESPACE_OPERATOR)
-        if (names.size > 1) {
-            findDecl(names[0])?.let { return it.ownedScope.lookupImport(names.drop(1).joinToString(NAMESPACE_OPERATOR)) } ?: return owningDecl?.owningScope?.lookupImport(name)
-        } else {
-            return findDecl(name) ?: owningDecl?.owningScope?.lookupImport(name)
+    private fun findDeclExcept(name: String, exceptDecl: Decl): Decl? {
+        // 从直接持有的元素中找有符合访问级别的
+        nameMap[name]?.takeIf { it != exceptDecl }?.let { return it }
+
+        // 从import的元素中寻找符合访问级别的
+        importedDecl.find {
+            it.first.element.declaredName == name && it.first != exceptDecl
+        }?.let { return it.first }
+
+        // 从持有的元素的referenceSubsetting中查找
+        declList.forEach { decl ->
+            if (decl != exceptDecl && decl.element.declaredName == null && decl.generalDecl.find {
+                    it.element.declaredName == name
+                } != null) {
+                return decl
+            }
         }
+
+        // 找不到
+        return null
     }
 
     /**

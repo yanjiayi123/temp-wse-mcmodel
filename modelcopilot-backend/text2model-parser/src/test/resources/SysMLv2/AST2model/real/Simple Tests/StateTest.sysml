@@ -9,6 +9,9 @@ package StateTest {
 	action act;
 	
 	state def S {
+	    // inherited from States.sysml
+	    action done;
+
 		do action A;
 		entry; then S1;
 		

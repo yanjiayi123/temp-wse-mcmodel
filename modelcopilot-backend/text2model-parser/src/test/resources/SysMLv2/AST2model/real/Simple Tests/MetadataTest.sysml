@@ -1,4 +1,10 @@
 package MetadataTest {
+
+    // imported from SysML.sysml
+    metadata def Usage;
+    // inherited from Metadata.sysml
+    attribute annotatedElement;
+
 	private import 'User Defined Extensions'::*;
 	
 	library package 'User Defined Extensions' {
@@ -10,7 +16,7 @@ package MetadataTest {
 		}
 		
 		metadata def Classified {
-			ref :>> annotatedElement : SysML::Usage;
+			ref :>> annotatedElement : Usage;
 			ref classificationLevel : ClassificationLevel;
 		}
 		

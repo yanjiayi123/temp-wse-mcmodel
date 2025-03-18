@@ -1,8 +1,13 @@
 package RequirementMetadataExample {
-	private import Metaobjects::SemanticMetadata;
-	private import ModelingMetadata::*;
-	private import RiskMetadata::*;
-	private import RiskLevelEnum::*;
+	//private import Metaobjects::SemanticMetadata;
+	//private import ModelingMetadata::*;
+	//private import RiskMetadata::*;
+	//private import RiskLevelEnum::*;
+	//temp added
+	metadata def SemanticMetadata {
+	    attribute baseType;
+	}
+
 	
 	requirement def Goal;
 	requirement goals : Goal[*] nonunique;
@@ -12,8 +17,9 @@ package RequirementMetadataExample {
 
     requirement <'1'> vehicleMassRequirement {
         doc /* The total mass of a vehicle shall be less than or equal to the required mass. */
- 
-        @StatusInfo {
+
+        //todo
+        /*@StatusInfo {
             status = StatusKind::tbd;
             risk {
 		    	totalRisk = high;
@@ -23,7 +29,7 @@ package RequirementMetadataExample {
 		    }            
 		    originator = "Bob";
             owner = "Mary";
-        }
+        }*/
     }
     
     #goal requirement deliverPayload {

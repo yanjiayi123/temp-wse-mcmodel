@@ -1,7 +1,40 @@
 // State Space Representation cart example
 
 package CartSample {
-    private import StateSpaceRepresentation::*;
+    //private import StateSpaceRepresentation::*;
+    //temp added
+    package ISQ {
+        attribute mass;
+        attribute force;
+        attribute speed;
+        attribute acceleration;
+        attribute distance;
+        attribute electricPotential;
+        attribute electricCharge;
+        attribute resistance;
+        attribute electricCurrent;
+        attribute torque;
+        attribute inductance;
+        attribute momentOfInertia;
+        attribute length;
+    }
+    abstract attribute def Input;
+    abstract attribute def Output;
+    abstract attribute def StateSpace;
+    abstract attribute def StateDerivative {
+        ref stateSpace: StateSpace;
+    }
+    abstract action def ContinuousStateSpaceDynamics {
+        abstract calc getDerivative;
+        calc stateSpace;
+        calc getOutput;
+    }
+    abstract calc def GetOutput {
+        in input: Input;
+        in stateSpace: StateSpace;
+        return : Output;
+    }
+
     part def Cart {
         attribute mass :> ISQ::mass;
 
@@ -59,6 +92,7 @@ package CartSample {
             }
         }
 
-        flow pusher.pusherBehavior.output.force to cart.cartBehavior.input.force;
+        //todo
+        //flow pusher.pusherBehavior.output.force to cart.cartBehavior.input.force;
     }
 }

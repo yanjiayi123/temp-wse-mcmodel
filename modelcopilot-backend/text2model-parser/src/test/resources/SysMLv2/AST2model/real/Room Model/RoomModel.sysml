@@ -51,7 +51,8 @@ package RoomModel {
             part h:Hallway;
             
     		//  Connectors and item flows between hallway and classroom
-            flow HallToClassroom_Air
+    		//todo
+            /*flow HallToClassroom_Air
                 from h.hallExit_to_Classroom.air
                 to c.classEntry.air;
             flow HallToClassroom_Furniture
@@ -68,7 +69,7 @@ package RoomModel {
                 to s.storageEntry.air;
             flow HallToStorageroom_Furniture
                 from h.hallExit_to_Storageroom.furniture
-                to s.storageEntry.furniture;
+                to s.storageEntry.furniture;*/
         }
     }
 }

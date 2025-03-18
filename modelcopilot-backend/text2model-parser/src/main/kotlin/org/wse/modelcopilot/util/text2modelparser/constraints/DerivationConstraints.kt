@@ -1,11 +1,13 @@
 package org.wse.modelcopilot.util.text2modelparser.constraints
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
+import org.wse.modelcopilot.util.text2modelparser.base.Decl
 
 // Processing derivation constraints
-object DerivationConstraints {
-    fun processElement(element: Element) {
+class DerivationConstraints(val globalSymbolTable : MutableList<Element>) {
 
+    fun processElement(element: Element) {
         element.ownedRelationship.forEach {
             it.owningRelatedElement = element
             processElement(it)
@@ -32,10 +34,9 @@ object DerivationConstraints {
         //TODO shortName
         //TODO textualRepresentation
 
-        if (element is Relationship) {
-            processRelationship(element)
-        } else if (element is Namespace) {
-            processNamespace(element)
+        when (element) {
+            is Relationship -> processRelationship(element)
+            is Namespace -> processNamespace(element)
         }
     }
 
@@ -43,6 +44,10 @@ object DerivationConstraints {
         relationship.ownedRelatedElement.forEach {
             it.owningRelationship = relationship
             processElement(it)
+        }
+
+        when (relationship) {
+            is Featuring -> processFeaturing(relationship)
         }
     }
 
@@ -62,7 +67,43 @@ object DerivationConstraints {
             }
         }
 
+        when (namespace) {
+            is Type -> processType(namespace)
+        }
+
         //TODO ownedMember
+
+    }
+
+    // TODO
+    private fun processFeaturing(featuring: Featuring) {
+        // type and feature is not derived?
+        featuring.type = featuring.owningRelatedElement as Type
+        if (featuring.ownedRelatedElement.isNotEmpty()) {
+            featuring.feature = featuring.ownedRelatedElement[0] as Feature
+        }
+    }
+
+    // TODO
+    private fun processType(type: Type) {
+        when (type) {
+            is Feature -> processFeature(type)
+        }
+    }
+
+    // TODO
+    private fun processFeature(feature: Feature) {
+        feature.isComposite = true
+
+        // deriveFeatureFeaturingType
+        val featuringTypes: MutableList<Type> =
+            globalSymbolTable.filterIsInstance<Featuring>().filter { it.feature == feature }.map { it.type }
+                .toMutableList()
+
+        if (feature.chainingFeature.isNotEmpty()) {
+            featuringTypes.addAll(feature.chainingFeature.first().featuringType)
+        }
+        feature.featuringType = featuringTypes
 
     }
 }

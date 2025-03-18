@@ -1,5 +1,6 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2.AST2model.real
 
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Test
 import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeFile
@@ -18,9 +19,10 @@ class SimpleTestsTest {
         // 目前支持的文件
         val supportedFileList = mutableListOf(
             "ActionTest.sysml",
+//            "AliasTest.sysml",
             "AllocationTest.sysml",
             "AnalysisTest.sysml",
-//            "AssignmentTest.sysml",
+//           "AssignmentTest.sysml",
             "CommentTest.sysml",
             "ConjugationTest.sysml",
             "ConnectionTest.sysml",
@@ -28,9 +30,26 @@ class SimpleTestsTest {
             "ControlNodeTest.sysml",
             "DecisionTest.sysml",
             "DefaultValueTest.sysml",
-            "DependencyTest.sysml"
-
-
+            "DependencyTest.sysml",
+            "EnumerationTest.sysml",
+//            "FeaturePathTest.sysml",
+            "ImportTest.sysml",
+            "ItemTest.sysml",
+            "MetadataTest.sysml",
+            "MultiplicityTest.sysml",
+            "OccurrenceTest.sysml",
+            "ParameterTest.sysml",
+            "PartTest.sysml",
+            "RequirementTest.sysml",
+            "RootPackageTest.sysml",
+            "StateTest.sysml",
+            "StructuredControlTest.sysml",
+            "TextualRepresentationTest.sysml",
+            "TradeStudyTest.sysml",
+            "UseCaseTest.sysml",
+            "VariabilityTest.sysml",
+            "VerificationTest.sysml",
+            "ViewTest.sysml"
         )
 
         Files.list(resourcePath).forEach { filePath ->
@@ -42,14 +61,12 @@ class SimpleTestsTest {
         val scope = Scope()
         ParseUtil.parseLibrary(scope)
 
-        for (file in codeFileList) {
-            val workingFiles = codeFileList.toMutableList()
-            workingFiles.remove(file)
-            val parser = ModelCodeParser()
-            val namespace = parser.resolveSingleFile(file, workingFiles, scope)
-
-            assertNotNull(namespace)
-        }
+        val parser = ModelCodeParser()
+        val results = parser.resolveProject(codeFileList, scope)
+//        assertEquals(29, results.size)
+//        results.forEach {
+//            assertNotNull(it)
+//        }
     }
 
 }

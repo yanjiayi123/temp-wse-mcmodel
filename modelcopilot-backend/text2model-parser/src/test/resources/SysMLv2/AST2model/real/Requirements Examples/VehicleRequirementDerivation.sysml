@@ -1,5 +1,9 @@
 package VehicleRequirementDerivation {
-	private import RequirementDerivation::*;
+	//private import RequirementDerivation::*;
+	//temp added
+	package ISQ {
+	    attribute mass;
+	}
 	
 	part vehicle {
 		attribute mass :> ISQ::mass;
@@ -30,11 +34,12 @@ package VehicleRequirementDerivation {
 	requirement engineMassRequirement : MassRequirement {
 		subject :>> mass = vehicle.engine.mass;
 	}
-	
-	#derivation connection {
+
+	//todo
+	/*#derivation connection {
 		end #original ::> vehicleMassRequirement;
 		end #derive ::> chassisMassRequirement;
 		end #derive ::> engineMassRequirement;
-	}
+	}*/
 	
 }

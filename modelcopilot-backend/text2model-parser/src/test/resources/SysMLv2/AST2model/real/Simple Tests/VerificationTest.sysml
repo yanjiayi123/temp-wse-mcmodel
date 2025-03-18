@@ -1,4 +1,6 @@
 package VerificationTest {
+    // imported from VerificationCases.sysml
+    calc def PassIf;
 
 	part def V {
 		m : ScalarValues::Integer;
@@ -18,7 +20,7 @@ package VerificationTest {
 			verify requirement : R;
 		}
 		
-		VerificationCases::PassIf(v.m == 0)
+		PassIf(v.m == 0)
 	}
 	
 	verification def VerificationPlan {

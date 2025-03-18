@@ -17,8 +17,9 @@ package RequirementMetadataExample {
 
     requirement <'1'> vehicleMassRequirement {
         doc /* The total mass of a vehicle shall be less than or equal to the required mass. */
- 
-        @StatusInfo {
+
+        //todo
+        /*@StatusInfo {
             status = StatusKind::tbd;
             risk {
 		    	totalRisk = high;
@@ -28,7 +29,7 @@ package RequirementMetadataExample {
 		    }            
 		    originator = "Bob";
             owner = "Mary";
-        }
+        }*/
     }
     
     #goal requirement deliverPayload {

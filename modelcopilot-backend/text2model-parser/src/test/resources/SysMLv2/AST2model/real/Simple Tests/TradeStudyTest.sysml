@@ -1,6 +1,11 @@
 package TradeStudyTest {
 	private import ScalarValues::Real;
-	private import TradeStudies::*;
+
+	// imported from TradeStudies.sysml
+	abstract analysis def TradeStudy {
+	    abstract calc evaluationFunction;
+	}
+	requirement def MaximizeObjective;
 	
 	part def Engine;
 	part engine1: Engine;

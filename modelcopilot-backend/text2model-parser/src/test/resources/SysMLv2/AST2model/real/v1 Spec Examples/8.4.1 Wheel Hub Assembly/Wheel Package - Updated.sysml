@@ -4,8 +4,14 @@ package 'Wheel Package - Updated' {
 	 * Example from the SysML 1.6 spec, subclause 8.4.1 Wheel Hub Assembly.
 	 */
 
-	private import ISQ::*;
-	
+	//private import ISQ::*;
+	//temp added
+	attribute force;
+	attribute length;
+	package ISQ {
+	    attribute torque;
+	}
+
 	// Quantities
 	
 	pressure = force / length^2; 

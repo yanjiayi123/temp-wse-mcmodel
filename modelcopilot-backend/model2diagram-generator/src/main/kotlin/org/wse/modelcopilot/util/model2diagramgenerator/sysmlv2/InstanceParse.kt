@@ -60,7 +60,7 @@ class InstanceParse {
             }
             for(ownedRelationship in instance.ownedRelationship) {
                 when(ownedRelationship) {
-                    is FeatureTyping -> parseFeatureTyping(ownedRelationship,instance)
+                    is FeatureTyping -> parseFeatureTyping(ownedRelationship)
                     is Subclassification -> parseSubclassification(ownedRelationship)
                     is Redefinition -> parseRedefinition(ownedRelationship,instance)
                     is ReferenceSubsetting -> parseReferenceSubsetting(ownedRelationship,instance)
@@ -230,12 +230,12 @@ class InstanceParse {
         }
 
 
-        private fun parseFeatureTyping(featureTyping: FeatureTyping,from: Element) {
+        private fun parseFeatureTyping(featureTyping: FeatureTyping) {
             if (featureTyping is ConjugatedPortDefinition){
                 return
             }
-            if(featureTyping.typedFeature.declaredName!=null) return
-            val to = (featureTyping.ownedRelatedElement[0] as Feature).featureTarget!!
+            val to = featureTyping.general
+            val from = featureTyping.specific
             val toNode = nodeMap[to]
             val fromNode = nodeMap[from]
             if(toNode != null && fromNode != null) {

@@ -60,13 +60,45 @@ class InstanceParse {
             }
             for(ownedRelationship in instance.ownedRelationship) {
                 when(ownedRelationship) {
-                    is FeatureTyping -> parseFeatureTyping(ownedRelationship)
+                    is FeatureTyping -> parseFeatureTyping(ownedRelationship,instance)
                     is Subclassification -> parseSubclassification(ownedRelationship)
+                    is Redefinition -> parseRedefinition(ownedRelationship,instance)
+                    is ReferenceSubsetting -> parseReferenceSubsetting(ownedRelationship,instance)
                     is Subsetting -> parseSubsetting(ownedRelationship,instance)
                     is Annotation -> parseAnnotation(ownedRelationship,instance)
                     else -> parseFeatureMembership(ownedRelationship)
                 }
 
+            }
+        }
+
+        private fun parseReferenceSubsetting(referenceSubsetting: ReferenceSubsetting,from:Element){
+            if(referenceSubsetting.referencedFeature.declaredName!=null) return
+            val to = (referenceSubsetting.ownedRelatedElement[0] as Feature).featureTarget as Element
+            val toNode = nodeMap[to]
+            val fromNode = nodeMap[from]
+            if(toNode != null && fromNode != null) {
+                val link = if(referenceSubsetting is Redefinition) {
+                    Link(fromNode.second, toNode.second, ExtremityType.TriangleWithLine)
+                } else {
+                    Link(fromNode.second, toNode.second, ExtremityType.Triangle)
+                }
+                toNode.first.elements.add(link)
+            }
+        }
+
+        private fun parseRedefinition(redefinition: Redefinition,from:Element){
+            if(redefinition.redefinedFeature.declaredName!=null) return
+            val to = (redefinition.ownedRelatedElement[0] as Feature).featureTarget as Element
+            val toNode = nodeMap[to]
+            val fromNode = nodeMap[from]
+            if(toNode != null && fromNode != null) {
+                val link = if(redefinition is Redefinition) {
+                    Link(fromNode.second, toNode.second, ExtremityType.TriangleWithLine)
+                } else {
+                    Link(fromNode.second, toNode.second, ExtremityType.Triangle)
+                }
+                toNode.first.elements.add(link)
             }
         }
 
@@ -172,6 +204,7 @@ class InstanceParse {
         }
 
         private fun parseSubsetting(subsetting: Subsetting,from:Element) {
+            if(subsetting.subsettedFeature.declaredName!=null) return
             val to = (subsetting.ownedRelatedElement[0] as Feature).featureTarget as Element
             val toNode = nodeMap[to]
             val fromNode = nodeMap[from]
@@ -197,12 +230,12 @@ class InstanceParse {
         }
 
 
-        private fun parseFeatureTyping(featureTyping: FeatureTyping) {
+        private fun parseFeatureTyping(featureTyping: FeatureTyping,from: Element) {
             if (featureTyping is ConjugatedPortDefinition){
                 return
             }
-            val to = featureTyping.general
-            val from = featureTyping.specific
+            if(featureTyping.typedFeature.declaredName!=null) return
+            val to = (featureTyping.ownedRelatedElement[0] as Feature).featureTarget!!
             val toNode = nodeMap[to]
             val fromNode = nodeMap[from]
             if(toNode != null && fromNode != null) {

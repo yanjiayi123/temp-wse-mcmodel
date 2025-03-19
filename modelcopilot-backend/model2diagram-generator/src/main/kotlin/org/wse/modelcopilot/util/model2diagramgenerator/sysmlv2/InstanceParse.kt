@@ -337,7 +337,7 @@ class InstanceParse {
                 val name = getUsageAllName(element as Usage)
                 val usageNode = GeneralViewNotation(stereos, name)
                 innerDiagram.elements.add(usageNode)
-                nodeMap[element] = Pair(InnerDiagram(), usageNode)
+                nodeMap[element] = Pair(innerDiagram, usageNode)
             }
         }
 

@@ -37,11 +37,11 @@ class ModelCodeParser {
         }
 
         // 处理约束
-        fileList.forEach {
-            it.rootDecl?.element?.let {
-                DerivationConstraints.processElement(it)
-                SemanticConstraints.processElement(it)
-                ValidationConstraints.processElement(it)
+        fileList.forEach { file ->
+            file.rootDecl?.element?.let {
+                DerivationConstraints(file.globalSymbolTable.keys.toList() as MutableList<Element>).processElement(it)
+                SemanticConstraints(file.globalSymbolTable.keys.toList() as MutableList<Element>).processElement(it)
+                ValidationConstraints(file.globalSymbolTable.keys.toList() as MutableList<Element>).processElement(it)
             }
         }
 
@@ -84,9 +84,9 @@ class ModelCodeParser {
 
         // 处理约束
         if (rootNamespace != null) {
-            DerivationConstraints.processElement(rootNamespace)
-            SemanticConstraints.processElement(rootNamespace)
-            ValidationConstraints.processElement(rootNamespace)
+            DerivationConstraints(primaryFile.globalSymbolTable.keys.toList() as MutableList<Element>).processElement(rootNamespace)
+            SemanticConstraints(primaryFile.globalSymbolTable.keys.toList() as MutableList<Element>).processElement(rootNamespace)
+            ValidationConstraints(primaryFile.globalSymbolTable.keys.toList() as MutableList<Element>).processElement(rootNamespace)
         }
 
         return rootNamespace

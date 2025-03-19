@@ -8,7 +8,7 @@ import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 import java.util.*
 
 /// 设置子集化的专有逻辑
-open class SubsetAssignment (
+open class SubsettingAssignment (
     decl: Decl,
     val subsettedFeatureName: String? = null,
     val subsettingFeatureName: String? = null,
@@ -20,11 +20,11 @@ open class SubsetAssignment (
         }
         if (!super.findElement(resolvingStack)) return false
 
-        if (subsettedFeatureName != null && subsettingFeatureName == null) { // 寻找父集
+        if (generalDecl != null && specificDecl == null) { // 寻找父集
             decl.element.subsettedFeature = generalDecl!!.element as Feature
             decl.element.subsettingFeature = owningElementDecl!!.element as Feature
             setSpecialization(owningElementDecl!!, generalDecl!!)
-        } else if (subsettedFeatureName != null && subsettingFeatureName != null) {
+        } else if (specificDecl != null) { // 双向寻找
             decl.element.subsettingFeature = specificDecl!!.element as Feature
             decl.element.subsettedFeature = generalDecl!!.element as Feature
             setSpecialization(specificDecl!!, generalDecl!!)
@@ -32,5 +32,9 @@ open class SubsetAssignment (
             throw ParsingException("SubsetAssignment", decl)
         }
         return true
+    }
+
+    override fun errorMessage(): String {
+        return "[File ${decl.file.name} , Line ${decl.lineNumber}] Use undefined subsetted name: '$subsettedFeatureName'.\n"
     }
 }

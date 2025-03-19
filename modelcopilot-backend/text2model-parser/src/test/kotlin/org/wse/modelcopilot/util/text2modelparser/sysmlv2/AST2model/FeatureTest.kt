@@ -112,10 +112,12 @@ class FeatureTest {
         val namespace = parser.parseSysml(text)
         val usage = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
         assertEquals("uncles", usage.declaredName)
-        val feature = usage.ownedRelationship[0].ownedRelatedElement[0]
+        val feature = usage.ownedRelationship[0].ownedRelatedElement[0] as Feature
         assertEquals(2, feature.ownedRelationship.size)
         assertEquals("parents", (feature.ownedRelationship[0] as FeatureChaining).chainingFeature.declaredName)
         assertEquals("siblings", (feature.ownedRelationship[1] as FeatureChaining).chainingFeature.declaredName)
+        val subsetting = usage.ownedRelationship[0] as Subsetting
+        assertEquals("siblings", subsetting.subsettedFeature.declaredName)
     }
 
     @Test

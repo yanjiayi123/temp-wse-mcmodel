@@ -20,11 +20,11 @@ open class SubsettingAssignment (
         }
         if (!super.findElement(resolvingStack)) return false
 
-        if (subsettedFeatureName != null && subsettingFeatureName == null) { // 寻找父集
+        if (generalDecl != null && specificDecl == null) { // 寻找父集
             decl.element.subsettedFeature = generalDecl!!.element as Feature
             decl.element.subsettingFeature = owningElementDecl!!.element as Feature
             setSpecialization(owningElementDecl!!, generalDecl!!)
-        } else if (subsettedFeatureName != null && subsettingFeatureName != null) {
+        } else if (specificDecl != null) { // 双向寻找
             decl.element.subsettingFeature = specificDecl!!.element as Feature
             decl.element.subsettedFeature = generalDecl!!.element as Feature
             setSpecialization(specificDecl!!, generalDecl!!)

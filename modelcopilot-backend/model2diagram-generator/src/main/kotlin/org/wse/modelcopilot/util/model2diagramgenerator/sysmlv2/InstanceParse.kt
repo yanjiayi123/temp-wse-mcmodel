@@ -126,7 +126,7 @@ class InstanceParse {
                 val owner = featureMembership.owningRelatedElement
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
-                    var name = getUsageAllName(element)
+                    var name = getUsageAllName(element as Usage)
                     if (name == null) name = ""
                     val compartmentType = ParseUtils.transMembershipToCompartmentName(membership)
                     (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
@@ -139,7 +139,7 @@ class InstanceParse {
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
                     //todo: FramedConcernMembership拿不到ConcernUsage的名字
-                    var name = getUsageAllName(element)
+                    var name = getUsageAllName(element as Usage)
                     if (name == null) name = ""
                     val compartmentType = ParseUtils.transMembershipToCompartmentName(membership)
                     (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
@@ -307,7 +307,7 @@ class InstanceParse {
                 val owner = element.owner
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
-                    var name = getUsageAllName(element)
+                    var name = getUsageAllName(element as Usage)
                     if (name == null) name = "NonameConnection"
                     var from = element.ownedRelationship[0].qualifiedName
                     if (from == null) from = "NonameReference"
@@ -327,36 +327,98 @@ class InstanceParse {
                 val owner = element.owner
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
-                    var name = getUsageAllName(element)
+                    var name = getUsageAllName(element as Usage)
                     if (name == null) name = ""
                     val compartmentType = ParseUtils.transClassNameToCompartmentName(stereo)
                     (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
                 }
             } else {
                 val stereos = ParseUtils.transClassNameToStereo(stereo)
-                val name = getUsageAllName(element)
+                val name = getUsageAllName(element as Usage)
                 val usageNode = GeneralViewNotation(stereos, name)
                 innerDiagram.elements.add(usageNode)
                 nodeMap[element] = Pair(InnerDiagram(), usageNode)
             }
         }
 
-        private fun getUsageAllName(element: Element): String? {
-            var elementDeclareName = element.declaredName
-            if (element.declaredName == null) {
-                elementDeclareName = "UsageNoname"
+        private fun getUsageAllName(usage: Usage): String? {
+            if(usage.declaredName==null) return "UsageNoname"
+            val specialization = usage.ownedRelationship.find{it is Specialization} as? Specialization?:return usage.declaredName
+            return when(specialization){
+                is Redefinition-> {
+                    val baseName = usage.declaredName
+                    val chainingNames = buildString {
+                        if(specialization.redefinedFeature.chainingFeature.isEmpty()){
+                            append(specialization.general.declaredName)
+                        }
+                        else{
+                            append(
+                                specialization.redefinedFeature.chainingFeature.mapNotNull { it.declaredName }
+                                    .takeIf { it.isNotEmpty() }
+                                    ?.joinToString(".")?:return null
+                            )
+                        }
+                    }
+                    "$baseName:>>$chainingNames"
+                }
+                is FeatureTyping-> {
+                    val baseName = usage.declaredName
+                    val chainingNames = buildString {
+                        if(specialization.typedFeature.chainingFeature.isEmpty()){
+                            append(specialization.general.declaredName)
+                        }
+                        else{
+                            append(
+                                specialization.typedFeature.chainingFeature.mapNotNull { it.declaredName }
+                                    .takeIf { it.isNotEmpty() }
+                                    ?.joinToString(".")?:return null
+                            )
+                        }
+                    }
+                    "$baseName:$chainingNames"
+                }
+                is Subsetting-> {
+                    val baseName = usage.declaredName
+                    val chainingNames = buildString {
+                        if(specialization.subsettedFeature.chainingFeature.isEmpty()){
+                            append(specialization.general.declaredName)
+                        }
+                        else{
+                            append(
+                                specialization.subsettedFeature.chainingFeature.mapNotNull { it.declaredName }
+                                    .takeIf { it.isNotEmpty() }
+                                    ?.joinToString(".")?:return null
+                            )
+                        }
+                    }
+                    "$baseName:>$chainingNames"
+                }
+                else-> null
             }
-            val usageType = parseUsageType(element as Usage)
-            val usageBounder = parseUsageBounder(element)
-            var elementName = ParseUtils.removeQuotation(elementDeclareName)
-            if (usageType != "") {
-                elementName += ": $usageType"
-
-            }
-            if (usageBounder != "") {
-                elementName += "[$usageBounder]"
-            }
-            return elementName!!
+//            when(usage.ownedRelationship[0]){
+//                is FeatureTyping ->
+//                is Subclassification -> parseSubclassification(ownedRelationship)
+//                is Redefinition -> parseRedefinition(ownedRelationship, instance)
+//                is ReferenceSubsetting -> parseReferenceSubsetting(ownedRelationship, instance)
+//                is Subsetting -> parseSubsetting(ownedRelationship, instance)
+//                is Annotation -> parseAnnotation(ownedRelationship, instance)
+//                else -> parseFeatureMembership(ownedRelationship)
+//            }
+//            var elementDeclareName = usage.declaredName
+//            if (element.declaredName == null) {
+//                elementDeclareName = "UsageNoname"
+//            }
+//            val usageType = parseUsageType(element as Usage)
+//            val usageBounder = parseUsageBounder(element)
+//            var elementName = ParseUtils.removeQuotation(elementDeclareName)
+//            if (usageType != "") {
+//                elementName += ": $usageType"
+//
+//            }
+//            if (usageBounder != "") {
+//                elementName += "[$usageBounder]"
+//            }
+//            return elementName!!
         }
 
         private fun parseUsageBounder(element: Usage): String {

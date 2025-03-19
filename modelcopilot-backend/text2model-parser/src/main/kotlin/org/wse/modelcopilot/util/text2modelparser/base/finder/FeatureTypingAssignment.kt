@@ -18,13 +18,13 @@ class FeatureTypingAssignment (
         }
         if (!super.findElement(resolvingStack)) return false
 
-        if (typeName != null) {
+        if (generalDecl != null) {
             decl.element.type = generalDecl!!.element as Type
             if (owningElementDecl != null && owningElementDecl!!.element is Feature) {
                 decl.element.typedFeature = owningElementDecl!!.element as Feature
                 setSpecialization(owningElementDecl!!, generalDecl!!)
             }
-        } else if (typedFeatureName != null) {
+        } else if (specificDecl != null) {
             decl.element.typedFeature = specificDecl!!.element as Feature
             if (owningElementDecl != null && owningElementDecl!!.element is Type) {
                 decl.element.type = owningElementDecl!!.element as Type

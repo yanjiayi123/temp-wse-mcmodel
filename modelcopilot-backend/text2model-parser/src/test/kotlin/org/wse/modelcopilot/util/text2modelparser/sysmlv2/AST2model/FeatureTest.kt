@@ -117,7 +117,7 @@ class FeatureTest {
         assertEquals("parents", (feature.ownedRelationship[0] as FeatureChaining).chainingFeature.declaredName)
         assertEquals("siblings", (feature.ownedRelationship[1] as FeatureChaining).chainingFeature.declaredName)
         val subsetting = usage.ownedRelationship[0] as Subsetting
-        assertEquals("siblings", subsetting.subsettedFeature.declaredName)
+        assertEquals("siblings", subsetting.subsettedFeature.featureTarget!!.declaredName)
     }
 
     @Test

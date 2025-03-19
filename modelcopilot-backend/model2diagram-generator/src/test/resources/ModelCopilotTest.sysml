@@ -1,6 +1,6 @@
 package A{
-    part a{
-        part b;
+    part uncles subsets parents.siblings;
+    part parents {
+    part siblings;
     }
-    part c = a.b;
 }

@@ -58,7 +58,7 @@ class InstanceParse {
                 when(ownedRelationship) {
                     is FeatureTyping -> parseFeatureTyping(ownedRelationship)
                     is Subclassification -> parseSubclassification(ownedRelationship)
-                    is Subsetting -> parseSubsetting(ownedRelationship)
+                    is Subsetting -> parseSubsetting(ownedRelationship,instance)
                     is Annotation -> parseAnnotation(ownedRelationship,instance)
                     is FeatureMembership -> parseFeatureMembership(ownedRelationship)
                 }
@@ -77,7 +77,7 @@ class InstanceParse {
                                 isComposite = false
                             }
                         }
-                        val fromNode = nodeMap[ownedRelatedElement]
+                        val fromNode = nodeMap[ownedRelatedElement.featureTarget!!]
                         val toNode = nodeMap[ownedRelatedElement.owner]
                         if(toNode != null && fromNode != null) {
                             val link = Link(fromNode.second, toNode.second,
@@ -117,9 +117,8 @@ class InstanceParse {
 
         }
 
-        private fun parseSubsetting(subsetting: Subsetting) {
-            val to = subsetting.general
-            val from = subsetting.specific
+        private fun parseSubsetting(subsetting: Subsetting,from:Element) {
+            val to = (subsetting.ownedRelatedElement[0] as Feature).featureTarget as Element
             val toNode = nodeMap[to]
             val fromNode = nodeMap[from]
             if(toNode != null && fromNode != null) {
@@ -161,7 +160,14 @@ class InstanceParse {
                 is Package -> parsePackage(element, innerDiagram)
                 is Definition -> parseDefinition(element, innerDiagram)
                 is Usage -> parseUsage(element, innerDiagram)
+                is Feature -> parseFeature(element,innerDiagram)
                 else -> InnerDiagram()
+            }
+        }
+
+        private fun parseFeature(element: Feature,innerDiagram: InnerDiagram){
+            when(element){
+
             }
         }
 

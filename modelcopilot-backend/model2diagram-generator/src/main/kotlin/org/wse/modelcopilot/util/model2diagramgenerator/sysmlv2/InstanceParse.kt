@@ -78,15 +78,11 @@ class InstanceParse {
         }
 
         private fun parseReferenceSubsetting(referenceSubsetting: ReferenceSubsetting, element: Element) {
-            val from = if (referenceSubsetting.referencedFeature.declaredName != null) {
+            val from = referenceSubsetting.specific
+            val to = if (referenceSubsetting.referencedFeature.chainingFeature.isEmpty()) {
                 referenceSubsetting.general
             } else {
-                element
-            }
-            val to = if (referenceSubsetting.referencedFeature.declaredName != null) {
-                referenceSubsetting.specific
-            } else {
-                (referenceSubsetting.ownedRelatedElement[0] as Feature).featureTarget as Element
+                referenceSubsetting.referencedFeature.featureTarget as Element
             }
             val toNode = nodeMap[to]
             val fromNode = nodeMap[from]
@@ -97,16 +93,13 @@ class InstanceParse {
         }
 
         private fun parseRedefinition(redefinition: Redefinition, element: Element) {
-            val to = if (redefinition.redefinedFeature.declaredName != null) {
-                redefinition.specific
-            } else {
-                (redefinition.ownedRelatedElement[0] as? Feature)?.featureTarget as Element
-            }
-            val from = if (redefinition.redefinedFeature.declaredName != null) {
+            val to = if (redefinition.redefinedFeature.chainingFeature.isEmpty()) {
                 redefinition.general
             } else {
-                element
+                redefinition.redefinedFeature.featureTarget as Element
             }
+            val from = redefinition.specific
+
             val toNode = nodeMap[to]
             val fromNode = nodeMap[from]
             if (toNode != null && fromNode != null) {
@@ -221,17 +214,13 @@ class InstanceParse {
         }
 
         private fun parseSubsetting(subsetting: Subsetting, element: Element) {
-            val to = if (subsetting.subsettedFeature.declaredName != null) {
-                subsetting.specific
-            } else {
-                (subsetting.ownedRelatedElement.firstOrNull() as? Feature)?.featureTarget as? Element ?: element
-            }
-
-            val from = if (subsetting.subsettedFeature.declaredName != null) {
+            val to = if (subsetting.subsettedFeature.chainingFeature.isEmpty()) {
                 subsetting.general
             } else {
-                element
+                subsetting.subsettedFeature.featureTarget as Element
             }
+
+            val from = subsetting.specific
             val toNode = nodeMap[to]
             val fromNode = nodeMap[from]
             if (toNode != null && fromNode != null) {
@@ -260,16 +249,12 @@ class InstanceParse {
             if (featureTyping is ConjugatedPortDefinition) {
                 return
             }
-            val to = if (featureTyping.typedFeature.declaredName != null) {
+            val to = if (featureTyping.typedFeature.chainingFeature.isEmpty()) {
                 featureTyping.general
             } else {
-                (featureTyping.ownedRelatedElement[0] as Feature).featureTarget as Element
+                featureTyping.typedFeature.featureTarget as Element
             }
-            val from = if (featureTyping.typedFeature.declaredName != null) {
-                featureTyping.specific
-            } else {
-                element
-            }
+            val from = featureTyping.specific
             val toNode = nodeMap[to]
             val fromNode = nodeMap[from]
             if (toNode != null && fromNode != null) {

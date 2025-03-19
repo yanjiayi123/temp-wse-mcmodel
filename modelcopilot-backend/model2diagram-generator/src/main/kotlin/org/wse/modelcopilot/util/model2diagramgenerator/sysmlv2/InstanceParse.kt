@@ -250,16 +250,11 @@ class InstanceParse {
                 is Package -> parsePackage(element, innerDiagram)
                 is Definition -> parseDefinition(element, innerDiagram)
                 is Usage -> parseUsage(element, innerDiagram)
-                is Feature -> parseFeature(element,innerDiagram)
+//                is Feature -> parseFeature(element,innerDiagram)
                 else -> InnerDiagram()
             }
         }
 
-        private fun parseFeature(element: Feature,innerDiagram: InnerDiagram){
-            when(element){
-
-            }
-        }
 
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram) {
             when(element){

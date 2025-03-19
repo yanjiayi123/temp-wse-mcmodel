@@ -2,7 +2,6 @@ package org.wse.modelcopilot.util.text2modelparser.constraints
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
-import org.wse.modelcopilot.util.text2modelparser.base.Decl
 
 // Processing validation constraints
 class ValidationConstraints(val globalSymbolTable : MutableList<Element>) {
@@ -15,10 +14,8 @@ class ValidationConstraints(val globalSymbolTable : MutableList<Element>) {
 
         // TODO: validateElementIsImpliedIncluded
 
-        when (element) {
-            is Relationship -> processRelationship(element)
-            is Namespace -> processNamespace(element)
-        }
+        if (element is Relationship) processRelationship(element)
+        if (element is Namespace) processNamespace(element)
 
     }
 
@@ -27,27 +24,40 @@ class ValidationConstraints(val globalSymbolTable : MutableList<Element>) {
         relationship.ownedRelatedElement.forEach {
             processElement(it)
         }
+
+        if (relationship is Featuring) processFeaturing(relationship)
+    }
+
+    // TODO
+    private fun processFeaturing(featuring: Featuring) {
+        if (featuring is FeatureMembership) processFeatureMembership(featuring)
+    }
+
+    // TODO
+    private fun processFeatureMembership(featureMembership: FeatureMembership) {
+        if (featureMembership is ObjectiveMembership) processObjectiveMembership(featureMembership)
+    }
+
+    // TODO
+    private fun processObjectiveMembership(objectiveMembership: ObjectiveMembership) {
+        // validateObjectiveMembershipIsComposite
+        objectiveMembership.ownedObjectiveRequirement.isComposite = true
+        objectiveMembership.ownedObjectiveRequirement.isReference = false
     }
 
     // TODO
     private fun processNamespace(namespace: Namespace) {
-        when (namespace) {
-            is Type -> processType(namespace)
-        }
+        if (namespace is Type) processType(namespace)
     }
 
     // TODO
     private fun processType(type: Type) {
-        when (type) {
-            is Feature -> processFeature(type)
-        }
+        if (type is Feature) processFeature(type)
     }
 
     // TODO
     private fun processFeature(feature: Feature) {
-        when (feature) {
-            is Usage -> processUsage(feature)
-        }
+        if (feature is Usage) processUsage(feature)
     }
 
     // TODO
@@ -58,10 +68,9 @@ class ValidationConstraints(val globalSymbolTable : MutableList<Element>) {
             usage.isComposite = false
             usage.isReference = !usage.isComposite!!
         }
-        when (usage) {
-            is ReferenceUsage -> processReferenceUsage(usage)
-            is AttributeUsage -> processAttributeUsage(usage)
-        }
+        if (usage is ReferenceUsage) processReferenceUsage(usage)
+        if (usage is AttributeUsage) processAttributeUsage(usage)
+        if (usage is OccurrenceUsage) processOccurrenceUsage(usage)
     }
 
     private fun processReferenceUsage(referenceUsage: ReferenceUsage) {
@@ -70,10 +79,33 @@ class ValidationConstraints(val globalSymbolTable : MutableList<Element>) {
         referenceUsage.isReference = !referenceUsage.isComposite!!
     }
 
+    // TODO
     private fun processAttributeUsage(attributeUsage: AttributeUsage) {
         // validateAttributeUsageIsReference
         attributeUsage.isComposite = false
         attributeUsage.isReference = !attributeUsage.isComposite!!
+    }
+
+    // TODO
+    private fun processOccurrenceUsage(occurrenceUsage: OccurrenceUsage) {
+        if (occurrenceUsage is PortUsage) processPortUsage(occurrenceUsage)
+        if (occurrenceUsage is EventOccurrenceUsage) processEventOccurrenceUsage(occurrenceUsage)
+    }
+
+    // TODO
+    private fun processPortUsage(portUsage: PortUsage) {
+        // validatePortUsageIsReference
+        if (portUsage.owningType == null || (portUsage.owningType !is PortDefinition && portUsage.owningType !is PortUsage)) {
+            portUsage.isComposite = false
+            portUsage.isReference = !portUsage.isComposite!!
+        }
+    }
+
+    // TODO
+    private fun processEventOccurrenceUsage(eventOccurrenceUsage: EventOccurrenceUsage) {
+        // validateEventOccurrenceUsageIsReference
+        eventOccurrenceUsage.isComposite = false
+        eventOccurrenceUsage.isReference = !eventOccurrenceUsage.isComposite!!
     }
 
 }

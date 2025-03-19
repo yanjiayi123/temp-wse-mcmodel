@@ -2,7 +2,6 @@ package org.wse.modelcopilot.util.text2modelparser.constraints
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
-import org.wse.modelcopilot.util.text2modelparser.base.Decl
 
 // Processing derivation constraints
 class DerivationConstraints(val globalSymbolTable : MutableList<Element>) {
@@ -34,10 +33,10 @@ class DerivationConstraints(val globalSymbolTable : MutableList<Element>) {
         //TODO shortName
         //TODO textualRepresentation
 
-        when (element) {
-            is Relationship -> processRelationship(element)
-            is Namespace -> processNamespace(element)
-        }
+
+        if (element is Relationship) processRelationship(element)
+        if (element is Namespace) processNamespace(element)
+
     }
 
     private fun processRelationship(relationship: Relationship) {
@@ -46,9 +45,10 @@ class DerivationConstraints(val globalSymbolTable : MutableList<Element>) {
             processElement(it)
         }
 
-        when (relationship) {
-            is Featuring -> processFeaturing(relationship)
-        }
+        if (relationship is Featuring) processFeaturing(relationship)
+        if (relationship is Membership) processMembership(relationship)
+        // TODO: 如何处理子类继承了多个父类？
+
     }
 
     private fun processNamespace(namespace: Namespace) {
@@ -67,9 +67,7 @@ class DerivationConstraints(val globalSymbolTable : MutableList<Element>) {
             }
         }
 
-        when (namespace) {
-            is Type -> processType(namespace)
-        }
+        if (namespace is Type) processType(namespace)
 
         //TODO ownedMember
 
@@ -85,16 +83,20 @@ class DerivationConstraints(val globalSymbolTable : MutableList<Element>) {
     }
 
     // TODO
+    private fun processMembership(membership: Membership) {
+
+    }
+
+    // TODO
     private fun processType(type: Type) {
-        when (type) {
-            is Feature -> processFeature(type)
-        }
+        if (type is Feature) processFeature(type)
     }
 
     // TODO
     private fun processFeature(feature: Feature) {
         feature.isComposite = true
 
+        // deriveFeatureChainingFeature has been processed in FeatureChainAssignment
         // deriveFeatureFeaturingType
         val featuringTypes: MutableList<Type> =
             globalSymbolTable.filterIsInstance<Featuring>().filter { it.feature == feature }.map { it.type }

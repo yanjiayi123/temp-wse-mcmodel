@@ -1,7 +1,6 @@
 package org.wse.modelcopilot.util.text2modelparser.constraints
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
-import org.wse.modelcopilot.util.text2modelparser.base.Decl
 
 // Processing semantic constraints
 class SemanticConstraints(val globalSymbolTable : MutableList<Element>) {
@@ -12,10 +11,8 @@ class SemanticConstraints(val globalSymbolTable : MutableList<Element>) {
             processElement(it)
         }
 
-        when (element) {
-            is Relationship -> processRelationship(element)
-            is Namespace -> processNamespace(element)
-        }
+        if (element is Relationship) processRelationship(element)
+        if (element is Namespace) processNamespace(element)
     }
 
     // TODO

@@ -28,19 +28,19 @@ open class SpecializationAssignment(
         // 处理特化中存在featureChain的情况
         if (decl.element.ownedRelatedElement.size == 1 && decl.element.ownedRelatedElement[0] is Feature) {
             if (generalName == null) { // 父类是featureChain
-                generalDecl = parseFeatureChain(decl.element.ownedRelatedElement[0] as Feature, resolvingStack)
-                if (generalDecl == null) return false
+                if (!parseFeatureChain(decl.element.ownedRelatedElement[0] as Feature, resolvingStack)) return false
+                generalDecl = decl.owningScope.findDecl(decl.element.ownedRelatedElement[0])
             } else { // 子类是featureChain
-                specificDecl = parseFeatureChain(decl.element.ownedRelatedElement[0] as Feature, resolvingStack)
-                if (specificDecl == null) return false
+                if (!parseFeatureChain(decl.element.ownedRelatedElement[0] as Feature, resolvingStack)) return false
+                specificDecl = decl.owningScope.findDecl(decl.element.ownedRelatedElement[0])
             }
         }
         if (decl.element.ownedRelatedElement.size == 2 && decl.element.ownedRelatedElement[0] is Feature && decl.element.ownedRelatedElement[1] is Feature) {
             // 父类和子类都是featureChain
-            specificDecl = parseFeatureChain(decl.element.ownedRelatedElement[0] as Feature, resolvingStack)
-            if (specificDecl == null) return false
-            generalDecl = parseFeatureChain(decl.element.ownedRelatedElement[1] as Feature, resolvingStack)
-            if (generalDecl == null) return false
+            if (!parseFeatureChain(decl.element.ownedRelatedElement[0] as Feature, resolvingStack)) return false
+            specificDecl = decl.owningScope.findDecl(decl.element.ownedRelatedElement[0])
+            if (!parseFeatureChain(decl.element.ownedRelatedElement[1] as Feature, resolvingStack)) return false
+            generalDecl = decl.owningScope.findDecl(decl.element.ownedRelatedElement[1])
         }
 
         // 按名称查找的情况

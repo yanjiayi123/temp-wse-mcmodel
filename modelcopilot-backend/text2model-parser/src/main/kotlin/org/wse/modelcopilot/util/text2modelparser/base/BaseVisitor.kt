@@ -853,14 +853,13 @@ abstract class BaseVisitor {
 
         val featureTyping = registry.registerFeatureTyping(ctx)
 
-        if (ctx.qualifiedName() != null) {
-            registry.addReferenceAssignment(
-                FeatureTypingAssignment(
-                    registry.getDecl(featureTyping)!!,
-                    typeName = ctx.qualifiedName().text
-                ), ctx
-            )
-        } else {
+        registry.addReferenceAssignment(
+            FeatureTypingAssignment(
+                registry.getDecl(featureTyping)!!,
+                typeName = ctx.qualifiedName()?.text
+            ), ctx
+        )
+        if (ctx.ownedFeatureChain() != null) {
             ParseUtil.addRelatedElement(featureTyping, visitOwnedFeatureChain(ctx.ownedFeatureChain())!!)
         }
 

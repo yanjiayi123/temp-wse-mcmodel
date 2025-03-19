@@ -127,8 +127,8 @@ open class ReferenceAssignment(
      * @param resolvingStack 目前正在处理的ReferenceAssignment
      * @return featureChain最终指向元素的decl 查找失败则返回null
      */
-    protected fun parseFeatureChain(feature: Feature, resolvingStack: Stack<ReferenceAssignment>): Decl? {
-        //fixme 可以先判断featureChain是否已经解析完成 避免重复解析 目前不这样的问题是可以通过feature的chainingFeature不为空判断已经解析过，但判断后无法返回需要的decl
+    protected fun parseFeatureChain(feature: Feature, resolvingStack: Stack<ReferenceAssignment>): Boolean {
+        if (feature.chainingFeature.isNotEmpty()) return true
 
         // 先获取所有FeatureChaining
         val featureChainingList = mutableListOf<FeatureChaining>()
@@ -152,7 +152,7 @@ open class ReferenceAssignment(
         if (curFeatureDecl != null) {
             chainingFeatureList.add(curFeatureDecl.element as Feature)
         } else {
-            return null
+            return false
         }
 
         //处理后面的元素
@@ -169,7 +169,7 @@ open class ReferenceAssignment(
                 chainingFeatureList.add(targetDecl.element as Feature)
                 curFeatureDecl = targetDecl
             } else {
-                return null
+                return false
             }
         }
 
@@ -181,7 +181,7 @@ open class ReferenceAssignment(
             feature.chainingFeature.add(it.chainingFeature)
         }
         feature.featureTarget = featureChainingList.last().chainingFeature
-        return curFeatureDecl
+        return true
     }
 
     /**

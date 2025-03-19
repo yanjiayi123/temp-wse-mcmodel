@@ -623,7 +623,7 @@ class SysMLV2Visitor : BaseVisitor() {
         registry.addReferenceAssignment(
             SubclassificationAssignment(
                 registry.getDecl(subclassification)!!,
-                superclassifierName = ctx.qualifiedName().text
+                superclassifierName = ctx.qualifiedName()?.text
             ), ctx
         )
 
@@ -726,15 +726,14 @@ class SysMLV2Visitor : BaseVisitor() {
         if (ctx == null) return null
         val subsetting = registry.registerSubsetting(ctx)
 
-        if (ctx.qualifiedName() != null) {
-            registry.addReferenceAssignment(
-                SubsetAssignment(
-                    registry.getDecl(subsetting)!!,
-                    subsettedFeatureName = ctx.qualifiedName().text
-                ), ctx
-            )
-        } else {
-            ParseUtil.addRelatedElement(subsetting, visitOwnedFeatureChain(ctx.ownedFeatureChain())!!)
+        registry.addReferenceAssignment(
+            SubsettingAssignment(
+                registry.getDecl(subsetting)!!,
+                subsettedFeatureName = ctx.qualifiedName()?.text
+            ), ctx
+        )
+        if (ctx.ownedFeatureChain() != null) {
+            ParseUtil.addRelatedElement(subsetting, visitOwnedFeatureChain(ctx.ownedFeatureChain(), needReference = false)!!)
         }
 
         return subsetting
@@ -743,15 +742,18 @@ class SysMLV2Visitor : BaseVisitor() {
     private fun visitOwnedReferenceSubsetting(ctx: OwnedReferenceSubsettingContext?): Element? {
         if (ctx == null) return null
         val referenceSubsetting = registry.registerReferenceSubsetting(ctx)
-        if (ctx.qualifiedName() != null) { //TODO 状态机中的"done"找不到
-            registry.addReferenceAssignment(
-                ReferenceSubsettingAssignment(
-                    registry.getDecl(referenceSubsetting)!!,
-                    referencedFeatureName =  ctx.qualifiedName().text
-                ), ctx
+
+        registry.addReferenceAssignment(
+            ReferenceSubsettingAssignment(
+                registry.getDecl(referenceSubsetting)!!,
+                referencedFeatureName = ctx.qualifiedName()?.text
+            ), ctx
+        )
+        if (ctx.ownedFeatureChain() != null) {
+            ParseUtil.addRelatedElement(
+                referenceSubsetting,
+                visitOwnedFeatureChain(ctx.ownedFeatureChain(), needReference = false)!!
             )
-        } else {
-            ParseUtil.addRelatedElement(referenceSubsetting, visitOwnedFeatureChain(ctx.ownedFeatureChain())!!)
         }
         return referenceSubsetting
     }
@@ -759,15 +761,18 @@ class SysMLV2Visitor : BaseVisitor() {
     private fun visitOwnedRedefinition(ctx: OwnedRedefinitionContext?): Element? {
         if (ctx == null) return null
         val redefinition = registry.registerRedefinition(ctx)
-        if (ctx.qualifiedName() != null) {
-            registry.addReferenceAssignment(
-                RedefineAssignment(
-                    registry.getDecl(redefinition)!!,
-                    redefinedFeatureName = ctx.qualifiedName().text
-                ), ctx
+
+        registry.addReferenceAssignment(
+            RedefineAssignment(
+                registry.getDecl(redefinition)!!,
+                redefinedFeatureName = ctx.qualifiedName()?.text
+            ), ctx
+        )
+        if (ctx.ownedFeatureChain() != null) {
+            ParseUtil.addRelatedElement(
+                redefinition,
+                visitOwnedFeatureChain(ctx.ownedFeatureChain(), needReference = false)!!
             )
-        } else {
-            ParseUtil.addRelatedElement(redefinition, visitOwnedFeatureChain(ctx.ownedFeatureChain())!!)
         }
         return redefinition
     }

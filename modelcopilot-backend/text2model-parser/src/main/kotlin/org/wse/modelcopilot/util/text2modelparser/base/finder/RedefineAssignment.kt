@@ -22,11 +22,11 @@ class RedefineAssignment(
         }
         if (!super.findElement(resolvingStack)) return false
 
-        if (redefinedFeatureName != null && redefiningFeatureName == null) { // 寻找被重定义元素
+        if (generalDecl != null && specificDecl == null) { // 寻找被重定义元素
             decl.element.redefinedFeature = generalDecl!!.element as Feature
             decl.element.redefiningFeature = owningElementDecl!!.element as Feature
             setSpecialization(owningElementDecl!!, generalDecl!!)
-        } else if (redefinedFeatureName != null && redefiningFeatureName != null) { // 双向寻找
+        } else if (specificDecl != null) { // 双向寻找
             decl.element.redefinedFeature = generalDecl!!.element as Feature
             decl.element.redefiningFeature = specificDecl!!.element as Feature
             setSpecialization(specificDecl!!, generalDecl!!)
@@ -44,5 +44,9 @@ class RedefineAssignment(
             owningElementDecl!!.element.declaredName = redefinedFeatureName.split(NAMESPACE_OPERATOR).last()
             owningElementDecl!!.owningScope.createNameMap()
         }
+    }
+
+    override fun errorMessage(): String {
+        return "[File ${decl.file.name} , Line ${decl.lineNumber}] Use undefined redefinition: '$redefinedFeatureName'.\n"
     }
 }

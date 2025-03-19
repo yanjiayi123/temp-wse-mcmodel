@@ -867,10 +867,24 @@ abstract class BaseVisitor {
         return featureTyping
     }
 
-    protected fun visitOwnedFeatureChain(ctx: SysmlParserParser.OwnedFeatureChainContext?, targetCtx: ParserRuleContext? = null): Element? {
+    /**
+     * @param needReference 处理带有featureChain的特化时会连带处理featureChain，不添加额外的ReferenceAssignment
+     */
+    protected fun visitOwnedFeatureChain(
+        ctx: SysmlParserParser.OwnedFeatureChainContext?,
+        targetCtx: ParserRuleContext? = null,
+        needReference: Boolean = true
+    ): Element? {
         if (ctx == null) return null
         val feature = registry.registerFeature(ctx)
-        registry.addReferenceAssignment(FeatureChainAssignment(registry.getDecl(feature)!!, targetCtx?.text?.removeSuffix(".")), ctx)
+        if (needReference) {
+            registry.addReferenceAssignment(
+                FeatureChainAssignment(
+                    registry.getDecl(feature)!!,
+                    targetCtx?.text?.removeSuffix(".")
+                ), ctx
+            )
+        }
         visitFeatureChain(ctx.featureChain(), feature)
         return feature
     }
@@ -884,7 +898,7 @@ abstract class BaseVisitor {
     protected fun visitOwnedFeatureChaining(ctx: SysmlParserParser.OwnedFeatureChainingContext?): Element? {
         if (ctx == null) return null
         val featureChaining = registry.registerFeatureChaining(ctx)
-        featureChaining.chainingFeature.declaredName = ctx.qualifiedName().text //TODO 需要验证是否实现
+        featureChaining.chainingFeature.declaredName = ctx.qualifiedName().text
         return featureChaining
     }
 

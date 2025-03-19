@@ -54,19 +54,73 @@ class InstanceParse {
         }
 
         private fun parseLink(instance: Element) {
+            if (instance is AllocationUsage){
+                parseAllocationUsage(instance)
+                return
+            }
             for(ownedRelationship in instance.ownedRelationship) {
                 when(ownedRelationship) {
                     is FeatureTyping -> parseFeatureTyping(ownedRelationship)
                     is Subclassification -> parseSubclassification(ownedRelationship)
                     is Subsetting -> parseSubsetting(ownedRelationship,instance)
                     is Annotation -> parseAnnotation(ownedRelationship,instance)
-                    is FeatureMembership -> parseFeatureMembership(ownedRelationship)
+                    else -> parseFeatureMembership(ownedRelationship)
                 }
 
             }
         }
 
-        private fun parseFeatureMembership(ownedRelationship : FeatureMembership){
+        private fun parseAllocationUsage(instance: AllocationUsage){
+            val fromNode = nodeMap[(instance.ownedElement[0].ownedRelationship[0] as ReferenceSubsetting).general]
+            val toNode = nodeMap[(instance.ownedElement[1].ownedRelationship[0] as ReferenceSubsetting).general]
+            if(toNode != null && fromNode != null) {
+                //todo:增加箭头样式 增减link文字
+                val link = Link(fromNode.second, toNode.second, ExtremityType.Triangle)
+                toNode.first.elements.add(link)
+            }
+        }
+
+        private fun parseMembership2Compartment(featureMembership: Relationship, innerDiagram: InnerDiagram){
+            if (featureMembership is MembershipExpose){
+                val membership = featureMembership::class.simpleName!!.substring(0, featureMembership::class.simpleName!!.length - 4)
+                val element = featureMembership.importedMembership.ownedRelatedElement[0]
+                val owner = featureMembership.owningRelatedElement
+                val ownerNode = nodeMap[owner]
+                if (ownerNode != null) {
+                    var name = getUsageAllName(element)
+                    if (name == null) name = ""
+                    val compartmentType = ParseUtils.transMembershipToCompartmentName(membership)
+                    (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
+                }
+            }
+            for(element in featureMembership.ownedRelatedElement) {
+                val membership = featureMembership::class.simpleName!!.substring(0, featureMembership::class.simpleName!!.length - 4)
+                val owner = element.owner
+                val ownerNode = nodeMap[owner]
+                if (ownerNode != null) {
+                    //todo: FramedConcernMembership拿不到ConcernUsage的名字
+                    var name = getUsageAllName(element)
+                    if (name == null) name = ""
+                    val compartmentType = ParseUtils.transMembershipToCompartmentName(membership)
+                    (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
+                }
+                for(ownedRelationship in featureMembership.ownedRelationship) {
+                    if (ownedRelationship is ActorMembership){
+                        parseMembership2Compartment(ownedRelationship,innerDiagram)
+                    }
+                    else{
+                        for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
+                            parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
+                        }
+                    }
+                }
+            }
+        }
+
+        private fun parseFeatureMembership(ownedRelationship : Relationship){
+            if(ownedRelationship is RequirementConstraintMembershipImpl){
+                return
+            }
             for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
                 when(ownedRelatedElement) {
                     is Usage -> {
@@ -77,7 +131,7 @@ class InstanceParse {
                                 isComposite = false
                             }
                         }
-                        val fromNode = nodeMap[ownedRelatedElement.featureTarget!!]
+                        val fromNode = nodeMap[ownedRelatedElement]
                         val toNode = nodeMap[ownedRelatedElement.owner]
                         if(toNode != null && fromNode != null) {
                             val link = Link(fromNode.second, toNode.second,
@@ -144,6 +198,9 @@ class InstanceParse {
 
 
         private fun parseFeatureTyping(featureTyping: FeatureTyping) {
+            if (featureTyping is ConjugatedPortDefinition){
+                return
+            }
             val to = featureTyping.general
             val from = featureTyping.specific
             val toNode = nodeMap[to]
@@ -173,7 +230,7 @@ class InstanceParse {
 
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram) {
             when(element){
-                is PartUsageImpl,is CaseUsageImpl,is StateUsageImpl,is ItemUsageImpl,is PortUsageImpl,is IncludeUseCaseUsageImpl ->{
+                is PartUsageImpl,is IncludeUseCaseUsageImpl ->{
                     val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
                     val stereos = ParseUtils.transClassNameToStereo(stereo)
                     val name = getUsageAllName(element)
@@ -182,11 +239,18 @@ class InstanceParse {
                     nodeMap[element] = Pair(innerDiagram, usageNode)
                 }
                 is ConnectionUsageImpl -> parseConnectionUsage(element,"connections")
+                is AllocationUsageImpl -> {}
+                is ReferenceUsageImpl ->{}
                 else -> parseDefaultUsage(element,innerDiagram)
             }
             for(ownedRelationship in element.ownedRelationship) {
-                for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
-                    parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
+                if (ownedRelationship is ActorMembership || ownedRelationship is FramedConcernMembership || ownedRelationship is MembershipExpose){
+                    parseMembership2Compartment(ownedRelationship,innerDiagram)
+                }
+                else{
+                    for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
+                        parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
+                    }
                 }
             }
         }
@@ -210,7 +274,7 @@ class InstanceParse {
 
         private fun parseDefaultUsage(element: Element, innerDiagram: InnerDiagram){
             val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
-            if (element.owner != null && isLeaf(element)){
+            if (element.owner != null  && element.owner !is Package && isLeaf(element)){
                 val owner = element.owner
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null){
@@ -311,8 +375,13 @@ class InstanceParse {
                 nodeMap[element] = Pair(innerDiagram, defNode)
             }
             for(ownedRelationship in element.ownedRelationship) {
-                for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
-                    parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
+                if (ownedRelationship is ActorMembership || ownedRelationship is FramedConcernMembership || ownedRelationship is MembershipExpose){
+                    parseMembership2Compartment(ownedRelationship,innerDiagram)
+                }
+                else{
+                    for(ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
+                        parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
+                    }
                 }
             }
         }

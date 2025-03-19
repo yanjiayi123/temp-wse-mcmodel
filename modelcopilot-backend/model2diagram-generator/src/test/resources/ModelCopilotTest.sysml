@@ -1,6 +1,6 @@
 package A{
-    part uncles subsets parents.siblings;
-    part parents {
-    part siblings;
+    state uncles subsets parents.siblings;
+    state parents {
+   state siblings;
     }
 }

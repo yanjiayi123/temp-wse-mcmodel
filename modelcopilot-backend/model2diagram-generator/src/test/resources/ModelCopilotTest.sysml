@@ -1,6 +1,6 @@
 package A{
-    requirement requirement1;
-    part part1{
-        satisfy requirement1;
-    }
+part uncles subsets parents.siblings;
+part parents {
+    part siblings;
+}
 }

@@ -1,8 +1,10 @@
 package A{
-    part def a{
-        in attribute1 : AttributeDef1;
-         out attribute2 : AttributeDef2;
+    state def state1 {
+        entry action1;
+        do action2;
+        exit action3;
     }
-    attribute def AttributeDef1;
-    attribute def AttributeDef2;
+    action action1;
+    action action2;
+    action action3;
 }

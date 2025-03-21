@@ -278,28 +278,42 @@ class InstanceParse {
 
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram) {
             when (element) {
-//                is PartUsageImpl, is IncludeUseCaseUsageImpl -> {
-//                    val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
-//                    val stereos = ParseUtils.transClassNameToStereo(stereo)
-//                    val name = getUsageAllName(element)
-//                    val usageNode = GeneralViewNotation(stereos, name)
-//                    innerDiagram.elements.add(usageNode)
-//                    nodeMap[element] = Pair(innerDiagram, usageNode)
-//                }
-
                 is ConnectionUsageImpl -> parseConnectionUsage(element, "connections")
                 is AllocationUsageImpl -> {}
-//                is ReferenceUsageImpl -> {}
                 else -> parseDefaultUsage(element, innerDiagram)
             }
             for (ownedRelationship in element.ownedRelationship) {
                 if (ownedRelationship is ActorMembership || ownedRelationship is FramedConcernMembership || ownedRelationship is MembershipExpose) {
                     parseMembership2Compartment(ownedRelationship, innerDiagram)
-                } else {
+                }
+                else if (ownedRelationship is StateSubactionMembership){
+                    for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
+                        parseStateSubactionMembership(
+                            ownedRelatedElement,
+                            innerDiagram,
+                            (ownedRelationship as StateSubactionMembership).kind
+                        )
+                    }
+                }
+                else {
                     for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
                         parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
                     }
                 }
+            }
+        }
+
+        private fun parseStateSubactionMembership(element: Element,innerDiagram: InnerDiagram,kind: StateSubactionKind?){
+            val owner = element.owner
+            val ownerNode = nodeMap[owner]
+            if (ownerNode != null) {
+                var name = getUsageAllName(element as Usage)
+                if (name == null) name = ""
+                var prefix = ""
+                if (kind != null){
+                    prefix = kind.toString().lowercase()
+                }
+                (ownerNode.second as GeneralViewNotation).addBody("actions", mutableListOf("$prefix $name"))
             }
         }
 
@@ -321,12 +335,18 @@ class InstanceParse {
                     var name = getUsageAllName(element as Usage)
                     if (name == null) name = "NonameConnection"
                     var from = element.ownedRelationship[0].qualifiedName
-                    if (from == null) from = "NonameReference"
-                    var to = element.ownedRelationship[0].qualifiedName
-                    if (to == null) to = "NonameReference"
+                    if (from == null){
+//                        from = "NonameReference"
+                        from = getUsageAllName((element.ownedRelationship[0].ownedRelatedElement[0])as ReferenceUsage)
+                    }
+                    var to = element.ownedRelationship[1].qualifiedName
+                    if (to == null){
+//                        to = "NonameReference"
+                        to = getUsageAllName((element.ownedRelationship[1].ownedRelatedElement[0])as ReferenceUsage)
+                    }
                     (ownerNode.second as GeneralViewNotation).addBody(
                         compartmentType,
-                        mutableListOf(name + " connect " + from + " to " + to)
+                        mutableListOf("$name connect $from to $to")
                     )
                 }
             }
@@ -353,7 +373,7 @@ class InstanceParse {
 //            }
         }
 
-        private fun getUsageAllName(usage: Usage): String? {
+        private fun getUsageName(usage: Usage): String? {
             if(usage is EnumerationUsage){
                 if (usage.declaredName == null){
                     if (usage.ownedElement[0] is LiteralInteger){
@@ -361,7 +381,6 @@ class InstanceParse {
                     }
                 }
             }
-            if(usage.declaredName==null) return "UsageNoname"
             var suffix = ""
             if(usage.isOrdered == true){
                 suffix = " ordered "
@@ -380,8 +399,6 @@ class InstanceParse {
                     else-> ""
                 }
             }
-            val specialization = usage.ownedRelationship.find{it is Specialization} as? Specialization?:return prefix+usage.declaredName+suffix
-        private fun getUsageName(usage: Usage): String?{
             if(usage.declaredName==null)  return "UsageNoname"
             val specialization = usage.ownedRelationship.find{it is Specialization} as? Specialization?:return usage.declaredName
             return when(specialization){
@@ -437,7 +454,9 @@ class InstanceParse {
             }
         }
         private fun getUsageAllName(usage: Usage): String? {
-            var elementName = getUsageName(usage)
+            var elementName = ""
+                elementName = getUsageName(usage)?.toString()?: "UsageNoname"
+
 //            when(usage.ownedRelationship[0]){
 //                is FeatureTyping ->
 //                is Subclassification -> parseSubclassification(ownedRelationship)
@@ -534,7 +553,17 @@ class InstanceParse {
             for (ownedRelationship in element.ownedRelationship) {
                 if (ownedRelationship is ActorMembership || ownedRelationship is FramedConcernMembership || ownedRelationship is MembershipExpose) {
                     parseMembership2Compartment(ownedRelationship, innerDiagram)
-                } else {
+                }
+                else if (ownedRelationship is StateSubactionMembership){
+                    for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
+                        parseStateSubactionMembership(
+                            ownedRelatedElement,
+                            innerDiagram,
+                            (ownedRelationship as StateSubactionMembership).kind
+                        )
+                    }
+                }
+                else {
                     for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
                         parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
                     }

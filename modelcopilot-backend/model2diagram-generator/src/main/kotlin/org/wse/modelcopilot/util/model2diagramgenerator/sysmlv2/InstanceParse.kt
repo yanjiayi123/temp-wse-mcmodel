@@ -494,12 +494,14 @@ class InstanceParse {
 
         private fun parseMultiplicityRange(element: MultiplicityRange): String {
             val lowerBound = when (element.lowerBound) {
-                null -> null
-                else -> parseLiteral(element.lowerBound as LiteralExpression)
+                is LiteralExpression -> parseLiteral(element.lowerBound as LiteralExpression)
+                is FeatureReferenceExpression -> parseFeatureReferenceExpression(element.lowerBound as FeatureReferenceExpression)
+                else -> null
             }
             val upperBound = when (element.upperBound) {
-                null -> null
-                else -> parseLiteral(element.upperBound as LiteralExpression)
+                is LiteralExpression -> parseLiteral(element.upperBound as LiteralExpression)
+                is FeatureReferenceExpression -> parseFeatureReferenceExpression(element.upperBound as FeatureReferenceExpression)
+                else -> null
             }
 
             if (lowerBound == null && upperBound == null) {
@@ -513,6 +515,10 @@ class InstanceParse {
                     return lowerBound!!
                 }
             }
+        }
+
+        private fun parseFeatureReferenceExpression(element: FeatureReferenceExpression): String? {
+            return (element.ownedRelationship[0] as FeatureMembership).memberElement.declaredName
         }
 
         private fun parseLiteral(element: LiteralExpression): String {

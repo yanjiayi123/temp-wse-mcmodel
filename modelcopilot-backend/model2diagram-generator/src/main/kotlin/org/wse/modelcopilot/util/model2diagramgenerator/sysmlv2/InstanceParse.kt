@@ -279,28 +279,42 @@ class InstanceParse {
 
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram) {
             when (element) {
-//                is PartUsageImpl, is IncludeUseCaseUsageImpl -> {
-//                    val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
-//                    val stereos = ParseUtils.transClassNameToStereo(stereo)
-//                    val name = getUsageAllName(element)
-//                    val usageNode = GeneralViewNotation(stereos, name)
-//                    innerDiagram.elements.add(usageNode)
-//                    nodeMap[element] = Pair(innerDiagram, usageNode)
-//                }
-
                 is ConnectionUsageImpl -> parseConnectionUsage(element, "connections")
                 is AllocationUsageImpl -> {}
-//                is ReferenceUsageImpl -> {}
                 else -> parseDefaultUsage(element, innerDiagram)
             }
             for (ownedRelationship in element.ownedRelationship) {
                 if (ownedRelationship is ActorMembership || ownedRelationship is FramedConcernMembership || ownedRelationship is MembershipExpose) {
                     parseMembership2Compartment(ownedRelationship, innerDiagram)
-                } else {
+                }
+                else if (ownedRelationship is StateSubactionMembership){
+                    for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
+                        parseStateSubactionMembership(
+                            ownedRelatedElement,
+                            innerDiagram,
+                            (ownedRelationship as StateSubactionMembership).kind
+                        )
+                    }
+                }
+                else {
                     for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
                         parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
                     }
                 }
+            }
+        }
+
+        private fun parseStateSubactionMembership(element: Element,innerDiagram: InnerDiagram,kind: StateSubactionKind?){
+            val owner = element.owner
+            val ownerNode = nodeMap[owner]
+            if (ownerNode != null) {
+                var name = getUsageAllName(element as Usage)
+                if (name == null) name = ""
+                var prefix = ""
+                if (kind != null){
+                    prefix = kind.toString().lowercase()
+                }
+                (ownerNode.second as GeneralViewNotation).addBody("actions", mutableListOf("$prefix $name"))
             }
         }
 
@@ -461,7 +475,9 @@ class InstanceParse {
         }
 
         private fun getUsageAllName(usage: Usage): String? {
-            var elementName = getUsageName(usage)
+            var elementName = ""
+                elementName = getUsageName(usage)?.toString()?: "UsageNoname"
+
 //            when(usage.ownedRelationship[0]){
 //                is FeatureTyping ->
 //                is Subclassification -> parseSubclassification(ownedRelationship)
@@ -499,12 +515,14 @@ class InstanceParse {
 
         private fun parseMultiplicityRange(element: MultiplicityRange): String {
             val lowerBound = when (element.lowerBound) {
-                null -> null
-                else -> parseLiteral(element.lowerBound as LiteralExpression)
+                is LiteralExpression -> parseLiteral(element.lowerBound as LiteralExpression)
+                is FeatureReferenceExpression -> parseFeatureReferenceExpression(element.lowerBound as FeatureReferenceExpression)
+                else -> null
             }
             val upperBound = when (element.upperBound) {
-                null -> null
-                else -> parseLiteral(element.upperBound as LiteralExpression)
+                is LiteralExpression -> parseLiteral(element.upperBound as LiteralExpression)
+                is FeatureReferenceExpression -> parseFeatureReferenceExpression(element.upperBound as FeatureReferenceExpression)
+                else -> null
             }
 
             if (lowerBound == null && upperBound == null) {
@@ -518,6 +536,10 @@ class InstanceParse {
                     return lowerBound!!
                 }
             }
+        }
+
+        private fun parseFeatureReferenceExpression(element: FeatureReferenceExpression): String? {
+            return (element.ownedRelationship[0] as FeatureMembership).memberElement.declaredName
         }
 
         private fun parseLiteral(element: LiteralExpression): String {
@@ -558,7 +580,17 @@ class InstanceParse {
             for (ownedRelationship in element.ownedRelationship) {
                 if (ownedRelationship is ActorMembership || ownedRelationship is FramedConcernMembership || ownedRelationship is MembershipExpose) {
                     parseMembership2Compartment(ownedRelationship, innerDiagram)
-                } else {
+                }
+                else if (ownedRelationship is StateSubactionMembership){
+                    for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
+                        parseStateSubactionMembership(
+                            ownedRelatedElement,
+                            innerDiagram,
+                            (ownedRelationship as StateSubactionMembership).kind
+                        )
+                    }
+                }
+                else {
                     for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
                         parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
                     }

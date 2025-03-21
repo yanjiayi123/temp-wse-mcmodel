@@ -21,41 +21,41 @@ class InstanceParse {
         private val nodeMap = mutableMapOf<Element, Pair<InnerDiagram, GraphicalElement>>()
 
         fun parseRoot(instance: Element): MutableList<Pair<String, GraphicalElement>> {
-            if (instance is NamespaceImpl) {
-                val graphicalElementList: MutableList<Pair<String, GraphicalElement>> = mutableListOf()
-                for (ownedRelationShip in instance.ownedRelationship) {
-                    for (ownedRelatedElement in ownedRelationShip.ownedRelatedElement) {
-                        val innerDiagram = InnerDiagram()
-                        parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
-                        when (innerDiagram.elements[0]) {
-                            is GeneralViewNotation -> graphicalElementList.add(
-                                Pair((innerDiagram.elements[0] as GeneralViewNotation).name, innerDiagram)
-                            )
+            if (instance is NamespaceImpl) return parseNamespace(instance)
+            return parsePartialInstance(instance)
+        }
 
-                            is PackageNotation -> graphicalElementList.add(
-                                Pair((innerDiagram.elements[0] as PackageNotation).name, innerDiagram)
-                            )
-                        }
-                    }
+        private fun parseNamespace(instance: NamespaceImpl): MutableList<Pair<String, GraphicalElement>> {
+            val graphicalElementList: MutableList<Pair<String, GraphicalElement>> = mutableListOf()
+            for (ownedRelationShip in instance.ownedRelationship) {
+                for (ownedRelatedElement in ownedRelationShip.ownedRelatedElement) {
+                    graphicalElementList.addAll(parsePartialInstanceNode(ownedRelatedElement))
                 }
-                parseLink(instance)
-                return graphicalElementList
-            } else {
-                val graphicalElementList: MutableList<Pair<String, GraphicalElement>> = mutableListOf()
-                val innerDiagram = InnerDiagram()
-                parseOwnedRelatedElement(instance, innerDiagram)
-                when (innerDiagram.elements[0]) {
-                    is GeneralViewNotation -> graphicalElementList.add(
-                        Pair((innerDiagram.elements[0] as GeneralViewNotation).name, innerDiagram)
-                    )
-
-                    is PackageNotation -> graphicalElementList.add(
-                        Pair((innerDiagram.elements[0] as PackageNotation).name, innerDiagram)
-                    )
-                }
-                parseLink(instance)
-                return graphicalElementList
             }
+            parseLink(instance)
+            return graphicalElementList
+        }
+
+        private fun parsePartialInstance(instance: Element): MutableList<Pair<String, GraphicalElement>> {
+            val graphicalElementList = parsePartialInstanceNode(instance)
+            parseLink(instance)
+            return graphicalElementList
+        }
+
+        private fun parsePartialInstanceNode(instance: Element): MutableList<Pair<String, GraphicalElement>> {
+            val graphicalElementList: MutableList<Pair<String, GraphicalElement>> = mutableListOf()
+            val innerDiagram = InnerDiagram()
+            parseOwnedRelatedElement(instance, innerDiagram)
+            when (innerDiagram.elements[0]) {
+                is GeneralViewNotation -> graphicalElementList.add(
+                    Pair((innerDiagram.elements[0] as GeneralViewNotation).name, innerDiagram)
+                )
+
+                is PackageNotation -> graphicalElementList.add(
+                    Pair((innerDiagram.elements[0] as PackageNotation).name, innerDiagram)
+                )
+            }
+            return graphicalElementList
         }
 
         private fun parseLink(instance: Element) {
@@ -65,11 +65,11 @@ class InstanceParse {
             }
             for (ownedRelationship in instance.ownedRelationship) {
                 when (ownedRelationship) {
-                    is FeatureTyping -> parseFeatureTyping(ownedRelationship, instance)
+                    is FeatureTyping -> parseFeatureTyping(ownedRelationship)
                     is Subclassification -> parseSubclassification(ownedRelationship)
-                    is Redefinition -> parseRedefinition(ownedRelationship)
+                    is Redefinition -> parseSubsetting(ownedRelationship) //Redefinition is a subclass of Subsetting
                     is ReferenceSubsetting -> parseReferenceSubsetting(ownedRelationship)
-                    is Subsetting -> parseSubsetting(ownedRelationship, instance)
+                    is Subsetting -> parseSubsetting(ownedRelationship)
                     is Annotation -> parseAnnotation(ownedRelationship, instance)
                     else -> parseFeatureMembership(ownedRelationship)
                 }
@@ -88,22 +88,6 @@ class InstanceParse {
             val fromNode = nodeMap[from]
             if (toNode != null && fromNode != null) {
                 val link = Link(fromNode.second, toNode.second, ExtremityType.TriangleWithFourPoints)
-                toNode.first.elements.add(link)
-            }
-        }
-
-        private fun parseRedefinition(redefinition: Redefinition) {
-            val to = if (redefinition.redefinedFeature.chainingFeature.isEmpty()) {
-                redefinition.general
-            } else {
-                redefinition.redefinedFeature.featureTarget as Element
-            }
-            val from = redefinition.specific
-
-            val toNode = nodeMap[to]
-            val fromNode = nodeMap[from]
-            if (toNode != null && fromNode != null) {
-                val link = Link(fromNode.second, toNode.second, ExtremityType.TriangleWithLine)
                 toNode.first.elements.add(link)
             }
         }
@@ -140,11 +124,10 @@ class InstanceParse {
                     //todo: FramedConcernMembership拿不到ConcernUsage的名字
                     val name = getUsageAllName(element as Usage)
                     var compartmentType = ParseUtils.transMembershipToCompartmentName(membership)
-                    if (featureMembership is RequirementConstraintMembership){
-                        if (featureMembership.kind == RequirementConstraintKind.REQUIREMENT){
+                    if (featureMembership is RequirementConstraintMembership) {
+                        if (featureMembership.kind == RequirementConstraintKind.REQUIREMENT) {
                             compartmentType = "require constraints"
-                        }
-                        else{
+                        } else {
                             compartmentType = "assume constraints"
                         }
                     }
@@ -219,7 +202,7 @@ class InstanceParse {
 
         }
 
-        private fun parseSubsetting(subsetting: Subsetting, element: Element) {
+        private fun parseSubsetting(subsetting: Subsetting) {
             val to = if (subsetting.subsettedFeature.chainingFeature.isEmpty()) {
                 subsetting.general
             } else {
@@ -251,7 +234,7 @@ class InstanceParse {
         }
 
 
-        private fun parseFeatureTyping(featureTyping: FeatureTyping, element: Element) {
+        private fun parseFeatureTyping(featureTyping: FeatureTyping) {
             if (featureTyping is ConjugatedPortDefinition) {
                 return
             }
@@ -269,50 +252,51 @@ class InstanceParse {
             }
         }
 
-        private fun parseOwnedRelatedElement(element: Element, innerDiagram: InnerDiagram,compartmentType: String? = null) {
+        private fun parseOwnedRelatedElement(
+            element: Element,
+            innerDiagram: InnerDiagram,
+            compartmentType: String? = null
+        ) {
             when (element) {
-                is AnnotatingElement -> parseAnnotatingElement(element, innerDiagram)
+                is AnnotatingElement -> parseAnnotatingElement(element)
                 is Package -> parsePackage(element, innerDiagram)
                 is Definition -> parseDefinition(element, innerDiagram)
-                is Usage -> parseUsage(element, innerDiagram,compartmentType)
+                is Usage -> parseUsage(element, innerDiagram, compartmentType)
 //                is Feature -> parseFeature(element,innerDiagram)
                 else -> InnerDiagram()
             }
         }
 
 
-        private fun parseUsage(element: Usage, innerDiagram: InnerDiagram,compartmentType: String?=null) {
+        private fun parseUsage(element: Usage, innerDiagram: InnerDiagram, compartmentType: String? = null) {
             when (element) {
                 //todo
-                is AllocationUsage -> parseConnectionUsage(element, "allocations")
+                is InterfaceUsage -> parseInterfaceUsage(element)
+                is AllocationUsage -> parseConnectionUsage(element)
 
-                is ConnectionUsageImpl -> parseConnectionUsage(element, "connections")
+                is ConnectionUsageImpl -> parseConnectionUsage(element)
                 //todo
 //                is TransitionUsage -> parseConnectionUsage(element, "transitions")
-                is SuccessionAsUsage -> parseSuccessionAsUsage(element,"successions")
-                is SuccessionFlowConnectionUsage -> parseFlowConnectionUsage(element,"succession")
-                is FlowConnectionUsage -> parseFlowConnectionUsage(element,"")
-                else -> parseDefaultUsage(element, innerDiagram,compartmentType)
+                is SuccessionAsUsage -> parseSuccessionAsUsage(element)
+                is SuccessionFlowConnectionUsage -> parseFlowConnectionUsage(element)
+                is FlowConnectionUsage -> parseFlowConnectionUsage(element)
+                else -> parseDefaultUsage(element, compartmentType)
             }
             for (ownedRelationship in element.ownedRelationship) {
                 if (ownedRelationship is ActorMembership || ownedRelationship is FramedConcernMembership || ownedRelationship is MembershipExpose || ownedRelationship is StakeholderMembership || ownedRelationship is SubjectMembership || ownedRelationship is ObjectiveMembership || ownedRelationship is RequirementVerificationMembership || ownedRelationship is RequirementConstraintMembership) {
                     parseMembership2Compartment(ownedRelationship, innerDiagram)
-                }
-                else if(ownedRelationship is VariantMembership){
+                } else if (ownedRelationship is VariantMembership) {
                     for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
-                        parseOwnedRelatedElement(ownedRelatedElement, innerDiagram,"variants")
+                        parseOwnedRelatedElement(ownedRelatedElement, innerDiagram, "variants")
                     }
-                }
-                else if (ownedRelationship is StateSubactionMembership){
+                } else if (ownedRelationship is StateSubactionMembership) {
                     for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
                         parseStateSubactionMembership(
                             ownedRelatedElement,
-                            innerDiagram,
-                            (ownedRelationship as StateSubactionMembership).kind
+                            ownedRelationship.kind
                         )
                     }
-                }
-                else {
+                } else {
                     for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
                         parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
                     }
@@ -320,54 +304,23 @@ class InstanceParse {
             }
         }
 
-        private fun parseStateSubactionMembership(element: Element,innerDiagram: InnerDiagram,kind: StateSubactionKind?){
+        private fun parseStateSubactionMembership(
+            element: Element,
+            kind: StateSubactionKind?
+        ) {
             val owner = element.owner
             val ownerNode = nodeMap[owner]
             if (ownerNode != null) {
                 val name = getUsageAllName(element as Usage)
                 var prefix = ""
-                if (kind != null){
+                if (kind != null) {
                     prefix = kind.toString().lowercase()
                 }
                 (ownerNode.second as GeneralViewNotation).addBody("actions", mutableListOf("$prefix $name"))
             }
         }
 
-        private fun parseFlowConnectionUsage(element: Element, prefix: String){
-            if (element.owner != null) {
-                val owner = element.owner
-                val ownerNode = nodeMap[owner]
-                if (ownerNode != null) {
-                    var name = getUsageAllName(element as Usage)
-                    if (name == null) name = "NonameConnection"
-                    var from = element.ownedRelationship[0].qualifiedName
-                    if (from == null){
-//                        from = "NonameReference"
-                        from = getUsageAllName((element.ownedRelationship[0].ownedRelatedElement[0])as ReferenceUsage)
-                    }
-                    var to = element.ownedRelationship[1].qualifiedName
-                    if (to == null){
-//                        to = "NonameReference"
-                        to = getUsageAllName((element.ownedRelationship[1].ownedRelatedElement[0])as ReferenceUsage)
-                    }
-                    (ownerNode.second as GeneralViewNotation).addBody(
-                        "flows",
-                        mutableListOf("$name from $from to $to")
-                    )
-                }
-            }
-        }
-
-        private fun parseConnectionUsage(element: Element, compartmentType: String) {
-            if (element is InterfaceUsage) {
-                val owner = element.owner
-                val ownerNode = nodeMap[owner]
-                if (ownerNode != null) {
-                    val name = getUsageAllName(element as Usage)
-                    val type = ParseUtils.transElement2CompartmentName(element)
-                    (ownerNode.second as GeneralViewNotation).addBody(type, mutableListOf(name))
-                }
-            }
+        private fun parseFlowConnectionUsage(element: Element) {
             if (element.owner != null) {
                 val owner = element.owner
                 val ownerNode = nodeMap[owner]
@@ -375,52 +328,82 @@ class InstanceParse {
                     val name = getUsageAllName(element as Usage)
                     var from = element.ownedRelationship[0].qualifiedName
                     if (from == null) {
-//                        from = "NonameReference"
                         from = getUsageAllName((element.ownedRelationship[0].ownedRelatedElement[0]) as ReferenceUsage)
                     }
                     var to = element.ownedRelationship[1].qualifiedName
                     if (to == null) {
-//                        to = "NonameReference"
                         to = getUsageAllName((element.ownedRelationship[1].ownedRelatedElement[0]) as ReferenceUsage)
                     }
                     (ownerNode.second as GeneralViewNotation).addBody(
-                        compartmentType,
+                        ParseUtils.transElement2CompartmentName(element),
+                        mutableListOf("$name from $from to $to")
+                    )
+                }
+            }
+        }
+
+        private fun parseInterfaceUsage(element: InterfaceUsage) {
+            val owner = element.owner
+            val ownerNode = nodeMap[owner]
+            if (ownerNode != null) {
+                val name = getUsageAllName(element as Usage)
+                val type = ParseUtils.transElement2CompartmentName(element)
+                (ownerNode.second as GeneralViewNotation).addBody(type, mutableListOf(name))
+            }
+        }
+
+        private fun parseConnectionUsage(element: Element) {
+            if (element.owner != null) {
+                val owner = element.owner
+                val ownerNode = nodeMap[owner]
+                if (ownerNode != null) {
+                    val name = getUsageAllName(element as Usage)
+                    var from = element.ownedRelationship[0].qualifiedName
+                    if (from == null) {
+                        from = getUsageAllName((element.ownedRelationship[0].ownedRelatedElement[0]) as ReferenceUsage)
+                    }
+                    var to = element.ownedRelationship[1].qualifiedName
+                    if (to == null) {
+                        to = getUsageAllName((element.ownedRelationship[1].ownedRelatedElement[0]) as ReferenceUsage)
+                    }
+                    (ownerNode.second as GeneralViewNotation).addBody(
+                        ParseUtils.transElement2CompartmentName(element),
                         mutableListOf("$name connect $from to $to")
                     )
                 }
             }
         }
-        private fun parseSuccessionAsUsage(element: Element, compartmentType: String) {
+
+        private fun parseSuccessionAsUsage(element: Element) {
             if (element.owner != null) {
                 val owner = element.owner
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
-                    var name = getUsageAllName(element as Usage)
+                    val name = getUsageAllName(element as Usage)
                     var from = element.ownedRelationship[0].qualifiedName
-                    if (from == null){
-                        from = getUsageAllName((element.ownedRelationship[0].ownedRelatedElement[0])as ReferenceUsage)
+                    if (from == null) {
+                        from = getUsageAllName((element.ownedRelationship[0].ownedRelatedElement[0]) as ReferenceUsage)
                     }
                     var to = element.ownedRelationship[1].qualifiedName
-                    if (to == null){
-                        to = getUsageAllName((element.ownedRelationship[1].ownedRelatedElement[0])as ReferenceUsage)
+                    if (to == null) {
+                        to = getUsageAllName((element.ownedRelationship[1].ownedRelatedElement[0]) as ReferenceUsage)
                     }
                     (ownerNode.second as GeneralViewNotation).addBody(
-                        compartmentType,
+                        ParseUtils.transElement2CompartmentName(element),
                         mutableListOf("$name first $from then $to")
                     )
                 }
             }
         }
 
-        private fun parseDefaultUsage(element: Element, innerDiagram: InnerDiagram,compartmentType: String?=null) {
+        private fun parseDefaultUsage(element: Element, compartmentType: String? = null) {
             val owner = element.owner
             val ownerNode = nodeMap[owner]
             if (ownerNode != null) {
                 val name = getUsageAllName(element as Usage)
-                if (compartmentType != null){
+                if (compartmentType != null) {
                     (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
-                }
-                else{
+                } else {
                     val type = ParseUtils.transElement2CompartmentName(element)
                     (ownerNode.second as GeneralViewNotation).addBody(type, mutableListOf(name))
                 }
@@ -429,7 +412,7 @@ class InstanceParse {
         }
 
         private fun getUsageName(usage: Usage): String? {
-            if (usage.declaredName == null && usage.ownedRelationship.none{ it is ReferenceSubsetting }) return "UsageNoname"
+            if (usage.declaredName == null && usage.ownedRelationship.none { it is ReferenceSubsetting }) return "UsageNoname"
             var suffix = ""
             if (usage.isOrdered == true) {
                 suffix = " ordered "
@@ -453,7 +436,7 @@ class InstanceParse {
 //            val specialization = usage.ownedRelationship.find{it is Specialization} as? Specialization?:return usage.declaredName
             return when (specialization) {
                 is ReferenceSubsetting -> {
-                    if(usage.declaredName!=null)
+                    if (usage.declaredName != null)
                         return "$prefix${usage.declaredName}$suffix"
 //                    val baseName = specialization.referencedFeature.declaredName
 //                    val baseName = specialization.referencedFeature.declaredName
@@ -462,8 +445,7 @@ class InstanceParse {
                             append(specialization.referencedFeature.chainingFeature.mapNotNull { it.declaredName }
                                 .takeIf { it.isNotEmpty() }
                                 ?.joinToString(".") ?: "")
-                        }
-                        else{
+                        } else {
                             append(specialization.referencedFeature.declaredName)
                         }
                     }
@@ -536,15 +518,15 @@ class InstanceParse {
         }
 
         private fun parseUsageValue(usage: Usage): String {
-            for(element in usage.ownedRelationship) {
-                if(element is FeatureValue) return parseFeatureValue(element)
+            for (element in usage.ownedRelationship) {
+                if (element is FeatureValue) return parseFeatureValue(element)
             }
             return ""
         }
 
-        private fun parseFeatureValue(element: FeatureValue) : String {
-            for(literal in element.ownedRelatedElement) {
-                if(literal is LiteralExpression) return parseLiteral(literal)
+        private fun parseFeatureValue(element: FeatureValue): String {
+            for (literal in element.ownedRelatedElement) {
+                if (literal is LiteralExpression) return parseLiteral(literal)
             }
             return ""
         }
@@ -570,16 +552,12 @@ class InstanceParse {
                 else -> null
             }
 
-            if (lowerBound == null && upperBound == null) {
-                return ""
+            return if (lowerBound == null && upperBound == null) {
+                ""
             } else if (lowerBound != null && upperBound != null) {
-                return upperBound + ".." + lowerBound
+                "$upperBound..$lowerBound"
             } else {
-                if (upperBound != null) {
-                    return upperBound
-                } else {
-                    return lowerBound!!
-                }
+                upperBound ?: lowerBound!!
             }
         }
 
@@ -608,30 +586,25 @@ class InstanceParse {
                 nodeMap[element] = Pair(innerDiagram, defNode)
             }
             for (ownedRelationship in element.ownedRelationship) {
-                if (ownedRelationship is ActorMembership || ownedRelationship is FramedConcernMembership || ownedRelationship is MembershipExpose || ownedRelationship is StakeholderMembership || ownedRelationship is SubjectMembership || ownedRelationship is ObjectiveMembership|| ownedRelationship is RequirementVerificationMembership|| ownedRelationship is RequirementConstraintMembership) {
+                if (ownedRelationship is ActorMembership || ownedRelationship is FramedConcernMembership || ownedRelationship is MembershipExpose || ownedRelationship is StakeholderMembership || ownedRelationship is SubjectMembership || ownedRelationship is ObjectiveMembership || ownedRelationship is RequirementVerificationMembership || ownedRelationship is RequirementConstraintMembership) {
                     parseMembership2Compartment(ownedRelationship, innerDiagram)
-                }
-                else if(ownedRelationship is VariantMembership){
+                } else if (ownedRelationship is VariantMembership) {
                     for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
-                        if (ownedRelatedElement is EnumerationUsage){
+                        if (ownedRelatedElement is EnumerationUsage) {
                             parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
-                        }
-                        else{
-                            parseOwnedRelatedElement(ownedRelatedElement, innerDiagram,"variants")
+                        } else {
+                            parseOwnedRelatedElement(ownedRelatedElement, innerDiagram, "variants")
                         }
 
                     }
-                }
-                else if (ownedRelationship is StateSubactionMembership){
+                } else if (ownedRelationship is StateSubactionMembership) {
                     for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
                         parseStateSubactionMembership(
                             ownedRelatedElement,
-                            innerDiagram,
-                            (ownedRelationship as StateSubactionMembership).kind
+                            ownedRelationship.kind
                         )
                     }
-                }
-                else {
+                } else {
                     for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
                         parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
                     }
@@ -653,7 +626,7 @@ class InstanceParse {
             innerDiagram.elements.add(packageNotation)
         }
 
-        private fun parseAnnotatingElement(element: AnnotatingElement, innerDiagram: InnerDiagram) {
+        private fun parseAnnotatingElement(element: AnnotatingElement) {
             when (element) {
                 is Comment -> parseComment(element)
                 is TextualRepresentation -> parseTextualRepresentation(element)

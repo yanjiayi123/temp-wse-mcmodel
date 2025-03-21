@@ -411,8 +411,7 @@ class InstanceParse {
             }
         }
 
-        private fun getUsageName(usage: Usage): String? {
-            if (usage.declaredName == null && usage.ownedRelationship.none { it is ReferenceSubsetting }) return "UsageNoname"
+        private fun getUsageSuffix(usage: Usage): String {
             var suffix = ""
             if (usage.isOrdered == true) {
                 suffix = " ordered "
@@ -422,6 +421,10 @@ class InstanceParse {
                     "nonunique"
                 }
             }
+            return suffix
+        }
+
+        private fun getUsagePrefix(usage: Usage): String {
             var prefix = ""
             if (usage.direction != null) {
                 prefix = when (usage.direction) {
@@ -431,15 +434,43 @@ class InstanceParse {
                     else -> ""
                 }
             }
-            val specialization = usage.ownedRelationship.find { it is Specialization } as? Specialization
-                ?: return prefix + usage.declaredName + suffix
-//            val specialization = usage.ownedRelationship.find{it is Specialization} as? Specialization?:return usage.declaredName
+            return prefix
+        }
+
+        private fun getUsageAllName(usage: Usage): String {
+            if (usage.declaredName == null && usage.ownedRelationship.none { it is ReferenceSubsetting }) return "UsageNoname"
+            val baseName = usage.declaredName
+            val prefix = getUsagePrefix(usage)
+            val suffix = getUsageSuffix(usage)
+            val usageBounder = parseUsageBounder(usage).let { if (it.isNotEmpty()) "[$it]" else "" }
+            val usageValue = parseUsageValue(usage).let { if (it.isNotEmpty()) " = $it" else "" }
+
+            if (usage.ownedRelationship.any { it is Specialization }) {
+                val specialization = usage.ownedRelationship.find { it is Specialization } as Specialization
+                val chainingName = getUsageChainingName(usage, specialization)
+
+                return when (specialization) {
+                    is ReferenceSubsetting -> {
+                        if (baseName != null) return "$prefix${usage.declaredName}$suffix"
+                        "$prefix$chainingName$suffix"
+                    }
+                    is Redefinition, is FeatureTyping, is Subsetting -> {
+                        if (chainingName == null) return "UsageNoname"
+                        "$prefix$baseName$usageBounder$chainingName$usageValue$suffix"
+                    }
+                    else -> "UsageNoname"
+                }
+            }
+
+            return prefix + baseName + usageBounder + usageValue + suffix
+        }
+
+        private fun getUsageChainingName(usage: Usage, specialization: Specialization): String? {
             return when (specialization) {
                 is ReferenceSubsetting -> {
                     if (usage.declaredName != null)
-                        return "$prefix${usage.declaredName}$suffix"
-//                    val baseName = specialization.referencedFeature.declaredName
-//                    val baseName = specialization.referencedFeature.declaredName
+                        return null
+
                     val chainingNames = buildString {
                         if (specialization.referencedFeature.chainingFeature.isNotEmpty()) {
                             append(specialization.referencedFeature.chainingFeature.mapNotNull { it.declaredName }
@@ -449,11 +480,10 @@ class InstanceParse {
                             append(specialization.referencedFeature.declaredName)
                         }
                     }
-                    "$prefix$chainingNames$suffix"
+                    chainingNames
                 }
 
                 is Redefinition -> {
-                    val baseName = usage.declaredName
                     val chainingNames = buildString {
                         if (specialization.redefinedFeature.chainingFeature.isEmpty()) {
                             append(specialization.general.declaredName)
@@ -465,11 +495,10 @@ class InstanceParse {
                             )
                         }
                     }
-                    "$prefix$baseName:>>$chainingNames$suffix"
+                    ":>>$chainingNames"
                 }
 
                 is FeatureTyping -> {
-                    val baseName = usage.declaredName
                     val chainingNames = buildString {
                         if (specialization.typedFeature.chainingFeature.isEmpty()) {
                             append(specialization.general.declaredName)
@@ -481,11 +510,10 @@ class InstanceParse {
                             )
                         }
                     }
-                    "$prefix$baseName:$chainingNames$suffix"
+                    ":$chainingNames"
                 }
 
                 is Subsetting -> {
-                    val baseName = usage.declaredName
                     val chainingNames = buildString {
                         if (specialization.subsettedFeature.chainingFeature.isEmpty()) {
                             append(specialization.general.declaredName)
@@ -497,24 +525,11 @@ class InstanceParse {
                             )
                         }
                     }
-                    "$prefix$baseName:>$chainingNames$suffix"
+                    ":>$chainingNames"
                 }
 
                 else -> null
             }
-        }
-
-        private fun getUsageAllName(usage: Usage): String {
-            var elementName: String = getUsageName(usage) ?: "UsageNoname"
-            val usageBounder = parseUsageBounder(usage)
-            if (usageBounder != "") {
-                elementName += "[$usageBounder]"
-            }
-            val usageValue = parseUsageValue(usage)
-            if (usageValue != "") {
-                elementName += " = $usageValue"
-            }
-            return elementName
         }
 
         private fun parseUsageValue(usage: Usage): String {

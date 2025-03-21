@@ -460,6 +460,9 @@ class InstanceParse {
             when (element) {
                 is LiteralInfinity -> return "*"
                 is LiteralInteger -> return element.value.toString()
+                is LiteralBoolean -> return element.value.toString()
+                is LiteralRational -> return element.value.toString()
+                is LiteralString -> return element.value.toString()
                 else -> return ""
             }
         }

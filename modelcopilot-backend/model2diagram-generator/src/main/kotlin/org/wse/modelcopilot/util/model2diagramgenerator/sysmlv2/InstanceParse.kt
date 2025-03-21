@@ -383,7 +383,7 @@ class InstanceParse {
                     }
                 }
             }
-            if (usage.declaredName == null && usage !is ReferenceUsage && usage !is PerformActionUsage) return "UsageNoname"
+            if (usage.declaredName == null && usage.ownedRelationship.none{ it is ReferenceSubsetting }) return "UsageNoname"
             var suffix = ""
             if (usage.isOrdered == true) {
                 suffix = " ordered "
@@ -407,6 +407,8 @@ class InstanceParse {
 //            val specialization = usage.ownedRelationship.find{it is Specialization} as? Specialization?:return usage.declaredName
             return when (specialization) {
                 is ReferenceSubsetting -> {
+                    if(usage.declaredName!=null)
+                        return "$prefix${usage.declaredName}$suffix"
 //                    val baseName = specialization.referencedFeature.declaredName
 //                    val baseName = specialization.referencedFeature.declaredName
                     val chainingNames = buildString {

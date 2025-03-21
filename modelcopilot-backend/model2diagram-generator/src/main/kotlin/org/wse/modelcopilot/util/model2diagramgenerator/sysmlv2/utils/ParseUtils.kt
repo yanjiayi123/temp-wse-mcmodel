@@ -1,5 +1,6 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils
 
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Documentation
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
@@ -15,11 +16,6 @@ class ParseUtils {
         fun transClassNameToStereo(string: String): MutableList<String> {
             val result = mutableListOf<String>()
             when (string) {
-                "EnumerationDefinition" -> {
-                    result.add("variation")
-                    result.add("enum def")
-                }
-
                 else -> {
                     var string = string.lowercase()
                     if (string.contains("usage")) {
@@ -42,18 +38,20 @@ class ParseUtils {
                 }
                 is AnalysisCaseUsage -> return "analyses"
                 is VerificationCaseUsage -> return "verifications"
-                is IncludeUseCaseUsage -> return "includes"
+                is IncludeUseCaseUsage -> return "include use cases"
                 is ViewUsage -> return "views"
                 is RenderingUsage -> return "renderings"
                 is UseCaseUsage -> return "use cases"
                 is InterfaceUsage -> return "interfaces"
+                //todo
                 is Documentation -> return "docs"
                 is EnumerationUsage -> return "enums"
                 is AttributeUsage -> return "attributes"
                 is PartUsage ->{
-                    val prefix = if (element.isIndividual == true) "individual " else ""
-
-                    return prefix+"parts"
+                    if (element.isIndividual == true){
+                        return "individuals"
+                    }
+                    return "parts"
                 }
                 is ItemUsage -> return "items"
                 is PortUsage ->{
@@ -66,15 +64,12 @@ class ParseUtils {
                 is SuccessionAsUsage -> return "successions"
                 is TransitionUsage -> return "transitions"
                 is CalculationUsage -> return "calcs"
-                is SatisfyRequirementUsage -> return "satisfies"
-                is AssertConstraintUsage -> return "asserts"
+                is SatisfyRequirementUsage -> return "satisfy requirements"
+                is AssertConstraintUsage -> return "assert constraints"
 
                 is RequirementUsage ->{
-
                     return "requirements"
                 }
-
-
                 is ConstraintUsage -> return "constraints"
 
                 is StateUsage ->{
@@ -84,8 +79,9 @@ class ParseUtils {
                 is ActionUsage -> return "actions"
 
                 is OccurrenceUsage ->{
+                    //todo individual
                     return if (element.isIndividual==true && element.portionKind == null){
-                        "individual occurrences"
+                        "individuals"
                     } else if(element.portionKind==PortionKind.TIMESLICE){
                         "timeslices"
                     } else if(element.portionKind==PortionKind.SNAPSHOT){
@@ -101,6 +97,11 @@ class ParseUtils {
 
         fun transMembershipToCompartmentName(string: String): String {
             return when (string) {
+                "ElementFilterMembership" -> "filters"
+                "RequirementVerificationMembership" -> "verifies"
+                "ObjectiveMembership" -> "objects"
+                "SubjectMembership" -> "subjects"
+                "StakeholderMembership" -> "stakeholders"
                 "FramedConcernMembership" -> "frames"
                 "ActorMembership" -> "actors"
                 "MembershipExpose" -> "exposes"

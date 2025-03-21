@@ -267,7 +267,7 @@ class InstanceParse {
 
         private fun parseOwnedRelatedElement(element: Element, innerDiagram: InnerDiagram) {
             when (element) {
-//                is AnnotatingElement -> parseAnnotatingElement(element, innerDiagram)
+                is AnnotatingElement -> parseAnnotatingElement(element, innerDiagram)
                 is Package -> parsePackage(element, innerDiagram)
                 is Definition -> parseDefinition(element, innerDiagram)
                 is Usage -> parseUsage(element, innerDiagram)
@@ -277,7 +277,7 @@ class InstanceParse {
         }
 
 
-        private fun parseUsage(element: Usage, innerDiagram: InnerDiagram) {
+        private fun parseUsage(element: Element, innerDiagram: InnerDiagram) {
             when (element) {
                 is ConnectionUsageImpl -> parseConnectionUsage(element, "connections")
                 is AllocationUsageImpl -> {}
@@ -620,39 +620,27 @@ class InstanceParse {
         }
 
         private fun parseTextualRepresentation(element: TextualRepresentation, innerDiagram: InnerDiagram) {
-
+            val owner = element.owner
+            val ownerNode = nodeMap[owner]
+            if (ownerNode != null) {
+                var body = element.body.replace("\t", "").replace("\r", "")
+                    .replace("/*", "").replace("\\", "")
+                    .replace("*/", "").split("\n").filter { o -> o.isNotEmpty() }.toMutableList()
+                val compartmentType = ParseUtils.transElement2CompartmentName(element)
+                (ownerNode.second as GeneralViewNotation).addBody(compartmentType, body)
+            }
         }
 
         private fun parseComment(element: Comment, innerDiagram: InnerDiagram) {
-            var stereo = "comment"
-            if (element is Documentation) {
-                stereo = "doc"
+            val owner = element.owner
+            val ownerNode = nodeMap[owner]
+            if (ownerNode != null) {
+                var body = element.body.replace("\t", "").replace("\r", "")
+                    .replace("/*", "").replace("\\", "")
+                    .replace("*/", "").split("\n").filter { o -> o.isNotEmpty() }.toMutableList()
+                val compartmentType = ParseUtils.transElement2CompartmentName(element)
+                (ownerNode.second as GeneralViewNotation).addBody(compartmentType, body)
             }
-            var name = ""
-            if (element.declaredName != null) {
-                name = ParseUtils.removeQuotation(element.declaredName).toString()
-            }
-
-            val commentNode = GeneralViewNotation(
-                mutableListOf(stereo), name,
-                bodies = mutableListOf(
-                    FeatureNotation(
-                        "",
-                        element.body.replace("\t", "").replace("\r", "")
-                            .replace("*", "").replace("\\", "")
-                            .replace("/", "").split("\n").filter { o -> o.isNotEmpty() }.toMutableList()
-                    )
-                )
-            )
-
-            for (ownedRelationship in element.ownedRelationship) {
-                for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
-                    parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
-                }
-            }
-
-            innerDiagram.elements.add(commentNode)
-            nodeMap[element] = Pair(innerDiagram, commentNode)
         }
 
         private fun isLeaf(element: Element): Boolean {

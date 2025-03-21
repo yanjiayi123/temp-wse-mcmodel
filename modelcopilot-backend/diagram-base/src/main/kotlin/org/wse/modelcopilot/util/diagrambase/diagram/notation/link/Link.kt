@@ -34,7 +34,7 @@ class Link(val start: GraphicalElement, val end: GraphicalElement, val extremity
     var endTextColor : Int = 0
 
     constructor(start: GraphicalElement, end: GraphicalElement, extremityType: ExtremityType,
-        labelText: AtomicText?, startText: AtomicText?, endText: AtomicText?) : this(start, end, extremityType) {
+        labelText: AtomicText?=null, startText: AtomicText?=null, endText: AtomicText?=null) : this(start, end, extremityType) {
         this.labelText = labelText
         this.labelTextColor = ColorCounter.get()
         this.startText = startText

@@ -1,6 +1,8 @@
 package test{
     part def Vehicle {
         part eng : Engine;
+        attribute def c;
+        attribute d;
     }
     part def SmallVehicle :> Vehicle {
         part smallEng : SmallEngine redefines eng;

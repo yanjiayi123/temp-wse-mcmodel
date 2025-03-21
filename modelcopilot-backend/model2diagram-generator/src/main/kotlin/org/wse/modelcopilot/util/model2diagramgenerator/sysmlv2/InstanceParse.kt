@@ -66,10 +66,10 @@ class InstanceParse {
             }
             for (ownedRelationship in instance.ownedRelationship) {
                 when (ownedRelationship) {
-                    is FeatureTyping -> parseFeatureTyping(ownedRelationship,instance)
+                    is FeatureTyping -> parseFeatureTyping(ownedRelationship, instance)
                     is Subclassification -> parseSubclassification(ownedRelationship)
-                    is Redefinition -> parseRedefinition(ownedRelationship, instance)
-                    is ReferenceSubsetting -> parseReferenceSubsetting(ownedRelationship, instance)
+                    is Redefinition -> parseRedefinition(ownedRelationship)
+                    is ReferenceSubsetting -> parseReferenceSubsetting(ownedRelationship)
                     is Subsetting -> parseSubsetting(ownedRelationship, instance)
                     is Annotation -> parseAnnotation(ownedRelationship, instance)
                     else -> parseFeatureMembership(ownedRelationship)
@@ -78,7 +78,7 @@ class InstanceParse {
             }
         }
 
-        private fun parseReferenceSubsetting(referenceSubsetting: ReferenceSubsetting, element: Element) {
+        private fun parseReferenceSubsetting(referenceSubsetting: ReferenceSubsetting) {
             val from = referenceSubsetting.specific
             val to = if (referenceSubsetting.referencedFeature.chainingFeature.isEmpty()) {
                 referenceSubsetting.general
@@ -93,7 +93,7 @@ class InstanceParse {
             }
         }
 
-        private fun parseRedefinition(redefinition: Redefinition, element: Element) {
+        private fun parseRedefinition(redefinition: Redefinition) {
             val to = if (redefinition.redefinedFeature.chainingFeature.isEmpty()) {
                 redefinition.general
             } else {
@@ -112,7 +112,7 @@ class InstanceParse {
         private fun parseAllocationUsage(instance: AllocationUsage) {
             val fromNode = nodeMap[(instance.ownedElement[0].ownedRelationship[0] as ReferenceSubsetting).general]
             val toNode = nodeMap[(instance.ownedElement[1].ownedRelationship[0] as ReferenceSubsetting).general]
-            if(toNode != null && fromNode != null) {
+            if (toNode != null && fromNode != null) {
                 val labelText = AtomicText("allocation")
                 val link = Link(fromNode.second, toNode.second, ExtremityType.Arrow, labelText = labelText)
                 toNode.first.elements.add(link)
@@ -157,8 +157,8 @@ class InstanceParse {
             }
         }
 
-        private fun parseFeatureMembership(ownedRelationship : Relationship){
-            if(ownedRelationship is RequirementConstraintMembershipImpl || ownedRelationship is ObjectiveMembership){
+        private fun parseFeatureMembership(ownedRelationship: Relationship) {
+            if (ownedRelationship is RequirementConstraintMembershipImpl || ownedRelationship is ObjectiveMembership) {
                 return
             }
             for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
@@ -246,7 +246,8 @@ class InstanceParse {
         }
 
 
-        private fun parseFeatureTyping(featureTyping: FeatureTyping, element: Element) {2
+        private fun parseFeatureTyping(featureTyping: FeatureTyping, element: Element) {
+            2
             if (featureTyping is ConjugatedPortDefinition) {
                 return
             }
@@ -304,7 +305,7 @@ class InstanceParse {
         }
 
         private fun parseConnectionUsage(element: Element, compartmentType: String) {
-            if (element is InterfaceUsage){
+            if (element is InterfaceUsage) {
                 val owner = element.owner
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
@@ -321,12 +322,18 @@ class InstanceParse {
                     var name = getUsageAllName(element as Usage)
                     if (name == null) name = "NonameConnection"
                     var from = element.ownedRelationship[0].qualifiedName
-                    if (from == null) from = "NonameReference"
-                    var to = element.ownedRelationship[0].qualifiedName
-                    if (to == null) to = "NonameReference"
+                    if (from == null) {
+//                        from = "NonameReference"
+                        from = getUsageAllName((element.ownedRelationship[0].ownedRelatedElement[0]) as ReferenceUsage)
+                    }
+                    var to = element.ownedRelationship[1].qualifiedName
+                    if (to == null) {
+//                        to = "NonameReference"
+                        to = getUsageAllName((element.ownedRelationship[1].ownedRelatedElement[0]) as ReferenceUsage)
+                    }
                     (ownerNode.second as GeneralViewNotation).addBody(
                         compartmentType,
-                        mutableListOf(name + " connect " + from + " to " + to)
+                        mutableListOf("$name connect $from to $to")
                     )
                 }
             }
@@ -335,14 +342,14 @@ class InstanceParse {
         private fun parseDefaultUsage(element: Element, innerDiagram: InnerDiagram) {
             val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
 //            if (element.owner != null && element.owner !is Package) {
-                val owner = element.owner
-                val ownerNode = nodeMap[owner]
-                if (ownerNode != null) {
-                    var name = getUsageAllName(element as Usage)
-                    if (name == null) name = ""
-                    val compartmentType = ParseUtils.transElement2CompartmentName(element)
-                    (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
-                }
+            val owner = element.owner
+            val ownerNode = nodeMap[owner]
+            if (ownerNode != null) {
+                var name = getUsageAllName(element as Usage)
+                if (name == null) name = ""
+                val compartmentType = ParseUtils.transElement2CompartmentName(element)
+                (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
+            }
 //            }
 //            else {
 //                val stereos = ParseUtils.transClassNameToStereo(stereo)
@@ -353,89 +360,106 @@ class InstanceParse {
 //            }
         }
 
-        private fun getUsageAllName(usage: Usage): String? {
-            if(usage is EnumerationUsage){
-                if (usage.declaredName == null){
-                    if (usage.ownedElement[0] is LiteralInteger){
-                        return "="+(usage.ownedElement[0] as LiteralInteger).value.toString()
+        private fun getUsageName(usage: Usage): String? {
+            //if(usage.declaredName==null)  return "UsageNoname"
+            if (usage is EnumerationUsage) {
+                if (usage.declaredName == null) {
+                    if (usage.ownedElement[0] is LiteralInteger) {
+                        return "=" + (usage.ownedElement[0] as LiteralInteger).value.toString()
                     }
                 }
             }
-            if(usage.declaredName==null) return "UsageNoname"
+            if (usage.declaredName == null && usage !is ReferenceUsage) return "UsageNoname"
             var suffix = ""
-            if(usage.isOrdered == true){
+            if (usage.isOrdered == true) {
                 suffix = " ordered "
-                suffix += if (usage.isUnique == true){
+                suffix += if (usage.isUnique == true) {
                     "unique"
-                } else{
+                } else {
                     "nonunique"
                 }
             }
             var prefix = ""
-            if (usage.direction != null){
-                prefix = when(usage.direction){
-                    FeatureDirectionKind.IN-> "in "
-                    FeatureDirectionKind.OUT-> "out "
-                    FeatureDirectionKind.INOUT-> "inout "
-                    else-> ""
+            if (usage.direction != null) {
+                prefix = when (usage.direction) {
+                    FeatureDirectionKind.IN -> "in "
+                    FeatureDirectionKind.OUT -> "out "
+                    FeatureDirectionKind.INOUT -> "inout "
+                    else -> ""
                 }
             }
-            val specialization = usage.ownedRelationship.find{it is Specialization} as? Specialization?:return prefix+usage.declaredName+suffix
-        private fun getUsageName(usage: Usage): String?{
-            if(usage.declaredName==null)  return "UsageNoname"
-            val specialization = usage.ownedRelationship.find{it is Specialization} as? Specialization?:return usage.declaredName
-            return when(specialization){
-                is Redefinition-> {
-                    val baseName = usage.declaredName
+            val specialization = usage.ownedRelationship.find { it is Specialization } as? Specialization
+                ?: return prefix + usage.declaredName + suffix
+//            val specialization = usage.ownedRelationship.find{it is Specialization} as? Specialization?:return usage.declaredName
+            return when (specialization) {
+                is ReferenceSubsetting -> {
+//                    val baseName = specialization.referencedFeature.declaredName
+//                    val baseName = specialization.referencedFeature.declaredName
                     val chainingNames = buildString {
-                        if(specialization.redefinedFeature.chainingFeature.isEmpty()){
-                            append(specialization.general.declaredName)
+                        if (specialization.referencedFeature.chainingFeature.isNotEmpty()) {
+                            append(specialization.referencedFeature.chainingFeature.mapNotNull { it.declaredName }
+                                .takeIf { it.isNotEmpty() }
+                                ?.joinToString(".") ?: "")
                         }
                         else{
+                            append(specialization.referencedFeature.declaredName)
+                        }
+                    }
+                    "$prefix$chainingNames$suffix"
+                }
+
+                is Redefinition -> {
+                    val baseName = usage.declaredName
+                    val chainingNames = buildString {
+                        if (specialization.redefinedFeature.chainingFeature.isEmpty()) {
+                            append(specialization.general.declaredName)
+                        } else {
                             append(
                                 specialization.redefinedFeature.chainingFeature.mapNotNull { it.declaredName }
                                     .takeIf { it.isNotEmpty() }
-                                    ?.joinToString(".")?:return null
+                                    ?.joinToString(".") ?: return null
                             )
                         }
                     }
                     "$prefix$baseName:>>$chainingNames$suffix"
                 }
-                is FeatureTyping-> {
+
+                is FeatureTyping -> {
                     val baseName = usage.declaredName
                     val chainingNames = buildString {
-                        if(specialization.typedFeature.chainingFeature.isEmpty()){
+                        if (specialization.typedFeature.chainingFeature.isEmpty()) {
                             append(specialization.general.declaredName)
-                        }
-                        else{
+                        } else {
                             append(
                                 specialization.typedFeature.chainingFeature.mapNotNull { it.declaredName }
                                     .takeIf { it.isNotEmpty() }
-                                    ?.joinToString(".")?:return null
+                                    ?.joinToString(".") ?: return null
                             )
                         }
                     }
                     "$prefix$baseName:$chainingNames$suffix"
                 }
-                is Subsetting-> {
+
+                is Subsetting -> {
                     val baseName = usage.declaredName
                     val chainingNames = buildString {
-                        if(specialization.subsettedFeature.chainingFeature.isEmpty()){
+                        if (specialization.subsettedFeature.chainingFeature.isEmpty()) {
                             append(specialization.general.declaredName)
-                        }
-                        else{
+                        } else {
                             append(
                                 specialization.subsettedFeature.chainingFeature.mapNotNull { it.declaredName }
                                     .takeIf { it.isNotEmpty() }
-                                    ?.joinToString(".")?:return null
+                                    ?.joinToString(".") ?: return null
                             )
                         }
                     }
                     "$prefix$baseName:>$chainingNames$suffix"
                 }
-                else-> null
+
+                else -> null
             }
         }
+
         private fun getUsageAllName(usage: Usage): String? {
             var elementName = getUsageName(usage)
 //            when(usage.ownedRelationship[0]){

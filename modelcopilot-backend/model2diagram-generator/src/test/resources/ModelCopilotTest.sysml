@@ -1,8 +1,14 @@
-package A{
-    part def a{
-        in attribute1 : AttributeDef1;
-         out attribute2 : AttributeDef2;
-    }
-    attribute def AttributeDef1;
-    attribute def AttributeDef2;
+package ConnectionTest {
+     part p {
+         part x {
+            part x1;
+         }
+     }
+     part def P {
+         part y;
+         connect p to y;
+         part p1 :> p;
+         connect p1.x to y;
+         connect p1.x.x1 to y;
+     }
 }

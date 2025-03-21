@@ -9,7 +9,6 @@ import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.text.AtomicText
 import org.wse.modelcopilot.util.diagrambase.diagram.enum.ExtremityType
-import org.wse.modelcopilot.util.diagrambase.diagram.notation.FeatureNotation
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.InnerDiagram
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.Link
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.ParseUtils
@@ -127,8 +126,7 @@ class InstanceParse {
                 val owner = featureMembership.owningRelatedElement
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
-                    var name = getUsageAllName(element as Usage)
-                    if (name == null) name = ""
+                    val name = getUsageAllName(element as Usage)
                     val compartmentType = ParseUtils.transMembershipToCompartmentName(membership)
                     (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
                 }
@@ -140,8 +138,7 @@ class InstanceParse {
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
                     //todo: FramedConcernMembership拿不到ConcernUsage的名字
-                    var name = getUsageAllName(element as Usage)
-                    if (name == null) name = ""
+                    val name = getUsageAllName(element as Usage)
                     var compartmentType = ParseUtils.transMembershipToCompartmentName(membership)
                     if (featureMembership is RequirementConstraintMembership){
                         if (featureMembership.kind == RequirementConstraintKind.REQUIREMENT){
@@ -255,7 +252,6 @@ class InstanceParse {
 
 
         private fun parseFeatureTyping(featureTyping: FeatureTyping, element: Element) {
-            2
             if (featureTyping is ConjugatedPortDefinition) {
                 return
             }
@@ -328,8 +324,7 @@ class InstanceParse {
             val owner = element.owner
             val ownerNode = nodeMap[owner]
             if (ownerNode != null) {
-                var name = getUsageAllName(element as Usage)
-                if (name == null) name = ""
+                val name = getUsageAllName(element as Usage)
                 var prefix = ""
                 if (kind != null){
                     prefix = kind.toString().lowercase()
@@ -368,8 +363,7 @@ class InstanceParse {
                 val owner = element.owner
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
-                    var name = getUsageAllName(element as Usage)
-                    if (name == null) name = ""
+                    val name = getUsageAllName(element as Usage)
                     val type = ParseUtils.transElement2CompartmentName(element)
                     (ownerNode.second as GeneralViewNotation).addBody(type, mutableListOf(name))
                 }
@@ -378,8 +372,7 @@ class InstanceParse {
                 val owner = element.owner
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
-                    var name = getUsageAllName(element as Usage)
-                    if (name == null) name = "NonameConnection"
+                    val name = getUsageAllName(element as Usage)
                     var from = element.ownedRelationship[0].qualifiedName
                     if (from == null) {
 //                        from = "NonameReference"
@@ -403,7 +396,6 @@ class InstanceParse {
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
                     var name = getUsageAllName(element as Usage)
-                    if (name == null) name = "NonameConnection"
                     var from = element.ownedRelationship[0].qualifiedName
                     if (from == null){
                         from = getUsageAllName((element.ownedRelationship[0].ownedRelatedElement[0])as ReferenceUsage)
@@ -424,8 +416,7 @@ class InstanceParse {
             val owner = element.owner
             val ownerNode = nodeMap[owner]
             if (ownerNode != null) {
-                var name = getUsageAllName(element as Usage)
-                if (name == null) name = ""
+                val name = getUsageAllName(element as Usage)
                 if (compartmentType != null){
                     (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
                 }
@@ -607,21 +598,6 @@ class InstanceParse {
             }
         }
 
-        private fun parseUsageType(element: Usage): String {
-            for (subElement in element.ownedRelationship) {
-                when (subElement) {
-                    is ConjugatedPortTyping -> return subElement.conjugatedPortDefinition.declaredName.toString()
-                    is FeatureTyping -> return getFeatureTypingFatherName(subElement)
-//                    is Subsetting -> return "::>"+subElement.ownedRelatedElement[0]
-                }
-            }
-            return ""
-        }
-
-        private fun getFeatureTypingFatherName(element: FeatureTyping): String {
-            return element.general.declaredName.toString()
-        }
-
         private fun parseDefinition(element: Definition, innerDiagram: InnerDiagram) {
             if (element !is ConjugatedPortDefinition) {
                 val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
@@ -679,12 +655,12 @@ class InstanceParse {
 
         private fun parseAnnotatingElement(element: AnnotatingElement, innerDiagram: InnerDiagram) {
             when (element) {
-                is Comment -> parseComment(element, innerDiagram)
-                is TextualRepresentation -> parseTextualRepresentation(element, innerDiagram)
+                is Comment -> parseComment(element)
+                is TextualRepresentation -> parseTextualRepresentation(element)
             }
         }
 
-        private fun parseTextualRepresentation(element: TextualRepresentation, innerDiagram: InnerDiagram) {
+        private fun parseTextualRepresentation(element: TextualRepresentation) {
             val owner = element.owner
             val ownerNode = nodeMap[owner]
             if (ownerNode != null) {
@@ -696,7 +672,7 @@ class InstanceParse {
             }
         }
 
-        private fun parseComment(element: Comment, innerDiagram: InnerDiagram) {
+        private fun parseComment(element: Comment) {
             val owner = element.owner
             val ownerNode = nodeMap[owner]
             if (ownerNode != null) {
@@ -706,10 +682,6 @@ class InstanceParse {
                 val compartmentType = ParseUtils.transElement2CompartmentName(element)
                 (ownerNode.second as GeneralViewNotation).addBody(compartmentType, body)
             }
-        }
-
-        private fun isLeaf(element: Element): Boolean {
-            return element.ownedRelationship.isEmpty()
         }
     }
 }

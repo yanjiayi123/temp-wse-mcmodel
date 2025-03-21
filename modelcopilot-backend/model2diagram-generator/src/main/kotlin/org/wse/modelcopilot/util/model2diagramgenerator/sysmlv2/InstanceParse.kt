@@ -383,7 +383,7 @@ class InstanceParse {
                     }
                 }
             }
-            if (usage.declaredName == null && usage !is ReferenceUsage) return "UsageNoname"
+            if (usage.declaredName == null && usage !is ReferenceUsage && usage !is PerformActionUsage) return "UsageNoname"
             var suffix = ""
             if (usage.isOrdered == true) {
                 suffix = " ordered "

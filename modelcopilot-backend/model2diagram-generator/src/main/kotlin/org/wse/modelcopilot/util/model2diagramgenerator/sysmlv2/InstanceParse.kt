@@ -341,8 +341,8 @@ class InstanceParse {
             }
         }
 
-        private fun getUsageAllName(usage: Usage): String? {
-            if(usage.declaredName==null) return "UsageNoname"
+        private fun getUsageName(usage: Usage): String?{
+            if(usage.declaredName==null)  return "UsageNoname"
             val specialization = usage.ownedRelationship.find{it is Specialization} as? Specialization?:return usage.declaredName
             return when(specialization){
                 is Redefinition-> {
@@ -395,6 +395,9 @@ class InstanceParse {
                 }
                 else-> null
             }
+        }
+        private fun getUsageAllName(usage: Usage): String? {
+            var elementName = getUsageName(usage)
 //            when(usage.ownedRelationship[0]){
 //                is FeatureTyping ->
 //                is Subclassification -> parseSubclassification(ownedRelationship)
@@ -409,16 +412,16 @@ class InstanceParse {
 //                elementDeclareName = "UsageNoname"
 //            }
 //            val usageType = parseUsageType(element as Usage)
-//            val usageBounder = parseUsageBounder(element)
+            val usageBounder = parseUsageBounder(usage)
 //            var elementName = ParseUtils.removeQuotation(elementDeclareName)
 //            if (usageType != "") {
 //                elementName += ": $usageType"
 //
 //            }
-//            if (usageBounder != "") {
-//                elementName += "[$usageBounder]"
-//            }
-//            return elementName!!
+            if (usageBounder != "") {
+                elementName += "[$usageBounder]"
+            }
+            return elementName!!
         }
 
         private fun parseUsageBounder(element: Usage): String {

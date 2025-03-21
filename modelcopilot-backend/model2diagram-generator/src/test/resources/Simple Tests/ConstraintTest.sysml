@@ -9,7 +9,7 @@ package ConstraintTest {
 	
 	constraint def MassAnalysis {
 		attribute totalMass: MassValue;
-		attribute componentMasses: MassValue[0..*];		
+		attribute componentMasses: MassValue[0..*];
 
 		totalMass == sum(componentMasses)
 	}

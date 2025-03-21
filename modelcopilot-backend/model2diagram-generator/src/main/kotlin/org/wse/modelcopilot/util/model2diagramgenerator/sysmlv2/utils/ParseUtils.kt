@@ -4,6 +4,7 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Documentation
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.ConnectionUsageImpl
 
 class ParseUtils {
     companion object {
@@ -30,6 +31,10 @@ class ParseUtils {
 
         fun transElement2CompartmentName(element: Element): String {
             when (element) {
+                is AllocationUsage -> return "allocations"
+                is InterfaceUsage -> return "interfaces"
+                is ConnectionUsage -> return "connections"
+                is SuccessionAsUsage -> return "successions"
                 is ReferenceUsage -> {
                     if(element.direction !=null ){
                         return "directed features"
@@ -42,8 +47,6 @@ class ParseUtils {
                 is ViewUsage -> return "views"
                 is RenderingUsage -> return "renderings"
                 is UseCaseUsage -> return "use cases"
-                is InterfaceUsage -> return "interfaces"
-                //todo
                 is Documentation -> return "docs"
                 is EnumerationUsage -> return "enums"
                 is AttributeUsage -> return "attributes"
@@ -75,6 +78,8 @@ class ParseUtils {
                 is StateUsage ->{
                     return "states"
                 }
+                is FlowConnectionUsage -> return "flows"
+
                 is PerformActionUsage -> return "perform actions"
                 is ActionUsage -> return "actions"
 

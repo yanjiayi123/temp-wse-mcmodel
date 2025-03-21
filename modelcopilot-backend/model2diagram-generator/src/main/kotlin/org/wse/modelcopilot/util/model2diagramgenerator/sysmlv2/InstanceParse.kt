@@ -7,6 +7,7 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.NamespaceImp
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
+import org.wse.modelcopilot.util.diagrambase.diagram.atom.text.AtomicText
 import org.wse.modelcopilot.util.diagrambase.diagram.enum.ExtremityType
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.FeatureNotation
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.InnerDiagram
@@ -111,9 +112,9 @@ class InstanceParse {
         private fun parseAllocationUsage(instance: AllocationUsage) {
             val fromNode = nodeMap[(instance.ownedElement[0].ownedRelationship[0] as ReferenceSubsetting).general]
             val toNode = nodeMap[(instance.ownedElement[1].ownedRelationship[0] as ReferenceSubsetting).general]
-            if (toNode != null && fromNode != null) {
-                //todo:增加箭头样式 增减link文字
-                val link = Link(fromNode.second, toNode.second, ExtremityType.Triangle)
+            if(toNode != null && fromNode != null) {
+                val labelText = AtomicText("allocation")
+                val link = Link(fromNode.second, toNode.second, ExtremityType.Arrow, labelText = labelText)
                 toNode.first.elements.add(link)
             }
         }
@@ -156,8 +157,8 @@ class InstanceParse {
             }
         }
 
-        private fun parseFeatureMembership(ownedRelationship: Relationship) {
-            if (ownedRelationship is RequirementConstraintMembershipImpl) {
+        private fun parseFeatureMembership(ownedRelationship : Relationship){
+            if(ownedRelationship is RequirementConstraintMembershipImpl || ownedRelationship is ObjectiveMembership){
                 return
             }
             for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
@@ -245,7 +246,7 @@ class InstanceParse {
         }
 
 
-        private fun parseFeatureTyping(featureTyping: FeatureTyping, element: Element) {
+        private fun parseFeatureTyping(featureTyping: FeatureTyping, element: Element) {2
             if (featureTyping is ConjugatedPortDefinition) {
                 return
             }
@@ -265,7 +266,7 @@ class InstanceParse {
 
         private fun parseOwnedRelatedElement(element: Element, innerDiagram: InnerDiagram) {
             when (element) {
-                is AnnotatingElement -> parseAnnotatingElement(element, innerDiagram)
+//                is AnnotatingElement -> parseAnnotatingElement(element, innerDiagram)
                 is Package -> parsePackage(element, innerDiagram)
                 is Definition -> parseDefinition(element, innerDiagram)
                 is Usage -> parseUsage(element, innerDiagram)
@@ -277,18 +278,18 @@ class InstanceParse {
 
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram) {
             when (element) {
-                is PartUsageImpl, is IncludeUseCaseUsageImpl -> {
-                    val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
-                    val stereos = ParseUtils.transClassNameToStereo(stereo)
-                    val name = getUsageAllName(element)
-                    val usageNode = GeneralViewNotation(stereos, name)
-                    innerDiagram.elements.add(usageNode)
-                    nodeMap[element] = Pair(innerDiagram, usageNode)
-                }
+//                is PartUsageImpl, is IncludeUseCaseUsageImpl -> {
+//                    val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
+//                    val stereos = ParseUtils.transClassNameToStereo(stereo)
+//                    val name = getUsageAllName(element)
+//                    val usageNode = GeneralViewNotation(stereos, name)
+//                    innerDiagram.elements.add(usageNode)
+//                    nodeMap[element] = Pair(innerDiagram, usageNode)
+//                }
 
                 is ConnectionUsageImpl -> parseConnectionUsage(element, "connections")
                 is AllocationUsageImpl -> {}
-                is ReferenceUsageImpl -> {}
+//                is ReferenceUsageImpl -> {}
                 else -> parseDefaultUsage(element, innerDiagram)
             }
             for (ownedRelationship in element.ownedRelationship) {
@@ -303,6 +304,16 @@ class InstanceParse {
         }
 
         private fun parseConnectionUsage(element: Element, compartmentType: String) {
+            if (element is InterfaceUsage){
+                val owner = element.owner
+                val ownerNode = nodeMap[owner]
+                if (ownerNode != null) {
+                    var name = getUsageAllName(element as Usage)
+                    if (name == null) name = ""
+                    val type = ParseUtils.transElement2CompartmentName(element)
+                    (ownerNode.second as GeneralViewNotation).addBody(type, mutableListOf(name))
+                }
+            }
             if (element.owner != null) {
                 val owner = element.owner
                 val ownerNode = nodeMap[owner]
@@ -323,24 +334,53 @@ class InstanceParse {
 
         private fun parseDefaultUsage(element: Element, innerDiagram: InnerDiagram) {
             val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
-            if (element.owner != null && element.owner !is Package && isLeaf(element)) {
+//            if (element.owner != null && element.owner !is Package) {
                 val owner = element.owner
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
                     var name = getUsageAllName(element as Usage)
                     if (name == null) name = ""
-                    val compartmentType = ParseUtils.transClassNameToCompartmentName(stereo)
+                    val compartmentType = ParseUtils.transElement2CompartmentName(element)
                     (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
                 }
-            } else {
-                val stereos = ParseUtils.transClassNameToStereo(stereo)
-                val name = getUsageAllName(element as Usage)
-                val usageNode = GeneralViewNotation(stereos, name)
-                innerDiagram.elements.add(usageNode)
-                nodeMap[element] = Pair(innerDiagram, usageNode)
-            }
+//            }
+//            else {
+//                val stereos = ParseUtils.transClassNameToStereo(stereo)
+//                val name = getUsageAllName(element as Usage)
+//                val usageNode = GeneralViewNotation(stereos, name)
+//                innerDiagram.elements.add(usageNode)
+//                nodeMap[element] = Pair(innerDiagram, usageNode)
+//            }
         }
 
+        private fun getUsageAllName(usage: Usage): String? {
+            if(usage is EnumerationUsage){
+                if (usage.declaredName == null){
+                    if (usage.ownedElement[0] is LiteralInteger){
+                        return "="+(usage.ownedElement[0] as LiteralInteger).value.toString()
+                    }
+                }
+            }
+            if(usage.declaredName==null) return "UsageNoname"
+            var suffix = ""
+            if(usage.isOrdered == true){
+                suffix = " ordered "
+                suffix += if (usage.isUnique == true){
+                    "unique"
+                } else{
+                    "nonunique"
+                }
+            }
+            var prefix = ""
+            if (usage.direction != null){
+                prefix = when(usage.direction){
+                    FeatureDirectionKind.IN-> "in "
+                    FeatureDirectionKind.OUT-> "out "
+                    FeatureDirectionKind.INOUT-> "inout "
+                    else-> ""
+                }
+            }
+            val specialization = usage.ownedRelationship.find{it is Specialization} as? Specialization?:return prefix+usage.declaredName+suffix
         private fun getUsageName(usage: Usage): String?{
             if(usage.declaredName==null)  return "UsageNoname"
             val specialization = usage.ownedRelationship.find{it is Specialization} as? Specialization?:return usage.declaredName
@@ -359,7 +399,7 @@ class InstanceParse {
                             )
                         }
                     }
-                    "$baseName:>>$chainingNames"
+                    "$prefix$baseName:>>$chainingNames$suffix"
                 }
                 is FeatureTyping-> {
                     val baseName = usage.declaredName
@@ -375,7 +415,7 @@ class InstanceParse {
                             )
                         }
                     }
-                    "$baseName:$chainingNames"
+                    "$prefix$baseName:$chainingNames$suffix"
                 }
                 is Subsetting-> {
                     val baseName = usage.declaredName
@@ -391,7 +431,7 @@ class InstanceParse {
                             )
                         }
                     }
-                    "$baseName:>$chainingNames"
+                    "$prefix$baseName:>$chainingNames$suffix"
                 }
                 else-> null
             }

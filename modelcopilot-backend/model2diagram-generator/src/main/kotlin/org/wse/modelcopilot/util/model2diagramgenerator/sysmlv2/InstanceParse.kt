@@ -421,41 +421,23 @@ class InstanceParse {
         }
 
         private fun parseDefaultUsage(element: Element, innerDiagram: InnerDiagram,compartmentType: String?=null) {
-            val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
-//            if (element.owner != null && element.owner !is Package) {
-                val owner = element.owner
-                val ownerNode = nodeMap[owner]
-                if (ownerNode != null) {
-                    var name = getUsageAllName(element as Usage)
-                    if (name == null) name = ""
-                    if (compartmentType != null){
-                        (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
-                    }
-                    else{
-                        val type = ParseUtils.transElement2CompartmentName(element)
-                        (ownerNode.second as GeneralViewNotation).addBody(type, mutableListOf(name))
-                    }
-
+            val owner = element.owner
+            val ownerNode = nodeMap[owner]
+            if (ownerNode != null) {
+                var name = getUsageAllName(element as Usage)
+                if (name == null) name = ""
+                if (compartmentType != null){
+                    (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
                 }
-//            }
-//            else {
-//                val stereos = ParseUtils.transClassNameToStereo(stereo)
-//                val name = getUsageAllName(element as Usage)
-//                val usageNode = GeneralViewNotation(stereos, name)
-//                innerDiagram.elements.add(usageNode)
-//                nodeMap[element] = Pair(innerDiagram, usageNode)
-//            }
+                else{
+                    val type = ParseUtils.transElement2CompartmentName(element)
+                    (ownerNode.second as GeneralViewNotation).addBody(type, mutableListOf(name))
+                }
+
+            }
         }
 
         private fun getUsageName(usage: Usage): String? {
-            //if(usage.declaredName==null)  return "UsageNoname"
-            if (usage is EnumerationUsage) {
-                if (usage.declaredName == null) {
-                    if (usage.ownedElement[0] is LiteralInteger) {
-                        return "=" + (usage.ownedElement[0] as LiteralInteger).value.toString()
-                    }
-                }
-            }
             if (usage.declaredName == null && usage.ownedRelationship.none{ it is ReferenceSubsetting }) return "UsageNoname"
             var suffix = ""
             if (usage.isOrdered == true) {
@@ -549,34 +531,31 @@ class InstanceParse {
             }
         }
 
-        private fun getUsageAllName(usage: Usage): String? {
-            var elementName = ""
-                elementName = getUsageName(usage)?.toString()?: "UsageNoname"
-
-//            when(usage.ownedRelationship[0]){
-//                is FeatureTyping ->
-//                is Subclassification -> parseSubclassification(ownedRelationship)
-//                is Redefinition -> parseRedefinition(ownedRelationship, instance)
-//                is ReferenceSubsetting -> parseReferenceSubsetting(ownedRelationship, instance)
-//                is Subsetting -> parseSubsetting(ownedRelationship, instance)
-//                is Annotation -> parseAnnotation(ownedRelationship, instance)
-//                else -> parseFeatureMembership(ownedRelationship)
-//            }
-//            var elementDeclareName = usage.declaredName
-//            if (element.declaredName == null) {
-//                elementDeclareName = "UsageNoname"
-//            }
-//            val usageType = parseUsageType(element as Usage)
+        private fun getUsageAllName(usage: Usage): String {
+            var elementName: String = getUsageName(usage) ?: "UsageNoname"
             val usageBounder = parseUsageBounder(usage)
-//            var elementName = ParseUtils.removeQuotation(elementDeclareName)
-//            if (usageType != "") {
-//                elementName += ": $usageType"
-//
-//            }
             if (usageBounder != "") {
                 elementName += "[$usageBounder]"
             }
-            return elementName!!
+            val usageValue = parseUsageValue(usage)
+            if (usageValue != "") {
+                elementName += " = $usageValue"
+            }
+            return elementName
+        }
+
+        private fun parseUsageValue(usage: Usage): String {
+            for(element in usage.ownedRelationship) {
+                if(element is FeatureValue) return parseFeatureValue(element)
+            }
+            return ""
+        }
+
+        private fun parseFeatureValue(element: FeatureValue) : String {
+            for(literal in element.ownedRelatedElement) {
+                if(literal is LiteralExpression) return parseLiteral(literal)
+            }
+            return ""
         }
 
         private fun parseUsageBounder(element: Usage): String {
@@ -618,13 +597,13 @@ class InstanceParse {
         }
 
         private fun parseLiteral(element: LiteralExpression): String {
-            when (element) {
-                is LiteralInfinity -> return "*"
-                is LiteralInteger -> return element.value.toString()
-                is LiteralBoolean -> return element.value.toString()
-                is LiteralRational -> return element.value.toString()
-                is LiteralString -> return element.value.toString()
-                else -> return ""
+            return when (element) {
+                is LiteralInfinity -> "*"
+                is LiteralInteger -> element.value.toString()
+                is LiteralBoolean -> element.value.toString()
+                is LiteralRational -> element.value.toString()
+                is LiteralString -> element.value.toString()
+                else -> ""
             }
         }
 

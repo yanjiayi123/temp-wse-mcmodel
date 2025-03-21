@@ -29,7 +29,7 @@ class SimpleTestsTest {
 //            "ImportTest.sysml",
 //            "ItemTest.sysml",
 //            "MetadataTest.sysml",
-//            "MultiplicityTest.sysml",
+////            "MultiplicityTest.sysml",
 //            "OccurrenceTest.sysml",
 //            "ParameterTest.sysml",
 //            "PartTest.sysml",
@@ -46,7 +46,11 @@ class SimpleTestsTest {
 //        )
 //
 //        supportedFileList.forEach { filePath ->
-//                TestUtil.transTest("Simple Tests/"+filePath.toString(),"SimpleTests_")
+//            try {
+//                TestUtil.transTest("Simple Tests/$filePath", "SimpleTests_")
+//            } catch (e: Exception) {
+//                throw Exception(e.message+" Error File:"+ filePath)
+//            }
 //        }
 //    }
 }

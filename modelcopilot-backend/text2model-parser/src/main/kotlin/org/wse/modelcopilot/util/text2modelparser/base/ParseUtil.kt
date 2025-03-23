@@ -17,6 +17,11 @@ object ParseUtil {
     fun addRelatedElement(relationship: Relationship, element: Element) {
         relationship.ownedRelatedElement.add(element)
         element.owningRelationship = relationship
+
+        if (relationship is Membership) {
+            relationship.memberElement = element
+            //todo memberShortName
+        }
     }
 
     /**

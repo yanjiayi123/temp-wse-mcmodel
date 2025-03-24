@@ -12,8 +12,6 @@ import org.wse.modelcopilot.util.diagrambase.diagram.enum.ExtremityType
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.InnerDiagram
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.Link
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.ParseUtils
-import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.ParseUtils.Companion.getAllSupertypes
-import kotlin.reflect.KClass
 
 /**
  * Utility class for parsing SysMLv2 model instances into a diagram notation representation.
@@ -250,18 +248,44 @@ class InstanceParse {
             }
         }
 
-
-        private fun parseUsage(element: Usage, innerDiagram: InnerDiagram,compartmentType: String?=null) {
-            parseDefaultUsage(element,"members")
+        private fun parseAllCompartment(element: Usage,compartmentType: String?=null){
             parseDefaultUsage(element,"features")
-            if (element is PartUsage) parseDefaultUsage(element, compartmentType)
-            if(element is AllocationUsage) parseConnectionUsage(element)
-            if(element is ConnectionUsageImpl) parseConnectionUsage(element)
+            parseDefaultUsage(element,"members")
+            if (element is AllocationUsage) parseConnectionUsage(element)
+            if (element is ConnectionUsageImpl) parseConnectionUsage(element)
             if (element is SuccessionAsUsage) parseSuccessionAsUsage(element)
             if (element is SuccessionFlowConnectionUsage) parseFlowConnectionUsage(element)
-            if(element is FlowConnectionUsage) parseFlowConnectionUsage(element)
-            if (element is AttributeUsage) parseDefaultUsage(element)
-            if (element is EnumerationUsage) parseDefaultUsage(element)
+            if (element is FlowConnectionUsage) parseFlowConnectionUsage(element)
+            if (element is AttributeUsage) parseDefaultUsage(element,compartmentType)
+            if (element is EnumerationUsage) parseDefaultUsage(element,compartmentType)
+            if (element is OccurrenceUsage) parseDefaultUsage(element,compartmentType)
+            if (element is OccurrenceUsage && element.isIndividual == true && element.portionKind == null) parseDefaultUsage(element, "individuals")
+            if (element is OccurrenceUsage && element.portionKind == PortionKind.TIMESLICE) parseDefaultUsage(element, "timeslices")
+            if (element is OccurrenceUsage && element.portionKind ==PortionKind.SNAPSHOT) parseDefaultUsage(element,"snapshots")
+            if (element is ItemUsage) parseDefaultUsage(element,compartmentType)
+            if (element is PartUsage) parseDefaultUsage(element, compartmentType)
+            if (element is PortUsage) parseDefaultUsage(element, compartmentType)
+            if (element is InterfaceUsage) parseInterfaceUsage(element)
+            if (element is PortUsage && element.isEnd == true) parseDefaultUsage(element,compartmentType)
+            if (element is ActionUsage) parseDefaultUsage(element,compartmentType)
+            if (element is PerformActionUsage) parseDefaultUsage(element,compartmentType)
+            if (element is StateUsage) parseDefaultUsage(element,compartmentType)
+            if (element is ExhibitStateUsage) parseDefaultUsage(element,compartmentType)
+            if (element is CalculationUsage) parseDefaultUsage(element,compartmentType)
+            if (element is ConstraintUsage) parseDefaultUsage(element,compartmentType)
+            if (element is AssertConstraintUsage) parseDefaultUsage(element,compartmentType)
+            if (element is RequirementUsage) parseDefaultUsage(element,compartmentType)
+            if (element is SatisfyRequirementUsage) parseDefaultUsage(element,compartmentType)
+            if (element is AnalysisCaseUsage) parseDefaultUsage(element,compartmentType)
+            if (element is VerificationCaseUsage) parseDefaultUsage(element,compartmentType)
+            if (element is ViewUsage) parseDefaultUsage(element,compartmentType)
+            if (element is UseCaseUsage) parseDefaultUsage(element,compartmentType)
+            if (element is RenderingUsage) parseDefaultUsage(element,compartmentType)
+            if (element is IncludeUseCaseUsage) parseDefaultUsage(element,compartmentType)
+        }
+
+        private fun parseUsage(element: Usage, innerDiagram: InnerDiagram,compartmentType: String?=null) {
+            parseAllCompartment(element,compartmentType)
 
             for (ownedRelationship in element.ownedRelationship) {
                 if (ownedRelationship is ActorMembership || ownedRelationship is FramedConcernMembership || ownedRelationship is MembershipExpose || ownedRelationship is StakeholderMembership || ownedRelationship is SubjectMembership || ownedRelationship is ObjectiveMembership || ownedRelationship is RequirementVerificationMembership || ownedRelationship is RequirementConstraintMembership) {

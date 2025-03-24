@@ -8,6 +8,7 @@ import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeFile
 import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
 import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
 import org.wse.modelcopilot.util.text2modelparser.base.Scope
+import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLFile
 import java.nio.file.Files
 import java.nio.file.Paths
 
@@ -77,6 +78,18 @@ object TestUtil {
     fun parseSysmlFile(path: String, withLibrary: Boolean = true) : Element?{
         val text = Files.readString(Paths.get(javaClass.classLoader.getResource(path)!!.toURI()))
         val codeFile = SysMLV2File(text, path.split("/").last())
+
+        val scope = Scope()
+        if (withLibrary) {
+            ParseUtil.parseLibrary(scope)
+        }
+        val parser = ModelCodeParser()
+        return parser.resolveSingleFile(codeFile, mutableListOf(), scope)
+    }
+
+    fun parseKermlFile(path: String, withLibrary: Boolean = true) : Element?{
+        val text = Files.readString(Paths.get(javaClass.classLoader.getResource(path)!!.toURI()))
+        val codeFile = KerMLFile(text, path.split("/").last())
 
         val scope = Scope()
         if (withLibrary) {

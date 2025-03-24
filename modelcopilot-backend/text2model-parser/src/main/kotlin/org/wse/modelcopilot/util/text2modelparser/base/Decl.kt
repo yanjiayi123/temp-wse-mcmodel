@@ -1,6 +1,7 @@
 package org.wse.modelcopilot.util.text2modelparser.base
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 
 /// 封装一个元素的所在作用域和报错信息
 class Decl(
@@ -9,7 +10,8 @@ class Decl(
     val file: ModelCodeFile,
     val lineNumber: Int,
     val ownedScope: Scope = Scope(),
-    val generalDecl: MutableList<Decl> = mutableListOf()
+    val generalDecl: MutableList<Decl> = mutableListOf(),
+    val referenceAssignmentList: MutableList<ReferenceAssignment> = mutableListOf()
 ) {
     init {
         ownedScope.owningDecl = this

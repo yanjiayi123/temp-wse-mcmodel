@@ -1,0 +1,138 @@
+package CarWithShapeAndCSG {
+	//private import SpatialItems::*;
+	//private import ShapeItems::*;
+	//private import Objects::Point;
+	//private import Quantities::VectorQuantityValue;
+	//private import MeasurementReferences::CoordinateFrame;
+	//private import MeasurementReferences::TranslationRotationSequence;
+	//private import MeasurementReferences::Translation;
+	//private import MeasurementReferences::Rotation;
+	//private import SI::*;
+
+    //temp added
+	item def Box {
+	    attribute length;
+	    attribute width;
+	    attribute height;
+	}
+	attribute mm;
+	item boundingShapes;
+    part def Cuboid;
+    part def SpatialItem {
+        item shape {
+            attribute length;
+            attribute width;
+        }
+        attribute coordinateFrame {
+            attribute mRefs;
+            attribute def TranslationRotationSequence;
+            attribute transformation {
+                attribute source;
+                attribute def Translation;
+                attribute elements;
+            }
+        }
+        attribute self;
+        attribute radius;
+        attribute planeAngle;
+        attribute intersectionsOf {
+            attribute elements;
+        }
+        part def Engine {
+        }
+            attribute ecf {
+                attribute mRefs;
+                attribute def TranslationRotationSequence;
+                attribute transformation {
+                    attribute source;
+                    attribute def Translation;
+                    attribute elements;
+                }
+            }
+        part componentItems : Engine[1];
+        attribute differencesOf {
+            attribute elements;
+        }
+    }
+    part def Cylinder {
+        attribute radius;
+        attribute height;
+    }
+
+	part def Car :> SpatialItem {
+		doc
+		/*
+		 * Car with simple engine
+		 */
+	
+        item :>> shape = Cuboid(4800 [mm], 1840 [mm], 1350 [mm]);
+
+        attribute datum :>> coordinateFrame {
+            :>> mRefs = (mm, mm, mm);
+        }
+
+		part powerSource : Engine [1] :> componentItems {
+			:>> ecf { 
+				:>> mRefs = datum.mRefs;
+				:>> transformation : TranslationRotationSequence {
+					:>> source = datum;
+					:>> elements = ( Translation((3800, (1840-190)/2, 40)[datum]) );
+				}
+			}
+		}
+	}
+
+	part def Engine :> SpatialItem {
+		doc
+		/*
+		 * Simple 2-cylinder engine
+		 * 
+		 * Note: The engine shape is modeled as a rectangular box with two cylindrical holes, a gross simplification.
+		 */
+	
+		item :>> shape [1];
+		
+		attribute <ecf> engineCoordinateFrame :>> coordinateFrame;		
+
+		part rawEngineBlock : SpatialItem [1] {
+			item :>> shape : Box [1] {
+	    		:>> length = 300 [mm];
+	    		:>> width = 190 [mm];
+	    		:>> height = 330 [mm];
+			}
+		}
+		
+		private attribute rearCylinderSpacing = 90 [mm];
+		private item cylinder1 : SpatialItem [1] {
+			item :>> shape : Cylinder [1] {
+	    		:>> radius = 55 [mm];
+	    		:>> height = 350 [mm];
+			}
+			attribute :>> coordinateFrame {
+				:>> transformation : TranslationRotationSequence {
+					:>> source = ecf;
+					:>> elements = (Translation( (rearCylinderSpacing, rawEngineBlock.shape.width/2, -10)[ecf]));
+				}
+			}
+		}
+		
+		private attribute cylinderSpacing = 2*cylinder1.shape.radius + 20 [mm];
+		private item cylinder2 : SpatialItem [1] {
+			item :>> shape : Cylinder [1] {
+	    		:>> radius = cylinder1.shape.radius;
+	    		:>> height = cylinder1.shape.height;
+			}
+			attribute :>> coordinateFrame {
+				:>> transformation : TranslationRotationSequence {
+					:>> source = ecf;
+					:>> elements = ( Translation((rearCylinderSpacing + cylinderSpacing, rawEngineBlock.shape.width/2, -10)[ecf]) );
+				}
+			}
+		}
+
+		/* CSG difference of rawEngineBlock minus cylinder1 minus cylinder2 */
+		attribute :> differencesOf[1] {
+			item :>> elements = (rawEngineBlock, cylinder1, cylinder2);
+		}
+	}
+}

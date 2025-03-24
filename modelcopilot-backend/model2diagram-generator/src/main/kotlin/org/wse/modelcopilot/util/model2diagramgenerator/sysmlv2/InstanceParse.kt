@@ -3,7 +3,6 @@ package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.AnnotationImpl
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.FeatureMembershipImpl
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.NamespaceImpl
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
@@ -249,45 +248,44 @@ class InstanceParse {
             }
         }
 
-        private fun parseAllCompartment(element: Usage,compartmentType: String?=null){
+        private fun parseAllCompartment(element: Usage, t: String?=null){
             parseDefaultUsage(element,"features")
             parseDefaultUsage(element,"members")
-            if (element is AllocationUsage) parseConnectionUsage(element)
-            if (element is ConnectionUsageImpl) parseConnectionUsage(element)
+            if (element is AllocationUsage) parseConnectionUsage(element,"allocate")
+            if (element is ConnectionUsageImpl) parseConnectionUsage(element,"connect")
+            if (element is InterfaceUsage) parseInterfaceUsage(element)
             if (element is SuccessionAsUsage) parseSuccessionAsUsage(element)
             if (element is SuccessionFlowConnectionUsage) parseFlowConnectionUsage(element,"succession")
-            if (element is FlowConnectionUsage) parseFlowConnectionUsage(element)
-            if (element is AttributeUsage) parseDefaultUsage(element,compartmentType)
-            if (element is EnumerationUsage) parseDefaultUsage(element,compartmentType)
-            if (element is OccurrenceUsage) parseDefaultUsage(element,compartmentType)
-            if (element is OccurrenceUsage && element.isIndividual == true && element.portionKind == null) parseDefaultUsage(element, "individuals")
-            if (element is OccurrenceUsage && element.portionKind == PortionKind.TIMESLICE) parseDefaultUsage(element, "timeslices")
-            if (element is OccurrenceUsage && element.portionKind ==PortionKind.SNAPSHOT) parseDefaultUsage(element,"snapshots")
-            if (element is ItemUsage) parseDefaultUsage(element,compartmentType)
-            if (element is PartUsage) parseDefaultUsage(element, compartmentType)
-            if (element is PortUsage) parseDefaultUsage(element, compartmentType)
-            if (element is InterfaceUsage) parseInterfaceUsage(element)
-            if (element is PortUsage && element.isEnd == true) parseDefaultUsage(element,compartmentType)
-            if (element is ActionUsage) parseDefaultUsage(element,compartmentType)
-            if (element is PerformActionUsage) parseDefaultUsage(element,compartmentType)
-            if (element is StateUsage) parseDefaultUsage(element,compartmentType)
-            if (element is ExhibitStateUsage) parseDefaultUsage(element,compartmentType)
-            if (element is CalculationUsage) parseDefaultUsage(element,compartmentType)
-            if (element is ConstraintUsage) parseDefaultUsage(element,compartmentType)
-            if (element is AssertConstraintUsage) parseDefaultUsage(element,compartmentType)
-            if (element is RequirementUsage) parseDefaultUsage(element,compartmentType)
-            if (element is SatisfyRequirementUsage) parseDefaultUsage(element,compartmentType)
-            if (element is AnalysisCaseUsage) parseDefaultUsage(element,compartmentType)
-            if (element is VerificationCaseUsage) parseDefaultUsage(element,compartmentType)
-            if (element is ViewUsage) parseDefaultUsage(element,compartmentType)
-            if (element is UseCaseUsage) parseDefaultUsage(element,compartmentType)
-            if (element is RenderingUsage) parseDefaultUsage(element,compartmentType)
-            if (element is IncludeUseCaseUsage) parseDefaultUsage(element,compartmentType)
+            if (element is FlowConnectionUsage) parseFlowConnectionUsage(element,"")
+            if (element is AttributeUsage) parseDefaultUsage(element,"attributes",t)
+            if (element is EnumerationUsage) parseDefaultUsage(element,"enums",t)
+            if (element is OccurrenceUsage) parseDefaultUsage(element,"occurrences",t)
+            if (element is OccurrenceUsage && element.isIndividual == true && element.portionKind == null) parseDefaultUsage(element, "individuals",t)
+            if (element is OccurrenceUsage && element.portionKind == PortionKind.TIMESLICE) parseDefaultUsage(element, "timeslices",t)
+            if (element is OccurrenceUsage && element.portionKind ==PortionKind.SNAPSHOT) parseDefaultUsage(element,"snapshots",t)
+            if (element is ItemUsage) parseDefaultUsage(element,"items",t)
+            if (element is PartUsage) parseDefaultUsage(element,"parts", t)
+            if (element is PortUsage) parseDefaultUsage(element,"ports", t)
+            if (element is PortUsage && element.isEnd == true) parseDefaultUsage(element,"ends",t)
+            if (element is ActionUsage) parseDefaultUsage(element,"actions",t)
+            if (element is PerformActionUsage) parseDefaultUsage(element,"perform actions",t)
+            if (element is StateUsage) parseDefaultUsage(element,"states",t)
+            if (element is ExhibitStateUsage) parseDefaultUsage(element,"exhibit states",t)
+            if (element is CalculationUsage) parseDefaultUsage(element,"cals",t)
+            if (element is ConstraintUsage) parseDefaultUsage(element,"constraints",t)
+            if (element is AssertConstraintUsage) parseDefaultUsage(element,"assert constraints",t)
+            if (element is RequirementUsage) parseDefaultUsage(element,"requirements",t)
+            if (element is SatisfyRequirementUsage) parseDefaultUsage(element,"satisfy requirements",t)
+            if (element is AnalysisCaseUsage) parseDefaultUsage(element,"analyses",t)
+            if (element is VerificationCaseUsage) parseDefaultUsage(element,"verifications",t)
+            if (element is ViewUsage) parseDefaultUsage(element,"views",t)
+            if (element is UseCaseUsage) parseDefaultUsage(element,"use cases",t)
+            if (element is RenderingUsage) parseDefaultUsage(element,"rendering",t)
+            if (element is IncludeUseCaseUsage) parseDefaultUsage(element,"include use cases",t)
         }
 
-        private fun parseUsage(element: Usage, innerDiagram: InnerDiagram,compartmentType: String?=null) {
-            parseAllCompartment(element,compartmentType)
-
+        private fun parseUsage(element: Usage, innerDiagram: InnerDiagram,t: String?=null) {
+            parseAllCompartment(element,t)
             for (ownedRelationship in element.ownedRelationship) {
                 if (ownedRelationship is ActorMembership || ownedRelationship is FramedConcernMembership || ownedRelationship is MembershipExpose || ownedRelationship is StakeholderMembership || ownedRelationship is SubjectMembership || ownedRelationship is ObjectiveMembership || ownedRelationship is RequirementVerificationMembership || ownedRelationship is RequirementConstraintMembership) {
                     parseMembership2Compartment(ownedRelationship, innerDiagram)
@@ -336,7 +334,7 @@ class InstanceParse {
             }
         }
 
-        private fun parseFlowConnectionUsage(element: Element,prefix: String?=null) {
+        private fun parseFlowConnectionUsage(element: Element,prefix: String) {
             if (element.owner != null) {
                 val owner = element.owner
                 val ownerNode = nodeMap[owner]
@@ -360,8 +358,8 @@ class InstanceParse {
                         }
                         3 ->{
                             val of = getRelationshipName(element.ownedRelationship[0])
-                            val from = getRelationshipName(element.ownedRelationship[0])
-                            val to = getRelationshipName(element.ownedRelationship[1])
+                            val from = getRelationshipName(element.ownedRelationship[1])
+                            val to = getRelationshipName(element.ownedRelationship[2])
                             (ownerNode.second as GeneralViewNotation).addBody(
                                 ParseUtils.transElement2CompartmentName(element),
                                 mutableListOf("$prefix $name of $of from $from to $to")
@@ -372,8 +370,31 @@ class InstanceParse {
             }
         }
 
-        private fun parseConnectionUsage(element: Element) {
-            parseElementRelationships(element, "connect", "to")
+        private fun parseConnectionUsage(element: Element,prefix: String) {
+            if (element.owner != null) {
+                val owner = element.owner
+                val ownerNode = nodeMap[owner]
+                if (ownerNode != null) {
+                    val name = getUsageAllName(element as Usage)
+                    if (element.ownedRelationship.size == 2){
+                        val from = getRelationshipName(element.ownedRelationship[0])
+                        val to = getRelationshipName(element.ownedRelationship[1])
+                        (ownerNode.second as GeneralViewNotation).addBody(
+                            ParseUtils.transElement2CompartmentName(element),
+                            mutableListOf("$name from $from to $to")
+                        )
+                    }
+                    else if(element.ownedRelationship.size > 2){
+                        val relNames = element.ownedRelationship.map { getRelationshipName(it) }
+                        val joinedNames = relNames.joinToString(", ")
+                        val connectCall = "$prefix($joinedNames)"
+                        (ownerNode.second as GeneralViewNotation).addBody(
+                            ParseUtils.transElement2CompartmentName(element),
+                            mutableListOf(connectCall)
+                        )
+                    }
+                }
+            }
         }
 
         private fun parseSuccessionAsUsage(element: Element) {
@@ -396,66 +417,19 @@ class InstanceParse {
             }
         }
 
-
-        private fun parseTransitionUsage(element: Element, compartmentType: String) {
-            if (element.owner != null) {
-                val owner = element.owner
-                val ownerNode = nodeMap[owner]
-                if (ownerNode != null) {
-                    var name = getUsageAllName(element as Usage)
-                    if (name == null) name = "NonameConnection"
-                    var from = element.ownedRelationship[0].qualifiedName
-                    if (from == null) {
-                        from = getUsageAllName((element.ownedRelationship[0].ownedRelatedElement[0]) as ReferenceUsage)
-                    }
-                    var to = element.ownedRelationship[1].qualifiedName
-                    if (to == null) {
-                        to = getUsageAllName((element.ownedRelationship[1].ownedRelatedElement[0]) as ReferenceUsage)
-                    }
-                    (ownerNode.second as GeneralViewNotation).addBody(
-                        compartmentType,
-                        mutableListOf("$name connect $from to $to")
-                    )
-                }
-            }
-        }
-
-//        private fun parseSuccessionAsUsage(element: Element, compartmentType: String) {
-//            if (element.owner != null) {
-//                val owner = element.owner
-//                val ownerNode = nodeMap[owner]
-//                if (ownerNode != null) {
-//                    var name = getUsageAllName(element as Usage)
-//                    var from = element.ownedRelationship[0].qualifiedName
-//                    if (from == null){
-//                        from = getUsageAllName((element.ownedRelationship[0].ownedRelatedElement[0])as ReferenceUsage)
-//                    }
-//                    var to = element.ownedRelationship[1].qualifiedName
-//                    if (to == null){
-//                        to = getUsageAllName((element.ownedRelationship[1].ownedRelatedElement[0])as ReferenceUsage)
-//                    }
-//                    (ownerNode.second as GeneralViewNotation).addBody(
-//                        ParseUtils.transElement2CompartmentName(element),
-//                        mutableListOf("$name $prefix $from $suffix $to")
-//                    )
-//                }
-//            }
-//        }
-
         private fun getRelationshipName(relationship: Relationship): String {
             return relationship.qualifiedName ?: getUsageAllName((relationship.ownedRelatedElement[0]) as ReferenceUsage)
         }
 
-        private fun parseDefaultUsage(element: Element, compartmentType: String? = null) {
+        private fun parseDefaultUsage(element: Element, compartmentType: String,t : String ?=null) {
             val owner = element.owner
             val ownerNode = nodeMap[owner]
             if (ownerNode != null) {
                 val name = getUsageAllName(element as Usage)
-                if (compartmentType != null) {
-                    (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
+                if (t != null) {
+                    (ownerNode.second as GeneralViewNotation).addBody(t, mutableListOf(name))
                 } else {
-                    val type = ParseUtils.transElement2CompartmentName(element)
-                    (ownerNode.second as GeneralViewNotation).addBody(type, mutableListOf(name))
+                    (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
                 }
 
             }

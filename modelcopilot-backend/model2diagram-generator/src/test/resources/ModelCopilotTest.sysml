@@ -1,13 +1,15 @@
-package test{
-    action def TakePicture {
-        item def Image;
-        action focus {
-            out image : Image;
-        }
-        action shoot {
-            in image : Image;
-        }
-        succession flow focus.image to shoot.image;
-    }
-
+package ConnectionTest {
+     part p {
+         part x {
+            part x1;
+         }
+     }
+     part def P {
+         part y;
+         connect p to y;
+         part p1 :> p;
+         connect p1.x to y;
+         connect p1.x.x1 to y;
+         connect(p, y, p1.x);
+     }
 }

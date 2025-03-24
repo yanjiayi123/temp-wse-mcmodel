@@ -215,6 +215,7 @@ class InstanceParse {
             val from = featureTyping.specific
             createLink(from, to, ExtremityType.TriangleWithTwoPoints)
         }
+
         private fun createLink(
             from: Element,
             to: Element,
@@ -230,7 +231,6 @@ class InstanceParse {
                 toNode.first.elements.add(link)
             }
         }
-
 
         private fun parseOwnedRelatedElement(
             element: Element,
@@ -402,7 +402,7 @@ class InstanceParse {
                     }
                     is Redefinition, is FeatureTyping, is Subsetting -> {
                         if (chainingName == null) return "UsageNoname"
-                        "$prefix$baseName$usageBounder$chainingName$usageValue$suffix"
+                        "$prefix$baseName$chainingName$usageBounder$usageValue$suffix"
                     }
                     else -> "UsageNoname"
                 }

@@ -418,7 +418,23 @@ class InstanceParse {
         }
 
         private fun getRelationshipName(relationship: Relationship): String {
-            return relationship.qualifiedName ?: getUsageAllName((relationship.ownedRelatedElement[0]) as ReferenceUsage)
+            if(relationship.qualifiedName != null) return relationship.qualifiedName!!
+            if(relationship is ReferenceUsage) return getUsageAllName(relationship.ownedRelatedElement[0] as ReferenceUsage)
+            if(relationship.ownedRelatedElement.isNotEmpty() && relationship.ownedRelatedElement[0] is ItemFlowEnd)
+                return parseItemFlowEnd(relationship.ownedRelatedElement[0] as ItemFlowEnd)
+            return "Noname"
+        }
+
+        private fun parseItemFlowEnd(itemFlowEnd: ItemFlowEnd) : String {
+            return when(itemFlowEnd.ownedRelationship.size) {
+                1 -> getUsageAllName(itemFlowEnd.ownedRelationship[0].ownedRelatedElement[0] as Usage)
+                2 -> {
+                    val refName = getUsageAllName((itemFlowEnd.ownedRelationship[0] as ReferenceSubsetting).referencedFeature as Usage)
+                    val baseName = getUsageAllName(itemFlowEnd.ownedRelationship[1].ownedRelatedElement[0] as Usage)
+                    "$refName.$baseName"
+                }
+                else -> "Noname"
+            }
         }
 
         private fun parseDefaultUsage(element: Element, compartmentType: String,t : String ?=null) {

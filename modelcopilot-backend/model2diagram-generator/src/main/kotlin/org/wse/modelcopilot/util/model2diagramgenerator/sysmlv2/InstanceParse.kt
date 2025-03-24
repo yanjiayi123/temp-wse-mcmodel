@@ -3,6 +3,7 @@ package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.AnnotationImpl
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.FeatureMembershipImpl
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.NamespaceImpl
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
@@ -254,7 +255,7 @@ class InstanceParse {
             if (element is AllocationUsage) parseConnectionUsage(element)
             if (element is ConnectionUsageImpl) parseConnectionUsage(element)
             if (element is SuccessionAsUsage) parseSuccessionAsUsage(element)
-            if (element is SuccessionFlowConnectionUsage) parseFlowConnectionUsage(element)
+            if (element is SuccessionFlowConnectionUsage) parseFlowConnectionUsage(element,"succession")
             if (element is FlowConnectionUsage) parseFlowConnectionUsage(element)
             if (element is AttributeUsage) parseDefaultUsage(element,compartmentType)
             if (element is EnumerationUsage) parseDefaultUsage(element,compartmentType)
@@ -335,8 +336,40 @@ class InstanceParse {
             }
         }
 
-        private fun parseFlowConnectionUsage(element: Element) {
-            parseElementRelationships(element, "from", "to")
+        private fun parseFlowConnectionUsage(element: Element,prefix: String?=null) {
+            if (element.owner != null) {
+                val owner = element.owner
+                val ownerNode = nodeMap[owner]
+                if (ownerNode != null) {
+                    val name = getUsageAllName(element as Usage)
+                    when(element.ownedRelationship.size){
+                         1 ->{
+                            val of = getRelationshipName(element.ownedRelationship[0])
+                            (ownerNode.second as GeneralViewNotation).addBody(
+                                ParseUtils.transElement2CompartmentName(element),
+                                mutableListOf("$prefix $name of $of")
+                            )
+                        }
+                        2 -> {
+                            val from = getRelationshipName(element.ownedRelationship[0])
+                            val to = getRelationshipName(element.ownedRelationship[1])
+                            (ownerNode.second as GeneralViewNotation).addBody(
+                                ParseUtils.transElement2CompartmentName(element),
+                                mutableListOf("$prefix $name from $from to $to")
+                            )
+                        }
+                        3 ->{
+                            val of = getRelationshipName(element.ownedRelationship[0])
+                            val from = getRelationshipName(element.ownedRelationship[0])
+                            val to = getRelationshipName(element.ownedRelationship[1])
+                            (ownerNode.second as GeneralViewNotation).addBody(
+                                ParseUtils.transElement2CompartmentName(element),
+                                mutableListOf("$prefix $name of $of from $from to $to")
+                            )
+                        }
+                    }
+                }
+            }
         }
 
         private fun parseConnectionUsage(element: Element) {

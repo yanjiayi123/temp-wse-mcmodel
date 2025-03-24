@@ -32,10 +32,10 @@ class ParseUtils {
 
         fun transElement2CompartmentName(element: Element): String {
             when (element) {
+                is SuccessionAsUsage -> return "successions"
                 is AllocationUsage -> return "allocations"
                 is InterfaceUsage -> return "interfaces"
                 is ConnectionUsage -> return "connections"
-                is SuccessionAsUsage -> return "successions"
                 is ReferenceUsage -> {
                     if(element.direction !=null ){
                         return "directed features"
@@ -65,7 +65,7 @@ class ParseUtils {
                     return "ports"
                 }
                 is ExhibitStateUsage -> return "exhibit states"
-                is SuccessionAsUsage -> return "successions"
+
                 is TransitionUsage -> return "transitions"
                 is CalculationUsage -> return "calcs"
                 is SatisfyRequirementUsage -> return "satisfy requirements"

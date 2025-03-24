@@ -38,7 +38,7 @@ class ImportTest {
 
     @Test
     fun importMembershipFromOtherFileTest() {
-        val primaryFile = SysMLV2File("import p::A;part a : A;", "")
+        val primaryFile = SysMLV2File("private import p::A;part a : A;", "")
         val otherFiles = mutableListOf<SysMLV2File>()
         otherFiles.add(SysMLV2File("package p{part def A;}", ""))
         val parser = ModelCodeParser()
@@ -49,7 +49,7 @@ class ImportTest {
 
     @Test
     fun importNamespaceFromOtherFileTest() {
-        val primaryFile = SysMLV2File("import p::*;part a : A;", "")
+        val primaryFile = SysMLV2File("private import p::*;part a : A;", "")
         val otherFiles = mutableListOf<SysMLV2File>()
         otherFiles.add(SysMLV2File("package p{part def A;}", ""))
         val parser = ModelCodeParser()

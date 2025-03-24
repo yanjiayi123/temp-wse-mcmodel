@@ -18,6 +18,7 @@ import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
  */
 class KerMLVisitor : BaseVisitor() {
 
+    val registry = ElementRegistry()
     /**
      * 入口函数
      * @param file 要解析的文件
@@ -39,8 +40,7 @@ class KerMLVisitor : BaseVisitor() {
             throw Exception(errorListener.errors.joinToString("\n"))
         }
 
-        registry.file = file
-        registry.setScope(globalScope)
+        registry.init(globalScope, file)
         val rootNamespace = visitRootNamespace(root.rootNamespace())
         file.isParsed = true
         registry.importList.forEach {
@@ -3010,9 +3010,27 @@ class KerMLVisitor : BaseVisitor() {
         return literalInfinity
     }
 
-    override fun visitExpressionBody(ctx: SysmlParserParser.ExpressionBodyContext?): Element? {
+    fun visitExpressionBody(ctx: SysmlParserParser.ExpressionBodyContext?): Element? {
         val expression = registry.registerExpression(ctx!!)
         TODO()
+    }
+
+    fun addBinaryExpression(
+        ctx: ParserRuleContext,
+        baseExpression: Expression,
+        operator: String,
+        operands: MutableList<Expression>
+    ): Expression {
+        var currentExpression = baseExpression
+        for (operand in operands) {
+            val newExpression = registry.registerOperatorExpression(ctx)
+            newExpression.argument.add(currentExpression)
+            newExpression.operator = operator
+            newExpression.argument.add(operand)
+            currentExpression = newExpression
+        }
+
+        return currentExpression
     }
 
 }

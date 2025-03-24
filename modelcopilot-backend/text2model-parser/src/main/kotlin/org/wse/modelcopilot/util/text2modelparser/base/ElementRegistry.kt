@@ -24,6 +24,14 @@ class ElementRegistry {
 
     var curNamespace: Namespace? = null // 当前所在的命名空间
 
+    fun init(scope: Scope, file: ModelCodeFile) {
+        curScope = scope
+        this.file = file
+        globalSymbolTable.clear()
+        referenceAssignmentList.clear()
+        importList.clear()
+    }
+
     fun setScope(scope: Scope) {
         curScope = scope
     }
@@ -1394,6 +1402,19 @@ class ElementRegistry {
         return subsetting
     }
 
+    fun registerCrossSubsetting(ctx: ParserRuleContext) : CrossSubsetting {
+        val crossSubsetting: CrossSubsetting = CrossSubsettingImpl(
+            general = TypeImpl(),
+            specific = TypeImpl(),
+            crossedFeature = FeatureImpl(),
+            crossingFeature = FeatureImpl(),
+            subsettedFeature = FeatureImpl(),
+            subsettingFeature = FeatureImpl(),
+        )
+        register(crossSubsetting, ctx)
+        return crossSubsetting
+    }
+
     fun registerSuccession(ctx: ParserRuleContext) : Succession {
         val succession: Succession = SuccessionImpl()
         register(succession, ctx)
@@ -1595,5 +1616,11 @@ class ElementRegistry {
         )
         register(whileLoopActionUsage, ctx)
         return whileLoopActionUsage
+    }
+
+    fun registerTerminateActionUsage(ctx: ParserRuleContext): TerminateActionUsage {
+        val terminateActionUsage: TerminateActionUsage = TerminateActionUsageImpl()
+        register(terminateActionUsage, ctx)
+        return terminateActionUsage
     }
 }

@@ -390,7 +390,7 @@ package SimpleVehicleModel{
                 subject generateTorque:ActionDefinitions::GenerateTorque;
             }
             requirement def DrivePowerOutputRequirement { 
-                doc /* The engine shall provide a connection Point to transfer torque to the transmission.*/
+                doc /* The engine shall provide a connection point to transfer torque to the transmission.*/
             }
             requirement def FuelEconomyRequirement {
                 doc /* The vehicle shall maintain an average fuel economomy of at least x miles per gallon for the nominal 
@@ -637,9 +637,9 @@ package SimpleVehicleModel{
                         connect differential.rightDiffPort to rearAxle.rightHalfAxle.rightAxleToDiffPort;
                         
                         interface wheelToleftHalAxleInterface:WheelHubInterface 
-                            connect rearWheel1.lugNutCompositePort [1] to rearAxle.leftHalfAxle.shankCompositePort [1];
+                            connect [1] rearWheel1.lugNutCompositePort to [1] rearAxle.leftHalfAxle.shankCompositePort;
                         interface wheelTorightHalAxleInterface:WheelHubInterface
-                            connect rearWheel2.lugNutCompositePort [1] to rearAxle.rightHalfAxle.shankCompositePort [1];
+                            connect [1] rearWheel2.lugNutCompositePort to [1] rearAxle.rightHalfAxle.shankCompositePort;
                         
                     }
                     part starterMotor:StarterMotor;
@@ -950,7 +950,7 @@ package SimpleVehicleModel{
                     }
                 }
                 interface wheelHubInterface:WheelHubInterface
-                    connect wheel1.lugNutCompositePort [1] to hub1.shankCompositePort [1];
+                    connect [1] wheel1.lugNutCompositePort to [1] hub1.shankCompositePort;
             }
             // alternative 2 - w multiple nesxted interfaces
             part wheelHubAssy2{
@@ -965,9 +965,9 @@ package SimpleVehicleModel{
                     }
                 }
                 interface wheelHubInterface:WheelHubInterface
-                    connect lugNutCompositePort ::> wheel1.lugNutCompositePort [1] to shankCompositePort ::> hub1.shankCompositePort [1] {
+                    connect [1] lugNutCompositePort ::> wheel1.lugNutCompositePort to [1] shankCompositePort ::> hub1.shankCompositePort {
                         interface wheelFastenerInterface1 :> wheelFastenerInterface
-                            connect lugNutPort ::> lugNutCompositePort.lugNutPort [5] to shankPort ::> shankCompositePort.shankPort [5];
+                            connect [5] lugNutPort ::> lugNutCompositePort.lugNutPort to [5] shankPort ::> shankCompositePort.shankPort;
                         }
             }
             // alternative 3 - w explicit nesxted interfaces
@@ -996,7 +996,7 @@ package SimpleVehicleModel{
                     }
 }
                 interface wheelHubInterface:WheelHubInterface
-                    connect lugNutCompositePort ::> wheel1.lugNutCompositePort [1] to shankCompositePort ::> hub1.shankCompositePort [1] {
+                    connect [1] lugNutCompositePort ::> wheel1.lugNutCompositePort to [1] shankCompositePort ::> hub1.shankCompositePort {
                         interface wheelFastenerInterface1 :> wheelFastenerInterface
                             connect lugNutPort ::> lugNutCompositePort.lugNutPort1 to shankPort ::> shankCompositePort.shankPort1 {
                                 attribute :>> maxTorque = 90 * 1.356 [N*m];
@@ -1501,9 +1501,9 @@ package SimpleVehicleModel{
                         }
                     }
                 }
-                // variation MCPoint based on variation of part definition
+                // variation point based on variation of part definition
                 part transmissionChoices:TransmissionChoices;
-                // optional variation Point
+                // optional variation point
                 part sunroof:Sunroof[0..1];
                 // selection constraint
                 assert constraint selectionConstraint{

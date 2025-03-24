@@ -13,7 +13,7 @@ class ItemTest {
         val itemDefNode = root.packageBodyElement(0).packageMember().definitionElement().itemDefinition()
         assertEquals("itemDef", itemDefNode.definition().definitionDeclaration().identification().text)
         val itemUsageNode = root.packageBodyElement(1).packageMember().usageElement().occurrenceUsageElement().structureUsageElement().itemUsage()
-        assertEquals("itemUsage", itemUsageNode.usage().usageDeclaration().featureDeclaration().identification().text)
+        assertEquals("itemUsage", itemUsageNode.usage().usageDeclaration().identification().text)
     }
 
     @Test
@@ -21,6 +21,6 @@ class ItemTest {
         val parser = TestUtil.getParser("SysMLv2/artificial/item/itemUsage.sysml")
 
         val itemUsageNode = parser!!.itemUsage()
-        assertEquals("test", itemUsageNode.usage().usageDeclaration().featureDeclaration().identification().text)
+        assertEquals("test", itemUsageNode.usage().usageDeclaration().identification().text)
     }
 }

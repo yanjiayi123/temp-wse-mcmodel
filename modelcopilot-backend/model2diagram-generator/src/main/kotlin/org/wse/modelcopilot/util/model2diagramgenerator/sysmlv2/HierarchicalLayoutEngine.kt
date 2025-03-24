@@ -263,16 +263,18 @@ class HierarchicalLayoutEngine {
                             }
                             (link as Link).setCurveAndExtremity(curve)
 
-                            // TODO: Add label support
-                            // 添加label
+                            //  add label
                             if(link.labelText != null) {
-                                link.labelText!!.startingPoint = getLabelPoint(svg, link.labelTextColor)
+                                link.labelText!!.startingPoint =
+                                    getLabelPoint(svg, link.labelTextColor).add(translateX, translateY)
                             }
                             if(link.startText != null) {
-                                link.startText!!.startingPoint = getLabelPoint(svg, link.startTextColor)
+                                link.startText!!.startingPoint =
+                                    getLabelPoint(svg, link.startTextColor).add(translateX, translateY).add(-2.0, 2.0)
                             }
                             if(link.endText != null) {
-                                link.endText!!.startingPoint = getLabelPoint(svg, link.endTextColor)
+                                link.endText!!.startingPoint =
+                                    getLabelPoint(svg, link.endTextColor).add(translateX, translateY).add(-2.0, -8.0)
                             }
 
                             link.build()

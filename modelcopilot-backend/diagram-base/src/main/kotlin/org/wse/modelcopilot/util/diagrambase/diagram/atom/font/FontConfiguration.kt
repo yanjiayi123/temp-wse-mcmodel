@@ -36,5 +36,9 @@ class FontConfiguration(var font: Font) {
         fun bold(fontSize: Int): FontConfiguration {
             return FontConfiguration(Font("SansSerif", Font.BOLD, fontSize))
         }
+
+        fun linkTag() : FontConfiguration {
+            return FontConfiguration(Font("SansSerif", Font.PLAIN, 10))
+        }
     }
 }

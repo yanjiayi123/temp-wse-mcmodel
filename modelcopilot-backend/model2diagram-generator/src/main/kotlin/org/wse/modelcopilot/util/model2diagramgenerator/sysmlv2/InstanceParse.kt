@@ -84,6 +84,9 @@ class InstanceParse {
                 val membership =
                     featureMembership::class.simpleName!!.substring(0, featureMembership::class.simpleName!!.length - 4)
                 val element = featureMembership.importedMembership.ownedRelatedElement[0]
+                if(element is Usage){
+                    parseAllCompartment(element)
+                }
                 val owner = featureMembership.owningRelatedElement
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
@@ -93,6 +96,9 @@ class InstanceParse {
                 }
             }
             for (element in featureMembership.ownedRelatedElement) {
+                if(element is Usage){
+                    parseAllCompartment(element)
+                }
                 val membership =
                     featureMembership::class.simpleName!!.substring(0, featureMembership::class.simpleName!!.length - 4)
                 val owner = element.owner
@@ -255,8 +261,15 @@ class InstanceParse {
             if (element is ConnectionUsageImpl) parseConnectionUsage(element,"connect")
             if (element is InterfaceUsage) parseInterfaceUsage(element)
             if (element is SuccessionAsUsage) parseSuccessionAsUsage(element)
-            if (element is SuccessionFlowConnectionUsage) parseFlowConnectionUsage(element,"succession")
-            if (element is FlowConnectionUsage) parseFlowConnectionUsage(element,"")
+            if (element is FlowConnectionUsage){
+                if (element is SuccessionFlowConnectionUsage){
+                    parseFlowConnectionUsage(element,"succession")
+                }
+                else{
+                    parseFlowConnectionUsage(element,"")
+                }
+
+            }
             if (element is AttributeUsage) parseDefaultUsage(element,"attributes",t)
             if (element is EnumerationUsage) parseDefaultUsage(element,"enums",t)
             if (element is OccurrenceUsage) parseDefaultUsage(element,"occurrences",t)
@@ -285,7 +298,13 @@ class InstanceParse {
         }
 
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram,t: String?=null) {
-            parseAllCompartment(element,t)
+            if(t!=null){
+                parseDefaultUsage(element,t)
+            }
+            else{
+                parseAllCompartment(element)
+            }
+//            parseAllCompartment(element,t)
             for (ownedRelationship in element.ownedRelationship) {
                 if (ownedRelationship is ActorMembership || ownedRelationship is FramedConcernMembership || ownedRelationship is MembershipExpose || ownedRelationship is StakeholderMembership || ownedRelationship is SubjectMembership || ownedRelationship is ObjectiveMembership || ownedRelationship is RequirementVerificationMembership || ownedRelationship is RequirementConstraintMembership) {
                     parseMembership2Compartment(ownedRelationship, innerDiagram)
@@ -342,7 +361,8 @@ class InstanceParse {
                     val name = getUsageAllName(element as Usage)
                     when(element.ownedRelationship.size){
                          1 ->{
-                            val of = getRelationshipName(element.ownedRelationship[0])
+//                            val of = getRelationshipName(element.ownedRelationship[0])
+                             val of = element.ownedRelationship[0].ownedRelatedElement[0].declaredName
                             (ownerNode.second as GeneralViewNotation).addBody(
                                 ParseUtils.transElement2CompartmentName(element),
                                 mutableListOf("$prefix $name of $of")
@@ -357,7 +377,8 @@ class InstanceParse {
                             )
                         }
                         3 ->{
-                            val of = getRelationshipName(element.ownedRelationship[0])
+//                            val of = getRelationshipName(element.ownedRelationship[0])
+                            val of = element.ownedRelationship[0].ownedRelatedElement[0].declaredName
                             val from = getRelationshipName(element.ownedRelationship[1])
                             val to = getRelationshipName(element.ownedRelationship[2])
                             (ownerNode.second as GeneralViewNotation).addBody(

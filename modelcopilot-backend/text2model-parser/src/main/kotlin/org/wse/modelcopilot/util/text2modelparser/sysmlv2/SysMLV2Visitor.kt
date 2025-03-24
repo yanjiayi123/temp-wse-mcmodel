@@ -1731,6 +1731,7 @@ class SysMLV2Visitor : BaseVisitor() {
     private fun visitNaryConnectorPart(ctx: NaryConnectorPartContext?, connector: Connector) {
         if (ctx == null) return
 
+        registry.enterNamespace(connector)
         ctx.connectorEndMember()?.forEach { connectorEndMemberContext ->
             visitConnectorEndMember(connectorEndMemberContext)?.let {
                 ParseUtil.addRelationship(
@@ -1739,6 +1740,7 @@ class SysMLV2Visitor : BaseVisitor() {
                 )
             }
         }
+        registry.exitNamespace(ctx)
     }
 
     private fun visitEmptySourceEndMember(ctx: EmptySourceEndMemberContext?): Element? {
@@ -2235,6 +2237,7 @@ class SysMLV2Visitor : BaseVisitor() {
     private fun visitNaryInterfacePart(ctx: NaryInterfacePartContext?, interfaceUsage: InterfaceUsage) {
         if (ctx == null) return
 
+        registry.enterNamespace(interfaceUsage)
         ctx.interfaceEndMember()?.forEach { interfaceEndMemberContext ->
             visitInterfaceEndMember(interfaceEndMemberContext)?.let {
                 ParseUtil.addRelationship(
@@ -2243,6 +2246,7 @@ class SysMLV2Visitor : BaseVisitor() {
                 )
             }
         }
+        registry.exitNamespace(ctx)
     }
 
     private fun visitInterfaceEndMember(ctx: InterfaceEndMemberContext?): Element? {

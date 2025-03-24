@@ -14,6 +14,27 @@ class ParseUtils {
             return string
         }
 
+        fun getAllSupertypes(clazz: KClass<*>): List<KClass<*>> {
+            val visited = mutableSetOf<KClass<*>>()
+            val queue = ArrayDeque<KClass<*>>()
+
+            // 不包含自身，直接从 supertypes 开始
+            val directSupertypes = clazz.supertypes.mapNotNull { it.classifier as? KClass<*> }
+            queue.addAll(directSupertypes)
+
+            while (queue.isNotEmpty()) {
+                val current = queue.removeFirst()
+
+                // 排除 Any 和 clazz 本身
+                if (current != Any::class && current != clazz && visited.add(current)) {
+                    val currentSupertypes = current.supertypes.mapNotNull { it.classifier as? KClass<*> }
+                    queue.addAll(currentSupertypes)
+                }
+            }
+
+            return visited.toList()
+        }
+
         fun transClassNameToStereo(string: String): MutableList<String> {
             val result = mutableListOf<String>()
             when (string) {
@@ -45,7 +66,7 @@ class ParseUtils {
                 is VerificationCaseUsage -> return "verifications"
                 is IncludeUseCaseUsage -> return "include use cases"
                 is ViewUsage -> return "views"
-                is RenderingUsage -> return "renderings"
+                is RenderingUsage -> return "rendering"
                 is UseCaseUsage -> return "use cases"
                 is Documentation -> return "docs"
                 is EnumerationUsage -> return "enums"

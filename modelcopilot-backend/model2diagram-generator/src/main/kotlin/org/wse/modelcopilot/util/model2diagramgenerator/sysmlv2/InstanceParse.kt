@@ -12,13 +12,17 @@ import org.wse.modelcopilot.util.diagrambase.diagram.enum.ExtremityType
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.InnerDiagram
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.link.Link
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.ParseUtils
+import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.ParseUtils.Companion.getAllSupertypes
+import kotlin.reflect.KClass
 
 /**
  * Utility class for parsing SysMLv2 model instances into a diagram notation representation.
  */
 class InstanceParse {
+
     companion object {
         private val nodeMap = mutableMapOf<Element, Pair<InnerDiagram, GraphicalElement>>()
+
 
         fun parseRoot(instance: Element): MutableList<Pair<String, GraphicalElement>> {
             if (instance is NamespaceImpl) return parseNamespace(instance)
@@ -241,27 +245,24 @@ class InstanceParse {
                 is AnnotatingElement -> parseAnnotatingElement(element)
                 is Package -> parsePackage(element, innerDiagram)
                 is Definition -> parseDefinition(element, innerDiagram)
-                is Usage -> parseUsage(element, innerDiagram, compartmentType)
-//                is Feature -> parseFeature(element,innerDiagram)
+                is Usage -> parseUsage(element, innerDiagram,compartmentType)
                 else -> InnerDiagram()
             }
         }
 
 
-        private fun parseUsage(element: Usage, innerDiagram: InnerDiagram, compartmentType: String? = null) {
-            when (element) {
-                //todo
-                is InterfaceUsage -> parseInterfaceUsage(element)
-                is AllocationUsage -> parseConnectionUsage(element)
+        private fun parseUsage(element: Usage, innerDiagram: InnerDiagram,compartmentType: String?=null) {
+            parseDefaultUsage(element,"members")
+            parseDefaultUsage(element,"features")
+            if (element is PartUsage) parseDefaultUsage(element, compartmentType)
+            if(element is AllocationUsage) parseConnectionUsage(element)
+            if(element is ConnectionUsageImpl) parseConnectionUsage(element)
+            if (element is SuccessionAsUsage) parseSuccessionAsUsage(element)
+            if (element is SuccessionFlowConnectionUsage) parseFlowConnectionUsage(element)
+            if(element is FlowConnectionUsage) parseFlowConnectionUsage(element)
+            if (element is AttributeUsage) parseDefaultUsage(element)
+            if (element is EnumerationUsage) parseDefaultUsage(element)
 
-                is ConnectionUsageImpl -> parseConnectionUsage(element)
-                //todo
-//                is TransitionUsage -> parseConnectionUsage(element, "transitions")
-                is SuccessionAsUsage -> parseSuccessionAsUsage(element)
-                is SuccessionFlowConnectionUsage -> parseFlowConnectionUsage(element)
-                is FlowConnectionUsage -> parseFlowConnectionUsage(element)
-                else -> parseDefaultUsage(element, compartmentType)
-            }
             for (ownedRelationship in element.ownedRelationship) {
                 if (ownedRelationship is ActorMembership || ownedRelationship is FramedConcernMembership || ownedRelationship is MembershipExpose || ownedRelationship is StakeholderMembership || ownedRelationship is SubjectMembership || ownedRelationship is ObjectiveMembership || ownedRelationship is RequirementVerificationMembership || ownedRelationship is RequirementConstraintMembership) {
                     parseMembership2Compartment(ownedRelationship, innerDiagram)
@@ -337,6 +338,52 @@ class InstanceParse {
                 }
             }
         }
+
+
+        private fun parseTransitionUsage(element: Element, compartmentType: String) {
+            if (element.owner != null) {
+                val owner = element.owner
+                val ownerNode = nodeMap[owner]
+                if (ownerNode != null) {
+                    var name = getUsageAllName(element as Usage)
+                    if (name == null) name = "NonameConnection"
+                    var from = element.ownedRelationship[0].qualifiedName
+                    if (from == null) {
+                        from = getUsageAllName((element.ownedRelationship[0].ownedRelatedElement[0]) as ReferenceUsage)
+                    }
+                    var to = element.ownedRelationship[1].qualifiedName
+                    if (to == null) {
+                        to = getUsageAllName((element.ownedRelationship[1].ownedRelatedElement[0]) as ReferenceUsage)
+                    }
+                    (ownerNode.second as GeneralViewNotation).addBody(
+                        compartmentType,
+                        mutableListOf("$name connect $from to $to")
+                    )
+                }
+            }
+        }
+
+//        private fun parseSuccessionAsUsage(element: Element, compartmentType: String) {
+//            if (element.owner != null) {
+//                val owner = element.owner
+//                val ownerNode = nodeMap[owner]
+//                if (ownerNode != null) {
+//                    var name = getUsageAllName(element as Usage)
+//                    var from = element.ownedRelationship[0].qualifiedName
+//                    if (from == null){
+//                        from = getUsageAllName((element.ownedRelationship[0].ownedRelatedElement[0])as ReferenceUsage)
+//                    }
+//                    var to = element.ownedRelationship[1].qualifiedName
+//                    if (to == null){
+//                        to = getUsageAllName((element.ownedRelationship[1].ownedRelatedElement[0])as ReferenceUsage)
+//                    }
+//                    (ownerNode.second as GeneralViewNotation).addBody(
+//                        ParseUtils.transElement2CompartmentName(element),
+//                        mutableListOf("$name $prefix $from $suffix $to")
+//                    )
+//                }
+//            }
+//        }
 
         private fun getRelationshipName(relationship: Relationship): String {
             return relationship.qualifiedName ?: getUsageAllName((relationship.ownedRelatedElement[0]) as ReferenceUsage)

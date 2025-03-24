@@ -419,9 +419,13 @@ class InstanceParse {
 
         private fun getRelationshipName(relationship: Relationship): String {
             if(relationship.qualifiedName != null) return relationship.qualifiedName!!
-            if(relationship is ReferenceUsage) return getUsageAllName(relationship.ownedRelatedElement[0] as ReferenceUsage)
-            if(relationship.ownedRelatedElement.isNotEmpty() && relationship.ownedRelatedElement[0] is ItemFlowEnd)
-                return parseItemFlowEnd(relationship.ownedRelatedElement[0] as ItemFlowEnd)
+            if(relationship.ownedRelatedElement.isNotEmpty()) {
+                return when (relationship.ownedRelatedElement[0]) {
+                    is ReferenceUsage -> getUsageAllName(relationship.ownedRelatedElement[0] as ReferenceUsage)
+                    is ItemFlowEnd -> parseItemFlowEnd(relationship.ownedRelatedElement[0] as ItemFlowEnd)
+                    else -> "Noname"
+                }
+            }
             return "Noname"
         }
 

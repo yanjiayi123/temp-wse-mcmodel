@@ -21,7 +21,7 @@ class Text2SysMLV2ParserController {
     @PostMapping(path = ["/compile/project"])
     fun fetchProjectModels(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<TreeDto> {
         val answer = TreeDto().apply {
-            root = SysMLV2ModelDto("ProjectRoot", "root", "Namespace")
+            root = SysMLV2ModelDto("ProjectRoot", "root", 0, 0, "Namespace")
         }
         val codeFileList = textModelsDto.files.map {
             when(it.language){
@@ -42,7 +42,7 @@ class Text2SysMLV2ParserController {
             val result = TreeDto()
             try {
                 // 构造树状结构
-                val currentRoot = SysMLV2ModelDto(codeFile.name, "root", "Namespace")
+                val currentRoot = SysMLV2ModelDto(codeFile.name, "root", 0, 0, "Namespace")
                 ControllerUtil.constructJsonTree(codeFile.rootDecl!!, currentRoot)
                 result.root = currentRoot
                 // 画图
@@ -89,7 +89,7 @@ class Text2SysMLV2ParserController {
             val parser = ModelCodeParser()
             val rootElement = parser.resolveSingleFile(codeFileList[0], codeFileList.drop(1), ModelCopilotApp.libraryScope)
             // 构造树状结构
-            val rootModelDto = SysMLV2ModelDto(codeFileList[0].name, "root", "Namespace")
+            val rootModelDto = SysMLV2ModelDto(codeFileList[0].name, "root", 0, 0, "Namespace")
             ControllerUtil.constructJsonTree(codeFileList[0].rootDecl!!, rootModelDto)
             result.root = rootModelDto
             // 画图

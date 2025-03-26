@@ -9,6 +9,7 @@ import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.*
 import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
+import java.util.*
 
 /**
  * 负责Sysml element的创建和管理
@@ -57,6 +58,7 @@ class ElementRegistry {
     fun getReferenceAssignments(): List<ReferenceAssignment> = referenceAssignmentList
 
     private fun register(element: Element, ctx: ParserRuleContext) {
+        element.elementId = UUID.randomUUID().toString()
         val decl = Decl(element = element, owningScope = curScope, file = file, lineNumber = ctx.start.line)
         curScope.addDecl(decl)
         globalSymbolTable[element] = decl

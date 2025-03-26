@@ -150,7 +150,6 @@ export const treeSolve = defineStore('tree', {
           await menuSolve().openFile(node.path)
         }
       }
-      console.log(node)
       await codeEditorSolve().navigateToLineCol(node.lineNumber || 1, node.columnNumber || 1)
     },
     handleOutlineClick(node: TreeNode) {

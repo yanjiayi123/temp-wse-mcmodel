@@ -258,7 +258,7 @@ class InstanceParse {
         ) {
             val toNode = nodeMap[to]
             val fromNode = nodeMap[from]
-            if (toNode != null && fromNode != null) {
+            if (toNode != null && fromNode != null && toNode.first == fromNode.first) {
                 val link = Link(fromNode.second, toNode.second, extremityType, labelText, startText, endText)
                 toNode.first.elements.add(link)
             }

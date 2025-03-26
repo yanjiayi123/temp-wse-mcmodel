@@ -19,7 +19,9 @@ const mockTreeDto: TreeDto = {
     name: 'main',
     type: 'package',
     children: [],
-    filePath: 'src/main.sysml'
+    filePath: 'src/main.sysml',
+    lineNumber: 1,
+    columnNumber: 1,
   }
 };
 

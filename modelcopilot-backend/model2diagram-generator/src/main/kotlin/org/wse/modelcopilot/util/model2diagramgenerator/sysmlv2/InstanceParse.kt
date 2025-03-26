@@ -211,7 +211,7 @@ class InstanceParse {
             if (ownerNode != null) {
                 val name = from.declaredName
                 if (name != null){
-                    (ownerNode.second as GeneralViewNotation).addBody("relationships", mutableListOf("specializes $name"))
+                    (ownerNode.second as GeneralViewNotation).addBody("relationships", mutableListOf("specialized by $name"))
                 }
 
             }
@@ -219,7 +219,7 @@ class InstanceParse {
             if (ownerNode != null) {
                 val name = to.declaredName
                 if (name != null){
-                    (ownerNode.second as GeneralViewNotation).addBody("relationships", mutableListOf("specialized by $name"))
+                    (ownerNode.second as GeneralViewNotation).addBody("relationships", mutableListOf("specializes $name"))
                 }
 
             }

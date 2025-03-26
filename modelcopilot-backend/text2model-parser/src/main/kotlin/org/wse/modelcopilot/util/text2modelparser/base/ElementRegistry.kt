@@ -59,7 +59,7 @@ class ElementRegistry {
 
     private fun register(element: Element, ctx: ParserRuleContext) {
         element.elementId = UUID.randomUUID().toString()
-        val decl = Decl(element = element, owningScope = curScope, file = file, lineNumber = ctx.start.line)
+        val decl = Decl(element = element, owningScope = curScope, file = file, lineNumber = ctx.start.line, columnNumber = ctx.start.charPositionInLine)
         curScope.addDecl(decl)
         globalSymbolTable[element] = decl
 

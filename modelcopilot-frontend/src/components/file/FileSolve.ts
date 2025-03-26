@@ -369,8 +369,8 @@ export const fileSolve = defineStore('file', {
           .sort((a, b) => b.timestamp - a.timestamp)
           .map(img => ({
             timestamp: img.timestamp,
-            filePath: img.struPath,
-            struPath: img.filePath,
+            filePath: img.filePath,
+            struPath: img.struPath,
           }));
     },
 

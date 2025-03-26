@@ -53,16 +53,16 @@ class ParseUtils {
                 is EnumerationUsage -> return "enums"
                 is AttributeUsage -> return "attributes"
                 is PartUsage ->{
-                    if (element.isIndividual == true){
-                        return "individuals"
-                    }
+//                    if (element.isIndividual == true){
+//                        return "individuals"
+//                    }
                     return "parts"
                 }
                 is ItemUsage -> return "items"
                 is PortUsage ->{
-                    if (element.isEnd == true){
-                        return "ends"
-                    }
+//                    if (element.isEnd == true){
+//                        return "ends"
+//                    }
                     return "ports"
                 }
                 is ExhibitStateUsage -> return "exhibit states"

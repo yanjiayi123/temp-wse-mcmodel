@@ -287,13 +287,13 @@ class InstanceParse {
 //            if (element is AttributeUsage) parseDefaultUsage(element,"attributes",t)
 //            if (element is EnumerationUsage) parseDefaultUsage(element,"enums",t)
 //            if (element is OccurrenceUsage) parseDefaultUsage(element,"occurrences",t)
-//            if (element is OccurrenceUsage && element.isIndividual == true && element.portionKind == null) parseDefaultUsage(element, "individuals",t)
-//            if (element is OccurrenceUsage && element.portionKind == PortionKind.TIMESLICE) parseDefaultUsage(element, "timeslices",t)
-//            if (element is OccurrenceUsage && element.portionKind ==PortionKind.SNAPSHOT) parseDefaultUsage(element,"snapshots",t)
+            if (element is OccurrenceUsage && element.isIndividual == true && element.portionKind == null) parseDefaultUsage(element, "individuals",t)
+            if (element is OccurrenceUsage && element.portionKind == PortionKind.TIMESLICE) parseDefaultUsage(element, "timeslices",t)
+            if (element is OccurrenceUsage && element.portionKind ==PortionKind.SNAPSHOT) parseDefaultUsage(element,"snapshots",t)
 //            if (element is ItemUsage) parseDefaultUsage(element,"items",t)
 //            if (element is PartUsage) parseDefaultUsage(element,"parts", t)
 //            if (element is PortUsage) parseDefaultUsage(element,"ports", t)
-//            if (element is PortUsage && element.isEnd == true) parseDefaultUsage(element,"ends",t)
+            if (element is PortUsage && element.isEnd == true) parseDefaultUsage(element,"ends",t)
 //            if (element is ActionUsage) parseDefaultUsage(element,"actions",t)
 //            if (element is PerformActionUsage) parseDefaultUsage(element,"perform actions",t)
 //            if (element is StateUsage) parseDefaultUsage(element,"states",t)
@@ -353,7 +353,7 @@ class InstanceParse {
                 if (kind != null) {
                     prefix = kind.toString().lowercase()
                 }
-                (ownerNode.second as GeneralViewNotation).addBody("actions", mutableListOf("$prefix $name"))
+                (ownerNode.second as GeneralViewNotation).addBody("states", mutableListOf("$prefix $name"))
             }
         }
 

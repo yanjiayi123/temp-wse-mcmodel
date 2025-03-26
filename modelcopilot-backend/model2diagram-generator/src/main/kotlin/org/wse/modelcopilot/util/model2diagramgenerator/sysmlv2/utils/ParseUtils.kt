@@ -86,16 +86,16 @@ class ParseUtils {
                 is ActionUsage -> return "actions"
 
                 is OccurrenceUsage ->{
-                    //todo individual
-                    return if (element.isIndividual==true && element.portionKind == null){
-                        "individuals"
-                    } else if(element.portionKind==PortionKind.TIMESLICE){
-                        "timeslices"
-                    } else if(element.portionKind==PortionKind.SNAPSHOT){
-                        "snapshots"
-                    } else{
-                        "occurrences"
-                    }
+//                    return if (element.isIndividual==true && element.portionKind == null){
+//                        "individuals"
+//                    } else if(element.portionKind==PortionKind.TIMESLICE){
+//                        "timeslices"
+//                    } else if(element.portionKind==PortionKind.SNAPSHOT){
+//                        "snapshots"
+//                    } else{
+//                        "occurrences"
+//                    }
+                    return "occurrences"
                 }
 
             }

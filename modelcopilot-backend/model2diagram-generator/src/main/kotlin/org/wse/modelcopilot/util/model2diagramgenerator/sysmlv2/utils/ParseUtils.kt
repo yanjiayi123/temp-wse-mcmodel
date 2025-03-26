@@ -1,6 +1,7 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Comment
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Documentation
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*

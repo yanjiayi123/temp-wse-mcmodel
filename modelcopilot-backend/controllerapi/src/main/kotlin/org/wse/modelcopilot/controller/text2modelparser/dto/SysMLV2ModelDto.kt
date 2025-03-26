@@ -10,5 +10,7 @@ package org.wse.modelcopilot.controller.text2modelparser.dto
 class SysMLV2ModelDto(
     var filePath: String,
     var name: String,
+    var lineNumber: Int,
+    var columnNumber: Int,
     var type: String,
     var children: MutableList<SysMLV2ModelDto> = mutableListOf() )

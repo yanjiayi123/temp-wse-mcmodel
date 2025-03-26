@@ -245,6 +245,7 @@ const createNewProject = async () => {
   display: flex;
   align-items: center;
   background-color: var(--vt-c-black-mute);
+  overflow: hidden;
 }
 
 .logo-container {

@@ -58,7 +58,7 @@ const handleDrag = (e: MouseEvent) => {
   if (!isDragging) return
   const container = document.querySelector('.tree-view')!.getBoundingClientRect()
   const newY = ((e.clientY - container.top) / container.height) * 100
-  splitterY.value = Math.min(Math.max(newY, 25), 75)
+  splitterY.value = Math.min(Math.max(newY, 15), 85)
 }
 const stopDrag = () => {
   isDragging = false
@@ -203,10 +203,9 @@ const handleNodeCollapse = (node) => {
         </el-dropdown>
       </div>
     </div>
-
-    <div class="split-container">
-      <!-- 上部分：目录树 -->
-      <div class="tree-container" :style="{ height: `${splitterY}%` }">
+    <!-- 上部分：目录树 -->
+    <div class="scroll-box"  :style="{ height: `${splitterY}%` }">
+      <div class="tree-container">
         <div class="current-file-path">
           Current Path: {{ tree.getCurrentFilePath() }}
         </div>
@@ -241,33 +240,34 @@ const handleNodeCollapse = (node) => {
         </el-tree>
         <div v-else class="empty-tip">Please upload a file or a folder.</div>
       </div>
-
-      <!-- 分割线 -->
-      <div class="splitter" @mousedown="startDrag" ></div>
-      <div class="top-bar">
-        <div class="tabs">
-          <el-button class="switch-button" size="small" :type="tree.activeLowerTree === 'structure' ? 'primary' : 'default'"
-                     @click="tree.activeLowerTree = 'structure'">Structure</el-button>
-          <!-- <el-button class="switch-button" size="small" :type="tree.activeLowerTree === 'outline' ? 'primary' : 'default'"
-                     @click="tree.activeLowerTree = 'outline'">Outline</el-button> -->
-        </div>
-
+    </div>
+    <!-- 分割线 -->
+    <div class="splitter" @mousedown="startDrag" ></div>
+    <div class="top-bar">
+      <div class="tabs">
+        <el-button class="switch-button" size="small" :type="tree.activeLowerTree === 'structure' ? 'primary' : 'default'"
+                   @click="tree.activeLowerTree = 'structure'">Structure</el-button>
+        <!-- <el-button class="switch-button" size="small" :type="tree.activeLowerTree === 'outline' ? 'primary' : 'default'"
+                   @click="tree.activeLowerTree = 'outline'">Outline</el-button> -->
       </div>
-      <!-- 下部分：结构/大纲树 -->
+
+    </div>
+    <!-- 下部分：结构/大纲树 -->
+    <div class="scroll-box">
       <div class="tree-container">
         <template v-if="tree.activeLowerTree === 'structure'">
           <el-tree
-            v-if="tree.structureTree.length > 0"
-            class="tree-self"
-            :props="{ label: 'name' }"
-            :data="tree.structureTree"
-            node-key="struPath"
-            :highlight-current="true"
-            :current-node-key="tree.currentStructureNode?.struPath"
-            @node-click="(node) => {
+              v-if="tree.structureTree.length > 0"
+              class="tree-self"
+              :props="{ label: 'name' }"
+              :data="tree.structureTree"
+              node-key="struPath"
+              :highlight-current="true"
+              :current-node-key="tree.currentStructureNode?.struPath"
+              @node-click="(node) => {
               tree.handleStructureClick(node)
             }"
-            @node-contextmenu="(e, node) => showContextMenu(e, 'structure', node)"
+              @node-contextmenu="(e, node) => showContextMenu(e, 'structure', node)"
           >
             <template #default="{ node }">
               <span class="custom-tree-node">
@@ -283,17 +283,16 @@ const handleNodeCollapse = (node) => {
           </el-tree>
           <div v-else class="empty-tip">Please compile a model or a project.</div>
         </template>
-
         <template v-else>
           <el-tree
-            v-if="tree.outlineTree.length > 0"
-            class="tree-self"
-            :props="{ label: 'name' }"
-            :data="tree.outlineTree"
-            node-key="path"
-            :highlight-current="true"
-            :current-node-key="tree.currentOutlineNode?.path"
-            @node-click="(node) => {
+              v-if="tree.outlineTree.length > 0"
+              class="tree-self"
+              :props="{ label: 'name' }"
+              :data="tree.outlineTree"
+              node-key="path"
+              :highlight-current="true"
+              :current-node-key="tree.currentOutlineNode?.path"
+              @node-click="(node) => {
               tree.currentOutlineNode = node
               tree.handleOutlineClick(node)
             }"
@@ -314,7 +313,6 @@ const handleNodeCollapse = (node) => {
         </template>
       </div>
     </div>
-
     <!-- 右键菜单 -->
     <div
         v-if="contextMenuVisible"
@@ -335,6 +333,9 @@ const handleNodeCollapse = (node) => {
   position: relative;
   width: 100%;
   height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .top-bar {
@@ -409,19 +410,23 @@ const handleNodeCollapse = (node) => {
   color: var(--button-icon-white);
 }
 
-.split-container {
-  position: relative;
-  height: calc(100% - 32px);
-  background-color: var(--vt-c-white-mute);
-  display: flex;
-  flex-direction: column;
-}
-
 .tree-container {
   position: relative;
   padding-left: 8px;
   padding-top: 8px;
   overflow: hidden;
+  width: fit-content;
+  min-width: 100%;
+}
+
+/* 树图之外的滚动条容器 */
+.scroll-box:last-of-type {
+  flex: 1; /* 占据剩余空间 */
+}
+
+.scroll-box {
+  overflow: auto;
+  background-color: var(--vt-c-white-mute);
 }
 
 .current-file-path{

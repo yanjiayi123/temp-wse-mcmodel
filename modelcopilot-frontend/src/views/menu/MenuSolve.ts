@@ -288,7 +288,9 @@ export const menuSolve = defineStore('menu', {
         name: node.name,
         type: node.type,
         path: node.filePath,
-        children: node.children.map(child => convertNode(child))
+        children: node.children.map(child => convertNode(child)),
+        lineNumber: node.lineNumber,
+        columnNumber: node.columnNumber,
       });
       
       return [convertNode(dto)];
@@ -497,9 +499,7 @@ export const menuSolve = defineStore('menu', {
       outputSolve().setProblems([])
       await codeEditorSolve().setFile('', '', null)
       if (node?.type === 'file') {
-        // TODO:
         await codeEditorSolve().setFile(path, await fileSolve().readFileContent(node.path) || '', node)
-        // TODO: 生成大纲
       }
     },
 

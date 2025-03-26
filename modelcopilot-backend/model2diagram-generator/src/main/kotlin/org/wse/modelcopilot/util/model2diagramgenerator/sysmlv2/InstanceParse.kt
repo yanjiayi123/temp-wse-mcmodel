@@ -207,6 +207,22 @@ class InstanceParse {
         private fun parseSubclassification(subclassification: Subclassification) {
             val to = subclassification.general
             val from = subclassification.specific
+            var ownerNode = nodeMap[to]
+            if (ownerNode != null) {
+                val name = from.declaredName
+                if (name != null){
+                    (ownerNode.second as GeneralViewNotation).addBody("relationships", mutableListOf("specializes $name"))
+                }
+
+            }
+            ownerNode = nodeMap[from]
+            if (ownerNode != null) {
+                val name = to.declaredName
+                if (name != null){
+                    (ownerNode.second as GeneralViewNotation).addBody("relationships", mutableListOf("specialized by $name"))
+                }
+
+            }
             createLink(from, to, ExtremityType.Triangle)
         }
 
@@ -221,6 +237,14 @@ class InstanceParse {
                 featureTyping.typedFeature.featureTarget as Element
             }
             val from = featureTyping.specific
+            val ownerNode = nodeMap[to]
+            if (ownerNode != null) {
+                val name = from.declaredName
+                if (name != null){
+                    (ownerNode.second as GeneralViewNotation).addBody("relationships", mutableListOf("defines $name"))
+                }
+
+            }
             createLink(from, to, ExtremityType.TriangleWithTwoPoints)
         }
 
@@ -376,6 +400,7 @@ class InstanceParse {
                     when(element.ownedRelationship.size){
                          1 ->{
 //                            val of = getRelationshipName(element.ownedRelationship[0])
+                             //todo
                              val of = element.ownedRelationship[0].ownedRelatedElement[0].declaredName
                             (ownerNode.second as GeneralViewNotation).addBody(
                                 ParseUtils.transElement2CompartmentName(element),

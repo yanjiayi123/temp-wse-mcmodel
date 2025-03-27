@@ -168,15 +168,11 @@ class InstanceParse {
                     }
 
                     is Definition -> {
-                        val toNode = nodeMap[ownedRelatedElement]
+                        val to = ownedRelatedElement
                         for (ownedElement in ownedRelatedElement.ownedElement) {
                             if (ownedElement is Definition) {
-                                val fromNode = nodeMap[ownedElement]
-                                //todo 这块逻辑判断啥意思？pc
-                                if (toNode != null && fromNode != null && toNode.first == fromNode.first) {
-                                    val link = Link(fromNode.second, toNode.second, ExtremityType.CircleWithCross)
-                                    toNode.first.elements.add(link)
-                                }
+                                val from = ownedElement
+                                createLink(from, to, ExtremityType.CircleWithCross)
                             }
 
                         }
@@ -234,7 +230,8 @@ class InstanceParse {
         ) {
             val toNode = nodeMap[to]
             val fromNode = nodeMap[from]
-            if (toNode != null && fromNode != null) {
+            // todo 目前只能画一个innerDiagram中的link，跨Diagram的link不支持
+            if (toNode != null && fromNode != null && toNode.first == fromNode.first) {
                 val link = Link(fromNode.second, toNode.second, extremityType, labelText, startText, endText)
                 toNode.first.elements.add(link)
             }

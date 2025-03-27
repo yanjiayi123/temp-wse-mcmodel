@@ -22,9 +22,9 @@ class GeneralViewNotation(
     var header: HeaderNotation
     var type: String? = null
     var isSimple: Boolean
-    var featureStrings : MutableMap<String, MutableList<Pair<String?, String>>> = mutableMapOf()
+    private var featureStrings: MutableMap<String, MutableList<Pair<String?, String>>> = mutableMapOf()
     private var featureNotations: MutableMap<String, FeatureNotation> = mutableMapOf()
-    val name = when(nameString) {
+    val name = when (nameString) {
         null -> ""
         else -> nameString
     }
@@ -76,7 +76,7 @@ class GeneralViewNotation(
     }
 
     fun addFeatures(compartmentType: String, list: MutableList<Pair<String?, String>>) {
-        if(featureStrings[compartmentType] == null) featureStrings[compartmentType] = list
+        if (featureStrings[compartmentType] == null) featureStrings[compartmentType] = list
         else featureStrings[compartmentType]!!.addAll(list)
     }
 
@@ -86,10 +86,52 @@ class GeneralViewNotation(
     }
 
     private fun buildFeatures() {
-        featureNotations = featureStrings.mapValues { (compartmentString, pairs) ->
+        val filteredFeatures = filterFeatures()
+        featureNotations = filteredFeatures.mapNotNull { (compartmentString, pairs) ->
             val attributes = pairs.map { it.second }.toMutableList()
-            FeatureNotation(compartmentString, attributes)
+            if (attributes.isNotEmpty()) {
+                compartmentString to FeatureNotation(compartmentString, attributes)
+            } else {
+                null
+            }
+        }.toMap().toMutableMap()
+    }
+
+    private fun filterFeatures(): MutableMap<String, MutableList<Pair<String?, String>>> {
+        // 1. 定义 key 的树状包含关系
+        val keyHierarchy = mapOf(
+            "features" to listOf("members"),
+            "members" to listOf("occurrences"),
+            "occurrences" to listOf("actions")
+        )
+
+        fun filterRedundantIds(
+            currentKey: String,
+            featureStrings: MutableMap<String, MutableList<Pair<String?, String>>>
+        ): MutableList<Pair<String?, String>> {
+            val currentPairs = featureStrings[currentKey] ?: mutableListOf()
+            val children = keyHierarchy[currentKey] ?: emptyList()
+
+            // 如果没有子 key，直接返回当前 list
+            if (children.isEmpty()) return currentPairs.toMutableList()
+
+            // 递归处理所有子 key，并收集它们的所有 ID
+            val childIds = mutableSetOf<String?>()
+            children.forEach { childKey ->
+                val childPairs = filterRedundantIds(childKey, featureStrings)
+                childPairs.mapTo(childIds) { it.first }
+            }
+
+            // 过滤掉当前 key 中存在于子 key 的 ID
+            return currentPairs.filterNot { (id, _) -> id in childIds }.toMutableList()
+        }
+
+        // 对每个 key 进行过滤
+        val filteredFeatureStrings = featureStrings.keys.associateWith { key ->
+            filterRedundantIds(key, featureStrings)
         }.toMutableMap()
+
+        return filteredFeatureStrings
     }
 }
 

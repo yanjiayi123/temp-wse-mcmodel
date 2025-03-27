@@ -16,18 +16,18 @@ const treeStore = treeSolve();
 // 关闭当前文件
 const closeFile = async (node: TreeNode) => {
   try {
-    console.log(node)
-    console.log(codeEditorStore.openedFilesNode);
+    //console.log(node)
+    //console.log(codeEditorStore.openedFilesNode);
     const realNode = codeEditorStore.openedFilesNode
         .find(n => n.path === node.path); // 关键修改
-    console.log(realNode)
+    //console.log(realNode)
     if (realNode) {
       await codeEditorStore.$patch(state => {
         state.openedFilesNode = state.openedFilesNode
             .filter(n => n.path !== realNode.path); // 使用实际引用
       });
     }
-    console.log(codeEditorStore.openedFilesNode);
+    //console.log(codeEditorStore.openedFilesNode);
 
     if (node.path === codeEditorStore.filePath) {
       codeEditorStore.saveTimer = null;
@@ -43,7 +43,7 @@ const closeFile = async (node: TreeNode) => {
       }
     }
 
-    console.log('Editor shutdown successfully');
+    //console.log('Editor shutdown successfully');
   } catch (error) {
     console.warn('Graceful shutdown error:', error);
   }

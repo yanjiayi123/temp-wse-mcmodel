@@ -1,7 +1,7 @@
 import * as monaco from 'monaco-editor';
 
 // 添加 SysML 格式化提供程序
-export function registerFormattingProvider() {
+export function registerSysmlFormattingProvider() {
   monaco.languages.registerDocumentFormattingEditProvider('sysml', {
     provideDocumentFormattingEdits(model) {
       const text = model.getValue()

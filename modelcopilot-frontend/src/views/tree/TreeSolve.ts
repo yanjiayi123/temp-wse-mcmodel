@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import {type TreeNode} from '@/components/file/FileSolve'
 import { fileSolve } from '@/components/file/FileSolve'
 import { menuSolve } from '@/views/menu/MenuSolve'
+import {codeEditorSolve} from "@/views/editor/codeEditor/CodeEditorSolve";
 
 export const treeSolve = defineStore('tree', {
   state: () => ({
@@ -125,13 +126,13 @@ export const treeSolve = defineStore('tree', {
     },
 
     // 树节点点击处理
-    handleDirectoryClick(node: TreeNode) {
+    async handleDirectoryClick(node: TreeNode) {
       if (!this.currentDirectoryNode || node != this.currentDirectoryNode) {
-        menuSolve().openFile(node.path)
+        await menuSolve().openFile(node.path)
         this.currentDirectoryNode = node
       }
     },
-    handleStructureClick(node: TreeNode) {
+    async handleStructureClick(node: TreeNode) {
       const findNodeInDirectory = (nodes: TreeNode[]): TreeNode | undefined => {
         for (const n of nodes) {
           if (n.path === node.path) return n
@@ -146,9 +147,10 @@ export const treeSolve = defineStore('tree', {
         const targetNode = findNodeInDirectory(this.directoryTree)
         if (targetNode) {
           this.currentDirectoryNode = targetNode
-          menuSolve().openFile(node.path)
+          await menuSolve().openFile(node.path)
         }
       }
+      await codeEditorSolve().navigateToLineCol(node.lineNumber || 1, node.columnNumber || 1)
     },
     handleOutlineClick(node: TreeNode) {
       menuSolve().jumpTo(Number(node.path))

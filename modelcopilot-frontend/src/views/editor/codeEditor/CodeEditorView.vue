@@ -30,6 +30,8 @@ const updateView = () => {
       if (editorEl.value) {
         if (filePath.endsWith("sysml")) {
           codeEditorStore.initializeEditor(editorEl.value, 'sysml');
+        } else if (filePath.endsWith("kerml")) {
+          codeEditorStore.initializeEditor(editorEl.value, 'kerml');
         } else {
           codeEditorStore.initializeEditor(editorEl.value, '');
         }

@@ -13,17 +13,17 @@ import java.awt.Color
  *
  * @param stereosStringList A list of stereotypes associated with the notation.
  * @param nameString The name of the notation (optional).
- * @param bodies A list of feature notations representing compartments (optional).
  */
 class GeneralViewNotation(
     stereosStringList: MutableList<String>,
     nameString: String? = null,
-    var bodies: MutableList<FeatureNotation>? = null
 ) : CompositeGraphicalElement() {
     val stereos: MutableList<String> = mutableListOf()
     var header: HeaderNotation
     var type: String? = null
     var isSimple: Boolean
+    var featureStrings : MutableMap<String, MutableList<Pair<String?, String>>> = mutableMapOf()
+    private var featureNotations: MutableMap<String, FeatureNotation> = mutableMapOf()
     val name = when(nameString) {
         null -> ""
         else -> nameString
@@ -48,11 +48,9 @@ class GeneralViewNotation(
         dimension.height = header.height
 
         if (!isSimple) {
-            if (bodies != null) {
-                for (body in bodies!!) {
-                    dimension.width = dimension.width.coerceAtLeast(body.width)
-                    dimension.height += body.height
-                }
+            for (body in featureNotations.values) {
+                dimension.width = dimension.width.coerceAtLeast(body.width)
+                dimension.height += body.height
             }
         }
         dimension.width += 8.0
@@ -69,44 +67,29 @@ class GeneralViewNotation(
         // If not in simple mode, add body compartments
         if (!isSimple) {
             var ypos = 0.0
-            if (bodies != null) {
-                for (body in bodies!!) {
-                    body.setWidthAndYPos(dimension.width, header.height + ypos)
-                    elements.add(body)
-                    ypos += body.height
-                }
+            for (body in featureNotations.values) {
+                body.setWidthAndYPos(dimension.width, header.height + ypos)
+                elements.add(body)
+                ypos += body.height
             }
         }
     }
 
-    /**
-     * Adds a new feature compartment to the body sections.
-     * If a compartment of the given type already exists, it appends attributes to it.
-     * Otherwise, it creates a new feature notation and adds it to the list.
-     *
-     * @param compartmentType The type of the compartment.
-     * @param list A list of attributes to be added to the compartment.
-     */
-    fun addBody(compartmentType: String, list: MutableList<String>) {
-        if (bodies == null) {
-            bodies = arrayListOf(FeatureNotation(compartmentType, list))
-            setPosition()
-        } else {
-            val existingBody = bodies!!.find { it.compartmentString == compartmentType }
-            if (existingBody != null) {
-                // If a matching compartment exists, add attributes to it
-                list.forEach { attribute -> existingBody.addAttribute(attribute) }
-                setPosition()
-            } else {
-                // If no matching compartment is found, create and add a new one
-                bodies!!.add(FeatureNotation(compartmentType, list))
-                setPosition()
-            }
-        }
+    fun addFeatures(compartmentType: String, list: MutableList<Pair<String?, String>>) {
+        if(featureStrings[compartmentType] == null) featureStrings[compartmentType] = list
+        else featureStrings[compartmentType]!!.addAll(list)
     }
 
     override fun build() {
+        buildFeatures()
         setPosition()
+    }
+
+    private fun buildFeatures() {
+        featureNotations = featureStrings.mapValues { (compartmentString, pairs) ->
+            val attributes = pairs.map { it.second }.toMutableList()
+            FeatureNotation(compartmentString, attributes)
+        }.toMutableMap()
     }
 }
 

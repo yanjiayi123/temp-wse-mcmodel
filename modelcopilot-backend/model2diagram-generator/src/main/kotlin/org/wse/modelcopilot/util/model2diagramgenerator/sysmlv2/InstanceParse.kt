@@ -92,7 +92,7 @@ class InstanceParse {
                 if (ownerNode != null) {
                     val name = getUsageAllName(element as Usage)
                     val compartmentType = ParseUtils.transMembershipToCompartmentName(membership)
-                    (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
+                    (ownerNode.second as GeneralViewNotation).addFeatures(compartmentType, mutableListOf(Pair(element.elementId, name)))
                 }
             }
             for (element in featureMembership.ownedRelatedElement) {
@@ -114,7 +114,7 @@ class InstanceParse {
                             compartmentType = "assume constraints"
                         }
                     }
-                    (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
+                    (ownerNode.second as GeneralViewNotation).addFeatures(compartmentType, mutableListOf(Pair(element.elementId, name)))
                 }
                 for (ownedRelationship in featureMembership.ownedRelationship) {
                     if (ownedRelationship is ActorMembership) {
@@ -336,7 +336,7 @@ class InstanceParse {
                 if (kind != null) {
                     prefix = kind.toString().lowercase()
                 }
-                (ownerNode.second as GeneralViewNotation).addBody("actions", mutableListOf("$prefix $name"))
+                (ownerNode.second as GeneralViewNotation).addFeatures("actions", mutableListOf(Pair(element.elementId, "$prefix $name")))
             }
         }
 
@@ -346,7 +346,7 @@ class InstanceParse {
             if (ownerNode != null) {
                 val name = getUsageAllName(element as Usage)
                 val type = ParseUtils.transElement2CompartmentName(element)
-                (ownerNode.second as GeneralViewNotation).addBody(type, mutableListOf(name))
+                (ownerNode.second as GeneralViewNotation).addFeatures(type, mutableListOf(Pair(element.elementId, name)))
             }
         }
 
@@ -356,21 +356,22 @@ class InstanceParse {
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
                     val name = getUsageAllName(element as Usage)
+                    val elementId = element.elementId
                     when(element.ownedRelationship.size){
                          1 ->{
 //                            val of = getRelationshipName(element.ownedRelationship[0])
                              val of = element.ownedRelationship[0].ownedRelatedElement[0].declaredName
-                            (ownerNode.second as GeneralViewNotation).addBody(
+                            (ownerNode.second as GeneralViewNotation).addFeatures(
                                 ParseUtils.transElement2CompartmentName(element),
-                                mutableListOf("$prefix $name of $of")
+                                mutableListOf(Pair(elementId, "$prefix $name of $of"))
                             )
                         }
                         2 -> {
                             val from = getRelationshipName(element.ownedRelationship[0])
                             val to = getRelationshipName(element.ownedRelationship[1])
-                            (ownerNode.second as GeneralViewNotation).addBody(
+                            (ownerNode.second as GeneralViewNotation).addFeatures(
                                 ParseUtils.transElement2CompartmentName(element),
-                                mutableListOf("$prefix $name from $from to $to")
+                                mutableListOf(Pair(elementId, "$prefix $name from $from to $to"))
                             )
                         }
                         3 ->{
@@ -378,9 +379,9 @@ class InstanceParse {
                             val of = element.ownedRelationship[0].ownedRelatedElement[0].declaredName
                             val from = getRelationshipName(element.ownedRelationship[1])
                             val to = getRelationshipName(element.ownedRelationship[2])
-                            (ownerNode.second as GeneralViewNotation).addBody(
+                            (ownerNode.second as GeneralViewNotation).addFeatures(
                                 ParseUtils.transElement2CompartmentName(element),
-                                mutableListOf("$prefix $name of $of from $from to $to")
+                                mutableListOf(Pair(elementId, "$prefix $name of $of from $from to $to"))
                             )
                         }
                     }
@@ -394,21 +395,22 @@ class InstanceParse {
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
                     val name = getUsageAllName(element as Usage)
+                    val elementId = element.elementId
                     if (element.ownedRelationship.size == 2){
                         val from = getRelationshipName(element.ownedRelationship[0])
                         val to = getRelationshipName(element.ownedRelationship[1])
-                        (ownerNode.second as GeneralViewNotation).addBody(
+                        (ownerNode.second as GeneralViewNotation).addFeatures(
                             ParseUtils.transElement2CompartmentName(element),
-                            mutableListOf("$name from $from to $to")
+                            mutableListOf(Pair(elementId, "$name from $from to $to"))
                         )
                     }
                     else if(element.ownedRelationship.size > 2){
                         val relNames = element.ownedRelationship.map { getRelationshipName(it) }
                         val joinedNames = relNames.joinToString(", ")
                         val connectCall = "$prefix($joinedNames)"
-                        (ownerNode.second as GeneralViewNotation).addBody(
+                        (ownerNode.second as GeneralViewNotation).addFeatures(
                             ParseUtils.transElement2CompartmentName(element),
-                            mutableListOf(connectCall)
+                            mutableListOf(Pair(elementId, connectCall))
                         )
                     }
                 }
@@ -427,9 +429,9 @@ class InstanceParse {
                     val name = getUsageAllName(element as Usage)
                     val from = getRelationshipName(element.ownedRelationship[0])
                     val to = getRelationshipName(element.ownedRelationship[1])
-                    (ownerNode.second as GeneralViewNotation).addBody(
+                    (ownerNode.second as GeneralViewNotation).addFeatures(
                         ParseUtils.transElement2CompartmentName(element),
-                        mutableListOf("$name $prefix $from $suffix $to")
+                        mutableListOf(Pair(element.elementId, "$name $prefix $from $suffix $to"))
                     )
                 }
             }
@@ -464,10 +466,11 @@ class InstanceParse {
             val ownerNode = nodeMap[owner]
             if (ownerNode != null) {
                 val name = getUsageAllName(element as Usage)
+                val elementId = element.elementId
                 if (t != null) {
-                    (ownerNode.second as GeneralViewNotation).addBody(t, mutableListOf(name))
+                    (ownerNode.second as GeneralViewNotation).addFeatures(t, mutableListOf(Pair(elementId, name)))
                 } else {
-                    (ownerNode.second as GeneralViewNotation).addBody(compartmentType, mutableListOf(name))
+                    (ownerNode.second as GeneralViewNotation).addFeatures(compartmentType, mutableListOf(Pair(elementId, name)))
                 }
 
             }
@@ -718,7 +721,7 @@ class InstanceParse {
                     .replace("/*", "").replace("\\", "")
                     .replace("*/", "").split("\n").filter { o -> o.isNotEmpty() }.toMutableList()
                 val compartmentType = ParseUtils.transElement2CompartmentName(element)
-                (ownerNode.second as GeneralViewNotation).addBody(compartmentType, body)
+                (ownerNode.second as GeneralViewNotation).addFeatures(compartmentType, body.stream().map { o-> Pair(element.elementId, o) }.toList())
             }
         }
 
@@ -730,7 +733,7 @@ class InstanceParse {
                     .replace("/*", "").replace("\\", "")
                     .replace("*/", "").split("\n").filter { o -> o.isNotEmpty() }.toMutableList()
                 val compartmentType = ParseUtils.transElement2CompartmentName(element)
-                (ownerNode.second as GeneralViewNotation).addBody(compartmentType, body)
+                (ownerNode.second as GeneralViewNotation).addFeatures(compartmentType, body.stream().map { o-> Pair(element.elementId, o) }.toList())
             }
         }
     }

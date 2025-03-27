@@ -18,15 +18,11 @@ class ParseUtils {
 
         fun transClassNameToStereo(string: String): MutableList<String> {
             val result = mutableListOf<String>()
-            when (string) {
-                else -> {
-                    var string = string.lowercase()
-                    if (string.contains("usage")) {
-                        result.add(string.replace("usage", ""))
-                    } else {
-                        result.add(string.replace("definition", " def"))
-                    }
-                }
+            val string = string.lowercase()
+            if (string.contains("usage")) {
+                result.add(string.replace("usage", ""))
+            } else {
+                result.add(string.replace("definition", " def"))
             }
             return result
         }

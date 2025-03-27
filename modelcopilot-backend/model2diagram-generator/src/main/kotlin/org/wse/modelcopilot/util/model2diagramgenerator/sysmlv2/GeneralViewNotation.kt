@@ -87,6 +87,7 @@ class GeneralViewNotation(
 
     private fun buildFeatures() {
         val filteredFeatures = filterFeatures()
+//        val filteredFeatures = featureStrings
         featureNotations = filteredFeatures.mapNotNull { (compartmentString, pairs) ->
             val attributes = pairs.map { it.second }.toMutableList()
             if (attributes.isNotEmpty()) {
@@ -102,34 +103,51 @@ class GeneralViewNotation(
         val keyHierarchy = mapOf(
             "features" to listOf("members"),
             "members" to listOf("occurrences"),
-            "occurrences" to listOf("actions")
+            "occurrences" to listOf("actions"),
+            "actions" to listOf("flows")
         )
 
-        fun filterRedundantIds(
+        // 用户选择的层（示例：跳过 "occurrences"）
+        val selectedLayers = setOf("members", "actions", "flows")
+
+        fun filterLayers(
             currentKey: String,
-            featureStrings: MutableMap<String, MutableList<Pair<String?, String>>>
-        ): MutableList<Pair<String?, String>> {
+            featureStrings: MutableMap<String, MutableList<Pair<String?, String>>>,
+            selectedLayers: Set<String>,
+            result: MutableMap<String, MutableList<Pair<String?, String>>>
+        ) {
             val currentPairs = featureStrings[currentKey] ?: mutableListOf()
             val children = keyHierarchy[currentKey] ?: emptyList()
 
-            // 如果没有子 key，直接返回当前 list
-            if (children.isEmpty()) return currentPairs.toMutableList()
-
-            // 递归处理所有子 key，并收集它们的所有 ID
+            // 递归处理子层
             val childIds = mutableSetOf<String?>()
-            children.forEach { childKey ->
-                val childPairs = filterRedundantIds(childKey, featureStrings)
-                childPairs.mapTo(childIds) { it.first }
+            for (childKey in children) {
+                filterLayers(childKey, featureStrings, selectedLayers, result)
+                // 收集子层的 ID
+                result[childKey]?.forEach { (id, _) -> childIds.add(id) }
             }
 
-            // 过滤掉当前 key 中存在于子 key 的 ID
-            return currentPairs.filterNot { (id, _) -> id in childIds }.toMutableList()
+            // 如果当前层被选中，过滤掉子层已存在的 ID
+            if (currentKey in selectedLayers) {
+                val filteredPairs = mutableListOf<Pair<String?, String>>()
+                for ((id, value) in currentPairs) {
+                    if (id !in childIds) {
+                        filteredPairs.add(id to value)
+                    }
+                }
+                if (filteredPairs.isNotEmpty()) {
+                    result[currentKey] = filteredPairs
+                }
+            }
         }
 
-        // 对每个 key 进行过滤
-        val filteredFeatureStrings = featureStrings.keys.associateWith { key ->
-            filterRedundantIds(key, featureStrings)
-        }.toMutableMap()
+        // 初始化结果 Map
+        val filteredFeatureStrings = mutableMapOf<String, MutableList<Pair<String?, String>>>()
+
+        // 从根层开始过滤
+        for (rootKey in keyHierarchy.keys) {
+            filterLayers(rootKey, featureStrings, selectedLayers, filteredFeatureStrings)
+        }
 
         return filteredFeatureStrings
     }

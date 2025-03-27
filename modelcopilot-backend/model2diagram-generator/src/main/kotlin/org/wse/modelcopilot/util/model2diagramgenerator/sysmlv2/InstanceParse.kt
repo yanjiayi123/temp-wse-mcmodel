@@ -279,8 +279,8 @@ class InstanceParse {
         }
 
         private fun parseAllCompartment(element: Usage, t: String?=null){
-//            parseDefaultUsage(element,"features")
-//            parseDefaultUsage(element,"members")
+            parseDefaultUsage(element,"features")
+            parseDefaultUsage(element,"members")
             if (element is AllocationUsageImpl){
                 parseConnectionUsage(element,"allocate")
                 return
@@ -307,31 +307,31 @@ class InstanceParse {
 
             }
             parseDefaultUsage(element,ParseUtils.transElement2CompartmentName(element),t)
-//            if (element is AttributeUsage) parseDefaultUsage(element,"attributes",t)
-//            if (element is EnumerationUsage) parseDefaultUsage(element,"enums",t)
-//            if (element is OccurrenceUsage) parseDefaultUsage(element,"occurrences",t)
+            if (element is AttributeUsage) parseDefaultUsage(element,"attributes",t)
+            if (element is EnumerationUsage) parseDefaultUsage(element,"enums",t)
+            if (element is OccurrenceUsage) parseDefaultUsage(element,"occurrences",t)
             if (element is OccurrenceUsage && element.isIndividual == true && element.portionKind == null) parseDefaultUsage(element, "individuals",t)
             if (element is OccurrenceUsage && element.portionKind == PortionKind.TIMESLICE) parseDefaultUsage(element, "timeslices",t)
             if (element is OccurrenceUsage && element.portionKind ==PortionKind.SNAPSHOT) parseDefaultUsage(element,"snapshots",t)
-//            if (element is ItemUsage) parseDefaultUsage(element,"items",t)
-//            if (element is PartUsage) parseDefaultUsage(element,"parts", t)
-//            if (element is PortUsage) parseDefaultUsage(element,"ports", t)
+            if (element is ItemUsage) parseDefaultUsage(element,"items",t)
+            if (element is PartUsage) parseDefaultUsage(element,"parts", t)
+            if (element is PortUsage) parseDefaultUsage(element,"ports", t)
             if (element is PortUsage && element.isEnd == true) parseDefaultUsage(element,"ends",t)
-//            if (element is ActionUsage) parseDefaultUsage(element,"actions",t)
-//            if (element is PerformActionUsage) parseDefaultUsage(element,"perform actions",t)
-//            if (element is StateUsage) parseDefaultUsage(element,"states",t)
-//            if (element is ExhibitStateUsage) parseDefaultUsage(element,"exhibit states",t)
-//            if (element is CalculationUsage) parseDefaultUsage(element,"cals",t)
-//            if (element is ConstraintUsage) parseDefaultUsage(element,"constraints",t)
-//            if (element is AssertConstraintUsage) parseDefaultUsage(element,"assert constraints",t)
-//            if (element is RequirementUsage) parseDefaultUsage(element,"requirements",t)
-//            if (element is SatisfyRequirementUsage) parseDefaultUsage(element,"satisfy requirements",t)
-//            if (element is AnalysisCaseUsage) parseDefaultUsage(element,"analyses",t)
-//            if (element is VerificationCaseUsage) parseDefaultUsage(element,"verifications",t)
-//            if (element is ViewUsage) parseDefaultUsage(element,"views",t)
-//            if (element is UseCaseUsage) parseDefaultUsage(element,"use cases",t)
-//            if (element is RenderingUsage) parseDefaultUsage(element,"rendering",t)
-//            if (element is IncludeUseCaseUsage) parseDefaultUsage(element,"include use cases",t)
+            if (element is ActionUsage) parseDefaultUsage(element,"actions",t)
+            if (element is PerformActionUsage) parseDefaultUsage(element,"perform actions",t)
+            if (element is StateUsage) parseDefaultUsage(element,"states",t)
+            if (element is ExhibitStateUsage) parseDefaultUsage(element,"exhibit states",t)
+            if (element is CalculationUsage) parseDefaultUsage(element,"cals",t)
+            if (element is ConstraintUsage) parseDefaultUsage(element,"constraints",t)
+            if (element is AssertConstraintUsage) parseDefaultUsage(element,"assert constraints",t)
+            if (element is RequirementUsage) parseDefaultUsage(element,"requirements",t)
+            if (element is SatisfyRequirementUsage) parseDefaultUsage(element,"satisfy requirements",t)
+            if (element is AnalysisCaseUsage) parseDefaultUsage(element,"analyses",t)
+            if (element is VerificationCaseUsage) parseDefaultUsage(element,"verifications",t)
+            if (element is ViewUsage) parseDefaultUsage(element,"views",t)
+            if (element is UseCaseUsage) parseDefaultUsage(element,"use cases",t)
+            if (element is RenderingUsage) parseDefaultUsage(element,"rendering",t)
+            if (element is IncludeUseCaseUsage) parseDefaultUsage(element,"include use cases",t)
         }
 
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram,t: String?=null) {

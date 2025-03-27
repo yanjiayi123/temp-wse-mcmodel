@@ -350,37 +350,46 @@ class InstanceParse {
             }
         }
 
-        private fun parseFlowConnectionUsage(element: Element,prefix: String) {
+        private fun parseFlowConnectionUsage(element: Element, prefix: String) {
             if (element.owner != null) {
                 val owner = element.owner
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
                     val name = getUsageAllName(element as Usage)
-                    when(element.ownedRelationship.size){
-                         1 ->{
-//                            val of = getRelationshipName(element.ownedRelationship[0])
-                             val of = element.ownedRelationship[0].ownedRelatedElement[0].declaredName
+                    when (element.ownedRelationship.size) {
+                        1 -> {
+                            val of = element.ownedRelationship[0].ownedRelatedElement[0].declaredName
+                            val prefixName = if (prefix.isEmpty()) name else "$prefix $name"
                             (ownerNode.second as GeneralViewNotation).addBody(
                                 ParseUtils.transElement2CompartmentName(element),
-                                mutableListOf("$prefix $name of $of")
+                                mutableListOf("$prefixName of $of")
                             )
                         }
+
                         2 -> {
+                            var nowPrefix = prefix
+                            if (element.ownedRelationship[0] is ParameterMembership)
+                                nowPrefix = "message"
                             val from = getRelationshipName(element.ownedRelationship[0])
                             val to = getRelationshipName(element.ownedRelationship[1])
+                            val prefixName = if (nowPrefix.isEmpty()) name else "$nowPrefix $name"
                             (ownerNode.second as GeneralViewNotation).addBody(
                                 ParseUtils.transElement2CompartmentName(element),
-                                mutableListOf("$prefix $name from $from to $to")
+                                mutableListOf("$prefixName from $from to $to")
                             )
                         }
-                        3 ->{
-//                            val of = getRelationshipName(element.ownedRelationship[0])
-                            val of = element.ownedRelationship[0].ownedRelatedElement[0].declaredName
+
+                        3 -> {
+                            var nowPrefix = prefix
+                            if (element.ownedRelationship[1] is ParameterMembership)
+                                nowPrefix = "message"
+                            val of = getRelationshipName(element.ownedRelationship[0])
                             val from = getRelationshipName(element.ownedRelationship[1])
                             val to = getRelationshipName(element.ownedRelationship[2])
+                            val prefixName = if (nowPrefix.isEmpty()) name else "$nowPrefix $name"
                             (ownerNode.second as GeneralViewNotation).addBody(
                                 ParseUtils.transElement2CompartmentName(element),
-                                mutableListOf("$prefix $name of $of from $from to $to")
+                                mutableListOf("$prefixName of $of from $from to $to")
                             )
                         }
                     }
@@ -439,12 +448,59 @@ class InstanceParse {
             if(relationship.qualifiedName != null) return relationship.qualifiedName!!
             if(relationship.ownedRelatedElement.isNotEmpty()) {
                 return when (relationship.ownedRelatedElement[0]) {
+                    is ItemFeature -> parseItemFeature(relationship.ownedRelatedElement[0] as ItemFeature)
+                    is EventOccurrenceUsage -> parseOccurrenceUsage(relationship.ownedRelatedElement[0] as EventOccurrenceUsage)
                     is ReferenceUsage -> getUsageAllName(relationship.ownedRelatedElement[0] as ReferenceUsage)
                     is ItemFlowEnd -> parseItemFlowEnd(relationship.ownedRelatedElement[0] as ItemFlowEnd)
                     else -> "Noname"
                 }
             }
             return "Noname"
+        }
+
+        private fun parseOccurrenceUsage(eventOccurrenceUsage: EventOccurrenceUsage): String {
+            val referenceSubsetting = (eventOccurrenceUsage.ownedRelationship[0] as ReferenceSubsetting)
+            val chainingNames = buildString {
+                if (referenceSubsetting.referencedFeature.chainingFeature.isNotEmpty()) {
+                    append(referenceSubsetting.referencedFeature.chainingFeature.mapNotNull { it.declaredName }
+                        .takeIf { it.isNotEmpty() }
+                        ?.joinToString(".") ?: "")
+                } else {
+                    append(referenceSubsetting.referencedFeature.declaredName)
+                }
+            }
+            return chainingNames
+        }
+
+        private fun parseItemFeature(itemFeature: ItemFeature): String {
+            var baseName = ""
+            if(itemFeature.declaredName != null){
+                baseName = itemFeature.declaredName!!
+            }
+            if (itemFeature.ownedRelationship.isNotEmpty()) {
+                val relationship = itemFeature.ownedRelationship[0]
+                if (relationship is FeatureTyping){
+                    if (relationship.general.declaredName != null){
+                        val typedFeature = relationship.general.declaredName!!
+                        return if(baseName != ""){
+                            "$baseName : $typedFeature"
+                        } else{
+                            typedFeature
+                        }
+                    }
+                    else if((relationship.general as Feature).chainingFeature.isNotEmpty()){
+                        val chainingNames = buildString {
+                            append((relationship.general as Feature).chainingFeature.mapNotNull { it.declaredName }
+                                .takeIf { it.isNotEmpty() }
+                                ?.joinToString(".") ?: "")
+                        }
+                        return chainingNames
+                    }
+
+                }
+            }
+            return if (baseName == "") "UsageNoname"
+            else baseName
         }
 
         private fun parseItemFlowEnd(itemFlowEnd: ItemFlowEnd) : String {

@@ -99,12 +99,16 @@ export interface ImageDto {
  * @property type 节点类型 (sysml中的类别)
  * @property children 子节点列表
  * @property filePath 该节点所属文件的路径
+ * @property lineNumber 行数
+ * @property columnNumber 列数
  */
 export interface SysMLV2ModelDto {
   name: string
   type: string
   children: SysMLV2ModelDto[]
   filePath: string
+  lineNumber: number
+  columnNumber: number
 }
 
 /**

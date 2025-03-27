@@ -18,7 +18,9 @@ export interface TreeNode {
   type: string, // SysML元素类型
   path: string, // 关联文件路径
   expanded?: boolean, // 新增展开状态
-  children?: TreeNode[]
+  children?: TreeNode[],
+  lineNumber?: number,
+  columnNumber?: number,
 }
 
 // 结构解析图片接口
@@ -369,8 +371,8 @@ export const fileSolve = defineStore('file', {
           .sort((a, b) => b.timestamp - a.timestamp)
           .map(img => ({
             timestamp: img.timestamp,
-            filePath: img.struPath,
-            struPath: img.filePath,
+            filePath: img.filePath,
+            struPath: img.struPath,
           }));
     },
 

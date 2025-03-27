@@ -135,7 +135,7 @@ function checkCurrentFile(
 }
 
 // 注册代码补全提供程序
-export function registerCompletionProvider() {
+export function registerSysmlCompletionProvider() {
   monaco.languages.registerCompletionItemProvider('sysml', {
     triggerCharacters: [':', ' '], // 触发补全的字符
     provideCompletionItems: async (model, position) => {

@@ -12,6 +12,8 @@ class TreeDto(
     var root: SysMLV2ModelDto = SysMLV2ModelDto(
         name = "",
         type = "",
+        lineNumber = 0,
+        columnNumber = 0,
         filePath = ""
     )
 )

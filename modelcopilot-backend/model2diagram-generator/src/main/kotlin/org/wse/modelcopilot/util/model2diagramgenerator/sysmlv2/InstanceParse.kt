@@ -203,6 +203,22 @@ class InstanceParse {
         private fun parseSubclassification(subclassification: Subclassification) {
             val to = subclassification.general
             val from = subclassification.specific
+            var ownerNode = nodeMap[to]
+            if (ownerNode != null) {
+                val name = from.declaredName
+                if (name != null){
+                    (ownerNode.second as GeneralViewNotation).addBody("relationships", mutableListOf("specialized by $name"))
+                }
+
+            }
+            ownerNode = nodeMap[from]
+            if (ownerNode != null) {
+                val name = to.declaredName
+                if (name != null){
+                    (ownerNode.second as GeneralViewNotation).addBody("relationships", mutableListOf("specializes $name"))
+                }
+
+            }
             createLink(from, to, ExtremityType.Triangle)
         }
 
@@ -217,6 +233,14 @@ class InstanceParse {
                 featureTyping.typedFeature.featureTarget as Element
             }
             val from = featureTyping.specific
+            val ownerNode = nodeMap[to]
+            if (ownerNode != null) {
+                val name = from.declaredName
+                if (name != null){
+                    (ownerNode.second as GeneralViewNotation).addBody("relationships", mutableListOf("defines $name"))
+                }
+
+            }
             createLink(from, to, ExtremityType.TriangleWithTwoPoints)
         }
 
@@ -230,7 +254,6 @@ class InstanceParse {
         ) {
             val toNode = nodeMap[to]
             val fromNode = nodeMap[from]
-            // todo 目前只能画一个innerDiagram中的link，跨Diagram的link不支持
             if (toNode != null && fromNode != null && toNode.first == fromNode.first) {
                 val link = Link(fromNode.second, toNode.second, extremityType, labelText, startText, endText)
                 toNode.first.elements.add(link)
@@ -252,46 +275,60 @@ class InstanceParse {
         }
 
         private fun parseAllCompartment(element: Usage, t: String?=null){
-            parseDefaultUsage(element,"features")
-            parseDefaultUsage(element,"members")
-            if (element is AllocationUsage) parseConnectionUsage(element,"allocate")
-            if (element is ConnectionUsageImpl) parseConnectionUsage(element,"connect")
-            if (element is InterfaceUsage) parseInterfaceUsage(element)
-            if (element is SuccessionAsUsage) parseSuccessionAsUsage(element)
+//            parseDefaultUsage(element,"features")
+//            parseDefaultUsage(element,"members")
+            if (element is AllocationUsageImpl){
+                parseConnectionUsage(element,"allocate")
+                return
+            }
+            if (element is ConnectionUsageImpl){
+                parseConnectionUsage(element,"connect")
+                return
+            }
+            if (element is InterfaceUsageImpl){
+                parseInterfaceUsage(element)
+                return
+            }
+            if (element is SuccessionAsUsageImpl){
+                parseSuccessionAsUsage(element)
+                return
+            }
             if (element is FlowConnectionUsage){
-                if (element is SuccessionFlowConnectionUsage){
+                if (element is SuccessionFlowConnectionUsageImpl){
                     parseFlowConnectionUsage(element,"succession")
+                    return
                 }
                 else{
                     parseFlowConnectionUsage(element,"")
+                    return
                 }
-
             }
-            if (element is AttributeUsage) parseDefaultUsage(element,"attributes",t)
-            if (element is EnumerationUsage) parseDefaultUsage(element,"enums",t)
-            if (element is OccurrenceUsage) parseDefaultUsage(element,"occurrences",t)
+            parseDefaultUsage(element,ParseUtils.transElement2CompartmentName(element),t)
+//            if (element is AttributeUsage) parseDefaultUsage(element,"attributes",t)
+//            if (element is EnumerationUsage) parseDefaultUsage(element,"enums",t)
+//            if (element is OccurrenceUsage) parseDefaultUsage(element,"occurrences",t)
             if (element is OccurrenceUsage && element.isIndividual == true && element.portionKind == null) parseDefaultUsage(element, "individuals",t)
             if (element is OccurrenceUsage && element.portionKind == PortionKind.TIMESLICE) parseDefaultUsage(element, "timeslices",t)
             if (element is OccurrenceUsage && element.portionKind ==PortionKind.SNAPSHOT) parseDefaultUsage(element,"snapshots",t)
-            if (element is ItemUsage) parseDefaultUsage(element,"items",t)
-            if (element is PartUsage) parseDefaultUsage(element,"parts", t)
-            if (element is PortUsage) parseDefaultUsage(element,"ports", t)
+//            if (element is ItemUsage) parseDefaultUsage(element,"items",t)
+//            if (element is PartUsage) parseDefaultUsage(element,"parts", t)
+//            if (element is PortUsage) parseDefaultUsage(element,"ports", t)
             if (element is PortUsage && element.isEnd == true) parseDefaultUsage(element,"ends",t)
-            if (element is ActionUsage) parseDefaultUsage(element,"actions",t)
-            if (element is PerformActionUsage) parseDefaultUsage(element,"perform actions",t)
-            if (element is StateUsage) parseDefaultUsage(element,"states",t)
-            if (element is ExhibitStateUsage) parseDefaultUsage(element,"exhibit states",t)
-            if (element is CalculationUsage) parseDefaultUsage(element,"cals",t)
-            if (element is ConstraintUsage) parseDefaultUsage(element,"constraints",t)
-            if (element is AssertConstraintUsage) parseDefaultUsage(element,"assert constraints",t)
-            if (element is RequirementUsage) parseDefaultUsage(element,"requirements",t)
-            if (element is SatisfyRequirementUsage) parseDefaultUsage(element,"satisfy requirements",t)
-            if (element is AnalysisCaseUsage) parseDefaultUsage(element,"analyses",t)
-            if (element is VerificationCaseUsage) parseDefaultUsage(element,"verifications",t)
-            if (element is ViewUsage) parseDefaultUsage(element,"views",t)
-            if (element is UseCaseUsage) parseDefaultUsage(element,"use cases",t)
-            if (element is RenderingUsage) parseDefaultUsage(element,"rendering",t)
-            if (element is IncludeUseCaseUsage) parseDefaultUsage(element,"include use cases",t)
+//            if (element is ActionUsage) parseDefaultUsage(element,"actions",t)
+//            if (element is PerformActionUsage) parseDefaultUsage(element,"perform actions",t)
+//            if (element is StateUsage) parseDefaultUsage(element,"states",t)
+//            if (element is ExhibitStateUsage) parseDefaultUsage(element,"exhibit states",t)
+//            if (element is CalculationUsage) parseDefaultUsage(element,"cals",t)
+//            if (element is ConstraintUsage) parseDefaultUsage(element,"constraints",t)
+//            if (element is AssertConstraintUsage) parseDefaultUsage(element,"assert constraints",t)
+//            if (element is RequirementUsage) parseDefaultUsage(element,"requirements",t)
+//            if (element is SatisfyRequirementUsage) parseDefaultUsage(element,"satisfy requirements",t)
+//            if (element is AnalysisCaseUsage) parseDefaultUsage(element,"analyses",t)
+//            if (element is VerificationCaseUsage) parseDefaultUsage(element,"verifications",t)
+//            if (element is ViewUsage) parseDefaultUsage(element,"views",t)
+//            if (element is UseCaseUsage) parseDefaultUsage(element,"use cases",t)
+//            if (element is RenderingUsage) parseDefaultUsage(element,"rendering",t)
+//            if (element is IncludeUseCaseUsage) parseDefaultUsage(element,"include use cases",t)
         }
 
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram,t: String?=null) {
@@ -336,7 +373,7 @@ class InstanceParse {
                 if (kind != null) {
                     prefix = kind.toString().lowercase()
                 }
-                (ownerNode.second as GeneralViewNotation).addBody("actions", mutableListOf("$prefix $name"))
+                (ownerNode.second as GeneralViewNotation).addBody("states", mutableListOf("$prefix $name"))
             }
         }
 

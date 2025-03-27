@@ -9,6 +9,7 @@ class Decl(
     var owningScope: Scope,
     val file: ModelCodeFile,
     val lineNumber: Int,
+    val columnNumber: Int,
     val ownedScope: Scope = Scope(),
     val generalDecl: MutableList<Decl> = mutableListOf(),
     val referenceAssignmentList: MutableList<ReferenceAssignment> = mutableListOf()

@@ -1,6 +1,7 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Comment
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Documentation
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
@@ -17,15 +18,11 @@ class ParseUtils {
 
         fun transClassNameToStereo(string: String): MutableList<String> {
             val result = mutableListOf<String>()
-            when (string) {
-                else -> {
-                    var string = string.lowercase()
-                    if (string.contains("usage")) {
-                        result.add(string.replace("usage", ""))
-                    } else {
-                        result.add(string.replace("definition", " def"))
-                    }
-                }
+            val string = string.lowercase()
+            if (string.contains("usage")) {
+                result.add(string.replace("usage", ""))
+            } else {
+                result.add(string.replace("definition", " def"))
             }
             return result
         }
@@ -52,16 +49,16 @@ class ParseUtils {
                 is EnumerationUsage -> return "enums"
                 is AttributeUsage -> return "attributes"
                 is PartUsage ->{
-                    if (element.isIndividual == true){
-                        return "individuals"
-                    }
+//                    if (element.isIndividual == true){
+//                        return "individuals"
+//                    }
                     return "parts"
                 }
                 is ItemUsage -> return "items"
                 is PortUsage ->{
-                    if (element.isEnd == true){
-                        return "ends"
-                    }
+//                    if (element.isEnd == true){
+//                        return "ends"
+//                    }
                     return "ports"
                 }
                 is ExhibitStateUsage -> return "exhibit states"
@@ -85,16 +82,16 @@ class ParseUtils {
                 is ActionUsage -> return "actions"
 
                 is OccurrenceUsage ->{
-                    //todo individual
-                    return if (element.isIndividual==true && element.portionKind == null){
-                        "individuals"
-                    } else if(element.portionKind==PortionKind.TIMESLICE){
-                        "timeslices"
-                    } else if(element.portionKind==PortionKind.SNAPSHOT){
-                        "snapshots"
-                    } else{
-                        "occurrences"
-                    }
+//                    return if (element.isIndividual==true && element.portionKind == null){
+//                        "individuals"
+//                    } else if(element.portionKind==PortionKind.TIMESLICE){
+//                        "timeslices"
+//                    } else if(element.portionKind==PortionKind.SNAPSHOT){
+//                        "snapshots"
+//                    } else{
+//                        "occurrences"
+//                    }
+                    return "occurrences"
                 }
 
             }

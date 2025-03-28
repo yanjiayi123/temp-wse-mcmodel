@@ -5,6 +5,7 @@ import org.wse.modelcopilot.util.diagrambase.diagram.atom.style.Style
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.FeatureNotation
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.HeaderNotation
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
+import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.config.FeatureContainConfig
 import java.awt.Color
 
 /**
@@ -28,6 +29,8 @@ class GeneralViewNotation(
         null -> ""
         else -> nameString
     }
+    private val keyHierarchy = FeatureContainConfig.containTree
+    val selectedLayers = FeatureContainConfig.defaultShowingFeatures
 
     init {
         for (stereoString in stereosStringList) {
@@ -87,7 +90,6 @@ class GeneralViewNotation(
 
     private fun buildFeatures() {
         val filteredFeatures = filterFeatures()
-//        val filteredFeatures = featureStrings
         featureNotations = filteredFeatures.mapNotNull { (compartmentString, pairs) ->
             val attributes = pairs.map { it.second }.toMutableList()
             if (attributes.isNotEmpty()) {
@@ -99,57 +101,58 @@ class GeneralViewNotation(
     }
 
     private fun filterFeatures(): MutableMap<String, MutableList<Pair<String?, String>>> {
-        // 1. 定义 key 的树状包含关系
-        val keyHierarchy = mapOf(
-            "features" to listOf("members"),
-            "members" to listOf("occurrences"),
-            "occurrences" to listOf("actions"),
-            "actions" to listOf("flows")
-        )
-
-        // 用户选择的层（示例：跳过 "occurrences"）
-        val selectedLayers = setOf("members", "actions", "flows")
-
-        fun filterLayers(
-            currentKey: String,
-            featureStrings: MutableMap<String, MutableList<Pair<String?, String>>>,
-            selectedLayers: Set<String>,
-            result: MutableMap<String, MutableList<Pair<String?, String>>>
-        ) {
-            val currentPairs = featureStrings[currentKey] ?: mutableListOf()
-            val children = keyHierarchy[currentKey] ?: emptyList()
-
-            // 递归处理子层
-            val childIds = mutableSetOf<String?>()
-            for (childKey in children) {
-                filterLayers(childKey, featureStrings, selectedLayers, result)
-                // 收集子层的 ID
-                result[childKey]?.forEach { (id, _) -> childIds.add(id) }
-            }
-
-            // 如果当前层被选中，过滤掉子层已存在的 ID
-            if (currentKey in selectedLayers) {
-                val filteredPairs = mutableListOf<Pair<String?, String>>()
-                for ((id, value) in currentPairs) {
-                    if (id !in childIds) {
-                        filteredPairs.add(id to value)
-                    }
-                }
-                if (filteredPairs.isNotEmpty()) {
-                    result[currentKey] = filteredPairs
-                }
-            }
-        }
-
         // 初始化结果 Map
         val filteredFeatureStrings = mutableMapOf<String, MutableList<Pair<String?, String>>>()
 
-        // 从根层开始过滤
-        for (rootKey in keyHierarchy.keys) {
-            filterLayers(rootKey, featureStrings, selectedLayers, filteredFeatureStrings)
+        for(layer in selectedLayers) {
+            val filteredLayer = filterLayer(layer)
+            if(filteredLayer.isNotEmpty()) {
+                filteredFeatureStrings[layer] = filteredLayer
+            }
         }
 
         return filteredFeatureStrings
+    }
+
+    private fun filterLayer(layer: String): MutableList<Pair<String?, String>> {
+        val sonLayers = getAllShowingSons(layer)
+        val result = mutableListOf<Pair<String?, String>>()
+        val unfilteredLayers = featureStrings[layer]
+        if (unfilteredLayers != null) {
+            for(unfiltered in unfilteredLayers) {
+                if(!checkInSonLayers(unfiltered, sonLayers)) {
+                    result.add(unfiltered)
+                }
+            }
+        }
+        return result
+    }
+
+    private fun checkInSonLayers(feature: Pair<String?, String>, sonLayers: MutableList<String>): Boolean {
+        for(sonLayer in sonLayers) {
+            val sonFeatures = featureStrings[sonLayer]
+            if(!sonFeatures.isNullOrEmpty()) {
+                for(sonFeature in sonFeatures) {
+                    if(sonFeature.first.equals(feature.first)) {
+                        return true
+                    }
+                }
+            }
+        }
+        return false
+    }
+
+    private fun getAllShowingSons(nameString: String) : MutableList<String> {
+        val sons = keyHierarchy[nameString]
+        val result = mutableListOf<String>()
+        if (sons != null) {
+            result.addAll(sons)
+            for(son in sons) {
+                result.addAll(getAllShowingSons(son))
+            }
+        }
+        result.filter { o -> selectedLayers.contains(o) }
+        return result
     }
 }
 

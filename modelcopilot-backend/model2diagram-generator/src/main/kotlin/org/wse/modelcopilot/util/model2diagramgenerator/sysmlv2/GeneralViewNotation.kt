@@ -90,6 +90,7 @@ class GeneralViewNotation(
 
     private fun buildFeatures() {
         val filteredFeatures = filterFeatures()
+//        val filteredFeatures = featureStrings
         featureNotations = filteredFeatures.mapNotNull { (compartmentString, pairs) ->
             val attributes = pairs.map { it.second }.toMutableList()
             if (attributes.isNotEmpty()) {
@@ -151,8 +152,7 @@ class GeneralViewNotation(
                 result.addAll(getAllShowingSons(son))
             }
         }
-        result.filter { o -> selectedLayers.contains(o) }
-        return result
+        return result.filter { o -> selectedLayers.contains(o) }.toMutableList()
     }
 }
 

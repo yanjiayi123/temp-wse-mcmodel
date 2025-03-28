@@ -306,7 +306,6 @@ class InstanceParse {
                 }
 
             }
-            parseDefaultUsage(element,ParseUtils.transElement2CompartmentName(element),t)
             if (element is AttributeUsage) parseDefaultUsage(element,"attributes",t)
             if (element is EnumerationUsage) parseDefaultUsage(element,"enums",t)
             if (element is OccurrenceUsage) parseDefaultUsage(element,"occurrences",t)
@@ -341,7 +340,6 @@ class InstanceParse {
             else{
                 parseAllCompartment(element)
             }
-//            parseAllCompartment(element,t)
             for (ownedRelationship in element.ownedRelationship) {
                 if (ownedRelationship is ActorMembership || ownedRelationship is FramedConcernMembership || ownedRelationship is MembershipExpose || ownedRelationship is StakeholderMembership || ownedRelationship is SubjectMembership || ownedRelationship is ObjectiveMembership || ownedRelationship is RequirementVerificationMembership || ownedRelationship is RequirementConstraintMembership) {
                     parseMembership2Compartment(ownedRelationship, innerDiagram)

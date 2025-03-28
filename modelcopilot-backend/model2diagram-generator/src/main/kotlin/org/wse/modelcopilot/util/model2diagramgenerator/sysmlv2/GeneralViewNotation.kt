@@ -90,7 +90,6 @@ class GeneralViewNotation(
 
     private fun buildFeatures() {
         val filteredFeatures = filterFeatures()
-//        val filteredFeatures = featureStrings
         featureNotations = filteredFeatures.mapNotNull { (compartmentString, pairs) ->
             val attributes = pairs.map { it.second }.toMutableList()
             if (attributes.isNotEmpty()) {
@@ -102,7 +101,6 @@ class GeneralViewNotation(
     }
 
     private fun filterFeatures(): MutableMap<String, MutableList<Pair<String?, String>>> {
-        // 初始化结果 Map
         val filteredFeatureStrings = mutableMapOf<String, MutableList<Pair<String?, String>>>()
 
         for(layer in selectedLayers) {

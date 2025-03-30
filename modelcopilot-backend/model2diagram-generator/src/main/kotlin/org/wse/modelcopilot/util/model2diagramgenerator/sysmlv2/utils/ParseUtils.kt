@@ -19,6 +19,9 @@ class ParseUtils {
             if (string.contains("enumeration")){
                 string = string.replace("enumeration", "enum")
             }
+            if (string.contains("performaction")){
+                string = string.replace("performaction", "perform action")
+            }
             if (string.contains("usage")) {
                 result.add(string.replace("usage", ""))
             } else {

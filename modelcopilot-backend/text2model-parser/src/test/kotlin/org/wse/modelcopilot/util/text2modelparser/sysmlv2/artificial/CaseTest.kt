@@ -25,10 +25,10 @@ class CaseTest {
         val parser = TestUtil.getParser("SysMLv2/artificial/case/analysisCaseUsage.sysml")
         val analysisCaseUsageNode = parser!!.analysisCaseUsage()
         assertEquals("analysis1:AnalysisDef1", analysisCaseUsageNode.actionUsageDeclaration()
-            .usageDeclaration().featureDeclaration().text)
+            .usageDeclaration().text)
         assertEquals("analysis2:AnalysisDef2", analysisCaseUsageNode.caseBody().caseBodyItem(0)
-            .calculationBodyItem().actionBodyItem().behaviorUsageMember().behaviorUsageElement().analysisCaseUsage()
-            .actionUsageDeclaration().usageDeclaration().featureDeclaration().text)
+            .calculationBodyItem().actionBodyItem().actionBehaviorMember().behaviorUsageMember().behaviorUsageElement().analysisCaseUsage()
+            .actionUsageDeclaration().usageDeclaration().text)
     }
 
     @Test
@@ -43,7 +43,7 @@ class CaseTest {
         val parser = TestUtil.getParser("SysMLv2/artificial/case/verificationCaseUsage.sysml")
         val verificationCaseUsageNode = parser!!.verificationCaseUsage()
         assertEquals("verification1:VerificationDef1", verificationCaseUsageNode.actionUsageDeclaration()
-            .usageDeclaration().featureDeclaration().text)
+            .usageDeclaration().text)
     }
 
     @Test
@@ -54,7 +54,7 @@ class CaseTest {
             .occurrenceUsageElement().behaviorUsageElement().verificationCaseUsage()
         assertEquals("requirement1", verificationCaseDefNode.caseBody().caseBodyItem(0).objectiveMember()
             .objectiveRequirementUsage().requirementBody().requirementBodyItem(0).requirementVerificationMember()
-            .requirementVerificationUsage().ownedReferenceSubsetting().qualifiedName().name().text)
+            .requirementVerificationUsage().ownedReferenceSubsetting().qualifiedName().text)
     }
 
     @Test
@@ -69,7 +69,7 @@ class CaseTest {
         val parser = TestUtil.getParser("SysMLv2/artificial/case/useCaseUsage.sysml")
         val useCaseUsageNode = parser!!.useCaseUsage()
         assertEquals("useCase1:UseCaseDef1", useCaseUsageNode.actionUsageDeclaration().usageDeclaration()
-            .featureDeclaration().text)
+            .text)
     }
 
     @Test
@@ -78,10 +78,10 @@ class CaseTest {
         val root = parser!!.root()
         val includeUseCaseNode1 = root.rootNamespace().packageBodyElement(0).packageMember().usageElement()
             .occurrenceUsageElement().behaviorUsageElement().includeUseCaseUsage()
-        assertEquals("useCase1:UseCase1", includeUseCaseNode1.usageDeclaration().featureDeclaration().text)
+        assertEquals("useCase1:UseCase1", includeUseCaseNode1.usageDeclaration().text)
 
         val includeUseCaseNode2 = root.rootNamespace().packageBodyElement(1).packageMember().usageElement()
             .occurrenceUsageElement().behaviorUsageElement().includeUseCaseUsage()
-        assertEquals("'test'", includeUseCaseNode2.ownedReferenceSubsetting().qualifiedName().name().text)
+        assertEquals("'test'", includeUseCaseNode2.ownedReferenceSubsetting().qualifiedName().text)
     }
 }

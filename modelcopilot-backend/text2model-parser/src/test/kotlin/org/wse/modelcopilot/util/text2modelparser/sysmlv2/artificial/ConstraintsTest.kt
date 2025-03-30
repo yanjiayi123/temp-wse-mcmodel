@@ -14,7 +14,7 @@ class ConstraintsTest {
         val parser = TestUtil.getParser("SysMLv2/artificial/constraints/constraintsDef.sysml")
         val constraintsDefNode = parser!!.constraintDefinition()
 
-        assertEquals("constraint", constraintsDefNode.constraintDefKeyword().constraintKeyword().text)
+        assertEquals("constraint", constraintsDefNode.CONSTRAINT().text)
         assertEquals("MassConstraint", constraintsDefNode.definitionDeclaration().text)
         assert(constraintsDefNode.calculationBody().calculationBodyPart().childCount == 3)
         assert(constraintsDefNode.calculationBody().calculationBodyPart().children[2] is ResultExpressionMemberContext)
@@ -25,9 +25,9 @@ class ConstraintsTest {
         val parser = TestUtil.getParser("SysMLv2/artificial/constraints/constraintsUsage.sysml")
         val constraintsUsageNode = parser!!.constraintUsage()
 
-        assertEquals("constraint", constraintsUsageNode.constraintUsageKeyword().text)
+        assertEquals("constraint", constraintsUsageNode.CONSTRAINT().text)
         assertEquals("MassConstraint",
-            constraintsUsageNode.constraintUsageDeclaration().usageDeclaration().featureDeclaration()
+            constraintsUsageNode.constraintUsageDeclaration().usageDeclaration()
                 .featureSpecializationPart().featureSpecialization(0).typings().typedBy().featureTyping().text
         )
         assert(constraintsUsageNode.calculationBody().calculationBodyPart().childCount == 2)
@@ -39,7 +39,7 @@ class ConstraintsTest {
         val assertConstraintsUsageNode = parser!!.assertConstraintUsage();
 
         assertEquals("assert",assertConstraintsUsageNode.ASSERT().text)
-        assertEquals("constraint", assertConstraintsUsageNode.constraintUsageKeyword().text)
+        assertEquals("constraint", assertConstraintsUsageNode.CONSTRAINT().text)
         assertEquals("massConstraint:MassConstraint",assertConstraintsUsageNode.constraintUsageDeclaration().text)
         assert(assertConstraintsUsageNode.calculationBody().calculationBodyPart().childCount == 2)
     }

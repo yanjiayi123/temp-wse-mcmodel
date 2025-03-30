@@ -14,7 +14,7 @@ class PackageTest {
         assertEquals("public", packageMemberNode.memberPrefix().text)
         val outerPackageNode = packageMemberNode.definitionElement().package_()
         assertEquals("outerPackage", outerPackageNode.packageDeclaration().identification().text)
-        val innerPackageNode = outerPackageNode.packageBody().packageMember(0).definitionElement().package_()
+        val innerPackageNode = outerPackageNode.packageBody().packageBodyElement(0).packageMember().definitionElement().package_()
         assertEquals("innerPackage", innerPackageNode.packageDeclaration().identification().text)
     }
 

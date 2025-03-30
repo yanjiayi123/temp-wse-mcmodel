@@ -23,7 +23,7 @@ class PortTest {
 
         val portUsageNode = parser!!.portUsage()
         assertEquals("", portUsageNode.occurrenceUsagePrefix().text)
-        assertEquals("port", portUsageNode.portUsageKeyword().text)
+        assertEquals("port", portUsageNode.PORT().text)
         val usageNode = portUsageNode.children[2]
         assert(usageNode is SysmlParserParser.UsageContext)
     }
@@ -33,7 +33,7 @@ class PortTest {
         val parser = TestUtil.getParser("SysMLv2/artificial/port/portConjugation.sysml")
 
         val portConjugationNode = parser!!.portUsage()
-        assertEquals("port",portConjugationNode.portUsageKeyword().text)
-        assertEquals(":~FuelPort",portConjugationNode.usage().usageDeclaration().featureDeclaration().featureSpecializationPart().text)
+        assertEquals("port",portConjugationNode.PORT().text)
+        assertEquals(":~FuelPort",portConjugationNode.usage().usageDeclaration().featureSpecializationPart().text)
     }
 }

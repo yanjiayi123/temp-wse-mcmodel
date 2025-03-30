@@ -18,6 +18,6 @@ class AttributeTest {
         val parser = TestUtil.getParser("SysMLv2/artificial/attribute/attributeUsage.sysml")
 
         val attributeUsageNode = parser!!.attributeUsage()
-        assertEquals("test", attributeUsageNode.usage().usageDeclaration().featureDeclaration().identification().text)
+        assertEquals("test", attributeUsageNode.usage().usageDeclaration().identification().text)
     }
 }

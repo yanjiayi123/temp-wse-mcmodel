@@ -36,7 +36,7 @@ class RequirementTest {
         reqConstraintMember = itemList[1].requirementConstraintMember()
         assertNotNull(reqConstraintMember.REQUIRE())
         reqConUsage = reqConstraintMember.requirementConstraintUsage()
-        assertNotNull(reqConUsage.constraintUsageKeyword())
+        assertNotNull(reqConUsage.CONSTRAINT())
         assertEquals("requireList", reqConUsage.constraintUsageDeclaration().text)
         assertEquals(";", reqConUsage.calculationBody().text)
     }
@@ -56,7 +56,7 @@ class RequirementTest {
 
         framedConcernMembe = itemList[1].framedConcernMember()
         framedConcernUsage = framedConcernMembe.framedConcernUsage()
-        assertNotNull(framedConcernUsage.concernUsageKeyword())
+        assertNotNull(framedConcernUsage.CONCERN())
         assertEquals("frameTest", framedConcernUsage.constraintUsageDeclaration().text)
         assertEquals(";", framedConcernUsage.calculationBody().text)
     }
@@ -136,7 +136,7 @@ class RequirementTest {
         assertEquals(";", satisfy.requirementBody().text)
 
         satisfy = usageList[1]
-        assertNotNull(satisfy.requirementUsageKeyword())
+        assertNotNull(satisfy.REQUIREMENT())
         assertEquals("test", satisfy.usageDeclaration().text)
         assertEquals(";", satisfy.requirementBody().text)
     }
@@ -144,7 +144,7 @@ class RequirementTest {
     private fun getRequirement(parser: SysmlParserParser) :
         List<RequirementDefinitionContext> {
         val ret = ArrayList<RequirementDefinitionContext>()
-        val packageMemberList = parser.packageBody().packageMember()
+        val packageMemberList = parser.packageBody().packageBodyElement().map { it.packageMember() }
         for (packageMemberNode in packageMemberList) {
             ret.add(packageMemberNode
                 .definitionElement()

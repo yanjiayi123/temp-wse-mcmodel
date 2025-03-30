@@ -212,20 +212,17 @@ class InstanceParse {
                                 }
                             )
                         }
-//                        for (ownedElement in ownedRelatedElement.ownedElement) {
-//                            if (ownedElement is Usage) {
-//                                createLink(ownedElement, ownedRelatedElement, ExtremityType.CircleWithCross)
-//                            }
-//
-//                        }
                     }
 
                     is Definition -> {
-                        for (ownedElement in ownedRelatedElement.ownedElement) {
-                            if (ownedElement is Definition) {
-                                createLink(ownedElement, ownedRelatedElement, ExtremityType.CircleWithCross)
+                        if(ownedRelatedElement.owner != null) {
+                            createLink(ownedRelatedElement, ownedRelatedElement.owner!!, ExtremityType.CircleWithCross)
+                        } else {
+                            for (ownedElement in ownedRelatedElement.ownedElement) {
+                                if (ownedElement is Definition) {
+                                    createLink(ownedElement, ownedRelatedElement, ExtremityType.CircleWithCross)
+                                }
                             }
-
                         }
                     }
                 }
@@ -430,7 +427,7 @@ class InstanceParse {
          * @param t Optional compartment type for the usage.
          */
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram,t: String?=null) {
-            if(element is PortUsageImpl || element is PartUsageImpl || element is ActionUsageImpl){
+            if(element is PortUsageImpl || element is PartUsageImpl || element is ActionUsageImpl || element is PerformActionUsageImpl){
                 val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
                 val stereos = ParseUtils.transClassNameToStereo(stereo)
                 val name = getUsageAllName(element)
@@ -790,7 +787,7 @@ class InstanceParse {
                     }
                     is Redefinition, is FeatureTyping, is Subsetting -> {
                         if (chainingName == null) return "UsageNoname"
-                        "$prefix$baseName$chainingName$usageBounder$usageValue$suffix"
+                        "$prefix$baseName$usageBounder$usageValue$chainingName$suffix"
                     }
                     else -> "UsageNoname"
                 }

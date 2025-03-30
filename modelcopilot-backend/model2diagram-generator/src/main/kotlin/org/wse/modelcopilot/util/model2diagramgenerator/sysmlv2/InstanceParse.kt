@@ -212,6 +212,12 @@ class InstanceParse {
                                 }
                             )
                         }
+//                        for (ownedElement in ownedRelatedElement.ownedElement) {
+//                            if (ownedElement is Usage) {
+//                                createLink(ownedElement, ownedRelatedElement, ExtremityType.CircleWithCross)
+//                            }
+//
+//                        }
                     }
 
                     is Definition -> {
@@ -263,24 +269,24 @@ class InstanceParse {
         private fun parseSubclassification(subclassification: Subclassification) {
             val to = subclassification.general
             val from = subclassification.specific
-            var ownerNode = nodeMap[to]
-            if (ownerNode != null) {
-                val name = from.declaredName
-                if (name != null){
-                    (ownerNode.second as GeneralViewNotation).addFeatures("relationships",
-                        mutableListOf(Pair(from.elementId, "specialized by $name")))
-                }
-
-            }
-            ownerNode = nodeMap[from]
-            if (ownerNode != null) {
-                val name = to.declaredName
-                if (name != null){
-                    (ownerNode.second as GeneralViewNotation).addFeatures("relationships",
-                        mutableListOf(Pair(to.elementId, "specializes $name")))
-                }
-
-            }
+//            var ownerNode = nodeMap[to]
+//            if (ownerNode != null) {
+//                val name = from.declaredName
+//                if (name != null){
+//                    (ownerNode.second as GeneralViewNotation).addFeatures("relationships",
+//                        mutableListOf(Pair(from.elementId, "specialized by $name")))
+//                }
+//
+//            }
+//            ownerNode = nodeMap[from]
+//            if (ownerNode != null) {
+//                val name = to.declaredName
+//                if (name != null){
+//                    (ownerNode.second as GeneralViewNotation).addFeatures("relationships",
+//                        mutableListOf(Pair(to.elementId, "specializes $name")))
+//                }
+//
+//            }
             createLink(from, to, ExtremityType.Triangle)
         }
 
@@ -299,15 +305,15 @@ class InstanceParse {
                 featureTyping.typedFeature.featureTarget as Element
             }
             val from = featureTyping.specific
-            val ownerNode = nodeMap[to]
-            if (ownerNode != null) {
-                val name = from.declaredName
-                if (name != null){
-                    (ownerNode.second as GeneralViewNotation).addFeatures("relationships",
-                        mutableListOf(Pair(from.elementId, "defines $name")))
-                }
-
-            }
+//            val ownerNode = nodeMap[to]
+//            if (ownerNode != null) {
+//                val name = from.declaredName
+//                if (name != null){
+//                    (ownerNode.second as GeneralViewNotation).addFeatures("relationships",
+//                        mutableListOf(Pair(from.elementId, "defines $name")))
+//                }
+//
+//            }
             createLink(from, to, ExtremityType.TriangleWithTwoPoints)
         }
 
@@ -424,7 +430,15 @@ class InstanceParse {
          * @param t Optional compartment type for the usage.
          */
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram,t: String?=null) {
-            if(t!=null){
+            if(element is PortUsageImpl || element is PartUsageImpl || element is ActionUsageImpl){
+                val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
+                val stereos = ParseUtils.transClassNameToStereo(stereo)
+                val name = getUsageAllName(element)
+                val useNode = GeneralViewNotation(stereos, name)
+                innerDiagram.elements.add(useNode)
+                nodeMap[element] = Pair(innerDiagram, useNode)
+            }
+            else if(t!=null){
                 parseDefaultUsage(element,t)
             }
             else{

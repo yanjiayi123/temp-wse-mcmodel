@@ -17,16 +17,27 @@ import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.ParseUtils
  * Utility class for parsing SysMLv2 model instances into a diagram notation representation.
  */
 class InstanceParse {
-
     companion object {
         private val nodeMap = mutableMapOf<Element, Pair<InnerDiagram, GraphicalElement>>()
 
-
+        /**
+         * Main method to parse the root instance of the model.
+         * It determines whether the instance is a NamespaceImpl or a generic element
+         * and then calls the appropriate parsing method.
+         * @param instance The SysML element to parse.
+         * @return A list of pairs containing the name and corresponding graphical element.
+         */
         fun parseRoot(instance: Element): MutableList<Pair<String, GraphicalElement>> {
             if (instance is NamespaceImpl) return parseNamespace(instance)
             return parsePartialInstance(instance)
         }
 
+        /**
+         * Parse a namespace instance and its owned relationships.
+         * This method adds all related elements of the namespace to the graphical element list.
+         * @param instance The namespace element to parse.
+         * @return A list of pairs containing the name and corresponding graphical element.
+         */
         private fun parseNamespace(instance: NamespaceImpl): MutableList<Pair<String, GraphicalElement>> {
             val graphicalElementList: MutableList<Pair<String, GraphicalElement>> = mutableListOf()
             for (ownedRelationShip in instance.ownedRelationship) {
@@ -38,12 +49,23 @@ class InstanceParse {
             return graphicalElementList
         }
 
+        /**
+         * Parse a partial instance of an element and create graphical elements for it.
+         * @param instance The SysML element to parse.
+         * @return A list of pairs containing the name and corresponding graphical element.
+         */
         private fun parsePartialInstance(instance: Element): MutableList<Pair<String, GraphicalElement>> {
             val graphicalElementList = parsePartialInstanceNode(instance)
             parseLink(instance)
             return graphicalElementList
         }
 
+        /**
+         * Parse a partial instance node and create an inner diagram.
+         * It identifies the type of graphical notation and adds it to the list of elements.
+         * @param instance The element to parse.
+         * @return A list of pairs containing the name and corresponding graphical element.
+         */
         private fun parsePartialInstanceNode(instance: Element): MutableList<Pair<String, GraphicalElement>> {
             val graphicalElementList: MutableList<Pair<String, GraphicalElement>> = mutableListOf()
             val innerDiagram = InnerDiagram()
@@ -60,11 +82,18 @@ class InstanceParse {
             return graphicalElementList
         }
 
+        /**
+         * Parse and handle links (relationships) associated with the instance element.
+         * This method creates the appropriate links between related elements.
+         * @param instance The SysML element to parse links for.
+         */
         private fun parseLink(instance: Element) {
+            // Specific parsing for AllocationUsage type
             if (instance is AllocationUsage) {
                 parseAllocationUsage(instance)
                 return
             }
+            // General parsing for various relationship types
             for (ownedRelationship in instance.ownedRelationship) {
                 when (ownedRelationship) {
                     is FeatureTyping -> parseFeatureTyping(ownedRelationship)
@@ -79,6 +108,11 @@ class InstanceParse {
             }
         }
 
+        /**
+         * Parse membership and add it to the corresponding compartment in the diagram.
+         * @param featureMembership The feature membership relationship to parse.
+         * @param innerDiagram The inner diagram to add the compartment information to.
+         */
         private fun parseMembership2Compartment(featureMembership: Relationship, innerDiagram: InnerDiagram) {
             if (featureMembership is MembershipExpose) {
                 val membership =
@@ -104,14 +138,13 @@ class InstanceParse {
                 val owner = element.owner
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
-                    //todo: FramedConcernMembership拿不到ConcernUsage的名字
                     val name = getUsageAllName(element as Usage)
                     var compartmentType = ParseUtils.transMembershipToCompartmentName(membership)
                     if (featureMembership is RequirementConstraintMembership) {
-                        if (featureMembership.kind == RequirementConstraintKind.REQUIREMENT) {
-                            compartmentType = "require constraints"
+                        compartmentType = if (featureMembership.kind == RequirementConstraintKind.REQUIREMENT) {
+                            "require constraints"
                         } else {
-                            compartmentType = "assume constraints"
+                            "assume constraints"
                         }
                     }
                     (ownerNode.second as GeneralViewNotation).addFeatures(compartmentType, mutableListOf(Pair(element.elementId, name)))
@@ -128,6 +161,11 @@ class InstanceParse {
             }
         }
 
+        /**
+         * Parse a reference subsetting relationship and create a link between the specific and general elements.
+         * This method checks whether the referenced feature has a chaining feature and appropriately handles the link creation.
+         * @param referenceSubsetting The reference subsetting relationship to parse.
+         */
         private fun parseReferenceSubsetting(referenceSubsetting: ReferenceSubsetting) {
             val from = referenceSubsetting.specific
             val to = if (referenceSubsetting.referencedFeature.chainingFeature.isEmpty()) {
@@ -138,6 +176,11 @@ class InstanceParse {
             createLink(from, to, ExtremityType.TriangleWithFourPoints)
         }
 
+        /**
+         * Parse an allocation usage relationship and create a link between the two involved elements.
+         * This method specifically labels the link as "allocation".
+         * @param instance The allocation usage instance to parse.
+         */
         private fun parseAllocationUsage(instance: AllocationUsage) {
             val from = (instance.ownedElement[0].ownedRelationship[0] as ReferenceSubsetting).general
             val to = (instance.ownedElement[1].ownedRelationship[0] as ReferenceSubsetting).general
@@ -145,6 +188,11 @@ class InstanceParse {
             createLink(from, to, ExtremityType.Arrow, labelText = labelText)
         }
 
+        /**
+         * Parse a feature membership relationship and create the appropriate link based on the type of feature.
+         * This method handles composite features and defines the link extremity types (e.g., solid diamond or diamond).
+         * @param ownedRelationship The feature membership relationship to parse.
+         */
         private fun parseFeatureMembership(ownedRelationship: Relationship) {
             if (ownedRelationship is RequirementConstraintMembershipImpl || ownedRelationship is ObjectiveMembership) {
                 return
@@ -154,11 +202,10 @@ class InstanceParse {
                     is Usage -> {
                         //判断feature的isComposite属性
                         val isComposite = ownedRelatedElement.isComposite ?: true
-                        val from = ownedRelatedElement
                         val to = ownedRelatedElement.owner
                         to?.let {
                             createLink(
-                                from, it,
+                                ownedRelatedElement, it,
                                 when (isComposite) {
                                     true -> ExtremityType.SolidDiamond
                                     else -> ExtremityType.Diamond
@@ -168,11 +215,9 @@ class InstanceParse {
                     }
 
                     is Definition -> {
-                        val to = ownedRelatedElement
                         for (ownedElement in ownedRelatedElement.ownedElement) {
                             if (ownedElement is Definition) {
-                                val from = ownedElement
-                                createLink(from, to, ExtremityType.CircleWithCross)
+                                createLink(ownedElement, ownedRelatedElement, ExtremityType.CircleWithCross)
                             }
 
                         }
@@ -182,11 +227,21 @@ class InstanceParse {
             }
         }
 
+        /**
+         * Parse an annotation relationship and create a link between the annotated element and the annotating element.
+         * @param ownedRelationship The annotation relationship to parse.
+         * @param from The element being annotated.
+         */
         private fun parseAnnotation(ownedRelationship: Annotation, from: Element) {
             val to = (ownedRelationship as AnnotationImpl).annotatedElement
             createLink(from, to, ExtremityType.SolidDiamond)
         }
 
+        /**
+         * Parse a subsetting relationship and create a link between the specific and general elements.
+         * A different extremity type is used for redefinitions.
+         * @param subsetting The subsetting relationship to parse.
+         */
         private fun parseSubsetting(subsetting: Subsetting) {
             val to = if (subsetting.subsettedFeature.chainingFeature.isEmpty()) {
                 subsetting.general
@@ -200,6 +255,11 @@ class InstanceParse {
                 createLink(from, to, ExtremityType.Triangle)
         }
 
+        /**
+         * Parse a subclassification relationship and create links indicating specialization and generalization.
+         * This method also adds relationship labels to the diagram's owner nodes.
+         * @param subclassification The subclassification relationship to parse.
+         */
         private fun parseSubclassification(subclassification: Subclassification) {
             val to = subclassification.general
             val from = subclassification.specific
@@ -224,7 +284,11 @@ class InstanceParse {
             createLink(from, to, ExtremityType.Triangle)
         }
 
-
+        /**
+         * Parse a feature typing relationship and create a link indicating the relationship between the specific and general elements.
+         * This method also handles conjugated port definitions, which are skipped during parsing.
+         * @param featureTyping The feature typing relationship to parse.
+         */
         private fun parseFeatureTyping(featureTyping: FeatureTyping) {
             if (featureTyping is ConjugatedPortDefinition) {
                 return
@@ -247,6 +311,15 @@ class InstanceParse {
             createLink(from, to, ExtremityType.TriangleWithTwoPoints)
         }
 
+        /**
+         * Create a link between two SysML elements, representing a relationship between them.
+         * @param from The source element for the link.
+         * @param to The target element for the link.
+         * @param extremityType The type of extremity (e.g., arrow, triangle).
+         * @param labelText Optional label for the link.
+         * @param startText Optional start text for the link.
+         * @param endText Optional end text for the link.
+         */
         private fun createLink(
             from: Element,
             to: Element,
@@ -257,13 +330,18 @@ class InstanceParse {
         ) {
             val toNode = nodeMap[to]
             val fromNode = nodeMap[from]
-            // todo 目前只能画一个innerDiagram中的link，跨Diagram的link不支持
             if (toNode != null && fromNode != null && toNode.first == fromNode.first) {
                 val link = Link(fromNode.second, toNode.second, extremityType, labelText, startText, endText)
                 toNode.first.elements.add(link)
             }
         }
 
+        /**
+         * Parse the owned related elements of an instance and add them to the inner diagram.
+         * @param element The element to parse.
+         * @param innerDiagram The diagram to add the parsed elements to.
+         * @param compartmentType Optional compartment type for the element.
+         */
         private fun parseOwnedRelatedElement(
             element: Element,
             innerDiagram: InnerDiagram,
@@ -278,6 +356,11 @@ class InstanceParse {
             }
         }
 
+        /**
+         * Parse the compartments of a usage element, including features, attributes, and other related elements.
+         * @param element The usage element to parse compartments for.
+         * @param t Optional compartment type for the usage.
+         */
         private fun parseAllCompartment(element: Usage, t: String?=null){
             parseDefaultUsage(element,"features")
             parseDefaultUsage(element,"members")
@@ -333,6 +416,13 @@ class InstanceParse {
             if (element is IncludeUseCaseUsage) parseDefaultUsage(element,"include use cases",t)
         }
 
+        /**
+         * Parse a usage element and add its features to the inner diagram.
+         * This method handles relationships and compartments specific to the usage element.
+         * @param element The usage element to parse.
+         * @param innerDiagram The diagram to add the features to.
+         * @param t Optional compartment type for the usage.
+         */
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram,t: String?=null) {
             if(t!=null){
                 parseDefaultUsage(element,t)
@@ -341,27 +431,40 @@ class InstanceParse {
                 parseAllCompartment(element)
             }
             for (ownedRelationship in element.ownedRelationship) {
-                if (ownedRelationship is ActorMembership || ownedRelationship is FramedConcernMembership || ownedRelationship is MembershipExpose || ownedRelationship is StakeholderMembership || ownedRelationship is SubjectMembership || ownedRelationship is ObjectiveMembership || ownedRelationship is RequirementVerificationMembership || ownedRelationship is RequirementConstraintMembership) {
-                    parseMembership2Compartment(ownedRelationship, innerDiagram)
-                } else if (ownedRelationship is VariantMembership) {
-                    for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
-                        parseOwnedRelatedElement(ownedRelatedElement, innerDiagram, "variants")
+                when (ownedRelationship) {
+                    is ActorMembership, is FramedConcernMembership, is MembershipExpose, is StakeholderMembership, is SubjectMembership, is ObjectiveMembership, is RequirementVerificationMembership, is RequirementConstraintMembership -> {
+                        parseMembership2Compartment(ownedRelationship, innerDiagram)
                     }
-                } else if (ownedRelationship is StateSubactionMembership) {
-                    for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
-                        parseStateSubactionMembership(
-                            ownedRelatedElement,
-                            ownedRelationship.kind
-                        )
+
+                    is VariantMembership -> {
+                        for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
+                            parseOwnedRelatedElement(ownedRelatedElement, innerDiagram, "variants")
+                        }
                     }
-                } else {
-                    for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
-                        parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
+
+                    is StateSubactionMembership -> {
+                        for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
+                            parseStateSubactionMembership(
+                                ownedRelatedElement,
+                                ownedRelationship.kind
+                            )
+                        }
+                    }
+
+                    else -> {
+                        for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
+                            parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
+                        }
                     }
                 }
             }
         }
 
+        /**
+         * Parse the state subaction membership relationships for the given element and add actions to the diagram.
+         * @param element The element related to state subaction.
+         * @param kind The kind of state subaction.
+         */
         private fun parseStateSubactionMembership(
             element: Element,
             kind: StateSubactionKind?
@@ -378,6 +481,10 @@ class InstanceParse {
             }
         }
 
+        /**
+         * Parse an interface usage and add its features to the diagram.
+         * @param element The interface usage element to parse.
+         */
         private fun parseInterfaceUsage(element: InterfaceUsage) {
             val owner = element.owner
             val ownerNode = nodeMap[owner]
@@ -388,6 +495,11 @@ class InstanceParse {
             }
         }
 
+        /**
+         * Parse the flow connection usage and add its features to the diagram.
+         * @param element The flow connection usage element to parse.
+         * @param prefix The prefix for the flow connection.
+         */
         private fun parseFlowConnectionUsage(element: Element, prefix: String) {
             if (element.owner != null) {
                 val owner = element.owner
@@ -426,6 +538,11 @@ class InstanceParse {
             }
         }
 
+        /**
+         * Parse a connection usage and add its features to the diagram.
+         * @param element The connection usage element to parse.
+         * @param prefix The prefix for the connection.
+         */
         private fun parseConnectionUsage(element: Element,prefix: String) {
             if (element.owner != null) {
                 val owner = element.owner
@@ -454,10 +571,20 @@ class InstanceParse {
             }
         }
 
+        /**
+         * Parse succession as usage and add its relationships to the diagram.
+         * @param element The succession as usage element to parse.
+         */
         private fun parseSuccessionAsUsage(element: Element) {
             parseElementRelationships(element, "first", "then")
         }
 
+        /**
+         * Parse relationships for elements and add them to the diagram with a given prefix and suffix.
+         * @param element The element with relationships to parse.
+         * @param prefix The prefix for the relationship.
+         * @param suffix The suffix for the relationship.
+         */
         private fun parseElementRelationships(element: Element, prefix: String, suffix: String) {
             if (element.owner != null) {
                 val owner = element.owner
@@ -474,6 +601,11 @@ class InstanceParse {
             }
         }
 
+        /**
+         * Retrieve the relationship name from a given relationship object.
+         * @param relationship The relationship object to get the name from.
+         * @return The name of the relationship.
+         */
         private fun getRelationshipName(relationship: Relationship): String {
             if(relationship.qualifiedName != null) return relationship.qualifiedName!!
             if(relationship.ownedRelatedElement.isNotEmpty()) {
@@ -488,6 +620,11 @@ class InstanceParse {
             return "Noname"
         }
 
+        /**
+         * Parse event occurrence usage and return the relationship name.
+         * @param eventOccurrenceUsage The event occurrence usage to parse.
+         * @return The name of the event occurrence usage.
+         */
         private fun parseOccurrenceUsage(eventOccurrenceUsage: EventOccurrenceUsage): String {
             val referenceSubsetting = (eventOccurrenceUsage.ownedRelationship[0] as ReferenceSubsetting)
             val chainingNames = buildString {
@@ -502,6 +639,11 @@ class InstanceParse {
             return chainingNames
         }
 
+        /**
+         * Parse the item feature and return its name.
+         * @param itemFeature The item feature to parse.
+         * @return The name of the item feature.
+         */
         private fun parseItemFeature(itemFeature: ItemFeature): String {
             var baseName = ""
             if(itemFeature.declaredName != null){
@@ -533,6 +675,11 @@ class InstanceParse {
             else baseName
         }
 
+        /**
+         * Parse the item flow end and return its name.
+         * @param itemFlowEnd The item flow end to parse.
+         * @return The name of the item flow end.
+         */
         private fun parseItemFlowEnd(itemFlowEnd: ItemFlowEnd) : String {
             return when(itemFlowEnd.ownedRelationship.size) {
                 1 -> getUsageAllName(itemFlowEnd.ownedRelationship[0].ownedRelatedElement[0] as Usage)
@@ -545,6 +692,12 @@ class InstanceParse {
             }
         }
 
+        /**
+         * Parse a default usage and add it to the corresponding compartment in the diagram.
+         * @param element The element representing the usage.
+         * @param compartmentType The type of compartment for the usage.
+         * @param t Optional compartment type.
+         */
         private fun parseDefaultUsage(element: Element, compartmentType: String,t : String ?=null) {
             val owner = element.owner
             val ownerNode = nodeMap[owner]
@@ -560,6 +713,12 @@ class InstanceParse {
             }
         }
 
+        /**
+         * Get the suffix for the usage element based on whether it is ordered and unique.
+         * This suffix will be appended to the name to indicate whether the usage is ordered and whether it is unique.
+         * @param usage The usage element to analyze.
+         * @return The suffix string indicating whether the usage is ordered and unique.
+         */
         private fun getUsageSuffix(usage: Usage): String {
             var suffix = ""
             if (usage.isOrdered == true) {
@@ -573,6 +732,12 @@ class InstanceParse {
             return suffix
         }
 
+        /**
+         * Get the prefix for the usage element based on its direction.
+         * The prefix will be "in", "out", or "inout" based on the direction specified.
+         * @param usage The usage element to analyze.
+         * @return The prefix string indicating the direction of the usage (in, out, or inout).
+         */
         private fun getUsagePrefix(usage: Usage): String {
             var prefix = ""
             if (usage.direction != null) {
@@ -586,6 +751,12 @@ class InstanceParse {
             return prefix
         }
 
+        /**
+         * Get the full name for the usage element, including its prefix, base name, and suffix.
+         * This function also checks for any relationships like specialization that may affect the name.
+         * @param usage The usage element to analyze.
+         * @return The full name for the usage element, including prefix, base name, suffix, and any relevant chaining names.
+         */
         private fun getUsageAllName(usage: Usage): String {
             if (usage.declaredName == null && usage.ownedRelationship.none { it is ReferenceSubsetting }) return "UsageNoname"
             val baseName = usage.declaredName
@@ -614,6 +785,13 @@ class InstanceParse {
             return prefix + baseName + usageBounder + usageValue + suffix
         }
 
+        /**
+         * Get the chaining name for the usage element based on its specialization.
+         * The chaining name is derived from the relationships and features in the specialization.
+         * @param usage The usage element.
+         * @param specialization The specialization relationship affecting the usage.
+         * @return The chaining name based on the specialization.
+         */
         private fun getUsageChainingName(usage: Usage, specialization: Specialization): String? {
             return when (specialization) {
                 is ReferenceSubsetting -> {
@@ -681,6 +859,11 @@ class InstanceParse {
             }
         }
 
+        /**
+         * Parse the usage value, which could be a literal value or a feature reference.
+         * @param usage The usage element to parse.
+         * @return The parsed value as a string.
+         */
         private fun parseUsageValue(usage: Usage): String {
             for (element in usage.ownedRelationship) {
                 if (element is FeatureValue) return parseFeatureValue(element)
@@ -688,6 +871,11 @@ class InstanceParse {
             return ""
         }
 
+        /**
+         * Parse the feature value and return the corresponding literal value.
+         * @param element The feature value to parse.
+         * @return The parsed feature value as a string.
+         */
         private fun parseFeatureValue(element: FeatureValue): String {
             for (literal in element.ownedRelatedElement) {
                 if (literal is LiteralExpression) return parseLiteral(literal)
@@ -695,6 +883,11 @@ class InstanceParse {
             return ""
         }
 
+        /**
+         * Parse the bounder for the usage element, typically indicating multiplicity.
+         * @param element The usage element to parse.
+         * @return The multiplicity range as a string.
+         */
         private fun parseUsageBounder(element: Usage): String {
             for (subElement in element.ownedElement) {
                 if (subElement is MultiplicityRange) {
@@ -704,6 +897,11 @@ class InstanceParse {
             return ""
         }
 
+        /**
+         * Parse the multiplicity range for a given element, including lower and upper bounds.
+         * @param element The multiplicity range element to parse.
+         * @return The multiplicity range formatted as a string (e.g., "1..*").
+         */
         private fun parseMultiplicityRange(element: MultiplicityRange): String {
             val lowerBound = when (element.lowerBound) {
                 is LiteralExpression -> parseLiteral(element.lowerBound as LiteralExpression)
@@ -725,10 +923,20 @@ class InstanceParse {
             }
         }
 
+        /**
+         * Parse a feature reference expression and return the corresponding name of the member element.
+         * @param element The feature reference expression to parse.
+         * @return The name of the referenced feature.
+         */
         private fun parseFeatureReferenceExpression(element: FeatureReferenceExpression): String? {
             return (element.ownedRelationship[0] as FeatureMembership).memberElement.declaredName
         }
 
+        /**
+         * Parse a literal expression and return the corresponding value as a string.
+         * @param element The literal expression to parse.
+         * @return The value of the literal expression.
+         */
         private fun parseLiteral(element: LiteralExpression): String {
             return when (element) {
                 is LiteralInfinity -> "*"
@@ -740,6 +948,11 @@ class InstanceParse {
             }
         }
 
+        /**
+         * Parse a definition element and add it to the inner diagram.
+         * @param element The definition element to parse.
+         * @param innerDiagram The inner diagram to add the parsed elements to.
+         */
         private fun parseDefinition(element: Definition, innerDiagram: InnerDiagram) {
             if (element !is ConjugatedPortDefinition) {
                 val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
@@ -750,32 +963,46 @@ class InstanceParse {
                 nodeMap[element] = Pair(innerDiagram, defNode)
             }
             for (ownedRelationship in element.ownedRelationship) {
-                if (ownedRelationship is ActorMembership || ownedRelationship is FramedConcernMembership || ownedRelationship is MembershipExpose || ownedRelationship is StakeholderMembership || ownedRelationship is SubjectMembership || ownedRelationship is ObjectiveMembership || ownedRelationship is RequirementVerificationMembership || ownedRelationship is RequirementConstraintMembership) {
-                    parseMembership2Compartment(ownedRelationship, innerDiagram)
-                } else if (ownedRelationship is VariantMembership) {
-                    for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
-                        if (ownedRelatedElement is EnumerationUsage) {
-                            parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
-                        } else {
-                            parseOwnedRelatedElement(ownedRelatedElement, innerDiagram, "variants")
-                        }
+                when (ownedRelationship) {
+                    is ActorMembership, is FramedConcernMembership, is MembershipExpose, is StakeholderMembership, is SubjectMembership, is ObjectiveMembership, is RequirementVerificationMembership, is RequirementConstraintMembership -> {
+                        parseMembership2Compartment(ownedRelationship, innerDiagram)
+                    }
 
+                    is VariantMembership -> {
+                        for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
+                            if (ownedRelatedElement is EnumerationUsage) {
+                                parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
+                            } else {
+                                parseOwnedRelatedElement(ownedRelatedElement, innerDiagram, "variants")
+                            }
+
+                        }
                     }
-                } else if (ownedRelationship is StateSubactionMembership) {
-                    for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
-                        parseStateSubactionMembership(
-                            ownedRelatedElement,
-                            ownedRelationship.kind
-                        )
+
+                    is StateSubactionMembership -> {
+                        for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
+                            parseStateSubactionMembership(
+                                ownedRelatedElement,
+                                ownedRelationship.kind
+                            )
+                        }
                     }
-                } else {
-                    for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
-                        parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
+
+                    else -> {
+                        for (ownedRelatedElement in ownedRelationship.ownedRelatedElement) {
+                            parseOwnedRelatedElement(ownedRelatedElement, innerDiagram)
+                        }
                     }
                 }
             }
         }
 
+        /**
+         * Parse a package element and add its internal diagram to the given inner diagram.
+         * This method processes the owned relationships of the package and adds each related element to the inner diagram.
+         * @param element The package element to parse.
+         * @param innerDiagram The inner diagram to which the parsed elements will be added.
+         */
         private fun parsePackage(element: Package, innerDiagram: InnerDiagram) {
             val packageName = ParseUtils.removeQuotation(element.declaredName)
             val packageNotation = PackageNotation(packageName)
@@ -790,6 +1017,11 @@ class InstanceParse {
             innerDiagram.elements.add(packageNotation)
         }
 
+        /**
+         * Parse an annotating element and handle its specific type.
+         * This method determines the type of annotating element and calls the appropriate parsing method.
+         * @param element The annotating element to parse (either a comment or textual representation).
+         */
         private fun parseAnnotatingElement(element: AnnotatingElement) {
             when (element) {
                 is Comment -> parseComment(element)
@@ -797,6 +1029,11 @@ class InstanceParse {
             }
         }
 
+        /**
+         * Parse a textual representation element and add its content to the corresponding compartment in the diagram.
+         * This method processes the body of the textual representation, removes unnecessary characters, and adds it to the diagram.
+         * @param element The textual representation element to parse.
+         */
         private fun parseTextualRepresentation(element: TextualRepresentation) {
             val owner = element.owner
             val ownerNode = nodeMap[owner]
@@ -809,6 +1046,11 @@ class InstanceParse {
             }
         }
 
+        /**
+         * Parse a comment element and add its content to the corresponding compartment in the diagram.
+         * This method processes the body of the comment, removes unnecessary characters, and adds it to the diagram.
+         * @param element The comment element to parse.
+         */
         private fun parseComment(element: Comment) {
             val owner = element.owner
             val ownerNode = nodeMap[owner]

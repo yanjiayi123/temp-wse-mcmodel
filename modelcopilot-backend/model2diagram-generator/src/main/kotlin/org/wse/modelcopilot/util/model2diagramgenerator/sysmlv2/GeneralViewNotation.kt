@@ -10,7 +10,8 @@ import java.awt.Color
 
 /**
  * Represents a general view notation used in diagram generation.
- * This class defines a structured shape with a header and optional body sections.
+ * This class defines a structured shape with a header and optional body sections, allowing for diagram creation.
+ * It manages the inclusion of features, layout, and hierarchical relationships for the view notation.
  *
  * @param stereosStringList A list of stereotypes associated with the notation.
  * @param nameString The name of the notation (optional).
@@ -19,10 +20,10 @@ class GeneralViewNotation(
     stereosStringList: MutableList<String>,
     nameString: String? = null,
 ) : CompositeGraphicalElement() {
-    val stereos: MutableList<String> = mutableListOf()
-    var header: HeaderNotation
+    private val stereos: MutableList<String> = mutableListOf()
+    private var header: HeaderNotation
     var type: String? = null
-    var isSimple: Boolean
+    private var isSimple: Boolean
     private var featureStrings: MutableMap<String, MutableList<Pair<String?, String>>> = mutableMapOf()
     private var featureNotations: MutableMap<String, FeatureNotation> = mutableMapOf()
     val name = when (nameString) {
@@ -30,7 +31,7 @@ class GeneralViewNotation(
         else -> nameString
     }
     private val keyHierarchy = FeatureContainConfig.containTree
-    val selectedLayers = FeatureContainConfig.defaultShowingFeatures
+    private val selectedLayers = FeatureContainConfig.defaultShowingFeatures
 
     init {
         for (stereoString in stereosStringList) {
@@ -44,6 +45,7 @@ class GeneralViewNotation(
     /**
      * Configures the graphical position and dimensions of the notation.
      * Ensures that the notation properly adjusts based on header and body elements.
+     * It calculates the total width and height for the notation, including any additional compartments.
      */
     private fun setPosition() {
         elements.clear()
@@ -78,16 +80,27 @@ class GeneralViewNotation(
         }
     }
 
+    /**
+     * Add features to the view notation. Features are added by compartment type.
+     * @param compartmentType The type of compartment (e.g., "features", "members").
+     * @param list A list of pairs, where each pair represents a feature's name and value.
+     */
     fun addFeatures(compartmentType: String, list: MutableList<Pair<String?, String>>) {
         if (featureStrings[compartmentType] == null) featureStrings[compartmentType] = list
         else featureStrings[compartmentType]!!.addAll(list)
     }
 
+    /**
+     * Builds the view notation by parsing the features and setting the graphical position.
+     */
     override fun build() {
         buildFeatures()
         setPosition()
     }
 
+    /**
+     * Builds the feature notations for the notation. It filters and processes features before creating feature notations.
+     */
     private fun buildFeatures() {
         val filteredFeatures = filterFeatures()
         featureNotations = filteredFeatures.mapNotNull { (compartmentString, pairs) ->
@@ -100,6 +113,10 @@ class GeneralViewNotation(
         }.toMap().toMutableMap()
     }
 
+    /**
+     * Filters the features based on the selected layers. Only the features from the selected layers are included.
+     * @return A map of compartment types to filtered feature lists.
+     */
     private fun filterFeatures(): MutableMap<String, MutableList<Pair<String?, String>>> {
         val filteredFeatureStrings = mutableMapOf<String, MutableList<Pair<String?, String>>>()
 
@@ -113,6 +130,11 @@ class GeneralViewNotation(
         return filteredFeatureStrings
     }
 
+    /**
+     * Filters a specific layer's features by excluding those that are found in any of its son layers.
+     * @param layer The layer to filter.
+     * @return A list of features for the layer that are not found in its son layers.
+     */
     private fun filterLayer(layer: String): MutableList<Pair<String?, String>> {
         val sonLayers = getAllShowingSons(layer)
         val result = mutableListOf<Pair<String?, String>>()
@@ -127,6 +149,12 @@ class GeneralViewNotation(
         return result
     }
 
+    /**
+     * Checks if a feature is present in any of its son layers.
+     * @param feature The feature to check.
+     * @param sonLayers The list of son layers to check against.
+     * @return True if the feature exists in any son layer, otherwise false.
+     */
     private fun checkInSonLayers(feature: Pair<String?, String>, sonLayers: MutableList<String>): Boolean {
         for(sonLayer in sonLayers) {
             val sonFeatures = featureStrings[sonLayer]
@@ -141,6 +169,11 @@ class GeneralViewNotation(
         return false
     }
 
+    /**
+     * Recursively gets all son layers of a given layer that are part of the selected layers.
+     * @param nameString The name of the layer to start from.
+     * @return A list of son layers that should be displayed based on the selected layers.
+     */
     private fun getAllShowingSons(nameString: String) : MutableList<String> {
         val sons = keyHierarchy[nameString]
         val result = mutableListOf<String>()

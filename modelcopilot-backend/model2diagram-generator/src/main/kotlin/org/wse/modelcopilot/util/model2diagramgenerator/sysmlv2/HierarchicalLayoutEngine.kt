@@ -1,3 +1,5 @@
+package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
+
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.select.Elements
@@ -16,6 +18,7 @@ import java.util.regex.Pattern
 
 /**
  * A layout engine for arranging hierarchical diagrams using Graphviz.
+ * This class handles the layout and rendering of hierarchical graphical elements.
  */
 class HierarchicalLayoutEngine {
 
@@ -51,7 +54,7 @@ class HierarchicalLayoutEngine {
      * @param node The composite graphical element to convert to DOT.
      * @return The DOT content as a string.
      */
-    fun buildDot(node: CompositeGraphicalElement): String {
+    private fun buildDot(node: CompositeGraphicalElement): String {
         val sb = StringBuilder()
         sb.append("digraph unix {\n")
         sb.append("remincross=true;\n")
@@ -80,7 +83,7 @@ class HierarchicalLayoutEngine {
      * @param sb The StringBuilder to append to.
      * @param link The link to append.
      */
-    fun appendLink(sb: StringBuilder, link: Link) {
+    private fun appendLink(sb: StringBuilder, link: Link) {
         sb.append(getNodeUID(link.start))
         sb.append("->")
         sb.append(getNodeUID(link.end))
@@ -109,7 +112,16 @@ class HierarchicalLayoutEngine {
         sb.append("];\n")
     }
 
-    fun appendTable(sb: StringBuilder, w: Int, h: Int, col: Int) {
+    /**
+     * Appends a table to the DOT content.
+     * The table is used to represent the link's label or text in a specific format.
+     *
+     * @param sb The StringBuilder to append to.
+     * @param w The width of the table.
+     * @param h The height of the table.
+     * @param col The color of the table (in hexadecimal format).
+     */
+    private fun appendTable(sb: StringBuilder, w: Int, h: Int, col: Int) {
         sb.append("<TABLE ")
         sb.append("BGCOLOR=\"" + StringUtils.sharp000000(col) + "\" ")
         sb.append("FIXEDSIZE=\"TRUE\" WIDTH=\"$w\" HEIGHT=\"$h\">")
@@ -128,7 +140,7 @@ class HierarchicalLayoutEngine {
      * @param node The graphical element.
      * @return The unique node ID as a string.
      */
-    fun getNodeUID(node: GraphicalElement): String {
+    private fun getNodeUID(node: GraphicalElement): String {
         return String.format("node%04d", node.id)
     }
 
@@ -138,7 +150,7 @@ class HierarchicalLayoutEngine {
      * @param sb The StringBuilder to append to.
      * @param node The graphical element to append.
      */
-    fun appendShape(sb: StringBuilder, node: GraphicalElement) {
+    private fun appendShape(sb: StringBuilder, node: GraphicalElement) {
         sb.append(getNodeUID(node))
         sb.append(" [")
         sb.append("shape=rect") // Currently, all elements are rectangles
@@ -160,7 +172,7 @@ class HierarchicalLayoutEngine {
      * @param dotContent The DOT content to render.
      * @return The rendered SVG content as a string.
      */
-    fun renderWithDot(dotContent: String): String {
+    private fun renderWithDot(dotContent: String): String {
         val outputStream = ByteArrayOutputStream()
         val process = ProcessBuilder("dot", "-Tsvg").start()
         process.outputStream.use { it.write(dotContent.toByteArray()) }
@@ -175,7 +187,7 @@ class HierarchicalLayoutEngine {
      * @param node The composite graphical element to update.
      */
     private fun parseSvgResult(svg: String, node: CompositeGraphicalElement) {
-        val pGraph = Pattern.compile("(?m)\\<svg\\s+width=\"(\\d+)pt\"\\s+height=\"(\\d+)pt\"")
+        val pGraph = Pattern.compile("(?m)<svg\\s+width=\"(\\d+)pt\"\\s+height=\"(\\d+)pt\"")
         val mGraph = pGraph.matcher(svg)
         check(mGraph.find())
 
@@ -236,7 +248,7 @@ class HierarchicalLayoutEngine {
                                 MCPoint(pointStr[6].toDouble() + translateX, pointStr[7].toDouble() + translateY)
                             )))
                             if(pointStr.size > 8) {
-                                for(i in 8..pointStr.size-1 step 6) {
+                                for(i in 8 until pointStr.size step 6) {
                                     curve.cubicList.add(
                                         CubicCurve(
                                             listOf(
@@ -285,18 +297,34 @@ class HierarchicalLayoutEngine {
         }
     }
 
+    /**
+     * Retrieves the label point from the SVG for a given color.
+     * This point is used to position text labels in the diagram.
+     *
+     * @param svg The SVG content.
+     * @param color The color of the label.
+     * @return The MCPoint representing the label's position.
+     */
     private fun getLabelPoint(svg : String, color: Int) : MCPoint {
         val index = getIndexFromColor(svg, color)
         if(index == -1) return MCPoint(0.0,0.0)
         var tmp = svg.substring(index)
-        var start = tmp.indexOf("points=\"")
-        var end = tmp.indexOf("\"/>")
+        val start = tmp.indexOf("points=\"")
+        val end = tmp.indexOf("\"/>")
         tmp = tmp.substring(start+8, end).replace(" ", ",")
         val pointlist = tmp.split(",")
         //具体point选取哪个 end合适，start有问题，label可能有问题
         return MCPoint(pointlist[2].toDouble(), (pointlist[1].toDouble() + pointlist[3].toDouble()) / 2)
     }
 
+    /**
+     * Retrieves the index of a specific color from the SVG content.
+     * The color is used to identify a specific graphical element.
+     *
+     * @param svg The SVG content.
+     * @param color The color to search for.
+     * @return The index of the color, or -1 if not found.
+     */
     private fun getIndexFromColor(svg : String, color: Int): Int {
         var s = "stroke=\"" + StringUtils.goLowerCase(StringUtils.sharp000000(color)) + "\""
         var idx: Int = svg.indexOf(s)

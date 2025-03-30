@@ -6,7 +6,6 @@ import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.ImageGenerator
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.ImageMessage
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.Instance2Diagram
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.InstanceParse
-import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.ParseUtils
 import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
 import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
 import org.wse.modelcopilot.util.text2modelparser.base.Scope
@@ -88,7 +87,7 @@ class TestUtil {
                 for(graphicalElement in graphicalElementList){
                     val filePath = prefix + graphicalElement.first + ".svg"
                     val resourcePath = Paths.get("${DIAGRAMS_OUTPUT_PATH}/$filePath")
-                    // 创建文件
+                    // create file
                     if (!Files.exists(resourcePath)) {
                         Files.createFile(resourcePath)
                         println("File created at: $resourcePath")
@@ -101,6 +100,15 @@ class TestUtil {
             }
         }
 
+        /**
+         * This function tests an API that processes a SysML file, parses it, and returns a list of ImageMessages.
+         * It reads the SysML file from a specified path, parses it, and generates a diagram based on the model.
+         *
+         * @param path The path to the SysML file to be processed.
+         * @return A mutable list of ImageMessage objects representing the diagram generated from the SysML model, or null if parsing fails.
+         * @throws IllegalArgumentException If the resource file is not found at the specified path.
+         * @throws IOException If there is an error during file reading or diagram generation.
+         */
         fun apiTest(path : String) : MutableList<ImageMessage>?{
             //READ FILE
             val resource = TestUtil::class.java.classLoader.getResource(path)

@@ -1,11 +1,8 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils
 
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.Comment
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Documentation
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.ConnectionUsageImpl
 
 class ParseUtils {
     companion object {
@@ -16,9 +13,15 @@ class ParseUtils {
         }
 
 
-        fun transClassNameToStereo(string: String): MutableList<String> {
+        fun transClassNameToStereo(name: String): MutableList<String> {
             val result = mutableListOf<String>()
-            val string = string.lowercase()
+            var string = name.lowercase()
+            if (string.contains("enumeration")){
+                string = string.replace("enumeration", "enum")
+            }
+            if (string.contains("performaction")){
+                string = string.replace("performaction", "perform action")
+            }
             if (string.contains("usage")) {
                 result.add(string.replace("usage", ""))
             } else {

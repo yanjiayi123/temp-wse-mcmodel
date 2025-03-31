@@ -578,12 +578,14 @@ class InstanceParse {
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
                     val name = getUsageAllName(element as Usage)
-                    val from = getRelationshipName(element.ownedRelationship[0])
-                    val to = getRelationshipName(element.ownedRelationship[1])
-                    (ownerNode.second as GeneralViewNotation).addFeatures(
-                        ParseUtils.transElement2CompartmentName(element),
-                        mutableListOf(Pair(element.elementId, "$name $prefix $from $suffix $to"))
-                    )
+                    if(element.ownedRelationship.size == 2){
+                        val from = getRelationshipName(element.ownedRelationship[0])
+                        val to = getRelationshipName(element.ownedRelationship[1])
+                        (ownerNode.second as GeneralViewNotation).addFeatures(
+                            ParseUtils.transElement2CompartmentName(element),
+                            mutableListOf(Pair(element.elementId, "$name $prefix $from $suffix $to"))
+                        )
+                    }
                 }
             }
         }

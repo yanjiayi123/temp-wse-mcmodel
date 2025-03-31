@@ -1,12 +1,16 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
-import org.antlr.v4.runtime.ParserRuleContext
-import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
 import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
-import org.wse.modelcopilot.util.text2modelparser.base.finder.*
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ImportAssignment
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
+
+/**
+ * Namespace相关文法的visitor
+ */
+
 
 internal fun SysMLV2Visitor.Companion.visitRootNamespace(ctx: RootNamespaceContext?): Element? {
     if (ctx == null) return null
@@ -55,7 +59,10 @@ internal fun SysMLV2Visitor.Companion.visitLibraryPackage(ctx: LibraryPackageCon
     return libraryPackage
 }
 
-internal fun SysMLV2Visitor.Companion.visitPackageDeclaration(ctx: PackageDeclarationContext?, packageElement: Package) {
+internal fun SysMLV2Visitor.Companion.visitPackageDeclaration(
+    ctx: PackageDeclarationContext?,
+    packageElement: Package
+) {
     if (ctx?.identification() != null) {
         visitIdentification(ctx.identification(), packageElement)
     }
@@ -154,7 +161,10 @@ internal fun SysMLV2Visitor.Companion.visitMembershipImport(ctx: MembershipImpor
     return membershipImport
 }
 
-internal fun SysMLV2Visitor.Companion.visitImportedMembership(ctx: ImportedMembershipContext?, membershipImport: MembershipImport) {
+internal fun SysMLV2Visitor.Companion.visitImportedMembership(
+    ctx: ImportedMembershipContext?,
+    membershipImport: MembershipImport
+) {
     if (ctx == null) return
     if (ctx.isRecursive != null) membershipImport.isRecursive = true
     registry.addReferenceAssignment(
@@ -175,7 +185,10 @@ internal fun SysMLV2Visitor.Companion.visitNamespaceImport(ctx: NamespaceImportC
     return namespaceImport
 }
 
-internal fun SysMLV2Visitor.Companion.visitImportedNamespace(ctx: ImportedNamespaceContext?, namespaceImport: NamespaceImport) {
+internal fun SysMLV2Visitor.Companion.visitImportedNamespace(
+    ctx: ImportedNamespaceContext?,
+    namespaceImport: NamespaceImport
+) {
     if (ctx == null) return
 
     if (ctx.isRecursive != null) namespaceImport.isRecursive = true

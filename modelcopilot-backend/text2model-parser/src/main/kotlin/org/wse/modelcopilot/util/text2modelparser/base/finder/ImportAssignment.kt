@@ -4,6 +4,7 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.util.text2modelparser.base.Decl
 import java.util.*
 
+/// Import的名称解析处理
 class ImportAssignment (
     decl: Decl,
     val importedName: String

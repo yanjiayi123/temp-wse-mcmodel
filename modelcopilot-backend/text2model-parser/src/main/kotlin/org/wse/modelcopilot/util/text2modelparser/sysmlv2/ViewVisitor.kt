@@ -1,12 +1,18 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
-import org.antlr.v4.runtime.ParserRuleContext
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.MembershipExpose
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.NamespaceExpose
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ViewDefinition
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ViewUsage
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
-import org.wse.modelcopilot.util.text2modelparser.base.finder.*
-import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
+
+/**
+ * View相关文法的visitor
+ */
+
 
 internal fun SysMLV2Visitor.Companion.visitViewDefinition(ctx: ViewDefinitionContext?): Element? {
     if (ctx == null) return null
@@ -17,7 +23,10 @@ internal fun SysMLV2Visitor.Companion.visitViewDefinition(ctx: ViewDefinitionCon
     return viewDefinition
 }
 
-internal fun SysMLV2Visitor.Companion.visitViewDefinitionBody(ctx: ViewDefinitionBodyContext?, viewDefinition: ViewDefinition) {
+internal fun SysMLV2Visitor.Companion.visitViewDefinitionBody(
+    ctx: ViewDefinitionBodyContext?,
+    viewDefinition: ViewDefinition
+) {
     if (ctx == null) return
     registry.enterNamespace(viewDefinition)
     ctx.viewDefinitionBodyItem().forEach { viewDefinitionBodyItemCtx ->
@@ -134,12 +143,18 @@ internal fun SysMLV2Visitor.Companion.visitExpose(ctx: ExposeContext?): Element?
     return null
 }
 
-internal fun SysMLV2Visitor.Companion.visitMembershipExpose(ctx: MembershipExposeContext?, membershipExpose: MembershipExpose) {
+internal fun SysMLV2Visitor.Companion.visitMembershipExpose(
+    ctx: MembershipExposeContext?,
+    membershipExpose: MembershipExpose
+) {
     if (ctx == null) return
     visitImportedMembership(ctx.importedMembership(), membershipExpose)
 }
 
-internal fun SysMLV2Visitor.Companion.visitNamespaceExpose(ctx: NamespaceExposeContext?, namespaceExpose: NamespaceExpose) {
+internal fun SysMLV2Visitor.Companion.visitNamespaceExpose(
+    ctx: NamespaceExposeContext?,
+    namespaceExpose: NamespaceExpose
+) {
     if (ctx == null) return
     when {
         ctx.importedNamespace() != null -> visitImportedNamespace(ctx.importedNamespace(), namespaceExpose)

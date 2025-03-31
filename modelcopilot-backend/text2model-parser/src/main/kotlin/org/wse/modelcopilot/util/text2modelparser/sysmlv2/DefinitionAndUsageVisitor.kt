@@ -1,14 +1,22 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
 import org.antlr.v4.runtime.ParserRuleContext
-import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
 import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
 import org.wse.modelcopilot.util.text2modelparser.base.finder.*
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 
-internal fun SysMLV2Visitor.Companion.visitBasicDefinitionPrefix(ctx: BasicDefinitionPrefixContext?, definition: Definition) {
+/**
+ * Defenition和Usage相关文法的visitor
+ */
+
+
+internal fun SysMLV2Visitor.Companion.visitBasicDefinitionPrefix(
+    ctx: BasicDefinitionPrefixContext?,
+    definition: Definition
+) {
     if (ctx == null) return
     if (ctx.isAbstract != null)
         definition.isAbstract = true
@@ -37,7 +45,10 @@ internal fun SysMLV2Visitor.Companion.visitDefinition(ctx: DefinitionContext?, d
     visitDefinitionBody(ctx?.definitionBody(), definition)
 }
 
-internal fun SysMLV2Visitor.Companion.visitDefinitionDeclaration(ctx: DefinitionDeclarationContext?, definition: Definition) {
+internal fun SysMLV2Visitor.Companion.visitDefinitionDeclaration(
+    ctx: DefinitionDeclarationContext?,
+    definition: Definition
+) {
     if (ctx == null) return
 
     visitIdentification(ctx.identification(), definition)
@@ -405,7 +416,10 @@ internal fun SysMLV2Visitor.Companion.visitVariantUsageElement(ctx: VariantUsage
     }
 }
 
-internal fun SysMLV2Visitor.Companion.visitSubclassificationPart(ctx: SubclassificationPartContext?, classifier: Classifier) {
+internal fun SysMLV2Visitor.Companion.visitSubclassificationPart(
+    ctx: SubclassificationPartContext?,
+    classifier: Classifier
+) {
     if (ctx == null) return
     ctx.ownedRelationship.forEach { ownedSubclassificationCtx ->
         ParseUtil.addRelationship(
@@ -429,7 +443,10 @@ internal fun SysMLV2Visitor.Companion.visitOwnedSubclassification(ctx: OwnedSubc
     return subclassification
 }
 
-internal fun SysMLV2Visitor.Companion.visitFeatureSpecializationPart(ctx: FeatureSpecializationPartContext?, feature: Feature) {
+internal fun SysMLV2Visitor.Companion.visitFeatureSpecializationPart(
+    ctx: FeatureSpecializationPartContext?,
+    feature: Feature
+) {
     if (ctx == null) return
     if (ctx.leftFeature.isNotEmpty()) {
         ctx.leftFeature.forEach {
@@ -584,7 +601,6 @@ internal fun SysMLV2Visitor.Companion.visitRedefinitions(ctx: RedefinitionsConte
 internal fun SysMLV2Visitor.Companion.visitRedefines(ctx: RedefinesContext, feature: Feature) {
     ParseUtil.addRelationship(feature, visitOwnedRedefinition(ctx.ownedRedefinition()) as Relationship)
 }
-
 
 
 internal fun SysMLV2Visitor.Companion.visitOwnedRedefinition(ctx: OwnedRedefinitionContext?): Element? {

@@ -1,12 +1,20 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
-import org.antlr.v4.runtime.ParserRuleContext
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.EndFeatureMembership
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureMembership
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.OccurrenceDefinition
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.OccurrenceUsage
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ReferenceUsage
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.SuccessionAsUsage
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
-import org.wse.modelcopilot.util.text2modelparser.base.finder.*
-import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
+
+/**
+ * Occurrences相关文法的visitor
+ */
+
 
 internal fun SysMLV2Visitor.Companion.visitOccurrenceDefinitionPrefix(
     ctx: OccurrenceDefinitionPrefixContext?,

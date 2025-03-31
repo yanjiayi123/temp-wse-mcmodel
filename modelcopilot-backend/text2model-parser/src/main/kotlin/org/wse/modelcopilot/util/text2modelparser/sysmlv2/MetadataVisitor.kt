@@ -1,12 +1,17 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
-import org.antlr.v4.runtime.ParserRuleContext
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.OwningMembership
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.MetadataUsage
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.Usage
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
-import org.wse.modelcopilot.util.text2modelparser.base.finder.*
-import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
+
+/**
+ * Metadata相关文法的visitor
+ */
+
 
 internal fun SysMLV2Visitor.Companion.visitMetadataDefinition(ctx: MetadataDefinitionContext?): Element? {
     if (ctx == null) return null
@@ -62,7 +67,10 @@ internal fun SysMLV2Visitor.Companion.visitMetadataUsage(ctx: MetadataUsageConte
     return metadataUsage
 }
 
-internal fun SysMLV2Visitor.Companion.visitMetadataUsageDeclaration(ctx: MetadataUsageDeclarationContext?, metadataUsage: MetadataUsage) {
+internal fun SysMLV2Visitor.Companion.visitMetadataUsageDeclaration(
+    ctx: MetadataUsageDeclarationContext?,
+    metadataUsage: MetadataUsage
+) {
     if (ctx == null) return
     if (ctx.identification() != null) visitIdentification(ctx.identification(), metadataUsage)
     ParseUtil.addRelationship(metadataUsage, visitOwnedFeatureTyping(ctx.ownedFeatureTyping()) as Relationship)

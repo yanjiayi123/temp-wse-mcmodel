@@ -6,6 +6,7 @@ import org.wse.modelcopilot.util.text2modelparser.base.Decl
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 import java.util.*
 
+/// ReferenceSubsetting的名称解析处理
 class ReferenceSubsettingAssignment (
     decl: Decl,
     val referencedFeatureName: String? = null,

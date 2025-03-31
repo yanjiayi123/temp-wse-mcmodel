@@ -6,6 +6,7 @@ import org.wse.modelcopilot.util.text2modelparser.base.Decl
 import java.util.*
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
 
+/// CrossSubsetting的专有处理
 class CrossSubsettingAssignment (
     decl: Decl,
     val crossedFeatureName: String? = null,

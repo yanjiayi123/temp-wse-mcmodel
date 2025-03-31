@@ -1,12 +1,16 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
 import org.antlr.v4.runtime.ParserRuleContext
-import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
 import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
-import org.wse.modelcopilot.util.text2modelparser.base.finder.*
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
+
+/**
+ * Action相关文法的visitor
+ */
 
 internal fun SysMLV2Visitor.Companion.visitActionDefinition(ctx: ActionDefinitionContext?): Element? {
     if (ctx == null) return null
@@ -193,7 +197,10 @@ internal fun SysMLV2Visitor.Companion.visitPerformActionUsageDeclaration(
     visitValuePart(ctx.valuePart(), actionUsage)
 }
 
-internal fun SysMLV2Visitor.Companion.visitActionUsageDeclaration(ctx: ActionUsageDeclarationContext?, actionUsage: ActionUsage) {
+internal fun SysMLV2Visitor.Companion.visitActionUsageDeclaration(
+    ctx: ActionUsageDeclarationContext?,
+    actionUsage: ActionUsage
+) {
     if (ctx == null) return
 
     visitUsageDeclaration(ctx.usageDeclaration(), actionUsage)
@@ -242,7 +249,10 @@ internal fun SysMLV2Visitor.Companion.visitControlNode(ctx: ControlNodeContext?)
     }
 }
 
-internal fun SysMLV2Visitor.Companion.visitControlNodePrefix(ctx: ControlNodePrefixContext?, occurrenceUsage: OccurrenceUsage) {
+internal fun SysMLV2Visitor.Companion.visitControlNodePrefix(
+    ctx: ControlNodePrefixContext?,
+    occurrenceUsage: OccurrenceUsage
+) {
     if (ctx == null) return
 
     visitRefPrefix(ctx.refPrefix(), occurrenceUsage)
@@ -346,7 +356,10 @@ internal fun SysMLV2Visitor.Companion.visitAcceptNodeDeclaration(
     visitAcceptParameterPart(ctx.acceptParameterPart(), actionUsage)
 }
 
-internal fun SysMLV2Visitor.Companion.visitAcceptParameterPart(ctx: AcceptParameterPartContext?, actionUsage: ActionUsage) {
+internal fun SysMLV2Visitor.Companion.visitAcceptParameterPart(
+    ctx: AcceptParameterPartContext?,
+    actionUsage: ActionUsage
+) {
     if (ctx == null) return
 
     visitPayloadParameterMember(ctx.payloadParameterMember())?.let {
@@ -540,7 +553,10 @@ internal fun SysMLV2Visitor.Companion.visitSendNodeDeclaration(
     visitSenderReceiverPart(ctx.senderReceiverPart(), sendActionUsage)
 }
 
-internal fun SysMLV2Visitor.Companion.visitSenderReceiverPart(ctx: SenderReceiverPartContext?, sendActionUsage: SendActionUsage) {
+internal fun SysMLV2Visitor.Companion.visitSenderReceiverPart(
+    ctx: SenderReceiverPartContext?,
+    sendActionUsage: SendActionUsage
+) {
     if (ctx == null) return
     ctx.emptyParameterMember()?.let { ParseUtil.addRelationship(sendActionUsage, visitEmptyParameterMember(it)) }
     ctx.nodeParameterMember().forEach { nodeParameterMemberCtx ->
@@ -651,7 +667,6 @@ internal fun SysMLV2Visitor.Companion.visitAssignmentTargetParameter(ctx: Assign
 
     return referenceUsage
 }
-
 
 internal fun SysMLV2Visitor.Companion.visitAssignmentTargetBinding(ctx: AssignmentTargetBindingContext?): Element? {
     if (ctx == null) return null

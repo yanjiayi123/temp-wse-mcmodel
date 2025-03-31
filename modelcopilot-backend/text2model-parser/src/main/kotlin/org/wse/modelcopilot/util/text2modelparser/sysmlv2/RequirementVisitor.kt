@@ -5,6 +5,11 @@ import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
 import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
 
+/**
+ * requirement相关文法的visitor
+ */
+
+
 internal fun SysMLV2Visitor.Companion.visitRequirementDefinition(ctx: RequirementDefinitionContext?): Element? {
     if (ctx == null) return null
     val requirementDefinition: RequirementDefinition = registry.registerRequirementDefinition(ctx)

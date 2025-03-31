@@ -1,7 +1,11 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.FeatureDirectionKind
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.VisibilityKind
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.PortionKind
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.StateSubactionKind
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.TransitionFeatureKind
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.TriggerKind
 
 /**
  * utility class for SysMLV2 code parser

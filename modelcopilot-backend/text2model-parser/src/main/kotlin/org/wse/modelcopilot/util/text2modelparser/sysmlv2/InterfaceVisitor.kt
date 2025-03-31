@@ -1,11 +1,17 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Type
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.InterfaceUsage
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
-import org.wse.modelcopilot.util.text2modelparser.base.finder.*
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
+
+/**
+ * Interface相关文法的visitor
+ */
+
 
 internal fun SysMLV2Visitor.Companion.visitInterfaceDefinition(ctx: InterfaceDefinitionContext?): Element? {
     if (ctx == null) return null
@@ -179,7 +185,10 @@ internal fun SysMLV2Visitor.Companion.visitInterfacePart(ctx: InterfacePartConte
     }
 }
 
-internal fun SysMLV2Visitor.Companion.visitBinaryInterfacePart(ctx: BinaryInterfacePartContext?, interfaceUsage: InterfaceUsage) {
+internal fun SysMLV2Visitor.Companion.visitBinaryInterfacePart(
+    ctx: BinaryInterfacePartContext?,
+    interfaceUsage: InterfaceUsage
+) {
     if (ctx == null) return
 
     ctx.interfaceEndMember()?.forEach { interfaceEndMemberContext ->
@@ -192,7 +201,10 @@ internal fun SysMLV2Visitor.Companion.visitBinaryInterfacePart(ctx: BinaryInterf
     }
 }
 
-internal fun SysMLV2Visitor.Companion.visitNaryInterfacePart(ctx: NaryInterfacePartContext?, interfaceUsage: InterfaceUsage) {
+internal fun SysMLV2Visitor.Companion.visitNaryInterfacePart(
+    ctx: NaryInterfacePartContext?,
+    interfaceUsage: InterfaceUsage
+) {
     if (ctx == null) return
 
     registry.enterNamespace(interfaceUsage)

@@ -1,9 +1,15 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ConstraintUsage
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
+
+/**
+ * Constraint相关文法的visitor
+ */
+
 
 internal fun SysMLV2Visitor.Companion.visitConstraintDefinition(ctx: ConstraintDefinitionContext?): Element? {
     if (ctx == null) return null

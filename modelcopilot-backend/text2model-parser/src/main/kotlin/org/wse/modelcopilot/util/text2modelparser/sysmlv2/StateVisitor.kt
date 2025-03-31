@@ -1,12 +1,18 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
-import org.antlr.v4.runtime.ParserRuleContext
-import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.EndFeatureMembership
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Type
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
 import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
-import org.wse.modelcopilot.util.text2modelparser.base.finder.*
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
+
+/**
+ * state相关文法的visitor
+ */
+
 
 internal fun SysMLV2Visitor.Companion.visitStateDefinition(ctx: StateDefinitionContext?): Element? {
     if (ctx == null) return null
@@ -158,7 +164,7 @@ internal fun SysMLV2Visitor.Companion.visitStateActionUsage(ctx: StateActionUsag
     }
 }
 
-internal fun SysMLV2Visitor.Companion.visitStatePerformActionUsage(ctx: StatePerformActionUsageContext) : PerformActionUsage{
+internal fun SysMLV2Visitor.Companion.visitStatePerformActionUsage(ctx: StatePerformActionUsageContext): PerformActionUsage {
     val performActionUsage = registry.registerPerformActionUsage(ctx)
     visitPerformActionUsageDeclaration(ctx.performActionUsageDeclaration(), performActionUsage)
     visitActionBody(ctx.actionBody(), performActionUsage)
@@ -409,7 +415,7 @@ internal fun SysMLV2Visitor.Companion.visitEffectBehaviorUsage(ctx: EffectBehavi
     }
 }
 
-internal fun SysMLV2Visitor.Companion.visitTransitionPerformActionUsage(ctx: TransitionPerformActionUsageContext): PerformActionUsage{
+internal fun SysMLV2Visitor.Companion.visitTransitionPerformActionUsage(ctx: TransitionPerformActionUsageContext): PerformActionUsage {
     val performActionUsage = registry.registerPerformActionUsage(ctx)
     visitPerformActionUsageDeclaration(ctx.performActionUsageDeclaration(), performActionUsage)
     ctx.actionBodyItem().forEach {
@@ -418,7 +424,7 @@ internal fun SysMLV2Visitor.Companion.visitTransitionPerformActionUsage(ctx: Tra
     return performActionUsage
 }
 
-internal fun SysMLV2Visitor.Companion.visitTransitionAcceptActionUsage(ctx: TransitionAcceptActionUsageContext): AcceptActionUsage{
+internal fun SysMLV2Visitor.Companion.visitTransitionAcceptActionUsage(ctx: TransitionAcceptActionUsageContext): AcceptActionUsage {
     val acceptActionUsage = registry.registerAcceptActionUsage(ctx)
     visitAcceptNodeDeclaration(ctx.acceptNodeDeclaration(), acceptActionUsage)
     ctx.actionBodyItem().forEach {
@@ -427,7 +433,7 @@ internal fun SysMLV2Visitor.Companion.visitTransitionAcceptActionUsage(ctx: Tran
     return acceptActionUsage
 }
 
-internal fun SysMLV2Visitor.Companion.visitTransitionSendActionUsage(ctx: TransitionSendActionUsageContext): SendActionUsage{
+internal fun SysMLV2Visitor.Companion.visitTransitionSendActionUsage(ctx: TransitionSendActionUsageContext): SendActionUsage {
     val sendActionUsage = registry.registerSendActionUsage(ctx)
     visitSendNodeDeclaration(ctx.sendNodeDeclaration(), sendActionUsage)
     ctx.actionBodyItem().forEach {
@@ -436,7 +442,7 @@ internal fun SysMLV2Visitor.Companion.visitTransitionSendActionUsage(ctx: Transi
     return sendActionUsage
 }
 
-internal fun SysMLV2Visitor.Companion.visitTransitionAssignmentActionUsage(ctx: TransitionAssignmentActionUsageContext): AssignmentActionUsage{
+internal fun SysMLV2Visitor.Companion.visitTransitionAssignmentActionUsage(ctx: TransitionAssignmentActionUsageContext): AssignmentActionUsage {
     val assignmentActionUsage = registry.registerAssignmentActionUsage(ctx)
     visitAssignmentNodeDeclaration(ctx.assignmentNodeDeclaration(), assignmentActionUsage)
     ctx.actionBodyItem().forEach {
@@ -460,7 +466,7 @@ internal fun SysMLV2Visitor.Companion.visitTransitionSuccession(ctx: TransitionS
 
     val successionAsUsage = registry.registerSuccessionAsUsage(ctx)
 
-    visitEmptyEndMember(ctx.emptyEndMember())?.let {
+    visitEmptyEndMember(ctx.emptyEndMember()).let {
         ParseUtil.addRelationship(
             successionAsUsage,
             it as Relationship
@@ -476,7 +482,7 @@ internal fun SysMLV2Visitor.Companion.visitTransitionSuccession(ctx: TransitionS
     return successionAsUsage
 }
 
-internal fun SysMLV2Visitor.Companion.visitEmptyEndMember(ctx: EmptyEndMemberContext): EndFeatureMembership{
+internal fun SysMLV2Visitor.Companion.visitEmptyEndMember(ctx: EmptyEndMemberContext): EndFeatureMembership {
     val endFeatureMembership = registry.registerEndFeatureMembership(ctx)
     val referenceUsage = registry.registerReferenceUsage(ctx)
     ParseUtil.addRelatedElement(endFeatureMembership, referenceUsage)

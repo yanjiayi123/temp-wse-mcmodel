@@ -1,11 +1,16 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
-import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ConjugatedPortDefinition
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.PortDefinition
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
 import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
-import org.wse.modelcopilot.util.text2modelparser.base.finder.*
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
+
+/**
+ * Port相关文法的visitor
+ */
 
 
 internal fun SysMLV2Visitor.Companion.visitPortDefinition(ctx: PortDefinitionContext?): Element? {

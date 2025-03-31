@@ -60,7 +60,8 @@ class SysMLV2Visitor : BaseVisitor() {
 
 
     /**
-     * 拆分到包内各文件中
+     * 按spec章节划分
+     * 拆分各文法的visitor到包内各文件中
      */
     companion object {
 

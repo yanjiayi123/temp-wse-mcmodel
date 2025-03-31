@@ -1,12 +1,19 @@
 package org.wse.modelcopilot.util.text2modelparser.sysmlv2
 
 import org.antlr.v4.runtime.ParserRuleContext
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Expression
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Feature
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
 import org.wse.modelcopilot.text2modelparser.SysmlParserParser
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
-import org.wse.modelcopilot.util.text2modelparser.base.finder.*
+import org.wse.modelcopilot.util.text2modelparser.base.finder.RedefineAssignment
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 
+/**
+ * Expression相关文法的visitor
+ */
 
 internal fun SysMLV2Visitor.Companion.visitOwnedExpressionMember(ctx: SysmlParserParser.OwnedExpressionMemberContext?): Element? {
     if (ctx == null) return null
@@ -816,7 +823,10 @@ internal fun SysMLV2Visitor.Companion.visitFeatureChain(ctx: SysmlParserParser.F
     }
 }
 
-internal fun SysMLV2Visitor.Companion.visitArgumentList(ctx: SysmlParserParser.ArgumentListContext?, expression: Expression) {
+internal fun SysMLV2Visitor.Companion.visitArgumentList(
+    ctx: SysmlParserParser.ArgumentListContext?,
+    expression: Expression
+) {
     if (ctx == null) return
 
     // TODO: Is it necessary to enter its namespace whenever encountering an LBRACE?
@@ -911,10 +921,7 @@ internal fun SysMLV2Visitor.Companion.visitLiteralExpression(ctx: SysmlParserPar
 internal fun SysMLV2Visitor.Companion.visitLiteralBoolean(ctx: SysmlParserParser.LiteralBooleanContext?): Element? {
     if (ctx == null) return null
     val literalBoolean = registry.registerLiteralBoolean(ctx)
-    if (ctx.booleanValue().TRUE() != null)
-        literalBoolean.value = true
-    else
-        literalBoolean.value = false
+    literalBoolean.value = ctx.booleanValue().TRUE() != null
     return literalBoolean
 }
 

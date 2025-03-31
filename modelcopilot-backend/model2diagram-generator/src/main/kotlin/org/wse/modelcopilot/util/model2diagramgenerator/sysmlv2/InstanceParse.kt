@@ -266,7 +266,27 @@ class InstanceParse {
         private fun parseSubclassification(subclassification: Subclassification) {
             val to = subclassification.general
             val from = subclassification.specific
-            createLink(from, to, ExtremityType.Triangle)
+            var ownerNode = nodeMap[to]
+            if (ownerNode != null) {
+                val name = from.declaredName
+                if (name != null) {
+                    (ownerNode.second as GeneralViewNotation).addFeatures(
+                        "relationships",
+                        mutableListOf(Pair(from.elementId, "specialized by $name"))
+                    )
+                }
+
+            }
+            ownerNode = nodeMap[from]
+            if (ownerNode != null) {
+                val name = to.declaredName
+                if (name != null) {
+                    (ownerNode.second as GeneralViewNotation).addFeatures(
+                        "relationships",
+                        mutableListOf(Pair(to.elementId, "specializes $name"))
+                    )
+                }
+            }
         }
 
         /**
@@ -284,15 +304,15 @@ class InstanceParse {
                 featureTyping.typedFeature.featureTarget as Element
             }
             val from = featureTyping.specific
-//            val ownerNode = nodeMap[to]
-//            if (ownerNode != null) {
-//                val name = from.declaredName
-//                if (name != null){
-//                    (ownerNode.second as GeneralViewNotation).addFeatures("relationships",
-//                        mutableListOf(Pair(from.elementId, "defines $name")))
-//                }
-//
-//            }
+            val ownerNode = nodeMap[to]
+            if (ownerNode != null) {
+                val name = from.declaredName
+                if (name != null){
+                    (ownerNode.second as GeneralViewNotation).addFeatures("relationships",
+                        mutableListOf(Pair(from.elementId, "defines $name")))
+                }
+
+            }
             createLink(from, to, ExtremityType.TriangleWithTwoPoints)
         }
 
@@ -405,16 +425,8 @@ class InstanceParse {
          * @param t Optional compartment type for the usage.
          */
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram,t: String?=null) {
-            if(element is CalculationUsageImpl || element is ConcernUsageImpl || element is AnalysisCaseUsageImpl || element is VerificationCaseUsageImpl || element is UseCaseUsageImpl || element is IncludeUseCaseUsageImpl || element is RenderingUsageImpl || element is ConstraintUsageImpl || element is AssertConstraintUsageImpl || element is RequirementUsageImpl || element is SatisfyRequirementUsageImpl ||element is PortUsageImpl || element is StateUsageImpl || element is PartUsageImpl || element is ActionUsageImpl || element is PerformActionUsageImpl || (element is OccurrenceUsageImpl && element.isIndividual == false) || element is ItemUsageImpl || element is InterfaceUsageImpl){
-                createNode(element,innerDiagram)
-            }
-            else if(t!=null){
-                if (t == "variants"){
-                    createNode(element,innerDiagram, mutableListOf("variant"))
-                }
-                else{
+            if(t!=null){
                     parseDefaultUsage(element,t)
-                }
             }
             else{
                 parseAllCompartment(element)

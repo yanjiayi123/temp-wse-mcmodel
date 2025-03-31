@@ -266,24 +266,6 @@ class InstanceParse {
         private fun parseSubclassification(subclassification: Subclassification) {
             val to = subclassification.general
             val from = subclassification.specific
-//            var ownerNode = nodeMap[to]
-//            if (ownerNode != null) {
-//                val name = from.declaredName
-//                if (name != null){
-//                    (ownerNode.second as GeneralViewNotation).addFeatures("relationships",
-//                        mutableListOf(Pair(from.elementId, "specialized by $name")))
-//                }
-//
-//            }
-//            ownerNode = nodeMap[from]
-//            if (ownerNode != null) {
-//                val name = to.declaredName
-//                if (name != null){
-//                    (ownerNode.second as GeneralViewNotation).addFeatures("relationships",
-//                        mutableListOf(Pair(to.elementId, "specializes $name")))
-//                }
-//
-//            }
             createLink(from, to, ExtremityType.Triangle)
         }
 
@@ -353,7 +335,7 @@ class InstanceParse {
             when (element) {
                 is AnnotatingElement -> parseAnnotatingElement(element)
                 is Package -> parsePackage(element, innerDiagram)
-                is Definition -> parseDefinition(element, innerDiagram)
+                is Definition -> parseDefinition(element, innerDiagram,compartmentType)
                 is Usage -> parseUsage(element, innerDiagram,compartmentType)
                 else -> InnerDiagram()
             }
@@ -373,10 +355,6 @@ class InstanceParse {
             }
             if (element is ConnectionUsageImpl){
                 parseConnectionUsage(element,"connect")
-                return
-            }
-            if (element is InterfaceUsageImpl){
-                parseInterfaceUsage(element)
                 return
             }
             if (element is SuccessionAsUsageImpl){
@@ -427,16 +405,16 @@ class InstanceParse {
          * @param t Optional compartment type for the usage.
          */
         private fun parseUsage(element: Usage, innerDiagram: InnerDiagram,t: String?=null) {
-            if(element is PortUsageImpl || element is PartUsageImpl || element is ActionUsageImpl || element is PerformActionUsageImpl){
-                val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
-                val stereos = ParseUtils.transClassNameToStereo(stereo)
-                val name = getUsageAllName(element)
-                val useNode = GeneralViewNotation(stereos, name)
-                innerDiagram.elements.add(useNode)
-                nodeMap[element] = Pair(innerDiagram, useNode)
+            if(element is CalculationUsageImpl || element is ConcernUsageImpl || element is AnalysisCaseUsageImpl || element is VerificationCaseUsageImpl || element is UseCaseUsageImpl || element is IncludeUseCaseUsageImpl || element is RenderingUsageImpl || element is ConstraintUsageImpl || element is AssertConstraintUsageImpl || element is RequirementUsageImpl || element is SatisfyRequirementUsageImpl ||element is PortUsageImpl || element is StateUsageImpl || element is PartUsageImpl || element is ActionUsageImpl || element is PerformActionUsageImpl || (element is OccurrenceUsageImpl && element.isIndividual == false) || element is ItemUsageImpl || element is InterfaceUsageImpl){
+                createNode(element,innerDiagram)
             }
             else if(t!=null){
-                parseDefaultUsage(element,t)
+                if (t == "variants"){
+                    createNode(element,innerDiagram, mutableListOf("variant"))
+                }
+                else{
+                    parseDefaultUsage(element,t)
+                }
             }
             else{
                 parseAllCompartment(element)
@@ -489,20 +467,6 @@ class InstanceParse {
                     prefix = kind.toString().lowercase()
                 }
                 (ownerNode.second as GeneralViewNotation).addFeatures("actions", mutableListOf(Pair(element.elementId, "$prefix $name")))
-            }
-        }
-
-        /**
-         * Parse an interface usage and add its features to the diagram.
-         * @param element The interface usage element to parse.
-         */
-        private fun parseInterfaceUsage(element: InterfaceUsage) {
-            val owner = element.owner
-            val ownerNode = nodeMap[owner]
-            if (ownerNode != null) {
-                val name = getUsageAllName(element as Usage)
-                val type = ParseUtils.transElement2CompartmentName(element)
-                (ownerNode.second as GeneralViewNotation).addFeatures(type, mutableListOf(Pair(element.elementId, name)))
             }
         }
 
@@ -964,14 +928,14 @@ class InstanceParse {
          * @param element The definition element to parse.
          * @param innerDiagram The inner diagram to add the parsed elements to.
          */
-        private fun parseDefinition(element: Definition, innerDiagram: InnerDiagram) {
+        private fun parseDefinition(element: Definition, innerDiagram: InnerDiagram,stereo : String?=null) {
             if (element !is ConjugatedPortDefinition) {
-                val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
-                val stereos = ParseUtils.transClassNameToStereo(stereo)
-                val name = ParseUtils.removeQuotation(element.declaredName)
-                val defNode = GeneralViewNotation(stereos, name)
-                innerDiagram.elements.add(defNode)
-                nodeMap[element] = Pair(innerDiagram, defNode)
+                if (stereo != null){
+                    createNode(element, innerDiagram, mutableListOf(stereo))
+                }
+                else{
+                    createNode(element, innerDiagram)
+                }
             }
             for (ownedRelationship in element.ownedRelationship) {
                 when (ownedRelationship) {
@@ -1071,6 +1035,37 @@ class InstanceParse {
                     .replace("*/", "").split("\n").filter { o -> o.isNotEmpty() }.toMutableList()
                 val compartmentType = ParseUtils.transElement2CompartmentName(element)
                 (ownerNode.second as GeneralViewNotation).addFeatures(compartmentType, body.stream().map { o-> Pair(element.elementId, o) }.toList())
+            }
+        }
+
+        private fun createNode(element: Element, innerDiagram: InnerDiagram, stereoType: MutableList<String> ?= null) {
+            val stereo = element::class.simpleName!!.substring(0, element::class.simpleName!!.length - 4)
+            val stereos = ParseUtils.transClassNameToStereo(stereo)
+            if (element is PortUsageImpl && element.isEnd == true) {
+                stereos.add("end")
+            }
+            if (element is OccurrenceUsageImpl && element.portionKind == PortionKind.TIMESLICE){
+                stereos.add("timeslice")
+            }
+            if (element is OccurrenceUsageImpl && element.portionKind == PortionKind.SNAPSHOT){
+                stereos.add("snapshot")
+            }
+            if (stereoType != null) {
+                for (type in stereoType){
+                    stereos.addFirst(type)
+                }
+            }
+            if(element is Usage){
+                val name = getUsageAllName(element)
+                val useNode = GeneralViewNotation(stereos, name)
+                innerDiagram.elements.add(useNode)
+                nodeMap[element] = Pair(innerDiagram, useNode)
+            }
+            else{
+                val name = ParseUtils.removeQuotation(element.declaredName)
+                val defNode = GeneralViewNotation(stereos, name)
+                innerDiagram.elements.add(defNode)
+                nodeMap[element] = Pair(innerDiagram, defNode)
             }
         }
     }

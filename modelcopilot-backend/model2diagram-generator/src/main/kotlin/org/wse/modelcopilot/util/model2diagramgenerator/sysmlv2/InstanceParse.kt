@@ -1064,7 +1064,7 @@ class InstanceParse {
             }
             if (stereoType != null) {
                 for (type in stereoType){
-                    stereos.addFirst(type)
+                    stereos.add(type)
                 }
             }
             if(element is Usage){

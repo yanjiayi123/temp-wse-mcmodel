@@ -287,6 +287,7 @@ class InstanceParse {
                     )
                 }
             }
+            createLink(from, to, ExtremityType.Triangle)
         }
 
         /**

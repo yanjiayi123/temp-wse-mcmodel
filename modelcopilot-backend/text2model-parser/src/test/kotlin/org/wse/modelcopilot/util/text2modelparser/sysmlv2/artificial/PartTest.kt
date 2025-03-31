@@ -20,7 +20,7 @@ class PartTest {
 
         val partUsageNode = parser!!.partUsage()
         assertEquals("", partUsageNode.occurrenceUsagePrefix().text)
-        assertEquals("part", partUsageNode.partUsageKeyword().text)
+        assertEquals("part", partUsageNode.PART().text)
         val usageNode = partUsageNode.children[2]
         assert(usageNode is SysmlParserParser.UsageContext)
     }

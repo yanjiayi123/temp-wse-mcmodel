@@ -1,6 +1,6 @@
-import A;
-import P1::A;
-import P2::*;
-import P3::**;
-import P4::A::*;
-import P5::*::**;
+private import A;
+private import P1::A;
+private import P2::*;
+private import P3::**;
+private import P4::A::*;
+private import P5::*::**;

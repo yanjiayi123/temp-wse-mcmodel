@@ -11,7 +11,7 @@ class ReferenceTest {
 
         val refNode = parser!!.referenceUsage()
         assertEquals("readonly", refNode.refPrefix().text)
-        assertEquals("ref", refNode.referenceUsageKeyword().text)
+        assertEquals("ref", refNode.REF().text)
         assertEquals("trailerCoupler:TrailerCoupler", refNode.usage().usageDeclaration().text)
         assertEquals("=trailerHitch.trailerCoupler", refNode.usage().usageCompletion().valuePart().text)
     }

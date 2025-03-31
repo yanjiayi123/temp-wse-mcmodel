@@ -11,7 +11,7 @@ class VariantTest {
 
         val variantUsageList = parser!!.partDefinition().definition().definitionBody().definitionBodyItem()
         assertEquals(2, variantUsageList.size)
-        assertEquals("manual", variantUsageList[0].variantUsageMember().variantUsageElement().partUsage().usage().usageDeclaration().featureDeclaration().identification().text)
+        assertEquals("manual", variantUsageList[0].variantUsageMember().variantUsageElement().partUsage().usage().usageDeclaration().identification().text)
     }
 
     @Test

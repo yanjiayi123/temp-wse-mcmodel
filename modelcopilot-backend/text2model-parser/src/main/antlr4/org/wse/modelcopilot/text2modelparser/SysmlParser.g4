@@ -2,7 +2,7 @@ grammar SysmlParser;
 
 import SysmlLexer;
 
-/* Written according to the SysML document 8.2.2 Textual Notation section of Bersion 2.0 Beta2.4 (Release 2024-12)*/
+/* Written according to the SysML document 8.2.2 Textual Notation section of Version 2.0 Beta 2.4 (Release 2024-12)*/
 
 root
     : rootNamespace

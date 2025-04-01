@@ -20,7 +20,8 @@ class Scope() {
 
     var name: String? = null // 作用域的名称
     val nameMap = mutableMapOf<String, Decl>() // 持有元素的按名称索引
-    private val importedDecl = mutableListOf<Pair<Decl, VisibilityKind>>() // import进来的元素
+    private val importedDecl =
+        mutableListOf<Pair<Decl, VisibilityKind>>() // import进来的元素 因为使用import语句的访问级别所以需要额外保存一个对应的VisibilityKind
 
     /**
      * 向作用域中添加元素
@@ -30,85 +31,14 @@ class Scope() {
         symbolTable[decl.element] = decl
         decl.element.declaredName?.let { name -> // 如果是有名字的元素 将它加入map方便查找
             nameMap[name]?.takeIf { it != decl }?.let { // 如果map中已存在同名的不同元素 抛出异常
-                throw ModelConstraintViolationException("$name already exists", decl)
+                throw ModelConstraintViolationException("$name already exists", decl) //TODO 不抛出异常而是保存错误信息
             }
             nameMap[name] = decl
         }
     }
 
     /**
-     * 按名称查找元素
-     * @param name 要查找的元素名称
-     */
-    fun findDecl(name: String): Decl? {
-        // 从直接持有的元素中找有符合访问级别的
-        nameMap[name]?.let { return it }
-
-        // 从import的元素中寻找符合访问级别的
-        importedDecl.find {
-            it.first.element.declaredName == name
-        }?.let { return it.first }
-
-        // 从持有的元素的referenceSubsetting中查找
-        declList.forEach { decl ->
-            if (decl.element.declaredName == null && decl.generalDecl.find {
-                    it.element.declaredName == name
-                } != null) {
-                return decl
-            }
-        }
-
-        // 找不到
-        return null
-    }
-
-    /**
-     * 按名称查找元素 要判断访问可见性的版本
-     * @param name 要查找的元素名称
-     * @param visitorDecl 访问方 用于判断是否有访问权限
-     */
-    private fun findDecl(name: String, visitorDecl: Decl? = null): Decl? {
-        if (visitorDecl == null) return findDecl(name) // 不需要访问级别控制
-        // 从直接持有的元素中找有符合访问级别的
-        nameMap[name]?.takeIf {
-            AccessUtil.canAccess(visitorDecl, it, it.element.owningMembership?.visibility)
-        }?.let { return it }
-
-        // 从import的元素中寻找符合访问级别的
-        importedDecl.find {
-            it.first.element.declaredName == name && AccessUtil.canAccess(
-                visitorDecl,
-                this.owningDecl!!,
-                it.second
-            )
-        }?.let { return it.first }
-
-        // 从持有的元素的referenceSubsetting中查找
-        declList.forEach { decl ->
-            if (decl.element.declaredName == null && decl.generalDecl.find {
-                    it.element.declaredName == name && AccessUtil.canAccess(
-                        visitorDecl,
-                        it,
-                        it.element.owningMembership?.visibility
-                    )
-                } != null) {
-                return decl
-            }
-        }
-
-        // 找不到
-        return null
-    }
-
-    /**
-     * 按element查找元素
-     */
-    fun findDecl(element: Element): Decl? {
-        return declList.find { element == it.element } ?: importedDecl.find { it.first.element == element }?.first
-    }
-
-    /**
-     * 建立按元素名称索引的map 用于快速查找指定名称的元素
+     * 建立按元素名称索引的map 用于快速查找指定名称的元素 匿名元素不保存进map
      * @note 向作用域中添加元素时，元素的名称可能还没有赋值，因此在解析阶段退出作用域时调用此函数
      */
     fun createNameMap() {
@@ -136,33 +66,33 @@ class Scope() {
     ): Decl? {
         val segmentNames = name.split(NAMESPACE_OPERATOR)
         return when {
-            segmentNames.size > 1 -> { // 是限定名称
+            segmentNames.size > 1 -> { // 多个段表示是限定名称
                 fullResolution( // 先找到限定部分对应的作用域
                     name = segmentNames.dropLast(1).joinToString(NAMESPACE_OPERATOR),
                     resolvingStack = resolvingStack,
                     visitorDecl = visitorDecl,
                     exceptDecl = exceptDecl
-                )?.ownedScope?.localResolution(
+                )?.ownedScope?.localResolution( // 在限定部分的作用域中查找最后的段名称
                     name = segmentNames.last(),
                     resolvingStack = resolvingStack,
                     visitorDecl = visitorDecl,
                     exceptDecl = exceptDecl
-                ) // 在限定部分的作用域中查找最后的段名称
+                )
             }
 
             else -> { // 是简单名称
-                localResolution(
+                localResolution( // 在本作用域解析
                     name = name,
                     resolvingStack = resolvingStack,
                     visitorDecl = visitorDecl,
                     exceptDecl = exceptDecl
-                ) // 在本作用域解析
-                    ?: owningDecl?.owningScope?.fullResolution(
+                )
+                    ?: owningDecl?.owningScope?.fullResolution( // 否则去父作用域解析
                         name = name,
                         resolvingStack = resolvingStack,
                         visitorDecl = visitorDecl,
                         exceptDecl = exceptDecl
-                    ) // 否则去父作用域解析
+                    )
             }
         }
     }
@@ -172,8 +102,8 @@ class Scope() {
      * @note 在当前作用域及其所有的父类中查找，而不在父作用域查找
      * @param name 要查找的元素的名称
      * @param resolvingStack
-     * @param visitorDecl 访问方元素 用于检查可访问性
-     * @param exceptDecl 特定情况下 查找需要排除指定元素
+     * @param visitorDecl 访问方元素 用于检查可访问性 为空表示不需要检查
+     * @param exceptDecl 特定情况下 查找需要排除指定元素 为空表示不需要
      * @param visitedScopes 记录已经处理的作用域，避免作用域有循环而无限递归
      * @return 找到的decl 找不到则返回null
      */
@@ -202,11 +132,11 @@ class Scope() {
             }
         }
 
-        // 从作用域直接持有的元素中查找
+        // 从该作用域的元素中查找
         if (exceptDecl == null) {
             findDecl(name, visitorDecl)?.let { return it }
         } else {
-            findDeclExcept(name,exceptDecl, visitorDecl)?.let { return it }
+            findDecl(name, exceptDecl, excludeFilter = { it == exceptDecl })?.let { return it }
         }
 
         // 从作用域的父类元素的作用域中查找
@@ -227,35 +157,41 @@ class Scope() {
     }
 
     /**
-     * 用于需要排除指定元素的查找情况
-     * @param exceptDecl 要从查找中排除的decl
+     * 根据名称查找指定元素 可选的访问控制和排除条件
+     * @param name 要查找的元素的名称
+     * @param visitorDecl 访问方元素 用于访问级别控制 为空表示不需要访问级别控制
+     * @param excludeFilter 查找的排除条件 返回true表示排除该元素（即不能返回，继续查找）
      */
-    private fun findDeclExcept(name: String, exceptDecl: Decl, visitorDecl: Decl? = null): Decl? {
-        if (visitorDecl == null) return findDeclExcept(name, exceptDecl) // 不需要访问级别控制
+    private fun findDecl(
+        name: String,
+        visitorDecl: Decl? = null,
+        excludeFilter: (Decl) -> Boolean = { false } // 默认不排除任何元素
+    ): Decl? {
         // 从直接持有的元素中找有符合访问级别的
-        nameMap[name]?.takeIf {
-            it != exceptDecl &&
-            AccessUtil.canAccess(visitorDecl, it, it.element.owningMembership?.visibility)
+        nameMap[name]?.takeIf { decl ->
+            !excludeFilter(decl) &&
+                    (visitorDecl == null || AccessUtil.canAccess(visitorDecl, decl, decl.element.owningMembership?.visibility))
         }?.let { return it }
 
         // 从import的元素中寻找符合访问级别的
-        importedDecl.find {
-            it.first != exceptDecl &&
-            it.first.element.declaredName == name && AccessUtil.canAccess(
-                visitorDecl,
-                this.owningDecl!!,
-                it.second
-            )
+        importedDecl.find { // first是import的元素 second是该import对应的访问级别
+            !excludeFilter(it.first) &&
+                    it.first.element.declaredName == name &&
+                    (visitorDecl == null || AccessUtil.canAccess(
+                        visitorDecl,
+                        this.owningDecl!!,
+                        it.second
+                    ))
         }?.let { return it.first }
 
         // 从持有的元素的referenceSubsetting中查找
         declList.forEach { decl ->
-            if (decl != exceptDecl && decl.element.declaredName == null && decl.generalDecl.find {
-                    it.element.declaredName == name && AccessUtil.canAccess(
+            if (!excludeFilter(decl) && decl.element.declaredName == null && decl.generalDecl.find {
+                    it.element.declaredName == name && (visitorDecl == null || AccessUtil.canAccess(
                         visitorDecl,
                         it,
                         it.element.owningMembership?.visibility
-                    )
+                    ))
                 } != null) {
                 return decl
             }
@@ -265,26 +201,12 @@ class Scope() {
         return null
     }
 
-    private fun findDeclExcept(name: String, exceptDecl: Decl): Decl? {
-        // 从直接持有的元素中找有符合访问级别的
-        nameMap[name]?.takeIf { it != exceptDecl }?.let { return it }
-
-        // 从import的元素中寻找符合访问级别的
-        importedDecl.find {
-            it.first.element.declaredName == name && it.first != exceptDecl
-        }?.let { return it.first }
-
-        // 从持有的元素的referenceSubsetting中查找
-        declList.forEach { decl ->
-            if (decl != exceptDecl && decl.element.declaredName == null && decl.generalDecl.find {
-                    it.element.declaredName == name
-                } != null) {
-                return decl
-            }
-        }
-
-        // 找不到
-        return null
+    /**
+     * 按element查找元素 返回它的decl 查找范围是直接持有的元素和import的元素
+     */
+    fun findDecl(element: Element): Decl? {
+        return declList.find { element == it.element }
+            ?: importedDecl.find { it.first.element == element }?.first
     }
 
     /**

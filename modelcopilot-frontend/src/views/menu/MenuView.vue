@@ -135,7 +135,7 @@ const createNewProject = async () => {
    TODO:历史系统当前实现依赖于本地文件系统，不够用户友好，待后续转移至服务器数据库 -->
   <el-dialog
       v-model="menuStore.historyDialogVisible"
-      title="History Project(overwrite saving)"
+      title="History Project(overwrite saving!!!!!!)"
       width="60%">
     <el-table
         :data="menuStore.historyList"
@@ -156,7 +156,7 @@ const createNewProject = async () => {
           type="primary"
           :disabled="!menuStore.selectedHistoryId"
           @click="menuStore.implyHistory()">
-        Imply
+        Imply(overwrite!!!!!!)
       </el-button>
     </template>
   </el-dialog>

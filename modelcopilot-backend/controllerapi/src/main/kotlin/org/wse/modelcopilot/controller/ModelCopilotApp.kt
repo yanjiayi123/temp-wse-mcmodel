@@ -43,7 +43,7 @@ open class ModelCopilotApp{
     }
 
     /**
-     * 启动服务时，先完成对系统库的解析并保存在内存
+     * 鍚姩鏈嶅姟鏃讹紝鍏堝畬鎴愬绯荤粺搴撶殑瑙ｆ瀽骞朵繚瀛樺湪鍐呭瓨
      */
     @PostConstruct
     fun init() {

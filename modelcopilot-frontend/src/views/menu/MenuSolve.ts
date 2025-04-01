@@ -39,12 +39,6 @@ export const menuSolve = defineStore('menu', {
     },
   }),
   actions: {
-    // 开发测试所使用的函数
-    async menuTest() {
-      console.log('test begin')
-      console.log('test end')
-    },
-
     // 增加输出栏内容
     addOutput(type: string, message: string, filePath?: string, line?: number) {
       outputSolve().setOutputLogs([

@@ -100,7 +100,7 @@ object ParseUtil {
     /**
      * 构造系统库的索引
      */
-    internal fun buildLibraryFileMap(): Map<String, ModelCodeFile> {
+    private fun buildLibraryFileMap(): Map<String, ModelCodeFile> {
         val libraryFileMap = mutableMapOf<String, ModelCodeFile>()
         val classLoader = javaClass.classLoader
         // 遍历所有json文件获取索引

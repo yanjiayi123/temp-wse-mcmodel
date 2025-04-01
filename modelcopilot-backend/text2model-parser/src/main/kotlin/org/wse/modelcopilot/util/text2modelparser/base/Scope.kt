@@ -53,9 +53,9 @@ class Scope() {
     /**
      * 按名称查找当前作用域能访问的元素 范围包含当前作用域及其所有父作用域，和它们的父类的作用域
      * @param name 要查找的元素的名称
-     * @param resolvingStack
-     * @param visitorDecl 访问方元素 用于检查可访问性
-     * @param exceptDecl 特定情况下 查找需要排除指定元素
+     * @param resolvingStack 目前正在处理的ReferenceAssignment 需要作为处理其他ReferenceAssignment时的参数传递
+     * @param visitorDecl 访问方元素 用于检查可访问性 为空表示不需要检查
+     * @param exceptDecl 特定情况下 查找需要排除指定元素 为空表示不需要
      * @return 找到的decl 找不到则返回null
      */
     fun fullResolution(
@@ -98,10 +98,10 @@ class Scope() {
     }
 
     /**
-     * 在当前作用域查找
-     * @note 在当前作用域及其所有的父类中查找，而不在父作用域查找
+     * 在当前作用域及其所有的父类中查找
+     * @note 是在父类查找，不在父作用域查找
      * @param name 要查找的元素的名称
-     * @param resolvingStack
+     * @param resolvingStack 目前正在处理的ReferenceAssignment
      * @param visitorDecl 访问方元素 用于检查可访问性 为空表示不需要检查
      * @param exceptDecl 特定情况下 查找需要排除指定元素 为空表示不需要
      * @param visitedScopes 记录已经处理的作用域，避免作用域有循环而无限递归

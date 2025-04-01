@@ -33,17 +33,6 @@ class RealExampleTest {
         }
     }
 
-//    @Test
-//    fun ast2modelTest() {
-//        val resource = javaClass.classLoader.getResource("KerML/real/Kernel Semantic Library/Base.kerml")
-//        val file = Paths.get(resource!!.toURI())
-//        val text = Files.readString(file)
-//
-//        val parser = KerMLCodeParser()
-//        val namespace = parser.parse(text)
-//        println(namespace)
-//    }
-
     class MyErrorListener : BaseErrorListener() {
         override fun syntaxError(
             recognizer: Recognizer<*, *>?,

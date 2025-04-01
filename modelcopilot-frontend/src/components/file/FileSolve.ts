@@ -16,7 +16,7 @@ export interface ProjectInfo {
 export interface TreeNode {
   struPath?: string, // 结构路径
   name: string, // 显示名称
-  type: string, // SysML元素类型
+  type: string, // file/directory/project/后端返回的元素类型
   path: string, // 关联文件路径
   expanded?: boolean, // 新增展开状态
   children?: TreeNode[],

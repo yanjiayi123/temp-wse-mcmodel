@@ -60,10 +60,7 @@ open class ReferenceAssignment(
                 resolvingStack = resolvingStack,
                 visitorDecl = decl.owningScope.owningDecl
             )
-                ?: return/*throw ModelConstraintViolationException(
-                    "Feature chain member can't find target feature: $targetScopeName",
-                    decl
-                )*/
+                ?: return //TODO 提供错误信息
             targetScope = targetDecl.ownedScope
         }
         if(setProperty(resolvingStack)) {
@@ -77,6 +74,7 @@ open class ReferenceAssignment(
 
     /**
      * 在element的作用域内查找对应名称和类型的元素，并赋值给指定的属性
+     * @return 是否成功
      */
     open fun setProperty(resolvingStack: Stack<ReferenceAssignment>): Boolean {
         val property =
@@ -136,7 +134,7 @@ open class ReferenceAssignment(
         feature.ownedRelationship.forEach{
             if (it is FeatureChaining) featureChainingList.add(it)
         }
-        if (featureChainingList.size < 2) { // 数量检查
+        if (featureChainingList.size < 2) { // 数量检查，featureChain至少应该有两个chainingFeature
             throw ModelConstraintViolationException("Feature ${decl.element.declaredName}'s feature chaining must have at least two elements", decl)
         }
 

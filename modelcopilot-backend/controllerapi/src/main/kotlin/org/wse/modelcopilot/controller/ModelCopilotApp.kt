@@ -43,7 +43,7 @@ open class ModelCopilotApp{
     }
 
     /**
-     * 解析系统库并保存 后续调用直接读取
+     * 启动服务时，先完成对系统库的解析并保存在内存
      */
     @PostConstruct
     fun init() {

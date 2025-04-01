@@ -189,13 +189,13 @@ class Scope() {
         visitedScopes.add(this)
 
         // 先尝试查找所有依赖的reference
-        owningDecl?.referenceAssignmentList?.forEach { referenceAssignment ->
+        owningDecl?.referenceAssignmentList?.forEach { referenceAssignment -> // owningElement的泛化
             if (referenceAssignment.resolveState == ResolveState.UNRESOLVED) {
                 referenceAssignment.process(resolvingStack)
             }
         }
         declList.forEach { decl ->
-            decl.referenceAssignmentList.forEach { referenceAssignment ->
+            decl.referenceAssignmentList.forEach { referenceAssignment -> // ownedElement的ReferenceSubsetting
                 if (referenceAssignment.resolveState == ResolveState.UNRESOLVED && referenceAssignment is ReferenceSubsettingAssignment) {
                     referenceAssignment.process(resolvingStack)
                 }
@@ -228,6 +228,7 @@ class Scope() {
 
     /**
      * 用于需要排除指定元素的查找情况
+     * @param exceptDecl 要从查找中排除的decl
      */
     private fun findDeclExcept(name: String, exceptDecl: Decl, visitorDecl: Decl? = null): Decl? {
         if (visitorDecl == null) return findDeclExcept(name, exceptDecl) // 不需要访问级别控制

@@ -13,7 +13,7 @@ class FeatureChainAssignment(
     targetScopeName: String? = null
 ): ReferenceAssignment(decl, "chainingFeature", "featureChaining", Feature::class, targetScopeName) {
     override fun setProperty(resolvingStack: Stack<ReferenceAssignment>): Boolean {
-        return parseFeatureChain(decl.element as Feature, resolvingStack) != null
+        return parseFeatureChain(decl.element as Feature, resolvingStack)
     }
 
     override fun errorMessage(): String {

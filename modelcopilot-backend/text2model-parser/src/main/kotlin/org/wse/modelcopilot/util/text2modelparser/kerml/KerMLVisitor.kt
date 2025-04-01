@@ -8,7 +8,6 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.text2modelparser.KerMLParserLexer
 import org.wse.modelcopilot.text2modelparser.KerMLParserParser
 import org.wse.modelcopilot.text2modelparser.KerMLParserParser.*
-import org.wse.modelcopilot.text2modelparser.SysmlParserParser
 import org.wse.modelcopilot.util.text2modelparser.base.*
 import org.wse.modelcopilot.util.text2modelparser.base.finder.*
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
@@ -55,10 +54,6 @@ class KerMLVisitor : BaseVisitor() {
         return rootNamespace
     }
 
-
-    private fun visitRoot(ctx: RootContext?): Element {
-        TODO()
-    }
 
     private fun visitRootNamespace(ctx: RootNamespaceContext?): Element {
         val namespace = registry.curNamespace ?: registry.registerNamespace(ctx!!).also {

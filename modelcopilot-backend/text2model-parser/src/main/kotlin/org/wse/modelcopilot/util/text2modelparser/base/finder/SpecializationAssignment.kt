@@ -20,6 +20,8 @@ open class SpecializationAssignment(
 
     /**
      * 寻找父类和子类元素
+     * 查找成功会为generalDecl和specificDecl赋值并返回true
+     * 否则返回false
      */
     protected fun findElement(resolvingStack: Stack<ReferenceAssignment>): Boolean {
         decl.element as Specialization

@@ -10,6 +10,9 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2Visitor
 import java.io.File
 
+/**
+ * AST2Model 工具类
+ */
 object ParseUtil {
     /**
      * Establish bidirectional relationship between a Relationship and its ownedRelatedElement

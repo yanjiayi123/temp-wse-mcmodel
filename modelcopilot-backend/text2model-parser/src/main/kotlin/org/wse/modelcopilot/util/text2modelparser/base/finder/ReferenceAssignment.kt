@@ -125,7 +125,7 @@ open class ReferenceAssignment(
      * 处理FeatureChain
      * @param feature 持有featureChain的feature，featureChain保存在其持有的featureChaining中
      * @param resolvingStack 目前正在处理的ReferenceAssignment
-     * @return featureChain最终指向元素的decl 查找失败则返回null
+     * @return 查找是否成功 查找成功会为feature正确赋值
      */
     protected fun parseFeatureChain(feature: Feature, resolvingStack: Stack<ReferenceAssignment>): Boolean {
         if (feature.chainingFeature.isNotEmpty()) return true

@@ -7,15 +7,15 @@ import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignmen
  * 表示一个原代码文件
  */
 interface ModelCodeFile : Comparable<ModelCodeFile> {
-    val content: String
-    val name: String
-    val type: CodeFileType
-    var isParsed: Boolean
-    var isProcessImport: Boolean
-    val importList: MutableList<Decl>
-    val referenceList: MutableList<ReferenceAssignment>
-    var rootDecl: Decl?
-    val globalSymbolTable : MutableMap<Element, Decl>
+    val content: String // 文件内容
+    val name: String // 文件名
+    val type: CodeFileType // 文件的语言类型（KerML和SysML）
+    var isParsed: Boolean // 是否解析完成
+    var isProcessImport: Boolean // 是否完成import的处理
+    val importList: MutableList<Decl> // 文件中的所有import
+    val referenceList: MutableList<ReferenceAssignment> // 文件中所有延迟处理的名称解析
+    var rootDecl: Decl? // 文件的rootNamespace对应的decl
+    val globalSymbolTable : MutableMap<Element, Decl> // 文件中的所有Element
 
     override fun compareTo(other: ModelCodeFile): Int {
         val nameCompare = this.name.compareTo(other.name)
@@ -26,10 +26,4 @@ interface ModelCodeFile : Comparable<ModelCodeFile> {
         return this.content.compareTo(other.content)
     }
 
-    /**
-     * 处理引用
-     */
-    fun processReference() {
-        ParseUtil.processReferenceAssignment(referenceList)
-    }
 }

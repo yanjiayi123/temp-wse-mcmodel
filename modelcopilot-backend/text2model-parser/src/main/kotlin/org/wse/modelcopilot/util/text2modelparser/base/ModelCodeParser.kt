@@ -10,7 +10,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2Visitor
 
 /**
- * 提供SysMLV2代码的解析接口
+ * 代码解析接口
  */
 class ModelCodeParser {
     private val errorListener = ErrorListener() // antlr解析的错误监听器

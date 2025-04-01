@@ -131,7 +131,8 @@ const createNewProject = async () => {
     </div>
   </div>
 
-  <!-- 历史项目弹窗 -->
+  <!-- 历史项目弹窗
+   TODO:历史系统当前实现依赖于本地文件系统，不够用户友好，待后续转移至服务器数据库 -->
   <el-dialog
       v-model="menuStore.historyDialogVisible"
       title="History Project(overwrite saving)"

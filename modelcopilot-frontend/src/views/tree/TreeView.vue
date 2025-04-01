@@ -4,7 +4,7 @@ import { ElDropdown, ElDropdownMenu, ElDropdownItem } from 'element-plus'
 import { ElTree } from 'element-plus'
 import { treeSolve } from '@/views/tree/TreeSolve'
 import { fileSolve } from "@/components/file/FileSolve";
-import { Folder, Document, Menu, List } from '@element-plus/icons-vue'
+import { Folder, Document, Menu } from '@element-plus/icons-vue'
 
 const tree = treeSolve()
 const file = fileSolve()
@@ -15,11 +15,6 @@ const visibleButtons = ref<any[]>([]) // 可见按钮
 const hiddenButtons = ref<any[]>([]) // 隐藏按钮
 // 顶部栏按钮数组
 const topBarButtons = [
-  /*{
-    title: 'Upload File',
-    action: () => tree.uploadFile(),
-    icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 17l-5-5-5 5" stroke="currentColor" stroke-width="2"/>'
-  },*/
   {
     title: 'Upload Folder',
     action: () => tree.uploadFolder(),
@@ -36,6 +31,7 @@ const topBarButtons = [
     action: () => tree.newFolder(),
     icon: '<path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2zM12 11v6m-3-3h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
   },
+  // TODO:历史系统当前实现依赖于本地文件系统，不够用户友好，待后续转移至服务器数据库
   /*{
     title: 'History Project',
     action: () => tree.showHistory(),
@@ -275,7 +271,6 @@ const handleNodeCollapse = (node) => {
               <span class="custom-tree-node">
                 <el-tooltip :content="node.data.type" placement="top">
                   <el-icon>
-                    <!-- <div class="type-icon">{{ node.data.type?.charAt(0)?.toUpperCase() }}</div> -->
                     <Menu />
                   </el-icon>
                 </el-tooltip>
@@ -476,17 +471,5 @@ const handleNodeCollapse = (node) => {
   text-align: left;
   color: var(--el-text-color-secondary);
   font-size: 16px;
-}
-
-.type-icon {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--el-color-primary);
-  width: 1em;
-  height: 1em;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 </style>

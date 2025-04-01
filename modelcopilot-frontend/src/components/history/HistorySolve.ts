@@ -100,7 +100,7 @@ export const historySolve = defineStore('history', {
           projectName,
           snapshot: {
             ...snapshot,
-            fileCache: snapshot.fileCache.filter(([k]: [string]) => k), // 过滤空键
+            fileCache: snapshot.fileCache.filter(([k]: [string]) => k), // 过滤空键，防止无效或非法缓存导致额外占用空间
           }
         }
 

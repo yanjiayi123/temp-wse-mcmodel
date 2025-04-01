@@ -76,6 +76,10 @@ const showContextMenu = (e: MouseEvent, type: 'directory' | 'structure', node: a
   e.preventDefault()
   currentMenuType.value = type
   currentMenuNode.value = node
+  // 当结构树无法可视化时进行提示
+  if (type === 'structure' && (!tree.canVisualPartial || getElementPath(node).length === 1)) {
+    treeSolve().struCannotVisual()
+  }
   menuPosition.value = { x: e.clientX, y: e.clientY }
   contextMenuVisible.value = true
 }
@@ -247,13 +251,11 @@ const handleNodeCollapse = (node) => {
       <div class="tabs">
         <el-button class="switch-button" size="small" :type="tree.activeLowerTree === 'structure' ? 'primary' : 'default'"
                    @click="tree.activeLowerTree = 'structure'">Structure</el-button>
-        <!-- <el-button class="switch-button" size="small" :type="tree.activeLowerTree === 'outline' ? 'primary' : 'default'"
-                   @click="tree.activeLowerTree = 'outline'">Outline</el-button> -->
       </div>
 
     </div>
-    <!-- 下部分：结构/大纲树 -->
-    <div class="scroll-box">
+    <!-- 下部分：结构树 -->
+    <div class="scroll-box" :style="{ height: `calc(100% - ${splitterY}% - 36px)` }">
       <div class="tree-container">
         <template v-if="tree.activeLowerTree === 'structure'">
           <el-tree
@@ -282,34 +284,6 @@ const handleNodeCollapse = (node) => {
             </template>
           </el-tree>
           <div v-else class="empty-tip">Please compile a model or a project.</div>
-        </template>
-        <template v-else>
-          <el-tree
-              v-if="tree.outlineTree.length > 0"
-              class="tree-self"
-              :props="{ label: 'name' }"
-              :data="tree.outlineTree"
-              node-key="path"
-              :highlight-current="true"
-              :current-node-key="tree.currentOutlineNode?.path"
-              @node-click="(node) => {
-              tree.currentOutlineNode = node
-              tree.handleOutlineClick(node)
-            }"
-          >
-            <template #default="{ node }">
-              <span class="custom-tree-node">
-                <el-tooltip :content="node.data.type" placement="top">
-                  <el-icon>
-                    <!-- <div class="type-icon">{{ node.data.type?.charAt(0)?.toUpperCase() }}</div> -->
-                    <List />
-                  </el-icon>
-                </el-tooltip>
-                {{ node.data.name }}
-              </span>
-            </template>
-          </el-tree>
-          <div v-else class="empty-tip">Please click a file to open it.</div>
         </template>
       </div>
     </div>

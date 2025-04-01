@@ -59,7 +59,7 @@ export const treeSolve = defineStore('tree', {
       this.outlineTree = tree
       this.currentOutlineNode = null
     },
-    // 测试样例数据生成
+    // 样例数据生成
     initSampleData() {
       this.directoryTree = [{
         name: 'src',
@@ -152,13 +152,16 @@ export const treeSolve = defineStore('tree', {
       }
       await codeEditorSolve().navigateToLineCol(node.lineNumber || 1, node.columnNumber || 1)
     },
-    handleOutlineClick(node: TreeNode) {
-      menuSolve().jumpTo(Number(node.path))
-    },
 
     closeCurrentFile() {
       this.outlineTree = []
       this.currentDirectoryNode = null
+    },
+
+    // 右键结构树时不显示visual提示
+    struCannotVisual() {
+      menuSolve().addOutput('info',
+          'Only non-root nodes can be visualized when files have not been modified.')
     },
 
     // 顶部菜单按钮操作

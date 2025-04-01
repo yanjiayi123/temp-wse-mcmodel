@@ -503,11 +503,6 @@ export const menuSolve = defineStore('menu', {
       }
     },
 
-    // 点击大纲
-    async jumpTo(line: number) {
-      // TODO: 编辑框跳转
-    },
-
     // 修改文件内容
     async updateFile(path: string, content: string) {
       if (await fileSolve().readFileContent(path) !== content) treeSolve().canVisualPartial = false

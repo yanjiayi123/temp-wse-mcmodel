@@ -45,6 +45,8 @@ class Figure(
 ) {
     private val defaultStyle: Style = Style.default()
     private val skinParam = SkinParam.create(UmlDiagramType.CLASS)
+
+    // UGraphic is the main drawing context used for rendering elements on canvas
     private var uGraphic: UGraphic = when (fileFormat) {
         FileFormatType.SVG -> createGraphicSVG(skinParam)
         else -> createGraphicSVG(skinParam)
@@ -82,6 +84,7 @@ class Figure(
      * @param uGraphic The UGraphic context for drawing.
      */
     private fun drawAtomic(atomicGraphicalElement: AtomicGraphicalElement, uGraphic: UGraphic) {
+        // Apply translation, stroke, fill, and border colors to the drawing context
         var newUGraphic = uGraphic
         newUGraphic.apply(UTranslate(atomicGraphicalElement.startingPoint.x, atomicGraphicalElement.startingPoint.y))
         newUGraphic = newUGraphic
@@ -89,6 +92,7 @@ class Figure(
             .apply(HColorSimple.create(atomicGraphicalElement.style.backgroundColor).bg())
             .apply(HColorSimple.create(atomicGraphicalElement.style.color))
 
+        // Determine the type of shape and draw it accordingly
         when (atomicGraphicalElement) {
             is Ellipse -> {
                 newUGraphic.draw(
@@ -187,6 +191,8 @@ class Figure(
         option = option.withLinkTarget(skinParam.svgLinkTarget)
         option = option.withLengthAdjust(skinParam.getlengthAdjust())
         option = option.withSvgDimensionStyle(skinParam.svgDimensionStyle())
+
+        // Build the actual UGraphic context
         return UGraphicSvg.build(option, false, 0, fileFormatOption.getDefaultStringBounder(SvgCharSizeHack.NO_HACK))
     }
 

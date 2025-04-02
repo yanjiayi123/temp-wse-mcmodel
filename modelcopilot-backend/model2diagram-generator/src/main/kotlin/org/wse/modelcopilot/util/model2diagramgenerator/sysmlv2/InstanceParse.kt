@@ -16,10 +16,8 @@ import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.ParseUtils
 /**
  * Utility class for parsing SysMLv2 model instances into a diagram notation representation.
  */
-class InstanceParse {
-    companion object {
+object InstanceParse {
         private val nodeMap = mutableMapOf<Element, Pair<InnerDiagram, GraphicalElement>>()
-
         /**
          * Main method to parse the root instance of the model.
          * It determines whether the instance is a NamespaceImpl or a generic element
@@ -124,7 +122,7 @@ class InstanceParse {
                 val owner = featureMembership.owningRelatedElement
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
-                    val name = getUsageAllName(element as Usage)
+                    val name = getUsageFullName(element as Usage)
                     val compartmentType = ParseUtils.transMembershipToCompartmentName(membership)
                     (ownerNode.second as GeneralViewNotation).addFeatures(compartmentType, mutableListOf(Pair(element.elementId, name)))
                 }
@@ -133,13 +131,13 @@ class InstanceParse {
                 if(element is Usage){
                     parseAllCompartment(element)
                 }
-                val membership =
+                val membershipTypeName =
                     featureMembership::class.simpleName!!.substring(0, featureMembership::class.simpleName!!.length - 4)
                 val owner = element.owner
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
-                    val name = getUsageAllName(element as Usage)
-                    var compartmentType = ParseUtils.transMembershipToCompartmentName(membership)
+                    val name = getUsageFullName(element as Usage)
+                    var compartmentType = ParseUtils.transMembershipToCompartmentName(membershipTypeName)
                     if (featureMembership is RequirementConstraintMembership) {
                         compartmentType = if (featureMembership.kind == RequirementConstraintKind.REQUIREMENT) {
                             "require constraints"
@@ -474,7 +472,7 @@ class InstanceParse {
             val owner = element.owner
             val ownerNode = nodeMap[owner]
             if (ownerNode != null) {
-                val name = getUsageAllName(element as Usage)
+                val name = getUsageFullName(element as Usage)
                 var prefix = ""
                 if (kind != null) {
                     prefix = kind.toString().lowercase()
@@ -493,9 +491,10 @@ class InstanceParse {
                 val owner = element.owner
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
-                    val name = getUsageAllName(element as Usage)
+                    val name = getUsageFullName(element as Usage)
                     val elementId = element.elementId
                     when(element.ownedRelationship.size){
+                        //connection of xx
                          1 ->{
                              val of = element.ownedRelationship[0].ownedRelatedElement[0].declaredName
                             (ownerNode.second as GeneralViewNotation).addFeatures(
@@ -503,6 +502,7 @@ class InstanceParse {
                                 mutableListOf(Pair(elementId, "$prefix $name of $of"))
                             )
                         }
+                        //connection from xx to xx
                         2 -> {
                             val from = getRelationshipName(element.ownedRelationship[0])
                             val to = getRelationshipName(element.ownedRelationship[1])
@@ -511,7 +511,7 @@ class InstanceParse {
                                 mutableListOf(Pair(elementId, "$prefix $name from $from to $to"))
                             )
                         }
-
+                        //connection of xx from xx to xx
                         3 -> {
                             val of = getRelationshipName(element.ownedRelationship[0])
                             val from = getRelationshipName(element.ownedRelationship[1])
@@ -537,7 +537,7 @@ class InstanceParse {
                 val ownerNode = nodeMap[owner]
                 val elementId = element.elementId
                 if (ownerNode != null) {
-                    val name = getUsageAllName(element as Usage)
+                    val name = getUsageFullName(element as Usage)
                     if (element.ownedRelationship.size == 2){
                         val from = getRelationshipName(element.ownedRelationship[0])
                         val to = getRelationshipName(element.ownedRelationship[1])
@@ -578,7 +578,7 @@ class InstanceParse {
                 val owner = element.owner
                 val ownerNode = nodeMap[owner]
                 if (ownerNode != null) {
-                    val name = getUsageAllName(element as Usage)
+                    val name = getUsageFullName(element as Usage)
                     if(element.ownedRelationship.size == 2){
                         val from = getRelationshipName(element.ownedRelationship[0])
                         val to = getRelationshipName(element.ownedRelationship[1])
@@ -602,7 +602,7 @@ class InstanceParse {
                 return when (relationship.ownedRelatedElement[0]) {
                     is ItemFeature -> parseItemFeature(relationship.ownedRelatedElement[0] as ItemFeature)
                     is EventOccurrenceUsage -> parseOccurrenceUsage(relationship.ownedRelatedElement[0] as EventOccurrenceUsage)
-                    is ReferenceUsage -> getUsageAllName(relationship.ownedRelatedElement[0] as ReferenceUsage)
+                    is ReferenceUsage -> getUsageFullName(relationship.ownedRelatedElement[0] as ReferenceUsage)
                     is ItemFlowEnd -> parseItemFlowEnd(relationship.ownedRelatedElement[0] as ItemFlowEnd)
                     else -> "Noname"
                 }
@@ -672,10 +672,10 @@ class InstanceParse {
          */
         private fun parseItemFlowEnd(itemFlowEnd: ItemFlowEnd) : String {
             return when(itemFlowEnd.ownedRelationship.size) {
-                1 -> getUsageAllName(itemFlowEnd.ownedRelationship[0].ownedRelatedElement[0] as Usage)
+                1 -> getUsageFullName(itemFlowEnd.ownedRelationship[0].ownedRelatedElement[0] as Usage)
                 2 -> {
-                    val refName = getUsageAllName((itemFlowEnd.ownedRelationship[0] as ReferenceSubsetting).referencedFeature as Usage)
-                    val baseName = getUsageAllName(itemFlowEnd.ownedRelationship[1].ownedRelatedElement[0] as Usage)
+                    val refName = getUsageFullName((itemFlowEnd.ownedRelationship[0] as ReferenceSubsetting).referencedFeature as Usage)
+                    val baseName = getUsageFullName(itemFlowEnd.ownedRelationship[1].ownedRelatedElement[0] as Usage)
                     "$refName.$baseName"
                 }
                 else -> "Noname"
@@ -692,7 +692,7 @@ class InstanceParse {
             val owner = element.owner
             val ownerNode = nodeMap[owner]
             if (ownerNode != null) {
-                val name = getUsageAllName(element as Usage)
+                val name = getUsageFullName(element as Usage)
                 val elementId = element.elementId
                 if (t != null) {
                     (ownerNode.second as GeneralViewNotation).addFeatures(t, mutableListOf(Pair(elementId, name)))
@@ -747,7 +747,7 @@ class InstanceParse {
          * @param usage The usage element to analyze.
          * @return The full name for the usage element, including prefix, base name, suffix, and any relevant chaining names.
          */
-        private fun getUsageAllName(usage: Usage): String {
+        private fun getUsageFullName(usage: Usage): String {
             if (usage.declaredName == null && usage.ownedRelationship.none { it is ReferenceSubsetting }) return "UsageNoname"
             val baseName = usage.declaredName
             val prefix = getUsagePrefix(usage)
@@ -1071,7 +1071,7 @@ class InstanceParse {
                 }
             }
             if(element is Usage){
-                val name = getUsageAllName(element)
+                val name = getUsageFullName(element)
                 val useNode = GeneralViewNotation(stereos, name)
                 innerDiagram.elements.add(useNode)
                 nodeMap[element] = Pair(innerDiagram, useNode)
@@ -1083,5 +1083,4 @@ class InstanceParse {
                 nodeMap[element] = Pair(innerDiagram, defNode)
             }
         }
-    }
 }

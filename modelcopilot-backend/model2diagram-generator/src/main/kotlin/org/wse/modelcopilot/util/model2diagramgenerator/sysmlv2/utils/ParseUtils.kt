@@ -52,16 +52,10 @@ class ParseUtils {
                 is EnumerationUsage -> return "enums"
                 is AttributeUsage -> return "attributes"
                 is PartUsage ->{
-//                    if (element.isIndividual == true){
-//                        return "individuals"
-//                    }
                     return "parts"
                 }
                 is ItemUsage -> return "items"
                 is PortUsage ->{
-//                    if (element.isEnd == true){
-//                        return "ends"
-//                    }
                     return "ports"
                 }
                 is ExhibitStateUsage -> return "exhibit states"
@@ -85,15 +79,6 @@ class ParseUtils {
                 is ActionUsage -> return "actions"
 
                 is OccurrenceUsage ->{
-//                    return if (element.isIndividual==true && element.portionKind == null){
-//                        "individuals"
-//                    } else if(element.portionKind==PortionKind.TIMESLICE){
-//                        "timeslices"
-//                    } else if(element.portionKind==PortionKind.SNAPSHOT){
-//                        "snapshots"
-//                    } else{
-//                        "occurrences"
-//                    }
                     return "occurrences"
                 }
 

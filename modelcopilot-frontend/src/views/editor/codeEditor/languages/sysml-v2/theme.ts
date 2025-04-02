@@ -2,7 +2,7 @@ import * as monaco from "monaco-editor";
 
 // 注册主题样式
 export function registerTheme() {
-  //浅色主题
+  //浅色主题（未采用）
   monaco.editor.defineTheme('light', {
     base: 'vs',
     inherit: true,

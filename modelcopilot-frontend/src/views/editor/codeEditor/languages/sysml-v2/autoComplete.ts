@@ -20,7 +20,11 @@ function wrapInQuotesIfNeeded(name: string): string {
 }
 
 function findInLibrary(pathParts: string[], node: LibraryDto): LibraryDto | null {
+  if (!node || typeof node !== 'object' || !('children' in node)) {
+    return null;
+  }
   if (pathParts.length === 0) return node;
+
   for (const child of node.children) {
     if (child.name === pathParts[0]) {
       const nextNode = child as LibraryDto;
@@ -191,11 +195,13 @@ export function registerSysmlCompletionProvider() {
             });
         console.log(pathParts);
         console.log(importMatch);
+        // TODO：考虑是否在前端存储library内容
         const libraryRoot = await getLibrary('sysmlv2'); // 获取库结构
-        //TODO:解析结构，建树——structures
-        //TODO:搜索父节点，把祖先节点以外的节点加入列表，
-        //TODO：把其他文件的一级子节点名加入列表
-        //按有没有路径：没路径，给出所有；有路径就按列表顺序一一匹配
+        // 解析结构，建立树型结构structures
+        // 搜索父节点，把祖先节点以外的节点加入列表，
+        // 把其他文件的一级子节点名加入列表
+        // 根据有无还未匹配的路径：若无路径，对所有对象进行匹配；若有路径则按列表顺序一一匹配
+
         // 构建所有文件的结构树
         const menuStore = menuSolve();
         let allFiles = await menuStore.getAllProjectFiles(); // 获取所有项目文件

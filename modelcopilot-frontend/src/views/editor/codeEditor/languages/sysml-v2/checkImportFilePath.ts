@@ -241,6 +241,7 @@ export function registerImportValidator() {
     });
 }
 
+// 对代码中的comment进行过滤，防止在建树或import路径检查的语句匹配过程中匹配到comment
 export function removeComments(content: string): string {
     // 移除多行注释 /* ... */
     let cleaned = content.replace(/\/\*[\s\S]*?\*\//g, '');

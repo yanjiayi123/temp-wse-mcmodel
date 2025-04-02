@@ -1,5 +1,6 @@
 import { ref, onMounted } from 'vue';
 
+// 主题颜色设置函数
 export function useTheme() {
   const isDark = ref(false);
 

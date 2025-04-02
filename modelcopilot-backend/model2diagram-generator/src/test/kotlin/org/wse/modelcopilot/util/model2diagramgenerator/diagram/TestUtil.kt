@@ -1,6 +1,7 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.diagram
 
 import junit.framework.Assert.assertTrue
+import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.ImageGenerator
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.ImageMessage
@@ -56,7 +57,7 @@ class TestUtil {
          * @param path The path to the SysMLv2 model file.
          * @param prefix A prefix to be added to the generated diagram file names.
          */
-        fun transTest(path : String, prefix : String) {
+        fun transTest(path : String, prefix : String) : MutableList<Pair<String, GraphicalElement>>{
             //READ FILE
             val resource = TestUtil::class.java.classLoader.getResource(path)
             val sysmlText : String
@@ -68,7 +69,7 @@ class TestUtil {
                     throw e
                 }
             } else {
-                val relativePath = Paths.get("../text2model-parser/src/test/resources/AST2model/$path")
+                val relativePath = Paths.get("../text2model-parser/src/test/resources/SysMLv2/AST2model/$path")
                 if (Files.exists(relativePath)) {
                     sysmlText = Files.readString(relativePath)
                 } else {
@@ -82,7 +83,7 @@ class TestUtil {
                 val sysMLV2CodeParser = ModelCodeParser()
                 val scope = Scope()
                 ParseUtil.parseLibrary(scope)
-                val instance = sysMLV2CodeParser.parseSysml(sysmlText,scope) ?: return
+                val instance = sysMLV2CodeParser.parseSysml(sysmlText,scope) ?: return mutableListOf()
                 val graphicalElementList = InstanceParse.parseRoot(instance)
                 for(graphicalElement in graphicalElementList){
                     val filePath = prefix + graphicalElement.first + ".svg"
@@ -94,7 +95,7 @@ class TestUtil {
                     }
                     ImageGenerator().generateSvg(graphicalElement.second as CompositeGraphicalElement,resourcePath.toFile())
                 }
-                return
+                return graphicalElementList
             } catch (e: IOException) {
                 throw e
             }

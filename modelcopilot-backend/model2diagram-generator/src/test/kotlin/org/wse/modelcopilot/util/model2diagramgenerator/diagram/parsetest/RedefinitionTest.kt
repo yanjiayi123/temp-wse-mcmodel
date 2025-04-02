@@ -6,6 +6,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.TestUtil
 class RedefinitionTest {
     @Test
     fun redefinitionTest() {
-        TestUtil.transTest("Redefinition.sysml", "redefinitionTest")
+        val testResult = TestUtil.transTest("Redefinition.sysml", "redefinitionTest")
+        assert(testResult.size == 1) { "Expected 1 diagram, but got ${testResult.size}" }
     }
 }

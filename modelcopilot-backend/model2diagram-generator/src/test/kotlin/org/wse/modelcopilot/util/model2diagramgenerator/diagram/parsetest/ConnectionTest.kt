@@ -6,6 +6,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.diagram.TestUtil
 class ConnectionTest {
     @Test
     fun connectionTest(){
-        TestUtil.transTest("ConnectionTest.sysml", "ConnectionTest")
+        val testResult = TestUtil.transTest("ConnectionTest.sysml", "ConnectionTest")
+        assert(testResult.size == 1) { "Expected 1 diagram, but got ${testResult.size}" }
     }
 }

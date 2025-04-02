@@ -167,35 +167,36 @@ class Scope() {
         visitorDecl: Decl? = null,
         excludeFilter: (Decl) -> Boolean = { false } // 默认不排除任何元素
     ): Decl? {
-        // 从直接持有的元素中找有符合访问级别的
+        // 从直接持有的元素中查找
         nameMap[name]?.takeIf { decl ->
-            !excludeFilter(decl) &&
-                    (visitorDecl == null || AccessUtil.canAccess(visitorDecl, decl, decl.element.owningMembership?.visibility))
+            !excludeFilter(decl) && // 非排除元素
+                    (visitorDecl == null || AccessUtil.canAccess(visitorDecl, decl, decl.element.owningMembership?.visibility)) // 符合访问级别
         }?.let { return it }
 
         // 从import的元素中寻找符合访问级别的
-        importedDecl.find { // first是import的元素 second是该import对应的访问级别
-            !excludeFilter(it.first) &&
-                    it.first.element.declaredName == name &&
-                    (visitorDecl == null || AccessUtil.canAccess(
+        importedDecl.firstOrNull { (decl, visibilityKind) -> // first是import的元素 second是该import对应的访问级别
+            !excludeFilter(decl) && // 非排除元素
+                    decl.element.declaredName == name && // 名称符合
+                    (visitorDecl == null || AccessUtil.canAccess( // 符合访问级别
                         visitorDecl,
                         this.owningDecl!!,
-                        it.second
+                        visibilityKind
                     ))
-        }?.let { return it.first }
+        }?.let { (decl, _) -> return decl }
 
         // 从持有的元素的referenceSubsetting中查找
-        declList.forEach { decl ->
-            if (!excludeFilter(decl) && decl.element.declaredName == null && decl.generalDecl.find {
-                    it.element.declaredName == name && (visitorDecl == null || AccessUtil.canAccess(
-                        visitorDecl,
-                        it,
-                        it.element.owningMembership?.visibility
-                    ))
-                } != null) {
-                return decl
-            }
-        }
+        declList.firstOrNull { decl ->
+            !excludeFilter(decl) && // 非排除元素
+                    decl.element.declaredName == null && // 是匿名的referenceUsage
+                    decl.generalDecl.any { // 从referenceSubsetting的元素中查找
+                        it.element.declaredName == name && // 名称符合
+                                (visitorDecl == null || AccessUtil.canAccess( // 访问级别符合
+                                    visitorDecl,
+                                    it,
+                                    it.element.owningMembership?.visibility
+                                ))
+                    }
+        }?.let { return it }
 
         // 找不到
         return null
@@ -204,13 +205,15 @@ class Scope() {
     /**
      * 按element查找元素 返回它的decl 查找范围是直接持有的元素和import的元素
      */
-    fun findDecl(element: Element): Decl? {
-        return declList.find { element == it.element }
-            ?: importedDecl.find { it.first.element == element }?.first
-    }
+    fun findDecl(element: Element): Decl? =
+        declList.firstOrNull { it.element == element }
+            ?: importedDecl.firstOrNull { it.first.element == element }?.first
 
     /**
      * 导入单个元素
+     * @param decl 要导入的元素的decl
+     * @param visibilityKind import的访问可见性
+     * @param isRecursive 是否递归导入
      */
     fun importMembership(decl: Decl, visibilityKind: VisibilityKind? = VisibilityKind.PUBLIC, isRecursive: Boolean? = false) {
         val visibility = visibilityKind ?: VisibilityKind.PUBLIC
@@ -224,6 +227,9 @@ class Scope() {
 
     /**
      * 导入其他命名空间中的所有元素
+     * @param decl 要导入的Namespace的decl
+     * @param visibility import的访问可见性
+     * @param isRecursive 是否递归导入
      */
     fun importNamespace(decl: Decl, visibility: VisibilityKind? = VisibilityKind.PUBLIC, isRecursive: Boolean? = false) {
         decl.ownedScope.declList.forEach {

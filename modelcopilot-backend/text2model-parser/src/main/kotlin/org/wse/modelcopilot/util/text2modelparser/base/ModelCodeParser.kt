@@ -104,7 +104,7 @@ class ModelCodeParser {
      * 解析单个sysml文件
      * 目前只用于测试的接口
      */
-    fun parseSysml(text: String, scope: Scope? = null) : Element? {
+    internal fun parseSysml(text: String, scope: Scope? = null) : Element? {
         return resolveSingleFile(SysMLV2File(text, ""), listOf<SysMLV2File>(), scope)
     }
 
@@ -112,7 +112,7 @@ class ModelCodeParser {
      * 解析单个kerml文件
      * 目前只用于测试的接口
      */
-    fun parseKerml(text: String, scope: Scope? = null) : Element? {
+    internal fun parseKerml(text: String, scope: Scope? = null) : Element? {
         return resolveSingleFile(KerMLFile(text, ""), listOf<KerMLFile>(), scope)
     }
 }

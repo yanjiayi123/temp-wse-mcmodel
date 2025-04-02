@@ -1,9 +1,10 @@
 package org.wse.modelcopilot.util.text2modelparser.base
 
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
-import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import com.google.gson.JsonParser
-import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Membership
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLFile
 import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLVisitor
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
@@ -55,19 +56,17 @@ object ParseUtil {
 
     /**
      * 处理reference的查找 抛出包含每个失败查找的报错信息
+     * @param referenceAssignmentList 要处理的列表
      */
     fun processReferenceAssignment(referenceAssignmentList: List<ReferenceAssignment>) {
-        referenceAssignmentList.forEach {
-            if (it.resolveState == ResolveState.UNRESOLVED) {
-                it.process()
-            }
-        }
-        var errorMsg = ""
-        referenceAssignmentList.forEach {
-            if (it.resolveState != ResolveState.RESOLVED) {
-                errorMsg += it.errorMessage()
-            }
-        }
+        referenceAssignmentList
+            .filter { it.resolveState == ResolveState.UNRESOLVED }
+            .forEach { it.process() }
+
+        val errorMsg = referenceAssignmentList.filter {
+            it.resolveState != ResolveState.RESOLVED
+        }.joinToString(separator = "") {it.errorMessage()}
+
         if (errorMsg.isNotEmpty()) {
             throw Exception(errorMsg)
         }
@@ -85,7 +84,6 @@ object ParseUtil {
                 CodeFileType.SYSMLV2 -> SysMLV2Visitor()
             }
             visitor.parse(codeFile, ErrorListener(), libraryScope)
-
         }
 
         // 处理reference

@@ -1,4 +1,4 @@
-import { type TextModelsDto, type TreeDto } from '@/views/menu/api';
+import { type TextModelsDto, type TreeDto } from '../src/views/menu/api';
 
 // 公共测试数据
 const mockTextModelsDto: TextModelsDto = {
@@ -52,7 +52,7 @@ describe('API TEST', () => {
           })
         }));
         // 每次测试单独引入以更新mock缓存
-        const { compileProject } = require('@/views/menu/api');
+        const { compileProject } = require('../src/views/menu/api');
         const result = await compileProject(mockTextModelsDto);
         expect(result).toEqual(mockTreeDto);
     });
@@ -65,7 +65,7 @@ describe('API TEST', () => {
         })
       }));
       // 每次测试单独引入以更新mock缓存
-      const { compileProject } = require('@/views/menu/api');
+      const { compileProject } = require('../src/views/menu/api');
       await expect(compileProject(mockTextModelsDto)).rejects.toThrow(mockError);
     });
   });
@@ -79,7 +79,7 @@ describe('API TEST', () => {
           })
         }));
         // 每次测试单独引入以更新mock缓存
-        const { compileFile } = require('@/views/menu/api');
+        const { compileFile } = require('../src/views/menu/api');
         const result = await compileFile(mockTextModelsDto);
         expect(result).toEqual(mockTreeDto);
     });
@@ -92,7 +92,7 @@ describe('API TEST', () => {
         })
       }));
       // 每次测试单独引入以更新mock缓存
-      const { compileFile } = require('@/views/menu/api');
+      const { compileFile } = require('../src/views/menu/api');
       await expect(compileFile(mockTextModelsDto)).rejects.toThrow(mockError);
     });
   });
@@ -106,7 +106,7 @@ describe('API TEST', () => {
           })
         }));
         // 每次测试单独引入以更新mock缓存
-        const { visualizeFile } = require('@/views/menu/api');
+        const { visualizeFile } = require('../src/views/menu/api');
         const result = await visualizeFile(mockTextModelsDto);
         expect(result).toEqual(mockTreeDto);
     });
@@ -119,7 +119,7 @@ describe('API TEST', () => {
         })
       }));
       // 每次测试单独引入以更新mock缓存
-      const { visualizeFile } = require('@/views/menu/api');
+      const { visualizeFile } = require('../src/views/menu/api');
       await expect(visualizeFile(mockTextModelsDto)).rejects.toThrow(mockError);
     });
   });
@@ -133,7 +133,7 @@ describe('API TEST', () => {
           })
         }));
         // 每次测试单独引入以更新mock缓存
-        const { visualizePartial } = require('@/views/menu/api');
+        const { visualizePartial } = require('../src/views/menu/api');
         const result = await visualizePartial(mockTextModelsDto);
         expect(result).toEqual(mockTreeDto);
     });
@@ -146,7 +146,7 @@ describe('API TEST', () => {
         })
       }));
       // 每次测试单独引入以更新mock缓存
-      const { visualizePartial } = require('@/views/menu/api');
+      const { visualizePartial } = require('../src/views/menu/api');
       await expect(visualizePartial(mockTextModelsDto)).rejects.toThrow(mockError);
     });
   });

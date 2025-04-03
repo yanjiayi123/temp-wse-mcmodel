@@ -11,7 +11,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 class RequirementTest {
     @Test
     fun subjectMemberTest() {
-        val parser = TestUtil.getParser("artificial/requirement/subjectMember.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/requirement/subjectMember.txt")
 
         val subjectMember = parser!!.subjectMember()
         assertEquals("private", subjectMember.memberPrefix().text)
@@ -21,7 +21,7 @@ class RequirementTest {
 
     @Test
     fun requirementConstraintMemberTest() {
-        val parser = TestUtil.getParser("artificial/requirement/requirementConstraintMember.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/requirement/requirementConstraintMember.txt")
         val defList = getRequirement(parser!!)
         val requirementBody = defList[0].requirementBody()
         val itemList = requirementBody.requirementBodyItem()
@@ -36,14 +36,14 @@ class RequirementTest {
         reqConstraintMember = itemList[1].requirementConstraintMember()
         assertNotNull(reqConstraintMember.REQUIRE())
         reqConUsage = reqConstraintMember.requirementConstraintUsage()
-        assertNotNull(reqConUsage.constraintUsageKeyword())
+        assertNotNull(reqConUsage.CONSTRAINT())
         assertEquals("requireList", reqConUsage.constraintUsageDeclaration().text)
         assertEquals(";", reqConUsage.calculationBody().text)
     }
 
     @Test
     fun framedConcernMemberTest() {
-        val parser = TestUtil.getParser("artificial/requirement/framedConcernMember.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/requirement/framedConcernMember.txt")
         val defList = getRequirement(parser!!)
         val requirementBody = defList[0].requirementBody()
         val itemList = requirementBody.requirementBodyItem()
@@ -56,14 +56,14 @@ class RequirementTest {
 
         framedConcernMembe = itemList[1].framedConcernMember()
         framedConcernUsage = framedConcernMembe.framedConcernUsage()
-        assertNotNull(framedConcernUsage.concernUsageKeyword())
+        assertNotNull(framedConcernUsage.CONCERN())
         assertEquals("frameTest", framedConcernUsage.constraintUsageDeclaration().text)
         assertEquals(";", framedConcernUsage.calculationBody().text)
     }
 
     @Test
     fun actorMemberTest() {
-        val parser = TestUtil.getParser("artificial/requirement/actorMember.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/requirement/actorMember.txt")
 
         val actorMember = parser!!.actorMember()
         assertEquals("private", actorMember.memberPrefix().text)
@@ -73,7 +73,7 @@ class RequirementTest {
 
     @Test
     fun stakeholderMemberTest() {
-        val parser = TestUtil.getParser("artificial/requirement/stakeholderMember.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/requirement/stakeholderMember.txt")
 
         val stakeholder = parser!!.stakeholderMember()
         assertEquals("private", stakeholder.memberPrefix().text)
@@ -83,7 +83,7 @@ class RequirementTest {
 
     @Test
     fun requirementDefTest() {
-        val parser = TestUtil.getParser("artificial/requirement/requirementDef.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/requirement/requirementDef.txt")
 
         val definitionList = getRequirement(parser!!)
         var definition = definitionList[0]
@@ -106,7 +106,7 @@ class RequirementTest {
 
     @Test
     fun requirementUsageTest() {
-        val parser = TestUtil.getParser("artificial/requirement/requirementUsage.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/requirement/requirementUsage.txt")
 
         val requirementUsage = parser!!.requirementUsage()
         assertEquals("abstract", requirementUsage.occurrenceUsagePrefix().text)
@@ -116,7 +116,7 @@ class RequirementTest {
 
     @Test
     fun satisfyReqUsageTest() {
-        val parser = TestUtil.getParser("artificial/requirement/satisfyReqUsage.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/requirement/satisfyReqUsage.txt")
 
         val list = parser!!.interfaceBody().interfaceBodyItem()
         val usageList = ArrayList<SatisfyRequirementUsageContext>()
@@ -136,7 +136,7 @@ class RequirementTest {
         assertEquals(";", satisfy.requirementBody().text)
 
         satisfy = usageList[1]
-        assertNotNull(satisfy.requirementUsageKeyword())
+        assertNotNull(satisfy.REQUIREMENT())
         assertEquals("test", satisfy.usageDeclaration().text)
         assertEquals(";", satisfy.requirementBody().text)
     }
@@ -144,7 +144,7 @@ class RequirementTest {
     private fun getRequirement(parser: SysmlParserParser) :
         List<RequirementDefinitionContext> {
         val ret = ArrayList<RequirementDefinitionContext>()
-        val packageMemberList = parser.packageBody().packageMember()
+        val packageMemberList = parser.packageBody().packageBodyElement().map { it.packageMember() }
         for (packageMemberNode in packageMemberList) {
             ret.add(packageMemberNode
                 .definitionElement()

@@ -3,19 +3,19 @@ package org.wse.modelcopilot.util.text2modelparser.sysmlv2.AST2model
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Assertions.*
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.PartUsage
-import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
+import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
 import java.nio.file.Files
 import java.nio.file.Paths
 
 class DefinitionAndUsageTest {
     @Test
     fun definitionTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/DefinitionAndUsage/definition.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/DefinitionAndUsage/definition.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         assertEquals(1, namespace!!.ownedRelationship.size)
         val partDefinitionA = namespace.ownedRelationship[0].ownedRelatedElement[0]
         assertEquals("a", partDefinitionA.declaredName)
@@ -30,12 +30,12 @@ class DefinitionAndUsageTest {
 
     @Test
     fun usageTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/DefinitionAndUsage/usage.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/DefinitionAndUsage/usage.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         val partUsage = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
         assertTrue(partUsage is PartUsage)
         assertEquals("a", partUsage.declaredName)
@@ -43,12 +43,12 @@ class DefinitionAndUsageTest {
 
     @Test
     fun structureUsageTest() {
-        val resource = javaClass.classLoader.getResource("AST2model/DefinitionAndUsage/structureUsage.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/DefinitionAndUsage/structureUsage.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         assertEquals(5, namespace!!.ownedRelationship.size)
     }
 }

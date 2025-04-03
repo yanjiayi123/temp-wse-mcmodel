@@ -7,7 +7,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 class AttributeTest {
     @Test
     fun attributeDefTest() {
-        val parser = TestUtil.getParser("artificial/attribute/attributeDef.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/attribute/attributeDef.sysml")
 
         val attributeDefNode = parser!!.attributeDefinition()
         assertEquals("test", attributeDefNode.definition().definitionDeclaration().identification().text)
@@ -15,9 +15,9 @@ class AttributeTest {
 
     @Test
     fun attributeUsageTest() {
-        val parser = TestUtil.getParser("artificial/attribute/attributeUsage.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/attribute/attributeUsage.sysml")
 
         val attributeUsageNode = parser!!.attributeUsage()
-        assertEquals("test", attributeUsageNode.usage().usageDeclaration().featureDeclaration().identification().text)
+        assertEquals("test", attributeUsageNode.usage().usageDeclaration().identification().text)
     }
 }

@@ -2,94 +2,67 @@ grammar SysmlParser;
 
 import SysmlLexer;
 
-/*options {
-    tokenVocab = SysmlLexer;
-}*/
-
-//------ROOT NAMESPACE---------
+/* Written according to the SysML document 8.2.2 Textual Notation section of Version 2.0 Beta 2.4 (Release 2024-12)*/
 
 root
     : rootNamespace
     ;
 
-rootNamespace
-    : packageBodyElement*
-    ;
+//  Elements and Relationships Textual Notation
 
-//----------BASIC ELEMENTS----------
-// 可见性前缀
-memberPrefix
-    : visibilityIndicator?
-    ;
-
-visibilityIndicator
-    : PUBLIC | PRIVATE | PROTECTED
-    ;
-
-// 变量名
 identification
-    :LT declaredShortName = name GT ( declaredName = name )?
-    | declaredName = name
-    ;
-
-name
-    : ID | UNRESTRICTED_NAME
+    :LT declaredShortName = NAME GT ( declaredName = NAME )?
+    | declaredName = NAME
     ;
 
 relationshipBody
-//ownedRelationship
-    : SEMI | LBRACE(ownedAnnotation+ )* RBRACE
+    : SEMI
+    | LBRACE ownedAnnotation* RBRACE
     ;
 
-qualifiedName
-    : qualification? name
-    ;
-
-qualification
-    : ( name '::' )+
-    ;
-
-//------DEPENDENCIES---------
+// Dependencies Textual Notation
 
 dependency
-    : (ownedRelationship = prefixMetadataAnnotation)* DEPENDENCY dependencyDeclaration relationshipBody
+    : prefixMetadataAnnotation* DEPENDENCY dependencyDeclaration relationshipBody
     ;
 
 dependencyDeclaration
     : (identification? FROM)? client += qualifiedName (COMMA client += qualifiedName)* TO supplier += qualifiedName (COMMA supplier += qualifiedName)*
     ;
 
-//------ANNOTATIONS---------
 
-annotation
-//annotatedElement =
-    : qualifiedName // discussion
+// Annotations Textual Notation
+// Annotations
+
+annotation // annotatedElement = [QualifiedName]
+    : qualifiedName
     ;
 
 ownedAnnotation
-//ownedRelatedElement =
     : annotatingElement
     ;
 
 annotatingMember
-//ownedRelatedElement =
     : annotatingElement
     ;
 
 annotatingElement
-    : comment|documentation|textualRepresentation|metadataUsage
+    : comment
+    | documentation
+    | textualRepresentation
+    | metadataUsage
     ;
 
+// Comments and Documentation
 
-//------Comments-----------
 comment
-//ownedRelationship
     : ( COMMENT identification?
-      	  (ABOUT ownedRelationship += annotation+
-      	     ( COMMA ownedRelationship += annotation+ )* )?
-      	)?
-      	( LOCALE locale = STRING_VALUE )?
-      	body = REGULAR_COMMENT
+      	  (ABOUT annotation
+      	     ( COMMA annotation )*
+      	  )?
+      )?
+      ( LOCALE locale = STRING_VALUE )?
+      body = REGULAR_COMMENT
     ;
 
 documentation
@@ -98,118 +71,36 @@ documentation
     body = REGULAR_COMMENT
     ;
 
-//-------Textual Representation------
+// Textual Representation
+
 textualRepresentation
-    :  ( REP identification? )?
-          LANGUAGE language = STRING_VALUE
-          body = REGULAR_COMMENT
+    :  ( REP identification? )? LANGUAGE language = STRING_VALUE body = REGULAR_COMMENT
     ;
 
-//------Metadata----------
-metadataKeyword
-    : METADATA
+
+// Namespaces and Packages Textual Notation
+// Packages
+
+rootNamespace
+    : packageBodyElement*
     ;
-
-metadataDefKeyword
-    : metadataKeyword DEF
-    ;
-
-metadataUsageKeyword
-    : metadataKeyword | AT
-    ;
-
-metadataDefinition
-    : ( isAbstract = ABSTRACT )?
-      	definitionExtensionKeyword * metadataDefKeyword
-      	definition
-    ;
-
-metadataTyping
-    : type = qualifiedName //SysML::Metaclass
-    ;
-
-metadataUsage
-//ownedRelationship
-    : usageExtensionKeyword*
-      	metadataUsageKeyword metadataUsageDeclaration
-      	( ABOUT ownedRelationship += annotation
-      		( COMMA ownedRelationship += annotation )*
-      	)?
-      	metadataBody
-    ;
-
-metadataUsageDeclaration
-//ownedRelationship
-    : ( identification? definedByKeyword )? metadataTyping
-    ;
-
-metadataBody
-    : SEMI
-    | LBRACE (definitionMember+
-        |  metadataBodyUsageMember+
-        | aliasMember+
-     	| importRule+
-     	      )*
-     RBRACE
-    ;
-
-metadataBodyUsage
-//ownedRelationship +=  ownedRedefinition
-    : REF? ( REFERENCE | REDEFINES )? ownedRedefinition
-      	featureSpecializationPart? valuePart?
-      	metadataBody
-      ;
-
-metadataBodyUsageMember
-//ownedRelatedElement
-    : metadataBodyUsage
-    ;
-
-prefixMetadataMember
-//ownedRelatedElement += prefixMetadataUsage
-    : '#' prefixMetadataUsage
-    ;
-
-prefixMetadataUsage
-//ownedRelatedElement
-    : metadataTyping
-    ;
-
-prefixMetadataAnnotation
-//ownedRelatedElement
-    : '#' prefixMetadataUsage
-    ;
-
-//--------PACKAGES-----------
-//--------Packages-----------
 
 package
-    : prefixMetadataMember*
-    packageDeclaration packageBody
+    : prefixMetadataMember* packageDeclaration packageBody
     ;
 
 libraryPackage
-    : (isStandard = STANDARD)? LIBRARY
-    prefixMetadataMember*
-    packageDeclaration packageBody
+    : (isStandard = STANDARD)? LIBRARY prefixMetadataMember* packageDeclaration packageBody
     ;
 
-// package声明
 packageDeclaration
-    : PACKAGE identification?
+    : PACKAGE identification
     ;
 
 packageBody
     : SEMI
-    | (LBRACE (
-        packageMember
-        | elementFilterMember
-        | aliasMember
-        | importRule
-      )* RBRACE)
+    | (LBRACE packageBodyElement* RBRACE)
     ;
-
-//------Package Bodies-----------
 
 packageBodyElement
     : packageMember
@@ -218,48 +109,47 @@ packageBodyElement
     | importRule
     ;
 
+memberPrefix
+    : visibilityIndicator?
+    ;
+
 packageMember
     : memberPrefix (definitionElement | usageElement)
     ;
 
 elementFilterMember
-//ownedRelatedElement
     : memberPrefix FILTER ownedExpression SEMI
     ;
 
-aliasMember//TODO
+aliasMember
     : memberPrefix
-      	ALIAS ( LT memberShortName = name GT )? ( memberName = name )?
-      	FOR memberElement = qualifiedName //SysML::Element
+      	ALIAS ( LT memberShortName = NAME GT )? ( memberName = NAME )?
+      	FOR memberElement = qualifiedName
       	relationshipBody
     ;
 
-// import部分spec和xtext不同
-// spec可能有错误，这里用xtext版本
-
-importPrefix // not in spec
-    : (visibility = visibilityIndicator)? IMPORT ( isImportAll = ALL )?
+importRule // name "import" as "importRule" to avoid conflict
+    : visibility = visibilityIndicator IMPORT (isImportAll = ALL)? importDeclaration relationshipBody
     ;
 
-importRule
-// name "import" as "importRule" to avoid conflict
-// different from spec
-    : (membershipImport | namespaceImport) relationshipBody
+importDeclaration
+    : membershipImport | namespaceImport
     ;
 
-membershipImport // different from spec
-    : importPrefix importedMembership
+membershipImport
+    : importedMembership
     ;
 
 importedMembership // not in spec
     : qualifiedName ( DOUBLE_COLON isRecursive = DOUBLE_STAR )?
     ;
 
-namespaceImport // different from spec
-    : importPrefix (importedNamespace | filterPackage)
+namespaceImport
+    : importedNamespace
+    | filterPackage
     ;
 
-importedNamespace // different from spec
+importedNamespace // not in spec
     : qualifiedName DOUBLE_COLON STAR ( DOUBLE_COLON isRecursive = DOUBLE_STAR )?
     ;
 
@@ -267,7 +157,7 @@ filterPackage
     : filterPackageImport filterPackageMember+
     ;
 
-filterPackageImport // different from spec
+filterPackageImport // not in spec
     : filterPackageMembershipImport
     | filterPackageNamespaceImport
     ;
@@ -281,11 +171,15 @@ filterPackageNamespaceImport // not in spec
     ;
 
 filterPackageMember
-//ownedRelatedElement
     : LBRACKET ownedExpression RBRACKET
     ;
 
-//------package elements-----------
+visibilityIndicator
+    : PUBLIC | PRIVATE | PROTECTED
+    ;
+
+// Package Elements
+
 definitionElement
     : package
     | libraryPackage
@@ -299,7 +193,7 @@ definitionElement
     | metadataDefinition
     | partDefinition
     | connectionDefinition
-    | flowConnectionDefinition
+    | flowDefinition
     | interfaceDefinition
     | allocationDefinition
     | portDefinition
@@ -324,154 +218,14 @@ usageElement
     | occurrenceUsageElement
     ;
 
-//----------CLASSIFIERS-------------
-
-//----------Subclassification-------------
-subclassificationPart
-    : specializesKeyword ownedRelationship += ownedSubclassification
-    ( ',' ownedRelationship += ownedSubclassification )*
-    ;
-
-specializesKeyword
-    : SPECIALIZES | SPECIALIZATION
-    ;
-
-ownedSubclassification
-//superclassifier =
-    : qualifiedName
-    ;
-
-//----------FEATURES-------------
-
-//------------Features-------------
-
-featureDeclaration
-    : identification featureSpecializationPart?
-    | featureSpecializationPart
-    ;
-
-featureSpecializationPart
-    : leftFeature += featureSpecialization+ multiplicityPart? rightFeature += featureSpecialization*
-    | multiplicityPart featureSpecialization*
-    ;
-
-multiplicityPart
-//ownedRelationship
-    :  ownedMultiplicity
-    | ( ownedMultiplicity) ?
-      ( isOrdered = ORDERED isNonunique = NONUNIQUE?
-      | isNonunique = NONUNIQUE isOrdered = ORDERED?
-      )
-    ;
-
-featureSpecialization
-    : typings | subsettings | references | redefinitions
-    ;
-
-typings
-//ownedRelationship
-    : typedBy (COMMA featureTyping)*
-    ;
-
-typedBy
-//ownedRelationship
-    : definedByKeyword featureTyping
-    ;
-
-definedByKeyword
-    : DEFINED_BY | DEFINED BY
-    ;
-
-subsettings
-//ownedRelationship
-    : subsets (COMMA ownedSubsetting)*
-    ;
-
-subsets
-//ownedRelationship
-    : subsetsKeyword ownedSubsetting
-    ;
-
-subsetsKeyword
-    : SPECIALIZATION | SUBSETS
-    ;
-
-references
-//ownedRelationship
-    : referencesKeyword ownedReferenceSubsetting
-    ;
-
-referencesKeyword
-    : REFERENCE | REFERENCES
-    ;
-
-redefinitions
-//ownedRelationship
-    : redefines (COMMA ownedRedefinition)*
-    ;
-
-redefines
-//ownedRelationship
-    : redefinesKeyword ownedRedefinition
-    ;
-
-redefinesKeyword
-    : REDEFINE | REDEFINES
-    ;
-
-//---------Feature Typing  Subsetting and Redefinition-----------
-
-featureTyping
-    : ownedFeatureTyping | conjugatedPortTyping
-    ;
-
-ownedSubsetting
-//ownedRelatedElement
-    : qualifiedName
-    | ownedFeatureChain
-    ;
-
-ownedReferenceSubsetting
-//ownedRelatedElement
-    :  qualifiedName
-    |  ownedFeatureChain
-    ;
-
-ownedRedefinition
-//ownedRelatedElement
-    : qualifiedName
-    | ownedFeatureChain
-    ;
-
-//---------Multiplicity-----------
-
-ownedMultiplicity
-//ownedRelatedElement
-    : multiplicityRange
-    ;
-
-multiplicityRange
-//ownedRelationship
-    : LBRACKET
-        (ownedRelationship += multiplicityExpressionMember DOTDOT)?
-        ownedRelationship += multiplicityExpressionMember
-      RBRACKET
-    ;
-
-multiplicityExpressionMember
-    : literalExpression | featureReferenceExpression
-    ;
-
-//-----------DEFINITION AND USAGE-----------
-
-//-----------Definitions-----------
+// Definition and Usage Textual Notation
+// Definitions
 
 basicDefinitionPrefix
     : isAbstract = ABSTRACT | isVariation = VARIATION
     ;
 
 definitionExtensionKeyword
-//ownedRelationship
     : prefixMetadataMember
     ;
 
@@ -496,7 +250,7 @@ definitionBodyItem
     : definitionMember
     | variantUsageMember
     | nonOccurrenceUsageMember
-    | emptySuccessionMember? occurrenceUsageMember
+    | sourceSuccessionMember? occurrenceUsageMember
     | aliasMember
     | importRule
     ;
@@ -510,31 +264,27 @@ variantUsageMember
     ;
 
 nonOccurrenceUsageMember
-//ownedRelatedElement
     : memberPrefix nonOccurrenceUsageElement
     ;
 
 occurrenceUsageMember
-//ownedRelatedElement
     : memberPrefix occurrenceUsageElement
     ;
 
 structureUsageMember
-//ownedRelatedElement
     : memberPrefix structureUsageElement
     ;
 
 behaviorUsageMember
-//ownedRelatedElement
     : memberPrefix behaviorUsageElement
     ;
 
-//--------------Usages----------------
+// Usages
 
 featureDirection
-    : in = IN
-    | out = OUT
-    | inout = INOUT
+    : IN
+    | OUT
+    | INOUT
     ;
 
 refPrefix
@@ -542,28 +292,44 @@ refPrefix
     (isAbstract = ABSTRACT | isVariation = VARIATION)?
     (isReadOnly = READONLY)?
     (isDerived = DERIVED)?
-    (isEnd = END)?
     ;
 
 basicUsagePrefix
     : refPrefix (isReference = REF)?
     ;
 
+endUsagePrefix
+    : (isEnd = END) ownedCrossFeatureMember?
+    ;
+
+ownedCrossFeatureMember
+    : ownedCrossFeature
+    ;
+
+ownedCrossFeature
+    : basicUsagePrefix usageDeclaration
+    ;
+
 usageExtensionKeyword
-//ownedRelationship += PrefixMetadataMember
     : prefixMetadataMember
     ;
 
+unextendedUsagePrefix
+    : endUsagePrefix
+    | basicUsagePrefix
+    ;
+
 usagePrefix
-    : basicUsagePrefix usageExtensionKeyword*
+    : unextendedUsagePrefix usageExtensionKeyword*
     ;
 
 usage
     : usageDeclaration? usageCompletion
     ;
 
-usageDeclaration
-    : featureDeclaration
+usageDeclaration // dif from spec
+    : identification featureSpecializationPart?
+    | featureSpecializationPart
     ;
 
 usageCompletion
@@ -579,36 +345,25 @@ valuePart
     ;
 
 featureValue
-    : (ASSIGN | DEFINE | DEFAULT (ASSIGN | DEFINE)?) ownedExpression
+    : (ASSIGN_OP | DEFINE | DEFAULT (ASSIGN_OP | DEFINE)?) ownedExpression
     ;
 
-//---------Reference Usages----------
+// Reference Usages
 
-referenceKeyword
-    : REF
-    ;
-
-referenceUsageKeyword
-    : referenceKeyword
-    ;
-
-defaultReferenceUsage
-//RefPrefix UsageDeclaration ValuePart? UsageBody
-    : refPrefix usage
+defaultReferenceUsage // dif from spec
+    : (isEnd = END)? refPrefix usageDeclaration valuePart? usageBody
     ;
 
 referenceUsage
-    : refPrefix referenceUsageKeyword usage
+    : (endUsagePrefix | refPrefix) REF usage
     ;
 
 variantReference
-//ownedRelationship
     : ownedReferenceSubsetting featureSpecialization* usageBody
     ;
 
-//---------Body Elements-----------
+// Body Elements
 
-//------------Body Elements-----------
 nonOccurrenceUsageElement
     : defaultReferenceUsage
     | referenceUsage
@@ -638,8 +393,8 @@ structureUsageElement
     | interfaceUsage
     | allocationUsage
     | message
-    | flowConnectionUsage
-    | successionFlowConnectionUsage
+    | flowUsage
+    | successionFlowUsage
     ;
 
 behaviorUsageElement
@@ -680,60 +435,155 @@ variantUsageElement
     | interfaceUsage
     | allocationUsage
     | message
-    | flowConnectionUsage
-    | successionFlowConnectionUsage
+    | flowUsage
+    | successionFlowUsage
     | behaviorUsageElement
     ;
 
+// Specialization
 
-//---------EXTENSION-----------
-
-extendedDefinition
-//spec没有
-    : basicDefinitionPrefix? definitionExtensionKeyword+ DEF definition
+subclassificationPart
+    : specializesKeyword ownedRelationship += ownedSubclassification
+    ( ',' ownedRelationship += ownedSubclassification )*
     ;
 
-extendedUsage
-//spec没有
-    : basicUsagePrefix usageExtensionKeyword+ usage
+specializesKeyword
+    : SPECIALIZES | COLON_ARROW
     ;
 
-//---------ATTRIBUTES-----------
-attributeKeyword
-    : ATTRIBUTE
+ownedSubclassification
+    : qualifiedName
     ;
 
-attributeDefKeyword
-    : ATTRIBUTE DEF
+featureSpecializationPart
+    : leftFeature += featureSpecialization+ multiplicityPart? rightFeature += featureSpecialization*
+    | multiplicityPart featureSpecialization*
     ;
 
-attributeUsageKeyword
-    : attributeKeyword
+featureSpecialization
+    : typings | subsettings | references | crosses | redefinitions
     ;
+
+typings
+    : typedBy (COMMA featureTyping)*
+    ;
+
+typedBy
+    : definedByKeyword featureTyping
+    ;
+
+definedByKeyword
+    : DEFINED_BY | DEFINED BY
+    ;
+
+featureTyping
+    : ownedFeatureTyping | conjugatedPortTyping
+    ;
+
+ownedFeatureTyping
+    : type = qualifiedName
+	| ownedRelatedElement = ownedFeatureChain
+    ;
+
+subsettings
+    : subsets (COMMA ownedSubsetting)*
+    ;
+
+subsets
+    : subsetsKeyword ownedSubsetting
+    ;
+
+subsetsKeyword
+    : SUBSETS | COLON_ARROW
+    ;
+
+ownedSubsetting
+    : qualifiedName
+    | ownedFeatureChain
+    ;
+
+references
+    : REFERENCES ownedReferenceSubsetting
+    ;
+
+
+ownedReferenceSubsetting
+    :  qualifiedName
+    |  ownedFeatureChain
+    ;
+
+crosses
+    : CROSSES ownedCrossSubsetting
+    ;
+
+ownedCrossSubsetting
+    : qualifiedName
+    | ownedFeatureChain
+    ;
+
+redefinitions
+    : redefines (COMMA ownedRedefinition)*
+    ;
+
+redefines
+    : REDEFINES ownedRedefinition
+    ;
+
+ownedRedefinition
+    : qualifiedName
+    | ownedFeatureChain
+    ;
+
+ownedFeatureChain
+    : ownedFeatureChaining (DOT ownedFeatureChaining) +
+    ;
+
+ownedFeatureChaining
+    : chainingFeature = qualifiedName
+    ;
+
+// Multiplicity
+
+multiplicityPart
+    :  ownedMultiplicity
+    | ( ownedMultiplicity) ?
+      ( isOrdered = ORDERED isNonunique = NONUNIQUE?
+      | isNonunique = NONUNIQUE isOrdered = ORDERED?
+      )
+    ;
+
+ownedMultiplicity
+    : multiplicityRange
+    ;
+
+multiplicityRange
+    : LBRACKET
+        (ownedRelationship += multiplicityExpressionMember DOTDOT)?
+        ownedRelationship += multiplicityExpressionMember
+      RBRACKET
+    ;
+
+multiplicityExpressionMember
+    : literalExpression | featureReferenceExpression
+    ;
+
+// Attributes Textual Notation
 
 attributeDefinition
-    : definitionPrefix attributeDefKeyword definition
+    : definitionPrefix ATTRIBUTE DEF definition
     ;
 
 attributeUsage
-    : usagePrefix attributeUsageKeyword usage
+    : usagePrefix ATTRIBUTE usage
     ;
 
-//------------ENUMERATIONS------------
-enumerationDefKeyword
-    : ENUM DEF
-    ;
-
-enumerationUsageKeyword
-    : ENUM
-    ;
+// Enumerations Textual Notation
 
 enumerationDefinition
-    : definitionExtensionKeyword* enumerationDefKeyword definitionDeclaration enumerationBody
+    : definitionExtensionKeyword* ENUM DEF definitionDeclaration enumerationBody
     ;
 
 enumerationBody
-// ( ownedRelationship += AnnotatingMember | ownedRelationship += EnumerationUsageMember )*
     : SEMI
     | LBRACE
       ( annotatingMember | enumerationUsageMember )*
@@ -741,67 +591,43 @@ enumerationBody
     ;
 
 enumerationUsageMember
-//ownedRelatedElement += EnumeratedValue
-    : usageExtensionKeyword* memberPrefix enumeratedValue
+    : memberPrefix enumeratedValue
     ;
 
-enumeratedValue
-//UsageExtensionKeyword* EnumerationUsageKeyword? Usage
-    : usageExtensionKeyword* enumerationUsageKeyword? usage
+enumeratedValue // dif from spec
+    : usageExtensionKeyword* ENUM? usage
     ;
 
 enumerationUsage//bug
-    : usagePrefix enumerationUsageKeyword usage
+    : usagePrefix ENUM usage
     ;
 
-//------------OCCURRENCES-------------
-
-//------------Occurrence Definitions-------------
-
-occurrenceKeyword
-    : OCCURRENCE
-    ;
-
-occurrenceDefKeyword
-    : occurrenceKeyword DEF
-    ;
+// Occurrences Textual Notation
+// Occurrence Definitions
 
 occurrenceDefinitionPrefix
     : basicDefinitionPrefix?
-      (isIndividual = INDIVIDUAL ownedRelationship = lifeClassMembership)?
+      (isIndividual = INDIVIDUAL)?
       definitionExtensionKeyword*
     ;
 
 occurrenceDefinition
-    : occurrenceDefinitionPrefix occurrenceDefKeyword definition
+    : occurrenceDefinitionPrefix OCCURRENCE DEF definition
     ;
 
-individualDefinition
+individualDefinition // dif from spec
     : basicDefinitionPrefix? isIndividual = INDIVIDUAL
       definitionExtensionKeyword* DEF definition
     ;
 
-lifeClassMembership
-    : lifeClass
-    ;
-
-lifeClass
-//{SysML::LifeClass}
-    :
-    ;
-
-//------------Occurrence Usages-------------
-
-occurrenceUsageKeyword
-    : occurrenceKeyword
-    ;
+// Occurrence Usages
 
 occurrenceUsagePrefix
-    : basicUsagePrefix (isIndividual = INDIVIDUAL)? (kind = portionKind)? usageExtensionKeyword*
+    : (endUsagePrefix | basicUsagePrefix (isIndividual = INDIVIDUAL)? (kind = portionKind)? ) usageExtensionKeyword*
     ;
 
 occurrenceUsage
-    : occurrenceUsagePrefix occurrenceUsageKeyword usage
+    : occurrenceUsagePrefix OCCURRENCE usage
     ;
 
 individualUsage
@@ -813,90 +639,59 @@ portionUsage
     ;
 
 portionKind
-//snapshot=, timeslice=
     : SNAPSHOT | TIMESLICE
     ;
 
 eventOccurrenceUsage
     : occurrenceUsagePrefix EVENT
       (ownedReferenceSubsetting featureSpecializationPart?
-      | occurrenceUsageKeyword usageDeclaration?)
+      | OCCURRENCE usageDeclaration?)
       usageCompletion
     ;
 
-//---------Occurrence Successions------------
+// Occurrence Successions
 
-emptySuccessionMember
-    : emptySuccession
+sourceSuccessionMember
+    : THEN sourceSuccession
     ;
 
-emptySuccession
-    : THEN multiplicitySourceEndMember emptyTargetEndMember
+sourceSuccession
+    : sourceEndMember
     ;
 
-multiplicitySourceEndMember
-    : multiplicitySourceEnd
+sourceEndMember
+    : sourceEnd
     ;
 
-multiplicitySourceEnd
-//{SysML::ReferenceUsage} ( ownedRelationship += OwnedMultiplicity )?
+sourceEnd
     : ownedMultiplicity?
     ;
 
-emptyTargetEndMember
-    : emptyTargetEnd
-    ;
-
-emptyTargetEnd
-//{SysML::ReferenceUsage}
-    :
-    ;
-
-//---------ITEMS------------
-
-itemKeyword
-    : ITEM
-    ;
-
-itemDefKeyword
-    : ITEM DEF
-    ;
-
-itemUsageKeyword
-    : itemKeyword
-    ;
+// Items Textual Notation
 
 itemDefinition
-    : occurrenceDefinitionPrefix itemDefKeyword definition
+    : occurrenceDefinitionPrefix ITEM DEF definition
     ;
 
 itemUsage
-    : occurrenceUsagePrefix itemUsageKeyword usage
+    : occurrenceUsagePrefix ITEM usage
     ;
 
-//---------PARTS-------------
+// Parts Textual Notation
+
 partDefinition
     : occurrenceDefinitionPrefix PART DEF definition
     ;
 
 partUsage
-    : occurrenceUsagePrefix partUsageKeyword usage
+    : occurrenceUsagePrefix PART usage
     ;
 
-partUsageKeyword
-    : PART
-    ;
-
-//------PORTS------
-
-//------Port Definitions------
-
-portDefKeyword
-    : PORT DEF
-    ;
+// Ports Textual Notation
 
 portDefinition
-    : definitionPrefix portDefKeyword definition conjugatedPortDefinitionMember
+    : definitionPrefix PORT DEF definition conjugatedPortDefinitionMember
+    //TODO { conjugatedPortDefinition.ownedPortConjugator.originalPortDefinition = this }
     ;
 
 conjugatedPortDefinitionMember
@@ -912,6 +707,10 @@ portConjugation
     :
     ;
 
+portUsage
+    : occurrenceUsagePrefix PORT usage
+    ;
+
 conjugatedPortTyping
     : conjugatedQualifiedName
     ;
@@ -920,85 +719,18 @@ conjugatedQualifiedName
     : '~' qualifiedName
     ;
 
-//------Port Usages------
-portUsageKeyword
-    : PORT
-    ;
-
-portUsage
-    : occurrenceUsagePrefix portUsageKeyword usage
-    ;
-
-//---------CONNECTIONS-------------
-
-//---------Connectors-------------
-
-connectorEndMember
-    : connectorEnd
-    ;
-
-connectorEnd
-    : (name referencesKeyword)?
-      ownedReferenceSubsetting
-      ownedMultiplicity?
-    ;
-
-//---------Binding Connectors-------------
-
-bindingKeyword
-    : BINDING
-    ;
-
-bindingConnectorAsUsage
-    : usagePrefix (bindingKeyword usageDeclaration)?
-      BIND connectorEndMember
-      ASSIGN connectorEndMember
-      usageBody
-    ;
-
-//---------Successions-------------
-
-successionKeyword
-    : SUCCESSION
-    ;
-
-successionAsUsage
-    : usagePrefix (successionKeyword usageDeclaration?)?
-      FIRST connectorEndMember
-      THEN connectorEndMember
-      usageBody
-    ;
-
-//---------Connection Definitions-------------
-
-connectionKeyword
-    : CONNECTION
-    ;
-
-connectionDefKeyword
-    : connectionKeyword DEF
-    ;
+// Connections Textual Notation
+// Connection Definition and Usage
 
 connectionDefinition
-    : occurrenceDefinitionPrefix connectionDefKeyword definition
+    : occurrenceDefinitionPrefix CONNECTION DEF definition
     ;
 
-//---------Connection Usages-------------
-
-connectorKeyword
-    : CONNECT
-    ;
-
-connectionUsageKeyword
-    : connectionKeyword
-    ;
-
-connectionUsage
+connectionUsage // dif from spec
     : occurrenceUsagePrefix
-      (connectionUsageKeyword usageDeclaration? valuePart?
-        (connectorKeyword connectorPart)?
-       | connectorKeyword connectorPart
-      ) usageBody
+      (CONNECTION usageDeclaration? valuePart? (CONNECT connectorPart)?
+       | CONNECT connectorPart)
+      usageBody
     ;
 
 connectorPart
@@ -1014,169 +746,45 @@ naryConnectorPart
       (COMMA connectorEndMember)* RPARENT
     ;
 
-emptySourceEndMember
-    : emptySourceEnd
+connectorEndMember
+    : connectorEnd
     ;
 
-emptySourceEnd
-//{SysML::ReferenceUsage}
-    :
+connectorEnd
+    : ownedCrossMultiplicityMember? (NAME REFERENCES)? ownedReferenceSubsetting
     ;
 
-//---------FLOW CONNECTIONS-------------
-
-//---------Flow Connection Definitions-------------
-
-flowConnectionKeyword
-    : FLOW
+ownedCrossMultiplicityMember
+    : ownedCrossMultiplicity
     ;
 
-flowConnectionDefKeyword
-    : flowConnectionKeyword DEF
+ownedCrossMultiplicity
+    : ownedMultiplicity
     ;
 
-flowConnectionDefinition
-    : occurrenceDefinitionPrefix flowConnectionDefKeyword definition
+// Binding Connectors
+
+bindingConnectorAsUsage
+    : usagePrefix (BINDING usageDeclaration)?
+      BIND connectorEndMember
+      ASSIGN_OP connectorEndMember
+      usageBody
     ;
 
-//---------Messages-------------
+// Successions
 
-messageKeyword
-    : MESSAGE
+successionAsUsage
+    : usagePrefix (SUCCESSION usageDeclaration?)?
+      FIRST connectorEndMember
+      THEN connectorEndMember
+      usageBody
     ;
 
-message
-    : occurrenceUsagePrefix messageKeyword messageDeclaration definitionBody
-    ;
-
-messageDeclaration
-// ownedRelationship+=
-    : usageDeclaration? valuePart?
-      ( OF itemFeatureMember )?
-      ( FROM messageEventMember
-        TO messageEventMember )?
-    | messageEventMember TO
-      messageEventMember
-    ;
-
-messageEventMember
-//ownedRelatedElement+=
-    : messageEvent
-    ;
-
-messageEvent
-//ownedRelationship+=
-    : ownedReferenceSubsetting
-    ;
-
-//---------Flow Connection Usages-------------
-
-
-flowConnectionUsage
-    : occurrenceUsagePrefix flowConnectionKeyword
-      flowConnectionDeclaration definitionBody
-    ;
-
-successionFlowConnectionKeyword
-    : successionKeyword flowConnectionKeyword
-    ;
-
-successionFlowConnectionUsage
-    : occurrenceUsagePrefix successionFlowConnectionKeyword
-      flowConnectionDeclaration definitionBody
-    ;
-
-flowConnectionDeclaration
-// ownedRelationship+=
-    : usageDeclaration? valuePart?
-      ( OF itemFeatureMember )?
-      ( FROM flowEndMember
-        TO flowEndMember )?
-    | flowEndMember TO
-      flowEndMember
-    ;
-
-
-//---------Flow Members-------------
-
-// not in spec, spec's rule is FlowPayloadFeatureMember
-itemFeatureMember
-//ownedRelatedElement+=
-    : itemFeature
-    ;
-
-// not in spec, spec's rule is FlowpayloadFeature
-itemFeature
-    : payloadFeature
-    ;
-
-// different in spec and xtext
-payloadFeature//TODO
-// ownedRelationship+=
-    : identification? payloadFeatureSpecializationPart valuePart?
-    | identification? valuePart
-    | ownedFeatureTyping ownedMultiplicity?
-    | ownedMultiplicity ownedFeatureTyping
-    ;
-
-payloadFeatureSpecializationPart//TODO
-// 	  ( -> FeatureSpecialization )+ MultiplicityPart? FeatureSpecialization*
-//	| MultiplicityPart FeatureSpecialization+
-    : featureSpecialization+ multiplicityPart? featureSpecialization*
-    | multiplicityPart featureSpecialization+
-    ;
-
-flowEndMember
-// ownedRelatedElement+=
-    : flowEnd
-    ;
-
-flowEnd
-// ownedRelationship+=
-    : flowEndSubsetting? flowFeatureMember
-    ;
-
-// different in spec and xtext
-flowEndSubsetting//TODO
-// referencedFeature=, ownedRelatedElement+=
-    : qualifiedName DOT
-    | featureChainPrefix
-    ;
-
-featureChainPrefix
-// ownedRelationship+=
-    : ( ownedFeatureChaining DOT )+ ownedFeatureChaining DOT
-    ;
-
-flowFeatureMember
-// ownedRelatedElement+=
-    : flowFeature
-    ;
-
-flowFeature
-// ownedRelationship+=
-    : flowRedefinition
-    ;
-
-flowRedefinition
-// redefinedFeature=
-    : qualifiedName
-    ;
-
-//---------INTERFACES-------------
-
-//---------Interface Definitions-------------
-
-interfaceKeyword
-    : INTERFACE
-    ;
-
-interfaceDefKeyword
-    : interfaceKeyword DEF
-    ;
+// Interfaces Textual Notation
+// Interface Definitions
 
 interfaceDefinition
-    : occurrenceDefinitionPrefix interfaceDefKeyword definitionDeclaration interfaceBody
+    : occurrenceDefinitionPrefix INTERFACE DEF definitionDeclaration interfaceBody
     ;
 
 interfaceBody
@@ -1184,18 +792,11 @@ interfaceBody
     | LBRACE interfaceBodyItem* RBRACE
     ;
 
-interfaceBodyItem//TODO
-// ownedRelationship += DefinitionMember
-// | ownedRelationship += VariantUsageMember
-// | ownedRelationship += InterfaceNonOccurrenceUsageMember
-// | ( ownedRelationship += SourceSuccessionMember )?
-// ownedRelationship += InterfaceOccurrenceUsageMember
-// | ownedRelationship += AliasMember
-// | ownedRelationship += Import
+interfaceBodyItem
     : definitionMember
     | variantUsageMember
     | interfaceNonOccurrenceUsageMember
-    | emptySuccessionMember? interfaceOccurrenceUsageMember
+    | sourceSuccessionMember? interfaceOccurrenceUsageMember
     | aliasMember
     | importRule
     ;
@@ -1221,80 +822,44 @@ interfaceOccurrenceUsageElement
     ;
 
 defaultInterfaceEnd
-    : featureDirection?
-    (ABSTRACT | VARIATION)?
-    END usage
+    : END usage
     ;
 
-//---------Interface Usages-------------
-
-interfaceUsageKeyword
-    : interfaceKeyword
-    ;
+// Interface Usages
 
 interfaceUsage
-    : occurrenceUsagePrefix interfaceUsageKeyword interfaceUsageDeclaration interfaceBody
+    : occurrenceUsagePrefix INTERFACE interfaceUsageDeclaration interfaceBody
     ;
 
 interfaceUsageDeclaration
-    : usageDeclaration? (connectorKeyword interfacePart)?
+    : usageDeclaration? (CONNECT interfacePart)?
     | interfacePart
     ;
 
-interfacePart//TODO
+interfacePart
     : binaryInterfacePart | naryInterfacePart
     ;
 
 binaryInterfacePart
-//ownedRelationship += InterfaceEndMember 'to'
-//	ownedRelationship += InterfaceEndMember
     : interfaceEndMember TO interfaceEndMember
     ;
 
 naryInterfacePart
-//ownedRelationship += InterfaceEndMember ','
-// ownedRelationship += InterfaceEndMember
-// ( ',' ownedRelationship += InterfaceEndMember )*
     : LPARENT interfaceEndMember COMMA interfaceEndMember ( COMMA interfaceEndMember )* RPARENT
     ;
 
 interfaceEndMember
-//ownedRelatedElement += InterfaceEnd
     : interfaceEnd
     ;
 
 interfaceEnd
-//( declaredName = Name ReferencesKeyword )?
-//	ownedRelationship += OwnedReferenceSubsetting
-//	( ownedRelationship += OwnedMultiplicity )?
-    : (name referencesKeyword)?
-    ownedReferenceSubsetting ownedMultiplicity?
+    : ownedCrossMultiplicityMember? (NAME REFERENCES)? ownedReferenceSubsetting
     ;
 
-//---------ALLOCATIONS-------------
-
-//---------Allocation Definitions-------------
-
-allocationKeyword
-    : ALLOCATION
-    ;
-
-allocationDefKeyword
-    : allocationKeyword DEF
-    ;
+// Allocations Textual Notation
 
 allocationDefinition
-    : occurrenceDefinitionPrefix allocationDefKeyword definition
-    ;
-
-//---------AllocationUsage Usages-------------
-
-allocationUsageKeyword
-    : allocationKeyword
-    ;
-
-allocateKeyword
-    : ALLOCATE
+    : occurrenceDefinitionPrefix ALLOCATION DEF definition
     ;
 
 allocationUsage
@@ -1302,92 +867,164 @@ allocationUsage
     ;
 
 allocationUsageDeclaration
-    : allocationUsageKeyword usageDeclaration (allocateKeyword connectorPart)?
-    | allocateKeyword connectorPart
+    : ALLOCATION usageDeclaration (ALLOCATE connectorPart)?
+    | ALLOCATE connectorPart
     ;
 
-//---------ACTION-------------
+// Flow Connections Textual Notation
 
-//---------Action Definitions-------------
-
-actionKeyword
-    : ACTION
+flowDefinition
+    : occurrenceDefinitionPrefix FLOW DEF definition
     ;
 
-actionDefKeyword
-    : actionKeyword DEF
+message
+    : occurrenceUsagePrefix MESSAGE messageDeclaration definitionBody
     ;
+
+messageDeclaration // dif from spec
+    : usageDeclaration? valuePart?
+      ( OF flowPayloadFeatureMember )?
+      ( FROM messageEventMember
+        TO messageEventMember )?
+    | messageEventMember TO
+      messageEventMember
+    ;
+
+messageEventMember
+    : messageEvent
+    ;
+
+messageEvent
+    : ownedReferenceSubsetting
+    ;
+
+flowUsage
+    : occurrenceUsagePrefix FLOW flowDeclaration definitionBody
+    ;
+
+successionFlowUsage
+    : occurrenceUsagePrefix SUCCESSION FLOW flowDeclaration definitionBody
+    ;
+
+flowDeclaration
+    : usageDeclaration? valuePart?
+      ( OF flowPayloadFeatureMember )?
+      ( FROM flowEndMember
+        TO flowEndMember )?
+    | flowEndMember TO
+      flowEndMember
+    ;
+
+flowPayloadFeatureMember
+    : flowPayloadFeature
+    ;
+
+flowPayloadFeature
+    : payloadFeature
+    ;
+
+payloadFeature//TODO
+    : identification? payloadFeatureSpecializationPart valuePart?
+    | ownedFeatureTyping ownedMultiplicity?
+    | ownedMultiplicity ownedFeatureTyping
+    ;
+// xtext中还有下面这行
+//| identification? valuePart
+
+payloadFeatureSpecializationPart
+    : featureSpecialization+ multiplicityPart? featureSpecialization*
+    | multiplicityPart featureSpecialization+
+    ;
+
+flowEndMember
+    : flowEnd
+    ;
+
+flowEnd
+    : flowEndSubsetting? flowFeatureMember
+    ;
+
+// dif from spec
+flowEndSubsetting
+    : qualifiedName DOT
+    | featureChainPrefix
+    ;
+
+featureChainPrefix
+    : ( ownedFeatureChaining DOT )+ ownedFeatureChaining DOT
+    ;
+
+flowFeatureMember
+    : flowFeature
+    ;
+
+flowFeature
+    : flowFeatureRedefinition
+    ;
+
+flowFeatureRedefinition
+// redefinedFeature=
+    : qualifiedName
+    ;
+
+// Actions Textual Notation
+// Action Definitions
 
 actionDefinition
-    : occurrenceDefinitionPrefix actionDefKeyword definitionDeclaration actionBody
+    : occurrenceDefinitionPrefix ACTION DEF definitionDeclaration actionBody
     ;
 
 actionBody
-//'{' => ActionBodyItem* '}'
     : SEMI
     | LBRACE actionBodyItem* RBRACE
     ;
 
 actionBodyItem
-//ownedRelationship+=
+    : nonBehaviorBodyItem
+    | initialNodeMember actionTargetSuccessionMember*
+    | sourceSuccessionMember? actionBehaviorMember actionTargetSuccessionMember*
+    | guardedSuccessionMember
+    ;
+
+nonBehaviorBodyItem
     : importRule
     | aliasMember
     | definitionMember
     | variantUsageMember
     | nonOccurrenceUsageMember
-    | emptySuccessionMember? structureUsageMember
-    | initialNodeMember targetSuccessionMember*
-    | emptySuccessionMember? (behaviorUsageMember | actionNodeMember) targetSuccessionMember*
-    | guardedSuccessionMember
+    | sourceSuccessionMember? structureUsageMember
     ;
 
-//Rule in spec
-/*nonBehaviorBodyItem
-    : Import
-    | aliasMember
-    | definitionMember
-    | variantUsageMember
-    | nonOccurrenceUsageMember
-    | emptySuccessionMember? structureUsageMember
-    ;*/
+actionBehaviorMember
+    : behaviorUsageMember
+    | actionNodeMember
+    ;
 
-//Rule in spec
-/*actionBehaviorMember
-    : behaviorUsageMember | actionNodeMember
-    ;   */
-
-initialNodeMember//TODO
-//	MemberPrefix 'first' memberElement = [SysML::Feature|QualifiedName]
-//	RelationshipBody
+initialNodeMember
     : memberPrefix FIRST qualifiedName
       relationshipBody
     ;
 
 actionNodeMember
-//MemberPrefix ownedRelatedElement += ActionNode
     : memberPrefix actionNode
     ;
 
-targetSuccessionMember
-//MemberPrefix ownedRelatedElement += ActionTargetSuccession
+actionTargetSuccessionMember
     : memberPrefix actionTargetSuccession
     ;
 
-guardedSuccessionMember//TODO
-// different in spec and xtext
-//ownedRelatedElement += GuardedSuccession
-    : guardedSuccession
-//    : memberPrefix guardedSuccession
+guardedSuccessionMember
+    : memberPrefix guardedSuccession
     ;
 
-//---------Action Usages-------------
-
-actionUsageKeyword
-    : actionKeyword
-    ;
+// Action Usages
 
 actionUsage
-    : occurrenceUsagePrefix actionUsageKeyword actionUsageDeclaration actionBody
+    : occurrenceUsagePrefix ACTION actionUsageDeclaration actionBody
+    ;
+
+actionUsageDeclaration // dif from spec
+    : usageDeclaration? valuePart?
     ;
 
 performActionUsage
@@ -1395,32 +1032,66 @@ performActionUsage
     ;
 
 performActionUsageDeclaration
-// ownedRelationship+=
     :
     ( ownedReferenceSubsetting featureSpecializationPart?
-    | actionUsageKeyword usageDeclaration?)
+    | ACTION usageDeclaration?)
       valuePart?
     ;
 
-actionUsageDeclaration
-    : usageDeclaration? valuePart?
-    ;
-
-//---------Action Nodes-------------
-
 actionNode
-    : sendNode | acceptNode | assignmentNode
-    | ifNode | whileLoopNode | forLoopNode
+    : sendNode
+    | acceptNode
+    | assignmentNode
+    | ifNode
+    | whileLoopNode
+    | forLoopNode
     | controlNode
+    | terminateNode
     ;
 
 actionNodeUsageDeclaration
-    : actionUsageKeyword usageDeclaration?
+    : ACTION usageDeclaration?
     ;
 
 actionNodePrefix
     : occurrenceUsagePrefix actionNodeUsageDeclaration?
     ;
+
+// Control Nodes
+
+controlNode
+    : mergeNode | decisionNode | joinNode | forkNode
+    ;
+
+controlNodePrefix
+    : refPrefix INDIVIDUAL? portionKind? usageExtensionKeyword*
+    ;
+
+mergeNode // dif from spec
+    : controlNodePrefix MERGE usageDeclaration?
+      actionNodeBody
+    ;
+
+decisionNode // dif from spec
+    : controlNodePrefix DECIDE usageDeclaration?
+      actionNodeBody
+    ;
+
+joinNode // dif from spec
+    : controlNodePrefix JOIN usageDeclaration?
+      actionNodeBody
+    ;
+
+forkNode // dif from spec
+    : controlNodePrefix FORK usageDeclaration?
+      actionNodeBody
+    ;
+
+actionNodeBody
+    : SEMI | LBRACE annotatingMember* RBRACE
+    ;
+
+// Send and Accept Action Usages
 
 acceptNode
     : occurrenceUsagePrefix acceptNodeDeclaration actionBody
@@ -1431,15 +1102,10 @@ acceptNodeDeclaration
     ;
 
 acceptParameterPart
-//ownedRelationship+=
-    : payloadParameterMember
-    ( VIA nodeParameterMember
-    | emptyParameterMember
-    )
+    : payloadParameterMember ( VIA nodeParameterMember)?
     ;
 
 payloadParameterMember
-//ownedRelatedElement += PayloadParameter
     : payloadParameter
     ;
 
@@ -1449,181 +1115,146 @@ payloadParameter
     ;
 
 triggerValuePart
-//ownedRelationship += TriggerFeatureValue
     : triggerFeatureValue
     ;
 
 triggerFeatureValue
-//ownedRelatedElement += TriggerExpression
     : triggerExpression
     ;
 
 triggerExpression
-//kind= ownedRelationship+=
     : timeTriggerKind argumentMember
-    | changeTriggerKind argumentExpressionMember
+    | WHEN argumentExpressionMember
     ;
 
 timeTriggerKind
-//AT is '@'
-    : 'at' | AFTER
+    : AT | AFTER
     ;
 
-changeTriggerKind
-    : WHEN
+argumentMember
+    : argument
+    ;
+
+argument
+    : argumentValue
+    ;
+
+
+argumentValue
+    : ownedExpression
     ;
 
 argumentExpressionMember
-//ownedRelatedElement += ArgumentExpression
     : argumentExpression
     ;
 
 argumentExpression
-//ownedRelationship += ArgumentExpressionValue
     : argumentExpressionValue
     ;
 
 argumentExpressionValue
-//ownedRelatedElement += OwnedExpressionReference
     : ownedExpressionReference
     ;
 
 sendNode
-    : occurrenceUsagePrefix sendNodeDeclaration actionBody
+    : occurrenceUsagePrefix actionNodeUsageDeclaration? SEND
+      (nodeParameterMember senderReceiverPart? | emptyParameterMember senderReceiverPart)
+      actionBody
     ;
 
 sendNodeDeclaration
-//ownedRelationship+=
-    : actionNodeUsageDeclaration? SEND nodeParameterMember
-    ( VIA nodeParameterMember
-    | emptyParameterMember
-    )
-    ( TO nodeParameterMember
-    | emptyParameterMember
-    )
+    : actionNodeUsageDeclaration? SEND nodeParameterMember senderReceiverPart?
+    ;
+
+senderReceiverPart
+    : VIA nodeParameterMember (TO nodeParameterMember)?
+    | emptyParameterMember TO nodeParameterMember
     ;
 
 nodeParameterMember
-//ownedRelatedElement += NodeParameter
     : nodeParameter
     ;
 
 nodeParameter
-//ownedRelationship += FeatureBinding
     : featureBinding
     ;
 
 featureBinding
-//ownedRelatedElement += OwnedExpression
     : ownedExpression
     ;
+
+emptyParameterMember
+    : emptyUsage
+    ;
+
+emptyUsage
+    :
+    ;
+
+// Assignment Action Usages
 
 assignmentNode
     : occurrenceUsagePrefix assignmentNodeDeclaration actionBody
     ;
 
 assignmentNodeDeclaration
-// ownedRelationship+=
-    : actionNodeUsageDeclaration? 'assign'
-      assignmentTargetMember
-      featureChainMember DEFINE
-      nodeParameterMember
-    ;
-
-//Not in xtext
-featureChainMember
-//memberElement = [QualifiedName] | OwnedFeatureChainMember
-    : qualifiedName | ownedFeatureChainMember
-    ;
-
-//Not in xtext
-ownedFeatureChainMember
-//ownedRelatedElement += OwnedFeatureChain
-    : ownedFeatureChain
+    : actionNodeUsageDeclaration? ASSIGN assignmentTargetMember featureChainMember DEFINE nodeParameterMember
     ;
 
 assignmentTargetMember
-//ownedRelatedElement += TargetParameter
-    : targetParameter
+    : assignmentTargetParameter
     ;
 
-targetParameter//TODO
-// different in spec and xtext
-/*	( => ownedRelationship += TargetBinding '.' )?
-	ownedRelationship += TargetFeatureMember*/
-    : (targetBinding DOT)?
-      targetFeatureMember
+assignmentTargetParameter
+    : (assignmentTargetBinding DOT)?
     ;
 
-targetFeatureMember
-//ownedRelatedElement += TargetFeature
-    : targetFeature
-    ;
-
-targetFeature
-//ownedRelationship += TargetAccessedFeatureMember
-    : targetAccessedFeatureMember
-    ;
-
-targetAccessedFeatureMember
-//ownedRelatedElement += EmptyUsage
-    : emptyUsage
-    ;
-
-targetBinding
-//ownedRelatedElement += TargetExpression
+assignmentTargetBinding
     : targetExpression
+    //todo nonFeatureChainPrimaryExpression
     ;
 
-targetExpression
-//No NonFeatureChainPrimaryExpression in spec
-//SysML::FeatureChainExpression.operand +=
-//operator =, operand =, ownedRelationship +=
-    : baseExpression
-    ( ( DOT featureChainMember )?
-      ( LBRACKET sequenceExpression RBRACKET
-      | ARROW
-        referenceTyping
-        ( expressionBodyMember
-        | functionReferenceMember
-        | argumentList
-        )
-      | DOT expressionBodyMember
-      | DOT_QUESTION_MARK expressionBodyMember
-      )
-    )*
+featureChainMember
+    : qualifiedName | ownedFeatureChainMember
     ;
 
-expressionParameterMember
-//ownedRelatedElement += OwnedExpression
-    : ownedExpression
+ownedFeatureChainMember
+    : ownedFeatureChain
     ;
+
+// Terminate Action Usages
+
+terminateNode
+    : occurrenceUsagePrefix actionNodeUsageDeclaration? TERMINATE nodeParameterMember? actionBody
+    ;
+
+// Structured Control Action Usages
 
 ifNode
-//ownedRelationship+=
     : actionNodePrefix
       IF expressionParameterMember
       actionBodyParameterMember
       ( ELSE ( actionBodyParameterMember | ifNodeParameterMember ) )?
     ;
 
+expressionParameterMember
+    : ownedExpression
+    ;
+
 actionBodyParameterMember
-//ownedRelatedElement+=
     : actionBodyParameter
     ;
 
 actionBodyParameter
-    : ( actionUsageKeyword usageDeclaration? )?
+    : ( ACTION usageDeclaration? )?
       LBRACE actionBodyItem* RBRACE
     ;
 
 ifNodeParameterMember
-//ownedRelatedElement+=
     : ifNode
     ;
 
 whileLoopNode
-//ownedRelationship+=
     : actionNodePrefix
     ( WHILE expressionParameterMember
     | LOOP emptyParameterMember
@@ -1633,7 +1264,6 @@ whileLoopNode
     ;
 
 forLoopNode
-//ownedRelationship+=
     : actionNodePrefix
       FOR forVariableDeclarationMember
       IN nodeParameterMember
@@ -1641,7 +1271,6 @@ forLoopNode
     ;
 
 forVariableDeclarationMember
-//ownedRelatedElement+=
     : forVariableDeclaration
     ;
 
@@ -1649,168 +1278,70 @@ forVariableDeclaration
     : usageDeclaration
     ;
 
-controlNode
-    : mergeNode | decisionNode | joinNode | forkNode
-    ;
-
-controlNodePrefix
-//isIndividual ?=
-//portionKind =
-    : refPrefix
-      INDIVIDUAL?
-      portionKind?
-      usageExtensionKeyword*
-    ;
-
-mergeNode//TODO
-// different in spec and xtext
-    : controlNodePrefix MERGE usageDeclaration?
-      actionNodeBody
-    ;
-
-decisionNode//TODO
-// different in spec and xtext
-    : controlNodePrefix DECIDE usageDeclaration?
-      actionNodeBody
-    ;
-
-joinNode//TODO
-// different in spec and xtext
-    : controlNodePrefix JOIN usageDeclaration?
-      actionNodeBody
-    ;
-
-forkNode//TODO
-// different in spec and xtext
-    : controlNodePrefix FORK usageDeclaration?
-      actionNodeBody
-    ;
-
-actionNodeBody
-//ownedRelationship+=
-    : SEMI | LBRACE annotatingMember* RBRACE
-    ;
-
-emptyParameterMember
-//ownedRelatedElement+=
-    : emptyUsage
-    ;
-
-emptyUsage//TODO
-//{SysML::ReferenceUsage}
-    : 'emptyUsage'?
-    ;
-
-//---------Action Successions-------------
+// Action Successions
 
 actionTargetSuccession
     : ( targetSuccession | guardedTargetSuccession | defaultTargetSuccession )
       usageBody
     ;
 
-targetSuccession//TODO
-//ownedRelationship+=
-    : THEN multiplicitySourceEndMember
-      connectorEndMember
+targetSuccession
+    : sourceEndMember THEN connectorEndMember
     ;
 
 guardedTargetSuccession
-    : emptyParameterMember
-      guardExpressionMember
+    : guardExpressionMember
       THEN transitionSuccessionMember
     ;
 
 defaultTargetSuccession
-//ownedRelationship+=
-    : emptyParameterMember
-      ELSE transitionSuccessionMember
+    : ELSE transitionSuccessionMember
     ;
 
 guardedSuccession
-//ownedRelationship+=
-    : ( successionKeyword usageDeclaration )? FIRST
-      transitionSourceMember emptyParameterMember guardExpressionMember
-      THEN transitionSuccessionMember
-      usageBody
+    : ( SUCCESSION usageDeclaration )?
+      FIRST featureChainMember guardExpressionMember
+      THEN transitionSuccessionMember usageBody
     ;
 
-//---------STATES-------------
-
-//---------State Definitions-------------
-
-stateKeyword
-    : STATE
-    ;
-
-stateDefKeyword
-    : stateKeyword DEF
-    ;
+// States Textual Notation
+// State Definitions
 
 stateDefinition
-    : occurrenceDefinitionPrefix stateDefKeyword definitionDeclaration stateDefBody
+    : occurrenceDefinitionPrefix STATE DEF definitionDeclaration stateDefBody
     ;
 
 stateDefBody
-// ';' | ( isParallel ?= 'parallel' )? '{' StateBodyPart '}'
-    : SEMI | (isParallel = PARALLEL)? LBRACE stateBodyPart RBRACE
+    : SEMI
+    | (isParallel = PARALLEL)? LBRACE stateBodyItem* RBRACE
     ;
 
-stateBodyPart//TODO
-// => StateBodyItem*
+stateBodyPart //TODO delete
     : stateBodyItem*
     ;
 
 stateBodyItem
-// ownedRelationship +=
-    : importRule
-    | aliasMember
-    | definitionMember
-    | variantUsageMember
-    | nonOccurrenceUsageMember
-    | emptySuccessionMember?
-      structureUsageMember
-    | emptySuccessionMember?
-      behaviorUsageMember
-      targetTransitionUsageMember*
+    : nonBehaviorBodyItem
+    | sourceSuccessionMember? behaviorUsageMember targetTransitionUsageMember*
     | transitionUsageMember
-    | entryActionMember
-      entryTransitionMember*
+    | entryActionMember entryTransitionMember*
     | doActionMember
     | exitActionMember
     ;
 
 entryActionMember
-// MemberPrefix kind = EntryActionKind ownedRelatedElement += StateActionUsage
-    : memberPrefix entryActionKind stateActionUsage
-    ;
-
-entryActionKind
-    : ENTRY
+    : memberPrefix ENTRY stateActionUsage
     ;
 
 doActionMember
-// MemberPrefix kind = DoActionKind ownedRelatedElement += StateActionUsage
-    : memberPrefix doActionKind stateActionUsage
-    ;
-
-doActionKind
-    : DO
+    : memberPrefix DO stateActionUsage
     ;
 
 exitActionMember
-// MemberPrefix kind = ExitActionKind ownedRelatedElement += StateActionUsage
-    : memberPrefix exitActionKind stateActionUsage
-    ;
-
-exitActionKind
-    : EXIT
+    : memberPrefix EXIT stateActionUsage
     ;
 
 entryTransitionMember
-/*	MemberPrefix
-	( ownedRelatedElement += GuardedTargetSuccession
-	| 'then' ownedRelatedElement += TransitionSuccession
-	) ';'*/
     : memberPrefix
       (guardedTargetSuccession | THEN transitionSuccession)
       SEMI
@@ -1818,143 +1349,114 @@ entryTransitionMember
 
 stateActionUsage
     : emptyActionUsage SEMI
-    | performedActionUsage actionBody
+    | statePerformActionUsage
+    | stateAcceptActionUsage
+    | stateSendActionUsage
+    | stateAssignmentActionUsage
     ;
 
-emptyActionUsage//TODO
-//{SysML::ActionUsage}
-    : 'emptyActionUsgae'?
+emptyActionUsage
+    :
     ;
 
-performedActionUsage
-/*	  {SysML::PerformActionUsage} PerformActionUsageDeclaration
-	| {SysML::AcceptActionUsage} AcceptNodeDeclaration
-	| {SysML::SendActionUsage} SendNodeDeclaration
-	| {SysML::AssignmentActionUsage} AssignmentNodeDeclaration*/
-    : performActionUsageDeclaration
-    | acceptNodeDeclaration
-    | sendNodeDeclaration
-    | assignmentNodeDeclaration
+statePerformActionUsage
+    : performActionUsageDeclaration actionBody
+    ;
+
+stateAcceptActionUsage
+    : acceptNodeDeclaration actionBody
+    ;
+
+stateSendActionUsage
+    : sendNodeDeclaration actionBody
+    ;
+
+stateAssignmentActionUsage
+    : assignmentNodeDeclaration actionBody
     ;
 
 transitionUsageMember
-// MemberPrefix ownedRelatedElement += TransitionUsage
     : memberPrefix transitionUsage
     ;
 
 targetTransitionUsageMember
-// MemberPrefix ownedRelatedElement += TargetTransitionUsage
     : memberPrefix targetTransitionUsage
     ;
 
-//---------State Usages-------------
-
-stateUsageKeyword
-    : stateKeyword
-    ;
+// State Usages
 
 stateUsage
-    : occurrenceUsagePrefix stateUsageKeyword actionUsageDeclaration stateUsageBody
+    : occurrenceUsagePrefix STATE actionUsageDeclaration stateUsageBody
     ;
 
 stateUsageBody
-//';' | ( isParallel ?= 'parallel' )? '{' StateBodyPart '}'
     : SEMI
     | PARALLEL? LBRACE stateBodyPart RBRACE
     ;
 
-exhibitStateUsage
-/*    OccurrenceUsagePrefix 'exhibit'
-    ( ownedRelationship += OwnedReferenceSubsetting FeatureSpecializationPart?
-    | StateUsageKeyword UsageDeclaration?
-    )
-    ValuePart? StateUsageBody*/
+exhibitStateUsage // dif from spec
     : occurrenceUsagePrefix EXHIBIT
     ( ownedReferenceSubsetting featureSpecializationPart?
-    | stateUsageKeyword usageDeclaration?
+    | STATE usageDeclaration?
     )
       valuePart? stateUsageBody
     ;
 
-//---------Transition Usages-------------
+// Transition Usages
 
-transitionUsageKeyword
-    : TRANSITION
+transitionUsage // dif from spec
+    : TRANSITION (usageDeclaration? FIRST)? featureChainMember emptyParameterMember
+      (emptyParameterMember triggerActionMember)? guardExpressionMember? effectBehaviorMember?
+      THEN transitionSuccessionMember actionBody
     ;
 
-transitionUsage
-// ownedRelationship +=
-    : transitionUsageKeyword (usageDeclaration? FIRST)?
-//      featureChainMember
-      transitionSourceMember
-      emptyParameterMember
-      (emptyParameterMember triggerActionMember)?
-      guardExpressionMember?
-      effectBehaviorMember?
-      THEN transitionSuccessionMember
-      actionBody
-    ;
-
-targetTransitionUsage//TODO
-// ownedRelationship +=
+targetTransitionUsage
     : emptyParameterMember
-    (
-      transitionUsageKeyword
-      (emptyParameterMember triggerActionMember)?
-      guardExpressionMember?
-      effectBehaviorMember?
-    |
-      emptyParameterMember triggerActionMember
-      guardExpressionMember?
-      effectBehaviorMember?
-    |
-      guardExpressionMember effectBehaviorMember?
+    ( TRANSITION (emptyParameterMember triggerActionMember)? guardExpressionMember? effectBehaviorMember?
+    | emptyParameterMember triggerActionMember guardExpressionMember? effectBehaviorMember?
+    | guardExpressionMember effectBehaviorMember?
     )?
-      THEN transitionSuccessionMember
-      actionBody
-    ;
-
-transitionSourceMember//TODO
-// Rule from xtext
-/*TransitionSourceMember returns SysML::Membership :
-	  memberElement = [SysML::Feature|QualifiedName]
-	| {SysML::OwningMembership} ownedRelatedElement += OwnedFeatureChain
-;*/
-
-// Rule from spec
-/*FeatureChainMember : Membership =
-memberElement = [QualifiedName]
-| OwnedFeatureChainMember*/
-    : qualifiedName | ownedFeatureChain
+      THEN transitionSuccessionMember actionBody
     ;
 
 triggerActionMember
-//'accept' { kind = 'trigger' } ownedRelatedElement += TriggerAction
     : ACCEPT triggerAction
     ;
-
-/*triggerFeatureKind
-    :
-	trigger = ACCEPT
-    ;*/
 
 triggerAction
     : acceptParameterPart
     ;
 
 guardExpressionMember
-//'if' { kind = 'guard' } ownedRelatedElement += OwnedExpression
     : IF ownedExpression
     ;
 
 effectBehaviorMember
-//'do' { kind = 'effect' } ownedRelatedElement += EffectBehaviorUsage
     : DO effectBehaviorUsage
     ;
 
 effectBehaviorUsage
-//Different rule
-    : emptyActionUsage | performedActionUsage (LBRACE actionBodyItem* RBRACE)?
+    : emptyActionUsage
+    | transitionPerformActionUsage
+    | transitionAcceptActionUsage
+    | transitionSendActionUsage
+    | transitionAssignmentActionUsage
+    ;
+
+transitionPerformActionUsage
+    : performActionUsageDeclaration (LBRACE actionBodyItem* RBRACE)?
+    ;
+
+transitionAcceptActionUsage
+    : acceptNodeDeclaration (LBRACE actionBodyItem* RBRACE)?
+    ;
+
+transitionSendActionUsage
+    : sendNodeDeclaration (LBRACE actionBodyItem* RBRACE)?
+    ;
+
+transitionAssignmentActionUsage
+    : assignmentNodeDeclaration (LBRACE actionBodyItem* RBRACE)?
     ;
 
 transitionSuccessionMember
@@ -1962,24 +1464,25 @@ transitionSuccessionMember
     ;
 
 transitionSuccession
-    : emptySourceEndMember connectorEndMember
+    : emptyEndMember connectorEndMember
     ;
 
-//---------CALCULATIONS-------------
-
-//---------Calculation Definitions-------------
-
-calculationKeyword//TODO
-    : CALC
+emptyEndMember
+    : emptyFeature
     ;
 
-calculationDefKeyword//TODO
-    : calculationKeyword DEF
+emptyFeature
+    :
     ;
 
-calculationDefinition//TODO
-    : occurrenceDefinitionPrefix calculationDefKeyword definitionDeclaration
-      	calculationBody
+// Calculations Textual Notation
+
+calculationDefinition
+    : occurrenceDefinitionPrefix CALC DEF definitionDeclaration calculationBody
+    ;
+
+calculationUsage
+    : occurrenceUsagePrefix CALC actionUsageDeclaration calculationBody
     ;
 
 calculationBody
@@ -1987,65 +1490,36 @@ calculationBody
     ;
 
 calculationBodyPart
-    : calculationBodyItem* (resultExpressionMember)?
+    : calculationBodyItem* resultExpressionMember?
     ;
 
 calculationBodyItem
-//ownedRelationship
-    : actionBodyItem | returnParameterMember
+    : actionBodyItem
+    | returnParameterMember
     ;
 
 returnParameterMember
-//ownedRelatedElement
     : memberPrefix RETURN usageElement
     ;
 
 resultExpressionMember
-//ownedRelatedElement
     : memberPrefix ownedExpression
     ;
 
-//---------Calculation Usages-------------
-
-calculationUsageKeyword
-    : calculationKeyword
-    ;
-
-calculationUsage
-    : occurrenceUsagePrefix calculationUsageKeyword actionUsageDeclaration calculationBody
-    ;
-
-//---------CONSTRAINTS-------------
-
-//---------Constraint Definitions-------------
-
-constraintKeyword
-    : CONSTRAINT
-    ;
-
-constraintDefKeyword
-    : constraintKeyword DEF
-    ;
+// Constraints Textual Notation
 
 constraintDefinition
-    : occurrenceDefinitionPrefix constraintDefKeyword definitionDeclaration calculationBody
-    ;
-
-//---------Constraint Usages-------------
-
-constraintUsageKeyword
-    : constraintKeyword
+    : occurrenceDefinitionPrefix CONSTRAINT DEF definitionDeclaration calculationBody
     ;
 
 constraintUsage
-    : occurrenceUsagePrefix constraintUsageKeyword constraintUsageDeclaration calculationBody
+    : occurrenceUsagePrefix CONSTRAINT constraintUsageDeclaration calculationBody
     ;
 
 assertConstraintUsage
-//ownedRelationship
     : occurrenceUsagePrefix ASSERT ( isNegated = NOT )?
     ( ownedReferenceSubsetting featureSpecializationPart?
-    | constraintUsageKeyword constraintUsageDeclaration
+    | CONSTRAINT constraintUsageDeclaration
     )
     calculationBody
     ;
@@ -2054,24 +1528,14 @@ constraintUsageDeclaration
     : usageDeclaration? valuePart?
     ;
 
-//---------REQUIREMENTS-------------
-
-//---------Requirement Definitions-------------
-
-requirementKeyword
-    : REQUIREMENT
-    ;
-
-requirementDefKeyword
-    : requirementKeyword DEF
-    ;
+// Requirements Textual Notation
+// Requirement Definitions
 
 requirementDefinition
-    : occurrenceDefinitionPrefix requirementDefKeyword definitionDeclaration requirementBody
+    : occurrenceDefinitionPrefix REQUIREMENT DEF definitionDeclaration requirementBody
     ;
 
 requirementBody
-// ';' | '{' => RequirementBodyItem* '}'
     : SEMI | LBRACE requirementBodyItem* RBRACE
     ;
 
@@ -2094,22 +1558,22 @@ subjectUsage
     ;
 
 requirementConstraintMember
-    : memberPrefix? (ASSUME | REQUIRE) requirementConstraintUsage
+    : memberPrefix (ASSUME | REQUIRE) requirementConstraintUsage
     ;
 
 requirementConstraintUsage
     : ownedReferenceSubsetting featureSpecializationPart? requirementBody
-    | (usageExtensionKeyword* constraintUsageKeyword | usageExtensionKeyword+)
+    | (usageExtensionKeyword* CONSTRAINT | usageExtensionKeyword+)
       constraintUsageDeclaration calculationBody
     ;
 
 framedConcernMember
-    : memberPrefix? FRAME framedConcernUsage
+    : memberPrefix FRAME framedConcernUsage
     ;
 
 framedConcernUsage
     : ownedReferenceSubsetting featureSpecializationPart? calculationBody
-    | (usageExtensionKeyword* concernUsageKeyword | usageExtensionKeyword+)
+    | (usageExtensionKeyword* CONCERN | usageExtensionKeyword+)
       constraintUsageDeclaration calculationBody
     ;
 
@@ -2129,21 +1593,17 @@ stakeholderUsage
     : STAKEHOLDER usageExtensionKeyword* usage
     ;
 
-//---------Requirement Usages-------------
-
-requirementUsageKeyword
-    : requirementKeyword
-    ;
+// Requirement Usages
 
 requirementUsage
-    : occurrenceUsagePrefix requirementUsageKeyword
+    : occurrenceUsagePrefix REQUIREMENT
     constraintUsageDeclaration requirementBody
     ;
 
 satisfyRequirementUsage
     : occurrenceUsagePrefix ASSERT? ( isNegated = NOT )? SATISFY
     (ownedReferenceSubsetting featureSpecializationPart?
-    | requirementUsageKeyword usageDeclaration
+    | REQUIREMENT usageDeclaration
     )
     valuePart?
     (BY satisfactionSubjectMember)?
@@ -2166,41 +1626,29 @@ satisfactionReferenceExpression
     : featureChainMember
     ;
 
-//---------CONCERNS-------------
-
-//---------Concern Definitions-------------
-
-concernKeyword
-    : CONCERN
-    ;
-
-concernDefKeyword
-    : CONCERN DEF
-    ;
+// Concerns
 
 concernDefinition
-    : occurrenceDefinitionPrefix concernDefKeyword definitionDeclaration requirementBody
-    ;
-
-concernUsageKeyword
-    : CONCERN
+    : occurrenceDefinitionPrefix CONCERN DEF definitionDeclaration requirementBody
     ;
 
 concernUsage
-    : occurrenceUsagePrefix concernUsageKeyword constraintUsageDeclaration requirementBody
+    : occurrenceUsagePrefix CONCERN constraintUsageDeclaration requirementBody
     ;
 
-//---------CASES-------------
+// Cases Textual Notation
 
-//---------Case Definitions-------------
 caseDefinition
     : occurrenceDefinitionPrefix CASE DEF definitionDeclaration caseBody
     ;
 
+caseUsage
+    : occurrenceUsagePrefix CASE actionUsageDeclaration caseBody
+    ;
+
 caseBody
-//ownedRelationship
     : SEMI
-    | LBRACE caseBodyItem* (resultExpressionMember)? RBRACE
+    | LBRACE caseBodyItem* resultExpressionMember? RBRACE
     ;
 
 caseBodyItem
@@ -2211,7 +1659,6 @@ caseBodyItem
     ;
 
 objectiveMember
-//ownedRelatedElement
     : memberPrefix OBJECTIVE objectiveRequirementUsage
     ;
 
@@ -2219,12 +1666,8 @@ objectiveRequirementUsage
     : usageExtensionKeyword* constraintUsageDeclaration requirementBody
     ;
 
-//---------Case Usages-------------
-caseUsage
-    : occurrenceUsagePrefix CASE actionUsageDeclaration caseBody
-    ;
+// Analysis Cases Textual Notation
 
-//---------ANALYSIS CASES-------------
 analysisCaseDefinition
     : occurrenceDefinitionPrefix ANALYSIS DEF definitionDeclaration caseBody
     ;
@@ -2233,13 +1676,13 @@ analysisCaseUsage
     : occurrenceUsagePrefix ANALYSIS actionUsageDeclaration caseBody
     ;
 
-//---------VERIFICATION CASES-------------
+// Verification Cases Textual Notation
+
 verificationCaseDefinition
     : occurrenceDefinitionPrefix VERIFICATION DEF definitionDeclaration caseBody
     ;
 
 verificationCaseUsage
-//actionUsageDeclaration
     : occurrenceUsagePrefix VERIFICATION actionUsageDeclaration caseBody
     ;
 
@@ -2252,141 +1695,184 @@ requirementVerificationUsage
     | (usageExtensionKeyword* REQUIREMENT | usageExtensionKeyword+) constraintUsageDeclaration requirementBody
     ;
 
-//---------USE CASES-------------
+//  Use Cases Textual Notation
 
 useCaseDefinition
     : occurrenceDefinitionPrefix USE CASE DEF definitionDeclaration caseBody
     ;
 
-useCaseUsage
-// xtext中constraintUsageDeclaration 是 ActionUsageDeclaration
+useCaseUsage // dif from spec
     : occurrenceUsagePrefix USE CASE actionUsageDeclaration caseBody
     ;
 
-includeUseCaseUsage
-//xtext中usageDeclaration后有?
-    : occurrenceUsagePrefix INCLUDE (ownedRelationship = ownedReferenceSubsetting featureSpecializationPart? | USE CASE usageDeclaration) valuePart? caseBody
+includeUseCaseUsage // dif from spec
+    : occurrenceUsagePrefix INCLUDE
+      ( ownedRelationship = ownedReferenceSubsetting featureSpecializationPart?
+        | USE CASE usageDeclaration
+      ) valuePart? caseBody
     ;
 
-//---------VIEWS-------------
-
-//---------View Definitions-------------
-
-viewKeyword
-    : VIEW
-    ;
-
-viewDefKeyword
-    : viewKeyword DEF
-    ;
+// Views and Viewpoints Textual Notation
+// View Definitions
 
 viewDefinition
-    : occurrenceDefinitionPrefix viewDefKeyword definitionDeclaration viewDefinitionBody
+    : occurrenceDefinitionPrefix VIEW DEF definitionDeclaration viewDefinitionBody
     ;
 
 viewDefinitionBody
-    :   SEMI
-      | LBRACE viewDefinitionBodyItem* RBRACE
+    : SEMI
+    | LBRACE viewDefinitionBodyItem* RBRACE
     ;
 
 viewDefinitionBodyItem
-    :  definitionBodyItem
-      	| elementFilterMember
-      	| viewRenderingMember
+    : definitionBodyItem
+    | elementFilterMember
+    | viewRenderingMember
     ;
 
 viewRenderingMember
-//ownedRelatedElement
     : memberPrefix RENDER viewRenderingUsage
     ;
 
 viewRenderingUsage
-//ownedRelationship
-    :   ownedReferenceSubsetting featureSpecialization * usageBody
-      	| ( usageExtensionKeyword* RENDERING | usageExtensionKeyword+ ) usage
+    : ownedReferenceSubsetting featureSpecializationPart? usageBody
+    | ( usageExtensionKeyword* RENDERING | usageExtensionKeyword+ ) usage
     ;
 
-//---------View Usages-------------
-
-viewUsageKeyword
-    : viewKeyword
-    ;
+// View Usages
 
 viewUsage
-    : occurrenceUsagePrefix viewUsageKeyword usageDeclaration? valuePart? viewBody
+    : occurrenceUsagePrefix VIEW usageDeclaration? valuePart? viewBody
     ;
 
 viewBody
     : SEMI | LBRACE viewBodyItem* RBRACE
     ;
 
-viewBodyItem//TODO
-    : definitionBodyItem | elementFilterMember | expose | viewRenderingMember
+viewBodyItem
+    : definitionBodyItem
+    | elementFilterMember
+    | expose
+    | viewRenderingMember
     ;
 
-exposePrefix//TODO
-    : ( visibility = visibilityIndicator )? EXPOSE
+expose
+    : EXPOSE ( membershipExpose | namespaceExpose ) relationshipBody
     ;
 
-expose//TODO
-    : ( membershipExpose | namespaceExpose )
-      	relationshipBody
+membershipExpose // dif from spec
+    : importedMembership
     ;
 
-membershipExpose//TODO
-    : exposePrefix importedMembership
+namespaceExpose // dif from spec
+    : (importedNamespace | filterPackage )
     ;
 
-namespaceExpose//TODO
-//ownedRelatedElement
-    : exposePrefix (importedNamespace | filterPackage )
+// Viewpoints
+
+viewpointDefinition
+    : occurrenceDefinitionPrefix VIEWPOINT DEF definitionDeclaration requirementBody
     ;
 
-//---------VIEWPOINTS-------------
-
-viewpointKeyword//TODO
-    : VIEWPOINT
+viewpointUsage
+    : occurrenceUsagePrefix VIEWPOINT constraintUsageDeclaration requirementBody
     ;
 
-viewpointDefKeyword//TODO
-    : viewpointKeyword DEF
+// Renderings
+
+renderingDefinition
+    : occurrenceDefinitionPrefix RENDERING DEF definition
     ;
 
-viewpointUsageKeyword//TODO
-    : viewpointKeyword
+renderingUsage
+    : occurrenceUsagePrefix RENDERING usage
     ;
 
-viewpointDefinition//TODO
-    : occurrenceDefinitionPrefix viewpointDefKeyword definitionDeclaration requirementBody
+// Metadata Textual Notation
+
+metadataDefinition
+    : ( isAbstract = ABSTRACT )? definitionExtensionKeyword* METADATA DEF definition
     ;
 
-viewpointUsage//TODO
-    : occurrenceUsagePrefix viewpointUsageKeyword constraintUsageDeclaration requirementBody
+prefixMetadataAnnotation
+    : HASH prefixMetadataUsage
     ;
 
-//---------RENDERINGS-------------
-
-renderingKeyword//TODO
-    : RENDERING
+prefixMetadataMember
+    : HASH prefixMetadataUsage
     ;
 
-renderingDefKeyword//TODO
-    : renderingKeyword DEF
+prefixMetadataUsage
+    : ownedFeatureTyping
     ;
 
-renderingDefinition//TODO
-    : occurrenceDefinitionPrefix renderingDefKeyword definition
+metadataUsage
+    : usageExtensionKeyword* (METADATA | AT_OP) metadataUsageDeclaration
+      ( ABOUT annotation
+      	( COMMA annotation )*
+      )?
+      metadataBody
     ;
 
-renderingUsageKeyword//TODO
-    : renderingKeyword
+metadataUsageDeclaration // dif from spec
+    : ( identification? definedByKeyword )? ownedFeatureTyping
     ;
 
-renderingUsage//TODO
-    : occurrenceUsagePrefix renderingUsageKeyword usage
+metadataBody
+    : SEMI
+    | LBRACE (definitionMember
+        |  metadataBodyUsageMember
+        | aliasMember
+     	| importRule
+     	      )*
+     RBRACE
+    ;
+
+metadataBodyUsageMember
+    : metadataBodyUsage
+    ;
+
+metadataBodyUsage
+    : REF? REDEFINES? ownedRedefinition
+      featureSpecializationPart? valuePart? metadataBody
+    ;
+
+extendedDefinition
+    : basicDefinitionPrefix? definitionExtensionKeyword+ DEF definition
+    ;
+
+extendedUsage
+    : unextendedUsagePrefix usageExtensionKeyword+ usage
+    ;
+
+
+
+
+
+
+//TODO 下面的文法属于KerML
+
+qualifiedName
+    : ( NAME DOUBLE_COLON )* NAME
     ;
 
 //---------EXPRESSIONS-------------
+
+targetExpression //TODO delete
+    : baseExpression
+    ( ( DOT featureChainMember )?
+      ( LBRACKET sequenceExpression RBRACKET
+      | ARROW
+        referenceTyping
+        ( expressionBodyMember
+        | functionReferenceMember
+        | argumentList
+        )
+      | DOT expressionBodyMember
+      | DOT_QUESTION_MARK expressionBodyMember
+      )
+    )*
+    ;
 
 expressionBody//TODO
     : calculationBody
@@ -2561,11 +2047,6 @@ selfReferenceMember
     : ownedRelatedElement = emptyFeature
     ;
 
-emptyFeature
-//{SysML::Feature}
-    :
-    ;
-
 relationalExpression
     : rangeExpression (operator = relationalOperator operand += rangeExpression)*
     ;
@@ -2702,23 +2183,12 @@ invocationExpression
     : ownedRelationship += ownedFeatureTyping argumentList
     ;
 
-ownedFeatureTyping
-    : type = qualifiedName
-	| ownedRelatedElement = ownedFeatureChain
-    ;
-
-ownedFeatureChain
-    : featureChain
-    ;
 
 featureChain
     : ownedRelationship += ownedFeatureChaining
 	( DOT ownedRelationship += ownedFeatureChaining )+
     ;
 
-ownedFeatureChaining
-    : chainingFeature = qualifiedName
-    ;
 
 argumentList
     : LPARENT (positionalArgumentList | namedArgumentList)? RPARENT
@@ -2728,15 +2198,7 @@ positionalArgumentList
     : ownedRelationship += argumentMember ( COMMA ownedRelationship += argumentMember )*
     ;
 
-argumentMember
-//ownedMemberParameter = Argument
-    : argument
-    ;
 
-argument
-//ownedRelationship += ArgumentValue
-    : argumentValue
-    ;
 
 namedArgumentList
     : ownedRelationship += namedArgumentMember (COMMA ownedRelationship += namedArgumentMember)*
@@ -2748,17 +2210,13 @@ namedArgumentMember
     ;
 
 namedArgument
-    : parameterRedefinition ASSIGN argumentValue
+    : parameterRedefinition ASSIGN_OP argumentValue
     ;
 
 parameterRedefinition
     : qualifiedName
     ;
 
-argumentValue
-//value = OwnedExpression
-    : ownedExpression
-    ;
 
 nullExpression
     : NULL

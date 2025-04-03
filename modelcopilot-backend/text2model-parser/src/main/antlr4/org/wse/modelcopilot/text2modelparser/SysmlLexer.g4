@@ -1,5 +1,13 @@
 lexer grammar SysmlLexer;
 
+// SysML special lexical terminals
+DEFINED_BY: ':' | 'defined' 'by';
+SPECIALIZES: 'specializes'; // | ':>'
+SUBSETS: 'subsets'; // | ':>'
+REFERENCES: '::>' | 'references';
+CROSSES: '=>' | 'crosses';
+REDEFINES: ':>>' | 'redefines';
+
 // Keywords
 PUBLIC: 'public';
 PRIVATE: 'private';
@@ -16,17 +24,16 @@ REP: 'rep';
 LANGUAGE: 'language';
 METADATA: 'metadata';
 REF: 'ref';
-REDEFINES: 'redefines';
 DEFAULT: 'default';
 ENUM: 'enum';
 PORT: 'port';
-SPECIALIZES: 'specializes';
 STANDARD: 'standard';
 LIBRARY: 'library';
 ITEM: 'item';
 ATTRIBUTE: 'attribute';
 ABSTRACT: 'abstract';
 VARIATION: 'variation';
+CONSTANT: 'constant';
 READONLY: 'readonly';
 DERIVED: 'derived';
 END: 'end';
@@ -70,8 +77,6 @@ DEFINED: 'defined';
 BY: 'by';
 ORDERED: 'ordered';
 NONUNIQUE: 'nonunique';
-SUBSETS: 'subsets';
-REFERENCES: 'references';
 EXHIBIT: 'exhibit';
 TRANSITION: 'transition';
 ACCEPT: 'accept';
@@ -117,16 +122,16 @@ OF: 'of';
 TRUE: 'true';
 FALSE: 'false';
 NULL: 'null';
+AT: 'at';
+ASSIGN: 'assign';
+TERMINATE: 'terminate';
 
 // Names
-UNRESTRICTED_NAME // 匹配单引号中任意字符
-    : '\'' (~['\\] | '\\' .)* '\'';
+NAME: [a-zA-Z_] [a-zA-Z0-9_]* | '\'' (~['\\] | '\\' .)* '\'';
 
 DECIMAL_VALUE: [0-9]+;
 
 EXP_VALUE: DECIMAL_VALUE ('e' | 'E') ('+' | '-')? DECIMAL_VALUE;
-
-ID: [a-zA-Z_] [a-zA-Z0-9_]*;
 
 STRING_VALUE: '"' (~['\\] | '\\' .)*? '"';
 
@@ -142,24 +147,21 @@ RBRACKET: ']';
 SEMI: ';';
 COMMA: ',';
 DOT: '.';
-AT: '@';
-
+AT_OP: '@';
+HASH: '#';
 
 // Operators
 GT : '>';
 LT : '<';
-ASSIGN: '=';
-DEFINED_BY: ':';
+ASSIGN_OP: '=';
 DEFINE: ':=';
-SPECIALIZATION: ':>';
-REFERENCE: '::>';
-REDEFINE: ':>>';
 STAR: '*';
 DOUBLE_STAR: '**';
 DOUBLE_COLON: '::';
 DOTDOT: '..';
 DOT_QUESTION_MARK: '.?';
 ARROW: '->';
+COLON_ARROW: ':>';
 
 
 WS: [ \t\r\n\u000C]+ -> channel(HIDDEN);

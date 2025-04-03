@@ -10,7 +10,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 class PortTest {
     @Test
     fun portDefTest() {
-        val parser = TestUtil.getParser("artificial/port/portDef.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/port/portDef.sysml")
 
         val portNode = parser!!.portDefinition()
         assertEquals("abstract",portNode.definitionPrefix().text)
@@ -19,21 +19,21 @@ class PortTest {
 
     @Test
     fun portUsageTest() {
-        val parser = TestUtil.getParser("artificial/port/portUsage.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/port/portUsage.sysml")
 
         val portUsageNode = parser!!.portUsage()
         assertEquals("", portUsageNode.occurrenceUsagePrefix().text)
-        assertEquals("port", portUsageNode.portUsageKeyword().text)
+        assertEquals("port", portUsageNode.PORT().text)
         val usageNode = portUsageNode.children[2]
         assert(usageNode is SysmlParserParser.UsageContext)
     }
 
     @Test
     fun portConjugationTest() {
-        val parser = TestUtil.getParser("artificial/port/portConjugation.sysml")
+        val parser = TestUtil.getParser("SysMLv2/artificial/port/portConjugation.sysml")
 
         val portConjugationNode = parser!!.portUsage()
-        assertEquals("port",portConjugationNode.portUsageKeyword().text)
-        assertEquals(":~FuelPort",portConjugationNode.usage().usageDeclaration().featureDeclaration().featureSpecializationPart().text)
+        assertEquals("port",portConjugationNode.PORT().text)
+        assertEquals(":~FuelPort",portConjugationNode.usage().usageDeclaration().featureSpecializationPart().text)
     }
 }

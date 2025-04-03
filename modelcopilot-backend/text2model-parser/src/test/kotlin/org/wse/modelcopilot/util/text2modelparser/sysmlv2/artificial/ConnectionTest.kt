@@ -10,7 +10,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 class ConnectionTest {
     @Test
     fun connectionDefTest() {
-        val parser = TestUtil.getParser("artificial/connection/connectionDef.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/connection/connectionDef.txt")
 
         val connectionDefNode = parser!!.connectionDefinition()
         assertEquals("abstract", connectionDefNode.occurrenceDefinitionPrefix().text)
@@ -19,7 +19,7 @@ class ConnectionTest {
 
     @Test
     fun connectionUsageTest() {
-        val parser = TestUtil.getParser("artificial/connection/connectionUsage.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/connection/connectionUsage.txt")
 
         val packageBodyNode = parser!!.packageBody()
         val connectionUsageList = getElementFromPackageBody(packageBodyNode)
@@ -51,7 +51,7 @@ class ConnectionTest {
 
     @Test
     fun successionTest() {
-        val parser = TestUtil.getParser("artificial/connection/succession.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/connection/succession.txt")
         val successionNode = parser!!.successionAsUsage()
         assertEquals("abstractref", successionNode.usagePrefix().text)
         assertEquals("successionTest", successionNode.usageDeclaration().text)
@@ -62,7 +62,7 @@ class ConnectionTest {
 
     @Test
     fun bindingTest() {
-        val parser = TestUtil.getParser("artificial/connection/binding.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/connection/binding.txt")
         val bindingConnectorNode = parser!!.bindingConnectorAsUsage()
         assertEquals("abstractref", bindingConnectorNode.usagePrefix().text)
         assertEquals("bindingTest", bindingConnectorNode.usageDeclaration().text)
@@ -71,19 +71,10 @@ class ConnectionTest {
         assertEquals("endB", bindingConnectorNode.connectorEndMember()[1].text)
     }
 
-    @Test
-    fun connectorTest() {
-        val parser = TestUtil.getParser("artificial/connection/connector.txt")
-        val connectorEndMemberNode = parser!!.connectorEndMember()
-        assertNotNull(connectorEndMemberNode.connectorEnd())
-        val connectorEndNode = connectorEndMemberNode.connectorEnd()
-        assertEquals("[0..1]", connectorEndNode.ownedMultiplicity().text)
-    }
-
     private fun getElementFromPackageBody(packageBody: PackageBodyContext):
             List<ConnectionUsageContext> {
         val ret = ArrayList<ConnectionUsageContext>()
-        val packageMemberList = packageBody.packageMember()
+        val packageMemberList = packageBody.packageBodyElement().map { it.packageMember() }
         for (packageMemberNode in packageMemberList) {
             ret.add(packageMemberNode.usageElement()
                 .occurrenceUsageElement()
@@ -95,12 +86,12 @@ class ConnectionTest {
 
     @Test
     fun messageTest(){
-        val parser = TestUtil.getParser("artificial/connection/message.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/connection/message.txt")
 
         val root = parser!!.rootNamespace()
         val message = root.packageBodyElement(0).packageMember().definitionElement().partDefinition().definition().definitionBody().definitionBodyItem(3).occurrenceUsageMember().occurrenceUsageElement().structureUsageElement().message()
 
-        assertEquals("ControlSignal", message.messageDeclaration().itemFeatureMember().itemFeature().payloadFeature().ownedFeatureTyping().qualifiedName().text)
+        assertEquals("ControlSignal", message.messageDeclaration().flowPayloadFeatureMember().flowPayloadFeature().payloadFeature().ownedFeatureTyping().qualifiedName().text)
         assertEquals("controller", message.messageDeclaration().messageEventMember(0).messageEvent().ownedReferenceSubsetting().qualifiedName().text)
         assertEquals("engine", message.messageDeclaration().messageEventMember(1).messageEvent().ownedReferenceSubsetting().qualifiedName().text)
 
@@ -108,34 +99,34 @@ class ConnectionTest {
 
     @Test
     fun streamingFlowTest(){
-        val parser = TestUtil.getParser("artificial/connection/streamingFlow.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/connection/streamingFlow.txt")
 
         val root = parser!!.rootNamespace()
-        var flowConnectionUsageNode = root.packageBodyElement(0).packageMember().definitionElement().partDefinition().definition().definitionBody().definitionBodyItem(2).occurrenceUsageMember().occurrenceUsageElement().structureUsageElement().flowConnectionUsage()
+        var flowUsageNode = root.packageBodyElement(0).packageMember().definitionElement().partDefinition().definition().definitionBody().definitionBodyItem(2).occurrenceUsageMember().occurrenceUsageElement().structureUsageElement().flowUsage()
 
-        assertEquals("fuelFlow", flowConnectionUsageNode.flowConnectionDeclaration().usageDeclaration().featureDeclaration().identification().text)
-        assertEquals("flowingFuel:Fuel", flowConnectionUsageNode.flowConnectionDeclaration().itemFeatureMember().text)
-        assertEquals("fuelTank", flowConnectionUsageNode.flowConnectionDeclaration().flowEndMember(0).flowEnd().flowEndSubsetting().qualifiedName().text)
-        assertEquals("fuelOut", flowConnectionUsageNode.flowConnectionDeclaration().flowEndMember(0).flowEnd().flowFeatureMember().flowFeature().flowRedefinition().qualifiedName().text)
-        assertEquals("engine", flowConnectionUsageNode.flowConnectionDeclaration().flowEndMember(1).flowEnd().flowEndSubsetting().qualifiedName().text)
-        assertEquals("fuelIn", flowConnectionUsageNode.flowConnectionDeclaration().flowEndMember(1).flowEnd().flowFeatureMember().flowFeature().flowRedefinition().qualifiedName().text)
+        assertEquals("fuelFlow", flowUsageNode.flowDeclaration().usageDeclaration().identification().text)
+        assertEquals("flowingFuel:Fuel", flowUsageNode.flowDeclaration().flowPayloadFeatureMember().text)
+        assertEquals("fuelTank", flowUsageNode.flowDeclaration().flowEndMember(0).flowEnd().flowEndSubsetting().qualifiedName().text)
+        assertEquals("fuelOut", flowUsageNode.flowDeclaration().flowEndMember(0).flowEnd().flowFeatureMember().flowFeature().flowFeatureRedefinition().qualifiedName().text)
+        assertEquals("engine", flowUsageNode.flowDeclaration().flowEndMember(1).flowEnd().flowEndSubsetting().qualifiedName().text)
+        assertEquals("fuelIn", flowUsageNode.flowDeclaration().flowEndMember(1).flowEnd().flowFeatureMember().flowFeature().flowFeatureRedefinition().qualifiedName().text)
 
-        flowConnectionUsageNode = root.packageBodyElement(0).packageMember().definitionElement().partDefinition().definition().definitionBody().definitionBodyItem(3).occurrenceUsageMember().occurrenceUsageElement().structureUsageElement().flowConnectionUsage()
+        flowUsageNode = root.packageBodyElement(0).packageMember().definitionElement().partDefinition().definition().definitionBody().definitionBodyItem(3).occurrenceUsageMember().occurrenceUsageElement().structureUsageElement().flowUsage()
 
-        assertEquals("fuelTank.fuelOut", flowConnectionUsageNode.flowConnectionDeclaration().flowEndMember(0).text)
-        assertEquals("engine.fuelIn", flowConnectionUsageNode.flowConnectionDeclaration().flowEndMember(1).text)
+        assertEquals("fuelTank.fuelOut", flowUsageNode.flowDeclaration().flowEndMember(0).text)
+        assertEquals("engine.fuelIn", flowUsageNode.flowDeclaration().flowEndMember(1).text)
 
     }
 
     @Test
     fun successionFlowTest(){
-        val parser = TestUtil.getParser("artificial/connection/successionFlow.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/connection/successionFlow.txt")
 
         val root = parser!!.rootNamespace()
-        val successionFlowConnectionUsageNode = root.packageBodyElement(0).packageMember().definitionElement().actionDefinition().actionBody().actionBodyItem(2).structureUsageMember().structureUsageElement().successionFlowConnectionUsage()
+        val successionFlowConnectionUsageNode = root.packageBodyElement(0).packageMember().definitionElement().actionDefinition().actionBody().actionBodyItem(2).nonBehaviorBodyItem().structureUsageMember().structureUsageElement().successionFlowUsage()
 
-        assertEquals("focus.image", successionFlowConnectionUsageNode.flowConnectionDeclaration().flowEndMember(0).text)
-        assertEquals("shoot.image", successionFlowConnectionUsageNode.flowConnectionDeclaration().flowEndMember(1).text)
+        assertEquals("focus.image", successionFlowConnectionUsageNode.flowDeclaration().flowEndMember(0).text)
+        assertEquals("shoot.image", successionFlowConnectionUsageNode.flowDeclaration().flowEndMember(1).text)
 
     }
 }

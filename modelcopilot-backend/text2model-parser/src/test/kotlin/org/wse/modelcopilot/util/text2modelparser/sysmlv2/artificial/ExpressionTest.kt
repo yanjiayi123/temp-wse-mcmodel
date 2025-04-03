@@ -10,7 +10,7 @@ class ExpressionTest {
 
     @Test
     fun literalExpressionTest() {
-        val parser = TestUtil.getParser("artificial/expression/literalExpression.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/expression/literalExpression.txt")
 
         val list = parser!!.interfaceBody().interfaceBodyItem()
         val literalList = ArrayList<LiteralExpressionContext>()
@@ -66,7 +66,7 @@ class ExpressionTest {
 
     @Test
     fun featureReferenceExpressionTest() {
-        val parser = TestUtil.getParser("artificial/expression/featureReferenceExpression.txt")
+        val parser = TestUtil.getParser("SysMLv2/artificial/expression/featureReferenceExpression.txt")
 
         val featureReference = parser!!.featureReferenceExpression()
         val featureReferenceMember = featureReference.featureReferenceMember()

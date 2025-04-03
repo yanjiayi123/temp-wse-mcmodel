@@ -2,6 +2,7 @@ package org.wse.modelcopilot.controller.text2modelparser
 
 import org.wse.modelcopilot.controller.text2modelparser.dto.SysMLV2ModelDto
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
+import org.wse.modelcopilot.util.text2modelparser.base.Decl
 
 /**
  * utility class of Controller API
@@ -10,6 +11,7 @@ object ControllerUtil {
 
     /**
      * Recursively construct a structure tree for json use from model instance.
+     * 基于element的构造 暂时弃用
      * @param element model instance element
      * @param father father node in json tree
      */
@@ -36,6 +38,20 @@ object ControllerUtil {
                     constructJsonTree(path, it, father)
                 }
             }
+        }
+    }
+
+    /**
+     * 通过Decl构造结构树
+     * @param decl 父亲节点的Decl 初始传入文件的rootNamespace对应的Decl
+     * @param father 父亲节点
+     */
+    fun constructJsonTree(decl: Decl, father: SysMLV2ModelDto) {
+        decl.ownedScope.nameMap.entries.forEach { entry ->
+            val type = entry.value.element::class.simpleName!!.substring(0, entry.value.element::class.simpleName!!.length - 4)
+            val childNode = SysMLV2ModelDto(father.filePath, entry.key, type)
+            father.children.add(childNode)
+            constructJsonTree(entry.value, childNode)
         }
     }
 

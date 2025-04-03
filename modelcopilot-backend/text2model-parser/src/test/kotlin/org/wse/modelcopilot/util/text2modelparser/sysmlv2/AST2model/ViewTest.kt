@@ -5,21 +5,20 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.SatisfyRequirementUsage
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ViewDefinition
-import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ViewpointDefinition
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.ViewpointUsage
-import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2CodeParser
+import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
 import java.nio.file.Files
 import java.nio.file.Paths
 
 class ViewTest {
     @Test
     fun viewDefTest(){
-        val resource = javaClass.classLoader.getResource("AST2model/View/viewDef.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/View/viewDef.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         val viewDefinition = namespace!!.ownedRelationship[0].ownedRelatedElement[0]
         assertTrue(viewDefinition is ViewDefinition)
         viewDefinition as ViewDefinition
@@ -28,12 +27,12 @@ class ViewTest {
     }
     @Test
     fun viewpointTest(){
-        val resource = javaClass.classLoader.getResource("AST2model/View/viewDef.sysml")
+        val resource = javaClass.classLoader.getResource("SysMLv2/AST2model/View/viewDef.sysml")
         val file = Paths.get(resource!!.toURI())
         val text = Files.readString(file)
 
-        val parser = SysMLV2CodeParser()
-        val namespace = parser.parse(text)
+        val parser = ModelCodeParser()
+        val namespace = parser.parseSysml(text)
         val viewpointUsage = namespace!!.ownedRelationship[1].ownedRelatedElement[0]
         assertTrue(viewpointUsage is ViewpointUsage)
         viewpointUsage as ViewpointUsage

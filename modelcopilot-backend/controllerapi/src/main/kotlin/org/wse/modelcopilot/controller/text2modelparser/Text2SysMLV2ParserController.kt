@@ -2,33 +2,67 @@ package org.wse.modelcopilot.controller.text2modelparser
 
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import org.wse.modelcopilot.controller.ModelCopilotApp
 import org.wse.modelcopilot.controller.text2modelparser.dto.*
+import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
+import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
 
 @RestController
 @RequestMapping(path = ["/api/text2model"])
 class Text2SysMLV2ParserController {
     /**
-     * 获取模型数据的接口
-     * @param textModelsDto 包含文本描述的请求体
-     * @return 返回包含模型数据、图片数据、报错信息的响应实体
+     * 编译单个项目的接口
+     * @param textModelsDto 包含项目所有文件的请求体
+     * @return 返回项目的模型数据、报错信息的响应实体
      */
-    @PostMapping(path = ["/models/project"])
+    @PostMapping(path = ["/compile/project"])
     fun fetchProjectModels(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<TreeDto> {
         TODO()
     }
-    @PostMapping(path = ["/models/file"])
-    fun fetchFileModels(@RequestBody textModelDto: TextModelDto): ResponseEntity<TreeDto>{
+    /**
+     * 编译单个文件的接口
+     * @param textModelsDto 包含目标文件与其他文件的请求体
+     * @return 返回文件的模型数据、报错信息的响应实体
+     */
+    @PostMapping(path = ["/compile/file"])
+    fun fetchFileModels(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<TreeDto>{
+        // 读取文件列表
+        val codeFileList = mutableListOf<SysMLV2File>()
+        textModelsDto.files.forEach { textModelDto ->
+            codeFileList.add(SysMLV2File(textModelDto.content!!, textModelDto.path!!))
+        }
+        val result = TreeDto() // 返回结果
+        try {
+            // 解析
+            val parser = ModelCodeParser()
+            val rootElement = parser.resolveSingleFile(codeFileList[0], codeFileList.drop(1), ModelCopilotApp.libraryScope)
+            // 构造树状结构
+            val rootModelDto = SysMLV2ModelDto(codeFileList[0].name, "root", "Namespace")
+            ControllerUtil.constructJsonTree(codeFileList[0].rootDecl!!, rootModelDto)
+            result.root = rootModelDto
+            // 画图
+            //TODO result.images
+        } catch (error: Exception) {
+            result.message = error.message
+        }
+        return ResponseEntity.ok(result)
+    }
+    /**
+     * 可视化单个文件的接口
+     * @param textModelsDto 包含目标文件与其他文件的请求体
+     * @return 返回生成的图像数据、报错信息的响应实体
+     */
+    @PostMapping(path = ["/visualize/file"])
+    fun fetchFileImage(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<TreeDto> {
         TODO()
     }
     /**
      * 生成图像的接口
-     * @param textModelDto 包含绘图相关参数的请求体
-     * @return 返回生成的图像数据
-     * 成功时返回200状态码和图像数据
-     * 失败时返回400状态码
+     * @param textModelsDto 包含绘图相关参数的请求体
+     * @return 返回生成的图像数据、报错信息的响应实体
      */
-    @PostMapping(path = ["/img"])
-    fun fetchImage(@RequestBody textModelDto: TextModelDto): ResponseEntity<TreeDto> {
+    @PostMapping(path = ["/visualize/partial"])
+    fun fetchPartialImage(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<TreeDto> {
         TODO()
     }
 

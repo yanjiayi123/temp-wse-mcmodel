@@ -313,7 +313,6 @@ class HierarchicalLayoutEngine {
         val end = tmp.indexOf("\"/>")
         tmp = tmp.substring(start+8, end).replace(" ", ",")
         val pointlist = tmp.split(",")
-        //具体point选取哪个 end合适，start有问题，label可能有问题
         return MCPoint(pointlist[2].toDouble(), (pointlist[1].toDouble() + pointlist[3].toDouble()) / 2)
     }
 

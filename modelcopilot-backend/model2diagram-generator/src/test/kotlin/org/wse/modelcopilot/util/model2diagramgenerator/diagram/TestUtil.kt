@@ -10,6 +10,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.InstanceParse
 import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
 import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
 import org.wse.modelcopilot.util.text2modelparser.base.Scope
+import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -80,10 +81,11 @@ class TestUtil {
             val targetDir = File(DIAGRAMS_OUTPUT_PATH)
             targetDir.mkdirs()
             try {
+                val codeFile = SysMLV2File(sysmlText, path.split("/").last())
                 val sysMLV2CodeParser = ModelCodeParser()
                 val scope = Scope()
                 ParseUtil.parseLibrary(scope)
-                val instance = sysMLV2CodeParser.parseSysml(sysmlText,scope) ?: return mutableListOf()
+                val instance = sysMLV2CodeParser.resolveSingleFile(codeFile, mutableListOf(),scope) ?: return mutableListOf()
                 val graphicalElementList = InstanceParse.parseRoot(instance)
                 for(graphicalElement in graphicalElementList){
                     val filePath = prefix + graphicalElement.first + ".svg"
@@ -133,8 +135,11 @@ class TestUtil {
             val targetDir = File(DIAGRAMS_OUTPUT_PATH)
             targetDir.mkdirs()
             try {
+                val codeFile = SysMLV2File(sysmlText, path.split("/").last())
                 val sysMLV2CodeParser = ModelCodeParser()
-                val instance = sysMLV2CodeParser.parseSysml(sysmlText) ?: return null
+                val scope = Scope()
+                ParseUtil.parseLibrary(scope)
+                val instance = sysMLV2CodeParser.resolveSingleFile(codeFile, mutableListOf(),scope) ?: return mutableListOf()
                 val result = Instance2Diagram.transFromInstance(instance,"apiTest")
 
                 return result

@@ -20,22 +20,45 @@ class GeneralViewNotation(
     stereosStringList: MutableList<String>,
     nameString: String? = null,
 ) : CompositeGraphicalElement() {
+    // Stores stereotypes with special formatting (e.g., «stereo»)
     private val stereos: MutableList<String> = mutableListOf()
+
+    // The header element displaying stereotypes and name
     private var header: HeaderNotation
-    var type: String? = null
+
+    // The type of this view (currently unused/reserved)
+    val type: String? = null
+
+    // Indicates whether the view is rendered in a simplified mode
     private var isSimple: Boolean
+
+    // Stores feature strings for each compartment type (e.g., properties, operations)
+    // Each item is a pair of optional modifier and display string
     private var featureStrings: MutableMap<String, MutableList<Pair<String?, String>>> = mutableMapOf()
+
+    // Stores graphical notations for each compartment to be rendered
     private var featureNotations: MutableMap<String, FeatureNotation> = mutableMapOf()
+
+    // The name of the element; defaults to an empty string if null
     val name = when (nameString) {
         null -> ""
         else -> nameString
     }
+
+    // Defines the containment hierarchy of features (used for nested display logic)
     private val keyHierarchy = FeatureContainConfig.containTree
+
+    // Specifies which feature levels should be shown by default
     private val selectedLayers = FeatureContainConfig.defaultShowingFeatures
+
+    companion object {
+        private const val LEFT_GUILLEMET = '«'  // Unicode 171
+        private const val RIGHT_GUILLEMET = '»' // Unicode 187
+    }
 
     init {
         for (stereoString in stereosStringList) {
-            stereos.add(Char(171) + stereoString + Char(187))
+            stereos.add(LEFT_GUILLEMET + stereoString + RIGHT_GUILLEMET)
         }
         header = HeaderNotation(stereos, name)
         isSimple = false
@@ -86,8 +109,7 @@ class GeneralViewNotation(
      * @param list A list of pairs, where each pair represents a feature's name and value.
      */
     fun addFeatures(compartmentType: String, list: MutableList<Pair<String?, String>>) {
-        if (featureStrings[compartmentType] == null) featureStrings[compartmentType] = list
-        else featureStrings[compartmentType]!!.addAll(list)
+        featureStrings.getOrPut(compartmentType) { mutableListOf() }.addAll(list)
     }
 
     /**

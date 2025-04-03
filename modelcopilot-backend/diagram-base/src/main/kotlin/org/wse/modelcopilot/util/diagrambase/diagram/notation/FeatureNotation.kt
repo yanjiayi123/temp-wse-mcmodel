@@ -7,7 +7,7 @@ import org.wse.modelcopilot.util.diagrambase.diagram.atom.text.AtomicText
 /**
  * Represents a feature notation in a diagram, displaying a compartment with attributes.
  *
- * @param compartmentName The name of the compartment.
+ * @param compartmentString The name of the compartment.
  * @param attributes A list of attribute strings contained within the compartment.
  */
 class FeatureNotation(val compartmentString: String, val attributes: MutableList<String>) : CompositeGraphicalElement() {

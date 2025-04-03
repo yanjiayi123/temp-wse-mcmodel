@@ -47,6 +47,7 @@ class Figure(
     private val skinParam = SkinParam.create(UmlDiagramType.CLASS)
 
     // UGraphic is the main drawing context used for rendering elements on canvas
+    // It is initialized based on the file format type. It is possible that formats such as PNG will be added in the future.
     private var uGraphic: UGraphic = when (fileFormat) {
         FileFormatType.SVG -> createGraphicSVG(skinParam)
         else -> createGraphicSVG(skinParam)

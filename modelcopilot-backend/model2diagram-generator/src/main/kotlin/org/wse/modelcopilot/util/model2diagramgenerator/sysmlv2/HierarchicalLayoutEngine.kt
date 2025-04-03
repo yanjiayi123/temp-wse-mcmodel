@@ -13,6 +13,7 @@ import org.wse.modelcopilot.util.diagrambase.diagram.notation.InnerDiagram
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.DotUtils
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.StringUtils
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.nio.charset.StandardCharsets
 import java.util.regex.Pattern
 
@@ -173,11 +174,41 @@ class HierarchicalLayoutEngine {
      * @return The rendered SVG content as a string.
      */
     private fun renderWithDot(dotContent: String): String {
-        val outputStream = ByteArrayOutputStream()
-        val process = ProcessBuilder("dot", "-Tsvg").start()
-        process.outputStream.use { it.write(dotContent.toByteArray()) }
-        process.inputStream.transferTo(outputStream)
-        return String(outputStream.toByteArray(), StandardCharsets.UTF_8)
+        try {
+            val process = ProcessBuilder("dot", "-Tsvg")
+                .redirectErrorStream(false)  // 分开处理 stdout 和 stderr
+                .start()
+
+            process.outputStream.use { it.write(dotContent.toByteArray()) }
+
+            val outputStream = ByteArrayOutputStream()
+            val errorStream = ByteArrayOutputStream()
+
+            val stdoutThread = Thread {
+                process.inputStream.transferTo(outputStream)
+            }
+            val stderrThread = Thread {
+                process.errorStream.transferTo(errorStream)
+            }
+
+            stdoutThread.start()
+            stderrThread.start()
+
+            stdoutThread.join()
+            stderrThread.join()
+
+            val exitCode = process.waitFor()
+            return if (exitCode == 0) {
+                String(outputStream.toByteArray(), StandardCharsets.UTF_8)
+            } else {
+                "dot 命令执行失败，错误信息: ${String(errorStream.toByteArray(), StandardCharsets.UTF_8)}"
+            }
+
+        } catch (e: IOException) {
+            return "dot 命令未安装或无法执行: ${e.message}"
+        } catch (e: Exception) {
+            return "执行 dot 命令时发生未知错误: ${e.message}"
+        }
     }
 
     /**
@@ -325,13 +356,13 @@ class HierarchicalLayoutEngine {
      * @return The index of the color, or -1 if not found.
      */
     private fun getIndexFromColor(svg : String, color: Int): Int {
-        var s = "stroke=\"" + StringUtils.goLowerCase(StringUtils.sharp000000(color)) + "\""
+        var s = "stroke=\"" + (StringUtils.sharp000000(color)).lowercase() + "\""
         var idx: Int = svg.indexOf(s)
         if (idx != -1) return idx
-        s = ";stroke:" + StringUtils.goLowerCase(StringUtils.sharp000000(color)) + ";"
+        s = ";stroke:" + (StringUtils.sharp000000(color)).lowercase() + ";"
         idx = svg.indexOf(s)
         if (idx != -1) return idx
-        s = "fill=\"" + StringUtils.goLowerCase(StringUtils.sharp000000(color)) + "\""
+        s = "fill=\"" + (StringUtils.sharp000000(color)).lowercase() + "\""
         idx = svg.indexOf(s)
         return if (idx != -1) idx else -1
     }

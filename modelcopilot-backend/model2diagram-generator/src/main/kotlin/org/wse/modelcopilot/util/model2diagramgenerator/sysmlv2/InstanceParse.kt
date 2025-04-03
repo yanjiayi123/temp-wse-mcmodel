@@ -3,7 +3,6 @@ package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.AnnotationImpl
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.NamespaceImpl
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
@@ -26,7 +25,7 @@ object InstanceParse {
          * @return A list of pairs containing the name and corresponding graphical element.
          */
         fun parseRoot(instance: Element): MutableList<Pair<String, GraphicalElement>> {
-            if (instance is NamespaceImpl) return parseNamespace(instance)
+            if (instance is Namespace) return parseNamespace(instance)
             return parsePartialInstance(instance)
         }
 
@@ -36,7 +35,7 @@ object InstanceParse {
          * @param instance The namespace element to parse.
          * @return A list of pairs containing the name and corresponding graphical element.
          */
-        private fun parseNamespace(instance: NamespaceImpl): MutableList<Pair<String, GraphicalElement>> {
+        private fun parseNamespace(instance: Namespace): MutableList<Pair<String, GraphicalElement>> {
             val graphicalElementList: MutableList<Pair<String, GraphicalElement>> = mutableListOf()
             for (ownedRelationShip in instance.ownedRelationship) {
                 for (ownedRelatedElement in ownedRelationShip.ownedRelatedElement) {
@@ -49,6 +48,11 @@ object InstanceParse {
 
         /**
          * Parse a partial instance of an element and create graphical elements for it.
+         *
+         * A "partial" refers to an incomplete or fragmentary definition of a SysML element,
+         * typically representing a portion of a full model element defined across one or more packages.
+         * In this context, it often means only part of a SysML package is being parsed (e.g., one file in a multi-file package).
+         *
          * @param instance The SysML element to parse.
          * @return A list of pairs containing the name and corresponding graphical element.
          */
@@ -356,16 +360,15 @@ object InstanceParse {
                 is Package -> parsePackage(element, innerDiagram)
                 is Definition -> parseDefinition(element, innerDiagram,compartmentType)
                 is Usage -> parseUsage(element, innerDiagram,compartmentType)
-                else -> InnerDiagram()
             }
         }
 
         /**
          * Parse the compartments of a usage element, including features, attributes, and other related elements.
          * @param element The usage element to parse compartments for.
-         * @param t Optional compartment type for the usage.
+         * @param givenCompartmentType Optional compartment type for the usage.
          */
-        private fun parseAllCompartment(element: Usage, t: String?=null){
+        private fun parseAllCompartment(element: Usage, givenCompartmentType: String?=null){
             parseDefaultUsage(element,"features")
             parseDefaultUsage(element,"members")
             if (element is AllocationUsageImpl){
@@ -389,31 +392,31 @@ object InstanceParse {
                 }
 
             }
-            if (element is AttributeUsage) parseDefaultUsage(element,"attributes",t)
-            if (element is EnumerationUsage) parseDefaultUsage(element,"enums",t)
-            if (element is OccurrenceUsage) parseDefaultUsage(element,"occurrences",t)
-            if (element is OccurrenceUsage && element.isIndividual == true && element.portionKind == null) parseDefaultUsage(element, "individuals",t)
-            if (element is OccurrenceUsage && element.portionKind == PortionKind.TIMESLICE) parseDefaultUsage(element, "timeslices",t)
-            if (element is OccurrenceUsage && element.portionKind ==PortionKind.SNAPSHOT) parseDefaultUsage(element,"snapshots",t)
-            if (element is ItemUsage) parseDefaultUsage(element,"items",t)
-            if (element is PartUsage) parseDefaultUsage(element,"parts", t)
-            if (element is PortUsage) parseDefaultUsage(element,"ports", t)
-            if (element is PortUsage && element.isEnd == true) parseDefaultUsage(element,"ends",t)
-            if (element is ActionUsage) parseDefaultUsage(element,"actions",t)
-            if (element is PerformActionUsage) parseDefaultUsage(element,"perform actions",t)
-            if (element is StateUsage) parseDefaultUsage(element,"states",t)
-            if (element is ExhibitStateUsage) parseDefaultUsage(element,"exhibit states",t)
-            if (element is CalculationUsage) parseDefaultUsage(element,"cals",t)
-            if (element is ConstraintUsage) parseDefaultUsage(element,"constraints",t)
-            if (element is AssertConstraintUsage) parseDefaultUsage(element,"assert constraints",t)
-            if (element is RequirementUsage) parseDefaultUsage(element,"requirements",t)
-            if (element is SatisfyRequirementUsage) parseDefaultUsage(element,"satisfy requirements",t)
-            if (element is AnalysisCaseUsage) parseDefaultUsage(element,"analyses",t)
-            if (element is VerificationCaseUsage) parseDefaultUsage(element,"verifications",t)
-            if (element is ViewUsage) parseDefaultUsage(element,"views",t)
-            if (element is UseCaseUsage) parseDefaultUsage(element,"use cases",t)
-            if (element is RenderingUsage) parseDefaultUsage(element,"rendering",t)
-            if (element is IncludeUseCaseUsage) parseDefaultUsage(element,"include use cases",t)
+            if (element is AttributeUsage) parseDefaultUsage(element,"attributes",givenCompartmentType)
+            if (element is EnumerationUsage) parseDefaultUsage(element,"enums",givenCompartmentType)
+            if (element is OccurrenceUsage) parseDefaultUsage(element,"occurrences",givenCompartmentType)
+            if (element is OccurrenceUsage && element.isIndividual == true && element.portionKind == null) parseDefaultUsage(element, "individuals",givenCompartmentType)
+            if (element is OccurrenceUsage && element.portionKind == PortionKind.TIMESLICE) parseDefaultUsage(element, "timeslices",givenCompartmentType)
+            if (element is OccurrenceUsage && element.portionKind ==PortionKind.SNAPSHOT) parseDefaultUsage(element,"snapshots",givenCompartmentType)
+            if (element is ItemUsage) parseDefaultUsage(element,"items",givenCompartmentType)
+            if (element is PartUsage) parseDefaultUsage(element,"parts", givenCompartmentType)
+            if (element is PortUsage) parseDefaultUsage(element,"ports", givenCompartmentType)
+            if (element is PortUsage && element.isEnd == true) parseDefaultUsage(element,"ends",givenCompartmentType)
+            if (element is ActionUsage) parseDefaultUsage(element,"actions",givenCompartmentType)
+            if (element is PerformActionUsage) parseDefaultUsage(element,"perform actions",givenCompartmentType)
+            if (element is StateUsage) parseDefaultUsage(element,"states",givenCompartmentType)
+            if (element is ExhibitStateUsage) parseDefaultUsage(element,"exhibit states",givenCompartmentType)
+            if (element is CalculationUsage) parseDefaultUsage(element,"cals",givenCompartmentType)
+            if (element is ConstraintUsage) parseDefaultUsage(element,"constraints",givenCompartmentType)
+            if (element is AssertConstraintUsage) parseDefaultUsage(element,"assert constraints",givenCompartmentType)
+            if (element is RequirementUsage) parseDefaultUsage(element,"requirements",givenCompartmentType)
+            if (element is SatisfyRequirementUsage) parseDefaultUsage(element,"satisfy requirements",givenCompartmentType)
+            if (element is AnalysisCaseUsage) parseDefaultUsage(element,"analyses",givenCompartmentType)
+            if (element is VerificationCaseUsage) parseDefaultUsage(element,"verifications",givenCompartmentType)
+            if (element is ViewUsage) parseDefaultUsage(element,"views",givenCompartmentType)
+            if (element is UseCaseUsage) parseDefaultUsage(element,"use cases",givenCompartmentType)
+            if (element is RenderingUsage) parseDefaultUsage(element,"rendering",givenCompartmentType)
+            if (element is IncludeUseCaseUsage) parseDefaultUsage(element,"include use cases",givenCompartmentType)
         }
 
         /**
@@ -421,11 +424,11 @@ object InstanceParse {
          * This method handles relationships and compartments specific to the usage element.
          * @param element The usage element to parse.
          * @param innerDiagram The diagram to add the features to.
-         * @param t Optional compartment type for the usage.
+         * @param givenCompartmentType Optional compartment type for the usage.
          */
-        private fun parseUsage(element: Usage, innerDiagram: InnerDiagram,t: String?=null) {
-            if(t!=null){
-                    parseDefaultUsage(element,t)
+        private fun parseUsage(element: Usage, innerDiagram: InnerDiagram, givenCompartmentType: String?=null) {
+            if(givenCompartmentType!=null){
+                parseDefaultUsage(element,givenCompartmentType)
             }
             else{
                 parseAllCompartment(element)
@@ -469,16 +472,12 @@ object InstanceParse {
             element: Element,
             kind: StateSubactionKind?
         ) {
-            val owner = element.owner
-            val ownerNode = nodeMap[owner]
-            if (ownerNode != null) {
-                val name = getUsageFullName(element as Usage)
-                var prefix = ""
-                if (kind != null) {
-                    prefix = kind.toString().lowercase()
-                }
-                (ownerNode.second as GeneralViewNotation).addFeatures("actions", mutableListOf(Pair(element.elementId, "$prefix $name")))
-            }
+            val ownerNode = nodeMap[element.owner] ?: return
+            val name = getUsageFullName(element as Usage)
+            val prefix = kind?.toString()?.lowercase() ?: ""
+            (ownerNode.second as GeneralViewNotation).addFeatures(
+                "actions", mutableListOf(Pair(element.elementId, "$prefix $name"))
+            )
         }
 
         /**
@@ -686,16 +685,16 @@ object InstanceParse {
          * Parse a default usage and add it to the corresponding compartment in the diagram.
          * @param element The element representing the usage.
          * @param compartmentType The type of compartment for the usage.
-         * @param t Optional compartment type.
+         * @param givenCompartmentType Optional compartment type.
          */
-        private fun parseDefaultUsage(element: Element, compartmentType: String,t : String ?=null) {
+        private fun parseDefaultUsage(element: Element, compartmentType: String, givenCompartmentType : String ?=null) {
             val owner = element.owner
             val ownerNode = nodeMap[owner]
             if (ownerNode != null) {
                 val name = getUsageFullName(element as Usage)
                 val elementId = element.elementId
-                if (t != null) {
-                    (ownerNode.second as GeneralViewNotation).addFeatures(t, mutableListOf(Pair(elementId, name)))
+                if (givenCompartmentType != null) {
+                    (ownerNode.second as GeneralViewNotation).addFeatures(givenCompartmentType, mutableListOf(Pair(elementId, name)))
                 } else {
                     (ownerNode.second as GeneralViewNotation).addFeatures(compartmentType, mutableListOf(Pair(elementId, name)))
                 }
@@ -945,12 +944,7 @@ object InstanceParse {
          */
         private fun parseDefinition(element: Definition, innerDiagram: InnerDiagram,stereo : String?=null) {
             if (element !is ConjugatedPortDefinition) {
-                if (stereo != null){
-                    createNode(element, innerDiagram, mutableListOf(stereo))
-                }
-                else{
-                    createNode(element, innerDiagram)
-                }
+                createNode(element, innerDiagram, stereo?.let { mutableListOf(it) })
             }
             for (ownedRelationship in element.ownedRelationship) {
                 when (ownedRelationship) {

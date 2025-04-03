@@ -97,6 +97,7 @@
         <plantuml.version>1.2024.8</plantuml.version>
         <jsoup.version>1.18.1</jsoup.version>
         <gson.version>2.11.0</gson.version>
+        <junit.version>4.13.2</junit.version>
     </properties>
 
 
@@ -260,6 +261,12 @@
                 <groupId>org.junit.jupiter</groupId>
                 <artifactId>junit-jupiter</artifactId>
                 <version>${junit.jupiter.version}</version>
+                <scope>test</scope>
+            </dependency>
+            <dependency>
+                <groupId>junit</groupId>
+                <artifactId>junit</artifactId>
+                <version>${junit.version}</version>
                 <scope>test</scope>
             </dependency>
             <dependency>

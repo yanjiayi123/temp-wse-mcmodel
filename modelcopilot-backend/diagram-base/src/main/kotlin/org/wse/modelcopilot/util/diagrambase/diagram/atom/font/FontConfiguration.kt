@@ -37,6 +37,9 @@ class FontConfiguration(var font: Font) {
             return FontConfiguration(Font("SansSerif", Font.BOLD, fontSize))
         }
 
+        /**
+         * Returns a bold italic font configuration for the specified font size.
+         */
         fun linkTag() : FontConfiguration {
             return FontConfiguration(Font("SansSerif", Font.PLAIN, 10))
         }

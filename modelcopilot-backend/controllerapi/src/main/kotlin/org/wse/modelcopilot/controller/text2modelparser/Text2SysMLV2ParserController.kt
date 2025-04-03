@@ -163,9 +163,4 @@ class Text2SysMLV2ParserController {
         ControllerUtil.constructLibraryJsonTree(ModelCopilotApp.libraryScope, root)
         return ResponseEntity.ok(root)
     }
-
-    @GetMapping(path = ["/test/{x}"])
-    fun test(@PathVariable("x") x: String): ResponseEntity<String> {
-        return ResponseEntity.ok("Welcome ModelCopilot $x")
-    }
 }

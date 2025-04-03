@@ -515,7 +515,7 @@ export const menuSolve = defineStore('menu', {
       const timestamp = this.selectedImage.timestamp
       const filePath = this.selectedImage.filePath
       const struPath = this.selectedImage.struPath
-      if (timestamp || filePath || struPath) return
+      if (!timestamp || !filePath || !struPath) return
       try {
         const imageData = fileSolve().getImage(filePath, struPath, timestamp)
         if (imageData) {

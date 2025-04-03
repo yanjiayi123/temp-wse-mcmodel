@@ -20,6 +20,7 @@ export const treeSolve = defineStore('tree', {
   actions: {
     // 目录树更新 
     updateDirectoryTree(newTree: TreeNode[]) {
+      if (!fileSolve().currentProject) return
       // 保留现有展开状态
       const preserveExpansion = (oldNodes: TreeNode[], newNodes: TreeNode[]) => {
         newNodes.forEach(node => {

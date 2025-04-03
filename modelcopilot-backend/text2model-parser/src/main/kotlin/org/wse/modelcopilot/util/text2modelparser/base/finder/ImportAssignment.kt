@@ -10,9 +10,11 @@ class ImportAssignment (
     val importedName: String
 ) : ReferenceAssignment(decl, importedName, "", Element::class) {
     override fun setProperty(resolvingStack: Stack<ReferenceAssignment>): Boolean {
+        // 查找被导入元素
         val importedDecl: Decl = decl.owningScope.fullResolution(name = importedName, resolvingStack = resolvingStack)
             ?: return false
 
+        // 为import element赋值并在scope中导入
         if (decl.element is MembershipImport) {
             decl.element.importedMembership = importedDecl.element.owningRelationship as Membership
             decl.owningScope.importMembership(importedDecl, decl.element.visibility, decl.element.isRecursive)

@@ -37,14 +37,15 @@ class SysMLV2Visitor : BaseVisitor() {
             throw Exception(errorListener.errors.joinToString("\n"))
         }
 
-        // 设置一个空的scope作为rootNamespace的scope 没有实际作用
+        // 设置一个空的scope作为rootNamespace的scope 方便处理 没有实际作用
         val rootNamespaceScope = Scope()
         registry.init(rootNamespaceScope, file)
 
+        // rootNamespace作为固定入口
         val rootNamespace = visitRootNamespace(root.rootNamespace())
         file.isParsed = true
 
-        // 将需要后处理的内容保存进file
+        // 将需要延迟处理的内容保存进file
         registry.importList.forEach {
             file.importList.add(registry.getDecl(it)!!)
         }
@@ -65,6 +66,7 @@ class SysMLV2Visitor : BaseVisitor() {
      */
     companion object {
 
+        /// 用于创建和维护element instance 每次解析新的文件会进行初始化
         val registry = ElementRegistry()
 
         internal fun visitMemberPrefix(ctx: MemberPrefixContext?, membership: Membership) {

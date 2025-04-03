@@ -26,7 +26,7 @@ class RedefineAssignment(
             decl.element.redefinedFeature = generalDecl!!.element as Feature
             decl.element.redefiningFeature = owningElementDecl!!.element as Feature
             setSpecialization(owningElementDecl!!, generalDecl!!)
-        } else if (specificDecl != null) { // 双向寻找
+        } else if (specificDecl != null) { // KerML中双向寻找情况
             decl.element.redefinedFeature = generalDecl!!.element as Feature
             decl.element.redefiningFeature = specificDecl!!.element as Feature
             setSpecialization(specificDecl!!, generalDecl!!)

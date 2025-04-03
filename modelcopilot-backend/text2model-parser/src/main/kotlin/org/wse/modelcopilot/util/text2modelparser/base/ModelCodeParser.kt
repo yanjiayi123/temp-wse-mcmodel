@@ -10,7 +10,7 @@ import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2Visitor
 
 /**
- * 提供SysMLV2代码的解析接口
+ * 代码解析接口
  */
 class ModelCodeParser {
     private val errorListener = ErrorListener() // antlr解析的错误监听器
@@ -104,7 +104,7 @@ class ModelCodeParser {
      * 解析单个sysml文件
      * 目前只用于测试的接口
      */
-    fun parseSysml(text: String, scope: Scope? = null) : Element? {
+    internal fun parseSysml(text: String, scope: Scope? = null) : Element? {
         return resolveSingleFile(SysMLV2File(text, ""), listOf<SysMLV2File>(), scope)
     }
 
@@ -112,7 +112,7 @@ class ModelCodeParser {
      * 解析单个kerml文件
      * 目前只用于测试的接口
      */
-    fun parseKerml(text: String, scope: Scope? = null) : Element? {
+    internal fun parseKerml(text: String, scope: Scope? = null) : Element? {
         return resolveSingleFile(KerMLFile(text, ""), listOf<KerMLFile>(), scope)
     }
 }

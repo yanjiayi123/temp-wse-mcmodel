@@ -11,13 +11,9 @@ import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignmen
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
 
 /**
- * visitor基类，定义接口和KermlExpression的解析
+ * visitor基类，定义接口
  */
 abstract class BaseVisitor {
-
-    /// Element的创建和管理
-    //val registry = ElementRegistry()
-
     /**
      * 入口函数，实现对单个文件的解析
      * @param file 要解析的文件
@@ -25,5 +21,4 @@ abstract class BaseVisitor {
      * @param globalScope 顶层作用域
      */
     abstract fun parse(file: ModelCodeFile, errorListener: ErrorListener, globalScope: Scope): Element?
-
 }

@@ -1,15 +1,19 @@
 package org.wse.modelcopilot.util.text2modelparser.base
 
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
-import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import com.google.gson.JsonParser
-import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Membership
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLFile
 import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLVisitor
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2Visitor
 import java.io.File
 
+/**
+ * AST2Model 工具类
+ */
 object ParseUtil {
     /**
      * Establish bidirectional relationship between a Relationship and its ownedRelatedElement
@@ -52,19 +56,17 @@ object ParseUtil {
 
     /**
      * 处理reference的查找 抛出包含每个失败查找的报错信息
+     * @param referenceAssignmentList 要处理的列表
      */
     fun processReferenceAssignment(referenceAssignmentList: List<ReferenceAssignment>) {
-        referenceAssignmentList.forEach {
-            if (it.resolveState == ResolveState.UNRESOLVED) {
-                it.process()
-            }
-        }
-        var errorMsg = ""
-        referenceAssignmentList.forEach {
-            if (it.resolveState != ResolveState.RESOLVED) {
-                errorMsg += it.errorMessage()
-            }
-        }
+        referenceAssignmentList
+            .filter { it.resolveState == ResolveState.UNRESOLVED }
+            .forEach { it.process() }
+
+        val errorMsg = referenceAssignmentList.filter {
+            it.resolveState != ResolveState.RESOLVED
+        }.joinToString(separator = "") {it.errorMessage()}
+
         if (errorMsg.isNotEmpty()) {
             throw Exception(errorMsg)
         }
@@ -82,7 +84,6 @@ object ParseUtil {
                 CodeFileType.SYSMLV2 -> SysMLV2Visitor()
             }
             visitor.parse(codeFile, ErrorListener(), libraryScope)
-
         }
 
         // 处理reference
@@ -97,7 +98,7 @@ object ParseUtil {
     /**
      * 构造系统库的索引
      */
-    internal fun buildLibraryFileMap(): Map<String, ModelCodeFile> {
+    private fun buildLibraryFileMap(): Map<String, ModelCodeFile> {
         val libraryFileMap = mutableMapOf<String, ModelCodeFile>()
         val classLoader = javaClass.classLoader
         // 遍历所有json文件获取索引

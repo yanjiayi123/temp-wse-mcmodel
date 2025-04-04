@@ -8,9 +8,9 @@ import org.wse.modelcopilot.util.diagrambase.diagram.atom.text.AtomicText
  * Represents a feature notation in a diagram, displaying a compartment with attributes.
  *
  * @param compartmentString The name of the compartment.
- * @param attributes A list of attribute strings contained within the compartment.
+ * @param featureStrings A list of attribute strings contained within the compartment.
  */
-class FeatureNotation(val compartmentString: String, val attributes: MutableList<String>) : CompositeGraphicalElement() {
+class CompartmentWithFeatureNotation(val compartmentString: String, val featureStrings: MutableList<String>) : CompositeGraphicalElement() {
     var compartmentName: AtomicText? = null
     var features: MutableList<AtomicText> = mutableListOf()
     var compartmentLine: CompartmentLineNotation = CompartmentLineNotation(0.0)
@@ -41,7 +41,7 @@ class FeatureNotation(val compartmentString: String, val attributes: MutableList
      * @param string The attribute to be added.
      */
     fun addAttribute(string: String) {
-        attributes.add(string)
+        featureStrings.add(string)
         features.add(AtomicText(string))
         setPosition()
     }
@@ -91,7 +91,7 @@ class FeatureNotation(val compartmentString: String, val attributes: MutableList
     override fun build() {
         compartmentName = AtomicText(compartmentString, FontConfiguration.italic(12))
         features = arrayListOf()
-        for (str in attributes) {
+        for (str in featureStrings) {
             features.add(AtomicText(str))
         }
 

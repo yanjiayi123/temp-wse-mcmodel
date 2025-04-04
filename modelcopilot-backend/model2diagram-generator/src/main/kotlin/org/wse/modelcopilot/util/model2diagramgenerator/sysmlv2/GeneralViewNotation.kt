@@ -2,7 +2,7 @@ package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.atomicShape.Rectangle
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.style.Style
-import org.wse.modelcopilot.util.diagrambase.diagram.notation.FeatureNotation
+import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompartmentWithFeatureNotation
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.HeaderNotation
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.config.FeatureContainConfig
@@ -37,7 +37,7 @@ class GeneralViewNotation(
     private var featureStrings: MutableMap<String, MutableList<Pair<String?, String>>> = mutableMapOf()
 
     // Stores graphical notations for each compartment to be rendered
-    private var featureNotations: MutableMap<String, FeatureNotation> = mutableMapOf()
+    private var compartmentWithFeatureNotations: MutableMap<String, CompartmentWithFeatureNotation> = mutableMapOf()
 
     // The name of the element; defaults to an empty string if null
     val name = when (nameString) {
@@ -76,7 +76,7 @@ class GeneralViewNotation(
         dimension.height = header.height
 
         if (!isSimple) {
-            for (body in featureNotations.values) {
+            for (body in compartmentWithFeatureNotations.values) {
                 dimension.width = dimension.width.coerceAtLeast(body.width)
                 dimension.height += body.height
             }
@@ -95,7 +95,7 @@ class GeneralViewNotation(
         // If not in simple mode, add body compartments
         if (!isSimple) {
             var ypos = 0.0
-            for (body in featureNotations.values) {
+            for (body in compartmentWithFeatureNotations.values) {
                 body.setWidthAndYPos(dimension.width, header.height + ypos)
                 elements.add(body)
                 ypos += body.height
@@ -125,10 +125,10 @@ class GeneralViewNotation(
      */
     private fun buildFeatures() {
         val filteredFeatures = filterFeatures()
-        featureNotations = filteredFeatures.mapNotNull { (compartmentString, pairs) ->
+        compartmentWithFeatureNotations = filteredFeatures.mapNotNull { (compartmentString, pairs) ->
             val attributes = pairs.map { it.second }.toMutableList()
             if (attributes.isNotEmpty()) {
-                compartmentString to FeatureNotation(compartmentString, attributes)
+                compartmentString to CompartmentWithFeatureNotation(compartmentString, attributes)
             } else {
                 null
             }

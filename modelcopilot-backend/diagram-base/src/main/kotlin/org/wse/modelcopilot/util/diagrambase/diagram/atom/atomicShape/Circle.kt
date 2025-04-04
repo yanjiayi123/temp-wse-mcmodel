@@ -11,6 +11,4 @@ class Circle(
     radius: Double,
     start: Double = 0.0,
     extend: Double = 0.0
-) : Ellipse(radius, radius, start, extend) {
-    override fun build() {}
-}
+) : Ellipse(radius, radius, start, extend)

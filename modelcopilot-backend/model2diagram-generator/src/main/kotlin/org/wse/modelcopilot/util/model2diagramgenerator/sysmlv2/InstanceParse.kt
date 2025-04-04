@@ -748,7 +748,7 @@ object InstanceParse {
 
             if (usage.ownedRelationship.any { it is Specialization }) {
                 val specialization = usage.ownedRelationship.find { it is Specialization } as Specialization
-                val chainingName = getUsageChainingName(usage, specialization)
+                val chainingName = getUsageChainingFeatureName(usage, specialization)
 
                 return when (specialization) {
                     is ReferenceSubsetting -> {
@@ -773,71 +773,40 @@ object InstanceParse {
          * @param specialization The specialization relationship affecting the usage.
          * @return The chaining name based on the specialization.
          */
-        private fun getUsageChainingName(usage: Usage, specialization: Specialization): String? {
+        private fun getUsageChainingFeatureName(usage: Usage, specialization: Specialization): String? {
             return when (specialization) {
                 is ReferenceSubsetting -> {
                     if (usage.declaredName != null)
                         return null
-
-                    val chainingNames = buildString {
-                        if (specialization.referencedFeature.chainingFeature.isNotEmpty()) {
-                            append(specialization.referencedFeature.chainingFeature.mapNotNull { it.declaredName }
-                                .takeIf { it.isNotEmpty() }
-                                ?.joinToString(".") ?: "")
-                        } else {
-                            append(specialization.referencedFeature.declaredName)
-                        }
-                    }
-                    chainingNames
+                    buildChainingFeatureNames(specialization.referencedFeature.chainingFeature, specialization.referencedFeature, "")
                 }
-
-                is Redefinition -> {
-                    val chainingNames = buildString {
-                        if (specialization.redefinedFeature.chainingFeature.isEmpty()) {
-                            append(specialization.general.declaredName)
-                        } else {
-                            append(
-                                specialization.redefinedFeature.chainingFeature.mapNotNull { it.declaredName }
-                                    .takeIf { it.isNotEmpty() }
-                                    ?.joinToString(".") ?: return null
-                            )
-                        }
-                    }
-                    ":>>$chainingNames"
-                }
-
-                is FeatureTyping -> {
-                    val chainingNames = buildString {
-                        if (specialization.typedFeature.chainingFeature.isEmpty()) {
-                            append(specialization.general.declaredName)
-                        } else {
-                            append(
-                                specialization.typedFeature.chainingFeature.mapNotNull { it.declaredName }
-                                    .takeIf { it.isNotEmpty() }
-                                    ?.joinToString(".") ?: return null
-                            )
-                        }
-                    }
-                    ":$chainingNames"
-                }
-
-                is Subsetting -> {
-                    val chainingNames = buildString {
-                        if (specialization.subsettedFeature.chainingFeature.isEmpty()) {
-                            append(specialization.general.declaredName)
-                        } else {
-                            append(
-                                specialization.subsettedFeature.chainingFeature.mapNotNull { it.declaredName }
-                                    .takeIf { it.isNotEmpty() }
-                                    ?.joinToString(".") ?: return null
-                            )
-                        }
-                    }
-                    ":>$chainingNames"
-                }
-
+                is Redefinition -> buildChainingFeatureNames(specialization.redefinedFeature.chainingFeature, specialization.general, ":>>")
+                is FeatureTyping -> buildChainingFeatureNames(specialization.typedFeature.chainingFeature, specialization.general, ":")
+                is Subsetting -> buildChainingFeatureNames(specialization.subsettedFeature.chainingFeature, specialization.general, ":>")
                 else -> null
             }
+        }
+
+        /**
+        * Builds a dot-separated feature name string with prefix, falling back to single feature name if empty.
+        *
+        * @param chainingFeatures List of features to join by "." (null names are filtered out)
+        * @param fallbackFeature Used when chainingFeatures is empty (must have declaredName)
+        * @param prefix Added before the constructed name (e.g. ":" for typing)
+        * @return Formatted name string or null if no valid names found
+        */
+        private fun buildChainingFeatureNames(chainingFeatures : MutableList<Feature>,
+                                              fallbackFeature: Element, prefix: String) : String? {
+            return buildString {
+                append(prefix)
+                if (chainingFeatures.isEmpty()) {
+                    append(fallbackFeature.declaredName)
+                } else {
+                    append(chainingFeatures.mapNotNull { it.declaredName }
+                        .takeIf { it.isNotEmpty() }
+                        ?.joinToString(".") ?: return null
+                )
+            } }
         }
 
         /**

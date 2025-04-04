@@ -217,15 +217,7 @@ object InstanceParse {
                     }
 
                     is Definition -> {
-                        if(ownedRelatedElement.owner != null) {
-                            createLink(ownedRelatedElement, ownedRelatedElement.owner!!, ExtremityType.CircleWithCross)
-                        } else {
-                            for (ownedElement in ownedRelatedElement.ownedElement) {
-                                if (ownedElement is Definition) {
-                                    createLink(ownedElement, ownedRelatedElement, ExtremityType.CircleWithCross)
-                                }
-                            }
-                        }
+                        createLink(ownedRelatedElement, ownedRelatedElement.owner!!, ExtremityType.CircleWithCross)
                     }
                 }
                 parseLink(ownedRelatedElement)

@@ -29,6 +29,7 @@ import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.Dimension
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.style.Style
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.text.AtomicText
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.config.SVGConfig
 import java.awt.Color
 import java.io.OutputStream
 
@@ -180,13 +181,12 @@ class Figure(
      * @return A UGraphic context for SVG rendering.
      */
     private fun createGraphicSVG(skinParam: SkinParam): UGraphic {
-        val fileFormatOption = FileFormatOption(FileFormat.SVG, false)
-        val scaleFactor = 1.0
+        val fileFormatOption = FileFormatOption(SVGConfig.fileFormat, SVGConfig.withMetadata)
         val imageBuilder: ImageBuilder = ImageBuilder.imageBuilder(fileFormatOption)
         var option: SvgOption = SvgOption.basic().withPreserveAspectRatio(imageBuilder.preserveAspectRatio)
-        option = option.withHoverPathColorRGB(null)
-        option = option.withBackcolor(HColors.WHITE)
-        option = option.withScale(scaleFactor)
+        option = option.withHoverPathColorRGB(SVGConfig.hoverPathColorRGB)
+        option = option.withBackcolor(SVGConfig.backColor)
+        option = option.withScale(SVGConfig.scaleFactor)
         option = option.withMinDim(XDimension2D(maxDimension.width + 4.0, maxDimension.height + 4.0))
         option = option.withColorMapper(fileFormatOption.colorMapper)
         option = option.withLinkTarget(skinParam.svgLinkTarget)

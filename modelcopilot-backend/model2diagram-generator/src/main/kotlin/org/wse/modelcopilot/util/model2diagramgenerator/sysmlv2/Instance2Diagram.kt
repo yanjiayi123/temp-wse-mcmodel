@@ -1,6 +1,7 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.util.diagrambase.diagram.ColorCounter
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
 import java.io.*
 import java.nio.file.Files
@@ -26,6 +27,9 @@ class Instance2Diagram {
         fun transFromInstance(instance: Element, prefix: String): MutableList<ImageMessage> {
             val targetDir = File(DIAGRAMS_OUTPUT_PATH)
             val result: MutableList<ImageMessage> = mutableListOf()
+
+            // reset graphicalElement ID
+            ColorCounter.reset()
 
             try {
                 targetDir.mkdirs()

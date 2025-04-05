@@ -17,5 +17,12 @@ class ColorCounter {
         fun get(): Int {
             return cpt.addAndGet(1)
         }
+
+        /**
+         * Reset the color ID
+         */
+        fun reset() {
+            cpt.set(1)
+        }
     }
 }

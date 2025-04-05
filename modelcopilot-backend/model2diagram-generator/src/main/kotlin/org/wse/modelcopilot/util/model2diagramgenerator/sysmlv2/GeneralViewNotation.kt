@@ -13,21 +13,19 @@ import java.awt.Color
  * Represents a general view notation used in diagram generation.
  * This class defines a structured shape with a header and optional body sections, allowing for diagram creation.
  * It manages the inclusion of features, layout, and hierarchical relationships for the view notation.
+ *
+ * @param type The type of this view (currently unused/reserved)
+ * @param isSimple Indicates whether the view is rendered in a simplified mode
  */
-class GeneralViewNotation() : CompositeGraphicalElement() {
-
-
+class GeneralViewNotation(
+    val type: String? = null,
+    var isSimple: Boolean = false,
+) : CompositeGraphicalElement() {
     // Stores stereotypes with special formatting (e.g., «stereo»)
     private val stereos: MutableList<String> = mutableListOf()
 
     // The header element displaying stereotypes and name
     private var header: HeaderNotation
-
-    // The type of this view (currently unused/reserved)
-    val type: String? = null
-
-    // Indicates whether the view is rendered in a simplified mode
-    private var isSimple: Boolean
 
     // Stores feature strings for each compartment type (e.g., properties, operations)
     // Each item is a pair of optional modifier and display string

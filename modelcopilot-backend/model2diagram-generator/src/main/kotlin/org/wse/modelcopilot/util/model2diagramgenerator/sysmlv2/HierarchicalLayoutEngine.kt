@@ -217,6 +217,7 @@ class HierarchicalLayoutEngine {
      * @param svg The SVG content to parse.
      * @param node The composite graphical element to update.
      */
+    //todo 可考虑拆分逻辑
     private fun parseSvgResult(svg: String, node: CompositeGraphicalElement) {
         val pGraph = Pattern.compile("(?m)<svg\\s+width=\"(\\d+)pt\"\\s+height=\"(\\d+)pt\"")
         val mGraph = pGraph.matcher(svg)

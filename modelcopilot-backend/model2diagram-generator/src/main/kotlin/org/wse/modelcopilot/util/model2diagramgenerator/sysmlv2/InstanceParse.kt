@@ -16,6 +16,7 @@ import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.utils.ParseUtils
  * Utility class for parsing SysMLv2 model instances into a diagram notation representation.
  */
 object InstanceParse {
+        //TODO 使用pair存储较难理解，可考虑将innerdiagram存入某一层图形元素中
         private val nodeMap = mutableMapOf<Element, Pair<InnerDiagram, GraphicalElement>>()
         /**
          * Main method to parse the root instance of the model.

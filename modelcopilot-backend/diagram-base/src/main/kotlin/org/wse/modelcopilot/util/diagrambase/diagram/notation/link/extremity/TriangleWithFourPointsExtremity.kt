@@ -9,6 +9,7 @@ import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.MCPoint
  *
  * @param angle The angle at which the extremity is oriented.
  */
+//todo 应将箭头和后面图案提取出一个公共类
 class TriangleWithFourPointsExtremity(angle: Double) : Extremity(angle) {
     private val dia = 2.5
     private val xWing = 12

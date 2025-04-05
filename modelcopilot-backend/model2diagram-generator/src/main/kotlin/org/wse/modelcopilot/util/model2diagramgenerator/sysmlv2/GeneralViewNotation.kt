@@ -6,20 +6,17 @@ import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompartmentWithFea
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.HeaderNotation
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.config.FeatureContainConfig
+import smetana.core.__ptr__
 import java.awt.Color
 
 /**
  * Represents a general view notation used in diagram generation.
  * This class defines a structured shape with a header and optional body sections, allowing for diagram creation.
  * It manages the inclusion of features, layout, and hierarchical relationships for the view notation.
- *
- * @param stereosStringList A list of stereotypes associated with the notation.
- * @param nameString The name of the notation (optional).
  */
-class GeneralViewNotation(
-    stereosStringList: MutableList<String>,
-    nameString: String? = null,
-) : CompositeGraphicalElement() {
+class GeneralViewNotation() : CompositeGraphicalElement() {
+
+
     // Stores stereotypes with special formatting (e.g., «stereo»)
     private val stereos: MutableList<String> = mutableListOf()
 
@@ -39,11 +36,11 @@ class GeneralViewNotation(
     // Stores graphical notations for each compartment to be rendered
     private var compartmentWithFeatureNotations: MutableMap<String, CompartmentWithFeatureNotation> = mutableMapOf()
 
+    //Stereos strings
+    private var stereosStringList: MutableList<String> = mutableListOf()
+
     // The name of the element; defaults to an empty string if null
-    val name = when (nameString) {
-        null -> ""
-        else -> nameString
-    }
+    var name = ""
 
     // Defines the containment hierarchy of features (used for nested display logic)
     private val keyHierarchy = FeatureContainConfig.containTree
@@ -63,6 +60,13 @@ class GeneralViewNotation(
         header = HeaderNotation(stereos, name)
         isSimple = false
         build()
+    }
+
+    constructor(stereosStringList: MutableList<String>, nameString: String? = null,) : this() {
+        this.stereosStringList = stereosStringList
+        if(nameString != null) {
+            this.name = nameString
+        }
     }
 
     /**

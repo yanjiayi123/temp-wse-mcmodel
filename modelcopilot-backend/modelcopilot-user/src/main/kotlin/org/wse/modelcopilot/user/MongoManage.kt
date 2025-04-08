@@ -1,0 +1,102 @@
+package org.wse.modelcopilot.user
+
+import com.mongodb.ConnectionString
+import com.mongodb.MongoClientSettings
+import com.mongodb.client.MongoClients
+import com.typesafe.config.ConfigFactory
+import com.mongodb.client.MongoDatabase
+import com.mongodb.client.MongoCollection
+import com.mongodb.client.model.IndexOptions
+import com.mongodb.client.model.Indexes
+import org.bson.Document
+import org.bson.codecs.configuration.CodecRegistries.fromProviders
+import org.bson.codecs.configuration.CodecRegistries.fromRegistries
+import org.bson.codecs.pojo.PojoCodecProvider
+import org.wse.modelcopilot.user.actions.UserDao
+import org.wse.modelcopilot.user.tables.User
+
+/**
+ * 负责初始化数据库连接池和配置事务管理
+ */
+object MongoManager {
+    private const val USER_COLLECTION = "User"
+    private const val PROJECT_COLLECTION = "Project"
+    private const val LIBRARY_COLLECTION = "Library"
+    
+    lateinit var database: MongoDatabase
+
+    // 编解码器注册
+    private val codecRegistry = fromRegistries(
+        MongoClientSettings.getDefaultCodecRegistry(),
+        fromProviders(PojoCodecProvider.builder().automatic(true).build())
+    )
+
+    /**
+     * 初始化数据库连接
+     * 从application.conf加载配置
+     */
+    fun init() {
+        val config = ConfigFactory.load()
+        val settings = MongoClientSettings.builder()
+            .applyConnectionString(ConnectionString(config.getString("mongodb.uri")))
+            .codecRegistry(codecRegistry) // 添加编解码器配置
+            .build()
+        
+        val client = MongoClients.create(settings)
+        database = client.getDatabase(config.getString("mongodb.database"))
+
+        initCollection(USER_COLLECTION) {
+            // 用户名索引不可重复
+            it.createIndex(Indexes.ascending("name"), IndexOptions().unique(true))
+            it.createIndex(Indexes.compoundIndex(
+                Indexes.ascending("name"),
+                Indexes.ascending("pass")
+            ), IndexOptions().unique(true))
+        }
+
+        initCollection(PROJECT_COLLECTION) {
+            it.createIndex(Indexes.compoundIndex(
+                Indexes.ascending("userId"),
+                Indexes.ascending("name")
+            ), IndexOptions().unique(true))
+        }
+
+        initCollection(LIBRARY_COLLECTION) {
+            it.createIndex(Indexes.compoundIndex(
+                Indexes.ascending("userId"),
+                Indexes.ascending("name")
+            ), IndexOptions().unique(true))
+        }
+    }
+
+    private fun initCollection(collectionName: String, indexConfig: (MongoCollection<Document>) -> Unit) {
+        if (!database.listCollectionNames().into(mutableListOf()).any { it == collectionName }) {
+            try {
+                database.createCollection(collectionName)
+                println("Created collection: $collectionName")
+                
+                val collection = database.getCollection(collectionName)
+                indexConfig(collection)
+                println("Created indexes for $collectionName")
+            } catch (e: Exception) {
+                System.err.println("Failed to initialize $collectionName: ${e.message}")
+            }
+        }
+    }
+
+    inline fun <reified T> getCollection(collectionName: String): MongoCollection<T> {
+        return database.getCollection(collectionName, T::class.java)
+    }
+}
+
+fun main() {
+    MongoManager.init()
+    val userDao = UserDao(MongoManager.getCollection<User>("User"))
+    userDao.addUser(User(
+        name = "test",
+        pass = "test", 
+        email = "test"
+    )).onFailure { 
+        it.printStackTrace() 
+    }
+}

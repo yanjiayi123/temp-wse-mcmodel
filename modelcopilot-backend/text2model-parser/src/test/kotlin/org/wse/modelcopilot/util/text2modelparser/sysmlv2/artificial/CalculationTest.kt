@@ -11,7 +11,7 @@ class CalculationTest {
         val parser = TestUtil.getParser("SysMLv2/artificial/calculation/calcDef.sysml")
 
         val calcDefNode = parser!!.calculationDefinition()
-        assertEquals("calc", calcDefNode.calculationDefKeyword().calculationKeyword().text)
+        assertEquals("calc", calcDefNode.CALC().text)
         assert(calcDefNode.calculationBody().calculationBodyPart().childCount == 4)
         assert(calcDefNode.calculationBody().calculationBodyPart().children[0] is CalculationBodyItemContext)
     }
@@ -21,14 +21,14 @@ class CalculationTest {
         val parser = TestUtil.getParser("SysMLv2/artificial/calculation/calcUsage.sysml")
 
         val calcUsageNode = parser!!.calculationUsage()
-        assertEquals("calc", calcUsageNode.calculationUsageKeyword().calculationKeyword().text)
+        assertEquals("calc", calcUsageNode.CALC().text)
         assertEquals(
             "acc",
-            calcUsageNode.actionUsageDeclaration().usageDeclaration().featureDeclaration().identification().text
+            calcUsageNode.actionUsageDeclaration().usageDeclaration().identification().text
         )
         assertEquals(
             "Acceleration",
-            calcUsageNode.actionUsageDeclaration().usageDeclaration().featureDeclaration().featureSpecializationPart()
+            calcUsageNode.actionUsageDeclaration().usageDeclaration().featureSpecializationPart()
                 .featureSpecialization(0).typings().typedBy().featureTyping().text
         )
         assert(calcUsageNode.calculationBody().calculationBodyPart().childCount == 4)

@@ -4,6 +4,7 @@ import org.antlr.v4.runtime.*
 
 /**
  * 自定义的错误监听器
+ * 不直接抛出异常而是把错误都保存
  */
 class ErrorListener : BaseErrorListener() {
     val errors = mutableListOf<String>()

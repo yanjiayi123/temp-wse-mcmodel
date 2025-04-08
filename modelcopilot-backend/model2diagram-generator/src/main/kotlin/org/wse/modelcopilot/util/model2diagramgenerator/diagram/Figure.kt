@@ -29,6 +29,7 @@ import org.wse.modelcopilot.util.diagrambase.diagram.atom.geometry.Dimension
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.style.Style
 import org.wse.modelcopilot.util.diagrambase.diagram.atom.text.AtomicText
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
+import org.wse.modelcopilot.util.model2diagramgenerator.diagram.config.SVGConfig
 import java.awt.Color
 import java.io.OutputStream
 
@@ -45,6 +46,9 @@ class Figure(
 ) {
     private val defaultStyle: Style = Style.default()
     private val skinParam = SkinParam.create(UmlDiagramType.CLASS)
+
+    // UGraphic is the main drawing context used for rendering elements on canvas
+    // It is initialized based on the file format type. It is possible that formats such as PNG will be added in the future.
     private var uGraphic: UGraphic = when (fileFormat) {
         FileFormatType.SVG -> createGraphicSVG(skinParam)
         else -> createGraphicSVG(skinParam)
@@ -82,6 +86,7 @@ class Figure(
      * @param uGraphic The UGraphic context for drawing.
      */
     private fun drawAtomic(atomicGraphicalElement: AtomicGraphicalElement, uGraphic: UGraphic) {
+        // Apply translation, stroke, fill, and border colors to the drawing context
         var newUGraphic = uGraphic
         newUGraphic.apply(UTranslate(atomicGraphicalElement.startingPoint.x, atomicGraphicalElement.startingPoint.y))
         newUGraphic = newUGraphic
@@ -89,6 +94,7 @@ class Figure(
             .apply(HColorSimple.create(atomicGraphicalElement.style.backgroundColor).bg())
             .apply(HColorSimple.create(atomicGraphicalElement.style.color))
 
+        // Determine the type of shape and draw it accordingly
         when (atomicGraphicalElement) {
             is Ellipse -> {
                 newUGraphic.draw(
@@ -175,18 +181,19 @@ class Figure(
      * @return A UGraphic context for SVG rendering.
      */
     private fun createGraphicSVG(skinParam: SkinParam): UGraphic {
-        val fileFormatOption = FileFormatOption(FileFormat.SVG, false)
-        val scaleFactor = 1.0
+        val fileFormatOption = FileFormatOption(SVGConfig.fileFormat, SVGConfig.withMetadata)
         val imageBuilder: ImageBuilder = ImageBuilder.imageBuilder(fileFormatOption)
         var option: SvgOption = SvgOption.basic().withPreserveAspectRatio(imageBuilder.preserveAspectRatio)
-        option = option.withHoverPathColorRGB(null)
-        option = option.withBackcolor(HColors.WHITE)
-        option = option.withScale(scaleFactor)
+        option = option.withHoverPathColorRGB(SVGConfig.hoverPathColorRGB)
+        option = option.withBackcolor(SVGConfig.backColor)
+        option = option.withScale(SVGConfig.scaleFactor)
         option = option.withMinDim(XDimension2D(maxDimension.width + 4.0, maxDimension.height + 4.0))
         option = option.withColorMapper(fileFormatOption.colorMapper)
         option = option.withLinkTarget(skinParam.svgLinkTarget)
         option = option.withLengthAdjust(skinParam.getlengthAdjust())
         option = option.withSvgDimensionStyle(skinParam.svgDimensionStyle())
+
+        // Build the actual UGraphic context
         return UGraphicSvg.build(option, false, 0, fileFormatOption.getDefaultStringBounder(SvgCharSizeHack.NO_HACK))
     }
 

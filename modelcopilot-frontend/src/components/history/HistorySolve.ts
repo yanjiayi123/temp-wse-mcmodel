@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import CryptoJS from 'crypto-js'
 import type {ProjectInfo, TreeNode, Image, FilePermission } from '@/components/file/FileSolve'
-
+// TODO:历史系统当前实现依赖于本地文件系统，不够用户友好，待后续转移至服务器数据库
 export interface HistoryProject {
   id: string;                   // 唯一标识（时间戳+项目名哈希）
   timestamp: number;            // 保存时间戳
@@ -100,7 +100,7 @@ export const historySolve = defineStore('history', {
           projectName,
           snapshot: {
             ...snapshot,
-            fileCache: snapshot.fileCache.filter(([k]: [string]) => k), // 过滤空键
+            fileCache: snapshot.fileCache.filter(([k]: [string]) => k), // 过滤空键，防止无效或非法缓存导致额外占用空间
           }
         }
 

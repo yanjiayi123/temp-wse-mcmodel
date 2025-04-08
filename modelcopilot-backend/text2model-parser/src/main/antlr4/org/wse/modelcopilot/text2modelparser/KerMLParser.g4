@@ -2,6 +2,9 @@ grammar KerMLParser;
 
 import KerMLLexer, KerMLExpressions;
 
+/* Written according to the Kernel Modeling Language Specification of Version 1.0 Beta 2.4 (Release 2024-12)*/
+
+
 /* ROOT NAMESPACE */
 
 root
@@ -515,23 +518,38 @@ featureDirection
     : in = IN | out = OUT | inout = INOUT
     ;
 
+basicFeaturePrefix
+    :
+    ( direction = featureDirection )?
+    ( isAbstract = ABSTRACT )?
+    ( isComposite = COMPOSITE | isPortion = PORTION )?
+    ( isReadOnly = READONLY )?
+    ( isDerived = DERIVED )?
+    ;
+
 featurePrefix
     :
-	( direction = featureDirection )?
-	( isAbstract = ABSTRACT )?
-	( isComposite = COMPOSITE | isPortion = PORTION )?
-	( isReadOnly = READONLY )?
-	( isDerived = DERIVED )?
-	( isEnd = END )?
-	( ownedRelationship += prefixMetadataMember )*
+	( isEnd = END ( ownedRelationship += ownedCrossingFeatureMember )?
+	| basicFeaturePrefix
+	)
+	prefixMetadataMember*
+    ;
+
+ownedCrossingFeatureMember
+    : ownedRelatedElement += ownedCrossingFeature
+    ;
+
+ownedCrossingFeature
+    : basicFeaturePrefix featureDeclaration
     ;
 
 feature
     :
-	featurePrefix
-	( FEATURE? featureDeclaration
-	| ownedRelationship += prefixMetadataMember
-	| FEATURE
+	( featurePrefix
+	  ( FEATURE | ownedRelationship += prefixMetadataMember )
+	  featureDeclaration?
+	| ( isEnd = END | basicFeaturePrefix )
+	  featureDeclaration
 	)
 	valuePart? typeBody
     ;
@@ -579,7 +597,7 @@ multiplicityPart
     ;
 
 featureSpecialization
-    : typings | subsettings | references | redefinitions
+    : typings | subsettings | references | crossings | redefinitions
     ;
 
 typings
@@ -604,6 +622,10 @@ references
 
 referencesKeyword
     : REFERENCE | REFERENCES
+    ;
+
+crossings
+    : ( CROSS | CROSSES ) ownedRelationship += ownedCrossSubsetting
     ;
 
 redefinitions
@@ -688,6 +710,11 @@ ownedSubsetting
 ownedReferenceSubsetting
     : referencedFeature = qualifiedName
 	| ownedRelatedElement += ownedFeatureChain
+    ;
+
+ownedCrossSubsetting
+    : crossedFeature = qualifiedName
+    | ownedRelatedElement += ownedFeatureChain
     ;
 
 /* Redefinition */
@@ -835,9 +862,18 @@ connectorEndMember
     ;
 
 connectorEnd
-    :  (declaredName = name referencesKeyword)?
+    :
+    ( ownedRelationship += ownedCrossingMultiplicityMember )?
+    ( declaredName = name referencesKeyword )?
     ownedReferenceSubsetting
-    ownedMultiplicity?
+    ;
+
+ownedCrossingMultiplicityMember
+    : ownedRelatedElement += ownedCrossingMultiplicity
+    ;
+
+ownedCrossingMultiplicity
+    : ownedRelationship += ownedMultiplicity
     ;
 
 /* Binding Connectors */

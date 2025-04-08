@@ -2,11 +2,15 @@ import { defineStore } from 'pinia'
 import { ref, toRaw, reactive } from 'vue'
 import * as monaco from 'monaco-editor';
 import { registerSysMLLanguage } from '@/views/editor/codeEditor/languages/sysml-v2/syntax';
-import { registerFormattingProvider } from '@/views/editor/codeEditor/languages/sysml-v2/formatter';
+import { registerSysmlFormattingProvider } from '@/views/editor/codeEditor/languages/sysml-v2/formatter';
 import { registerTheme } from '@/views/editor/codeEditor/languages/sysml-v2/theme'
-import { registerCompletionProvider } from '@/views/editor/codeEditor/languages/sysml-v2/autoComplete'
-import { registerLanguageConfiguration } from '@/views/editor/codeEditor/languages/sysml-v2/config'
+import { registerSysmlCompletionProvider } from '@/views/editor/codeEditor/languages/sysml-v2/autoComplete'
+import { registerSysmlConfiguration } from '@/views/editor/codeEditor/languages/sysml-v2/config'
 import { registerImportValidator } from '@/views/editor/codeEditor/languages/sysml-v2/checkImportFilePath'
+import { registerKermlLanguage } from '@/views/editor/codeEditor/languages/kerml/syntex'
+import { registerKermlConfiguration } from '@/views/editor/codeEditor/languages/kerml/config'
+import { registerKermlCompletionProvider } from '@/views/editor/codeEditor/languages/kerml/autoComplete'
+import { registerKermlFormattingProvider } from '@/views/editor/codeEditor/languages/kerml/formatter';
 import { menuSolve } from '@/views/menu/MenuSolve';
 import {type TreeNode} from '@/components/file/FileSolve'
 import {treeSolve} from "@/views/tree/TreeSolve";
@@ -34,9 +38,16 @@ export const codeEditorSolve = defineStore('codeEditor',{
         registerTheme();
         // 注册语言特性
         registerSysMLLanguage();
-        registerFormattingProvider()
-        registerCompletionProvider();
-        registerLanguageConfiguration();
+        registerKermlLanguage();
+
+        registerSysmlFormattingProvider();
+        registerKermlFormattingProvider();
+
+        registerSysmlCompletionProvider();
+        registerKermlCompletionProvider();
+
+        registerSysmlConfiguration();
+        registerKermlConfiguration();
         this.isLanguageInitialized = true;
       }
 
@@ -136,6 +147,7 @@ export const codeEditorSolve = defineStore('codeEditor',{
       // 清除所有模型标记
       monaco.editor.getModels().forEach(model => {
         monaco.editor.setModelMarkers(model, 'sysml-import', []);
+        //TODO:清理kerml
       });
 
       // 取消所有验证任务

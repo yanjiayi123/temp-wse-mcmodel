@@ -1,16 +1,19 @@
 package org.wse.modelcopilot.util.text2modelparser.base
 
-import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
-import org.wse.modelcopilot.util.text2modelparser.base.finder.RedefineAssignment
-import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import com.google.gson.JsonParser
-import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Membership
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Relationship
+import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLFile
 import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLVisitor
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2Visitor
 import java.io.File
 
+/**
+ * AST2Model 工具类
+ */
 object ParseUtil {
     /**
      * Establish bidirectional relationship between a Relationship and its ownedRelatedElement
@@ -18,6 +21,11 @@ object ParseUtil {
     fun addRelatedElement(relationship: Relationship, element: Element) {
         relationship.ownedRelatedElement.add(element)
         element.owningRelationship = relationship
+
+        if (relationship is Membership) {
+            relationship.memberElement = element
+            //todo memberShortName
+        }
     }
 
     /**
@@ -29,44 +37,38 @@ object ParseUtil {
     }
 
     /**
-     * 返回一个element的所有父类element
+     * 预处理referenceAssignment 为一些查找中需要用到的属性赋好值
      */
-    fun findParentClass(element: Element) : List<Element> {
-        val list = mutableListOf<Element>()
-        element.ownedRelationship.forEach { relationShip ->
-            val targetElement = when (relationShip) {
-                is FeatureTyping -> relationShip.type
-                is Subclassification -> relationShip.superclassifier
-                is Redefinition -> relationShip.redefinedFeature
-                is Subsetting -> relationShip.subsettedFeature
-                else -> null
-            }
-            targetElement?.let { element -> // 存在父类元素
-                list.add(element)
-            }
-        }
-        return list
-    }
-
-    /**
-     * 处理一组referenceAssignment 需要提供相关的所有元素到Decl的map
-     */
-    fun processReferenceAssignment(referenceAssignmentList: List<ReferenceAssignment>) {
+    fun preProcessReferenceAssignment(referenceAssignmentList: List<ReferenceAssignment>) {
         // 设置拥有的要设置属性的元素的decl
         referenceAssignmentList.forEach {
             it.findOwningElementDecl()
         }
-        // 为匿名重定义命名
+        // 将referenceAssignment加入其owningElementDecl
         referenceAssignmentList.forEach {
-            if (it is RedefineAssignment) {
-                it.nameAnonymous()
-            }
+            it.owningElementDecl?.referenceAssignmentList?.add(it)
         }
-        // 处理
+        // 为需要命名的匿名元素命名
         referenceAssignmentList.forEach {
-            if (!it.isProcessed) {
-                it.process(referenceAssignmentList)
-            }
+            it.nameAnonymous()
+        }
+    }
+
+    /**
+     * 处理reference的查找 抛出包含每个失败查找的报错信息
+     * @param referenceAssignmentList 要处理的列表
+     */
+    fun processReferenceAssignment(referenceAssignmentList: List<ReferenceAssignment>) {
+        referenceAssignmentList
+            .filter { it.resolveState == ResolveState.UNRESOLVED }
+            .forEach { it.process() }
+
+        val errorMsg = referenceAssignmentList.filter {
+            it.resolveState != ResolveState.RESOLVED
+        }.joinToString(separator = "") {it.errorMessage()}
+
+        if (errorMsg.isNotEmpty()) {
+            throw Exception(errorMsg)
         }
     }
 
@@ -82,52 +84,21 @@ object ParseUtil {
                 CodeFileType.SYSMLV2 -> SysMLV2Visitor()
             }
             visitor.parse(codeFile, ErrorListener(), libraryScope)
-
         }
-        // 逐个文件处理import
+
+        // 处理reference
         libraryFileMap.values.forEach{ codeFile ->
-            processLibraryImport(codeFile, libraryScope)
+            preProcessReferenceAssignment(codeFile.referenceList)
         }
-    }
-
-    /**
-     * 处理一个系统库文件中的import
-     */
-    private fun processLibraryImport(file: ModelCodeFile, libraryScope: Scope, visitedFiles: MutableSet<ModelCodeFile> = mutableSetOf()) {
-        if (file in visitedFiles) return
-        visitedFiles.add(file)
-        file.importList.forEach { importDecl ->
-            val name : String = when (importDecl.element) {
-                is MembershipImport -> {
-                    importDecl.element.importedMembership.declaredName!!
-                }
-                is NamespaceImport -> {
-                    importDecl.element.importedNamespace.declaredName!!
-                }
-                else -> {throw ModelConstraintViolationException("Import isn't MembershipImport or NamespaceImport.", importDecl)
-                }
-            }
-            val importedDecl = libraryScope.lookupImport(name)
-                ?: throw ModelConstraintViolationException("Import $name isn't found.", importDecl)
-            if (!importedDecl.file.isProcessImport) {
-                processLibraryImport(importedDecl.file, libraryScope, visitedFiles)
-            }
-            if (importDecl.element is MembershipImport) {
-                importDecl.element.importedMembership = importedDecl.element.owningRelationship as Membership
-                importDecl.owningScope.importMembership(importedDecl, importDecl.element.visibility, importDecl.element.isRecursive)
-            } else if (importDecl.element is NamespaceImport) {
-                importDecl.element.importedNamespace = importedDecl.element as Namespace
-                importDecl.owningScope.importNamespace(importedDecl, importDecl.element.visibility, importDecl.element.isRecursive)
-            }
+        libraryFileMap.values.forEach{ codeFile ->
+            processReferenceAssignment(codeFile.referenceList)
         }
-        processReferenceAssignment(file.referenceList)
-        file.isProcessImport = true
     }
 
     /**
      * 构造系统库的索引
      */
-    internal fun buildLibraryFileMap(): Map<String, ModelCodeFile> {
+    private fun buildLibraryFileMap(): Map<String, ModelCodeFile> {
         val libraryFileMap = mutableMapOf<String, ModelCodeFile>()
         val classLoader = javaClass.classLoader
         // 遍历所有json文件获取索引

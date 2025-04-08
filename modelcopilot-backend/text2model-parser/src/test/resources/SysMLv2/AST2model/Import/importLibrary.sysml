@@ -1,5 +1,5 @@
 package test {
-    import ScalarValues::*;
+    private import ScalarValues::*;
     part def a {
         attribute b : String;
     }

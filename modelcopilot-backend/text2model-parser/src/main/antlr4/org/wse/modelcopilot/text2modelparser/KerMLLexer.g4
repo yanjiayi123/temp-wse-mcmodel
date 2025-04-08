@@ -89,6 +89,7 @@ DEFAULT: 'default';
 MULTIPLICITY: 'multiplicity';
 DATATYPE: 'datatype';
 INV: 'inv';
+CROSSES: 'crosses';
 
 // Names
 UNRESTRICTED_NAME // 匹配单引号中任意字符
@@ -126,6 +127,7 @@ DEFINE: ':=';
 SPECIALIZE: ':>';
 REFERENCE: '::>';
 REDEFINE: ':>>';
+CROSS: '=>';
 STAR: '*';
 DOUBLE_STAR: '**';
 DOUBLE_COLON: '::';

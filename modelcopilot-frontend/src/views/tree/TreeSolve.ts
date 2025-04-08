@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import {type TreeNode} from '@/components/file/FileSolve'
 import { fileSolve } from '@/components/file/FileSolve'
 import { menuSolve } from '@/views/menu/MenuSolve'
+import {codeEditorSolve} from "@/views/editor/codeEditor/CodeEditorSolve";
 
 export const treeSolve = defineStore('tree', {
   state: () => ({
@@ -19,6 +20,7 @@ export const treeSolve = defineStore('tree', {
   actions: {
     // 目录树更新 
     updateDirectoryTree(newTree: TreeNode[]) {
+      if (!fileSolve().currentProject) return
       // 保留现有展开状态
       const preserveExpansion = (oldNodes: TreeNode[], newNodes: TreeNode[]) => {
         newNodes.forEach(node => {
@@ -58,7 +60,7 @@ export const treeSolve = defineStore('tree', {
       this.outlineTree = tree
       this.currentOutlineNode = null
     },
-    // 测试样例数据生成
+    // 样例数据生成
     initSampleData() {
       this.directoryTree = [{
         name: 'src',
@@ -125,13 +127,13 @@ export const treeSolve = defineStore('tree', {
     },
 
     // 树节点点击处理
-    handleDirectoryClick(node: TreeNode) {
+    async handleDirectoryClick(node: TreeNode) {
       if (!this.currentDirectoryNode || node != this.currentDirectoryNode) {
-        menuSolve().openFile(node.path)
+        await menuSolve().openFile(node.path)
         this.currentDirectoryNode = node
       }
     },
-    handleStructureClick(node: TreeNode) {
+    async handleStructureClick(node: TreeNode) {
       const findNodeInDirectory = (nodes: TreeNode[]): TreeNode | undefined => {
         for (const n of nodes) {
           if (n.path === node.path) return n
@@ -146,17 +148,21 @@ export const treeSolve = defineStore('tree', {
         const targetNode = findNodeInDirectory(this.directoryTree)
         if (targetNode) {
           this.currentDirectoryNode = targetNode
-          menuSolve().openFile(node.path)
+          await menuSolve().openFile(node.path)
         }
       }
-    },
-    handleOutlineClick(node: TreeNode) {
-      menuSolve().jumpTo(Number(node.path))
+      await codeEditorSolve().navigateToLineCol(node.lineNumber || 1, node.columnNumber || 1)
     },
 
     closeCurrentFile() {
       this.outlineTree = []
       this.currentDirectoryNode = null
+    },
+
+    // 右键结构树时不显示visual提示
+    struCannotVisual() {
+      menuSolve().addOutput('info',
+          'Only non-root nodes can be visualized when files have not been modified.')
     },
 
     // 顶部菜单按钮操作

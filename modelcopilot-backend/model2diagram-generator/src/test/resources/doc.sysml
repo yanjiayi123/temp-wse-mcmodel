@@ -1,3 +1,5 @@
-doc Document1
-/*This is
-documentation.*/
+package docTest{
+    doc Document1
+    /*This is
+    documentation.*/
+}

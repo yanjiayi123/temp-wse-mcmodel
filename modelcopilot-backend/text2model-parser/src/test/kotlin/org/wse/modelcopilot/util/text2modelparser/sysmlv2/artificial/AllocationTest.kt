@@ -21,7 +21,7 @@ class AllocationTest {
 
         var usageNode = parser!!.allocationUsage()
         var usageDeclarationNode = usageNode.allocationUsageDeclaration()
-        assertNotNull(usageDeclarationNode.allocateKeyword())
+        assertNotNull(usageDeclarationNode.ALLOCATE())
         assertEquals("atob", usageDeclarationNode.connectorPart().text)
         usageNode = usageNode.usageBody()
             .definitionBody()
@@ -32,8 +32,8 @@ class AllocationTest {
             .allocationUsage()
         assertEquals("abstract", usageNode.occurrenceUsagePrefix().text)
         usageDeclarationNode = usageNode.allocationUsageDeclaration()
-        assertNotNull(usageDeclarationNode.allocationUsageKeyword())
-        assertNotNull(usageDeclarationNode.allocateKeyword())
+        assertNotNull(usageDeclarationNode.ALLOCATION())
+        assertNotNull(usageDeclarationNode.ALLOCATE())
         assertEquals("atob", usageDeclarationNode.connectorPart().text)
     }
 }

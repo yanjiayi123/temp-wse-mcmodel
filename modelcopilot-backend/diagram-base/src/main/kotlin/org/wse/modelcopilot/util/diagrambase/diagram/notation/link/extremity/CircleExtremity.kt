@@ -16,9 +16,6 @@ class CircleExtremity(angle: Double) : Extremity(angle) {
     }
 
     override fun build() {
-        // Round the angle to the nearest cardinal direction
-        val angle = manageRound()
-
         // Calculate the circle's center point and rotate it
         val circlePoint = MCPoint(-dia / 2, 0.0).rotate(Math.PI - this.angle)
 

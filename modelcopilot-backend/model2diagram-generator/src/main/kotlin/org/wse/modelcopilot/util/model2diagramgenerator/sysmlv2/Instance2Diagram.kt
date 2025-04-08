@@ -1,6 +1,7 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.util.diagrambase.diagram.ColorCounter
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
 import java.io.*
 import java.nio.file.Files
@@ -27,8 +28,11 @@ class Instance2Diagram {
             val targetDir = File(DIAGRAMS_OUTPUT_PATH)
             val result: MutableList<ImageMessage> = mutableListOf()
 
+            // reset graphicalElement ID
+            ColorCounter.reset()
+
             try {
-                targetDir.mkdirs() // 创建输出目录，如果不存在
+                targetDir.mkdirs()
                 val graphicalElementList = InstanceParse.parseRoot(instance)
 
                 for (graphicalElementPair in graphicalElementList) {
@@ -37,32 +41,29 @@ class Instance2Diagram {
                     val resourcePath = Paths.get("${DIAGRAMS_OUTPUT_PATH}/$filePath")
 
                     try {
-                        // 确保目录存在，如果目录不存在则递归创建
                         val parentDir = resourcePath.parent
                         if (parentDir != null && !Files.exists(parentDir)) {
-                            Files.createDirectories(parentDir) // 创建所有缺失的父目录
-                            println("Directories created at: $parentDir")
+                            Files.createDirectories(parentDir)
                         }
-                        // 创建文件
                         if (!Files.exists(resourcePath)) {
                             Files.createFile(resourcePath)
-                            println("File created at: $resourcePath")
                         }
 
                         try {
-                            // 生成 SVG 图像
+                            // Generate SVG
                             ImageGenerator().generateSvg(graphicalElementPair.second as CompositeGraphicalElement, resourcePath.toFile())
                         } catch (e: Exception) {
-                            println("Error generating SVG for ${graphicalElementPair.first}: ${e.message}")
-                            continue // 跳过当前图像生成
+                            imageMessage.errorMessage = "SVG generation failed for ${graphicalElementPair.first}: ${e.message}"
+                            result.add(imageMessage)
+                            continue
                         }
 
                         try {
-                            // 将 SVG 转换为 base64 字符串
                             imageMessage.imageData = svg2Base64(resourcePath.toString())
                         } catch (e: Exception) {
-                            println("Error converting SVG to base64 for ${graphicalElementPair.first}: ${e.message}")
-                            continue // 跳过当前图像处理
+                            imageMessage.errorMessage = "Base64 encoding failed for ${graphicalElementPair.first}: ${e.message}"
+                            result.add(imageMessage)
+                            continue
                         }
 
                         imageMessage.imageFilePath = prefix
@@ -70,12 +71,18 @@ class Instance2Diagram {
                         result.add(imageMessage)
 
                     } catch (e: Exception) {
-                        println("Error processing packageNotation ${graphicalElementPair.first}: ${e.message}")
-                        continue // 跳过当前文件的处理，继续下一个 packageNotation
+                        val failedMsg = ImageMessage()
+                        failedMsg.imageStruPath = graphicalElementPair.first
+                        failedMsg.errorMessage = "File processing error for ${graphicalElementPair.first}: ${e.message}"
+                        result.add(failedMsg)
+                        continue
                     }
                 }
+
             } catch (e: Exception) {
-                println("Error parsing instance or processing diagram: ${e.message}")
+                val errorMsg = ImageMessage()
+                errorMsg.errorMessage = "Parsing error: ${e.message}"
+                result.add(errorMsg)
             }
 
             return result

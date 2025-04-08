@@ -10,7 +10,7 @@ class ConcernsTest {
         val parser = TestUtil.getParser("SysMLv2/artificial/concerns/concernsDef.sysml")
 
         val concernsDefNode = parser!!.concernDefinition()
-        assertEquals("concern", concernsDefNode.concernDefKeyword().CONCERN().text)
+        assertEquals("concern", concernsDefNode.CONCERN().text)
         assert(concernsDefNode.requirementBody().requirementBodyItem().size == 2)
     }
 
@@ -19,7 +19,6 @@ class ConcernsTest {
         val parser = TestUtil.getParser("SysMLv2/artificial/concerns/concernsUsage.sysml")
         val concernsUsageNode = parser!!.concernUsage()
 
-        assertEquals("concern", concernsUsageNode.concernUsageKeyword().text)
         assertEquals("vs:VehicleSafety", concernsUsageNode.constraintUsageDeclaration().text)
     }
 }

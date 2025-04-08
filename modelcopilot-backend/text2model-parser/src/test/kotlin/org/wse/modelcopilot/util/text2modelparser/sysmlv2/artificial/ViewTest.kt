@@ -21,7 +21,7 @@ class ViewTest {
 
         val viewUsageNode = parser!!.viewUsage()
         assertEquals("", viewUsageNode.occurrenceUsagePrefix().text)
-        assertEquals("view", viewUsageNode.viewUsageKeyword().text)
+        assertEquals("view", viewUsageNode.VIEW().text)
         assertEquals("test:Test" , viewUsageNode.children[2].text)
         assertEquals("{}",viewUsageNode.viewBody().text)
     }
@@ -40,7 +40,7 @@ class ViewTest {
 
         val viewPointUsageNode = parser!!.viewpointUsage()
         assertEquals("", viewPointUsageNode.occurrenceUsagePrefix().text)
-        assertEquals("viewpoint", viewPointUsageNode.viewpointUsageKeyword().text)
+        assertEquals("viewpoint", viewPointUsageNode.VIEWPOINT().text)
         assertEquals("test:Test" , viewPointUsageNode.constraintUsageDeclaration().text)
         assertEquals("{}",viewPointUsageNode.requirementBody().text)
     }

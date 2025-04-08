@@ -1,12 +1,16 @@
 package org.wse.modelcopilot.util.model2diagramgenerator.diagram
 
 import junit.framework.Assert.assertTrue
+import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
 import org.wse.modelcopilot.util.diagrambase.diagram.notation.CompositeGraphicalElement
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.ImageGenerator
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.ImageMessage
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.Instance2Diagram
 import org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2.InstanceParse
 import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
+import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
+import org.wse.modelcopilot.util.text2modelparser.base.Scope
+import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -54,7 +58,7 @@ class TestUtil {
          * @param path The path to the SysMLv2 model file.
          * @param prefix A prefix to be added to the generated diagram file names.
          */
-        fun transTest(path : String, prefix : String) {
+        fun transTest(path : String, prefix : String) : MutableList<Pair<String, GraphicalElement>>{
             //READ FILE
             val resource = TestUtil::class.java.classLoader.getResource(path)
             val sysmlText : String
@@ -66,7 +70,7 @@ class TestUtil {
                     throw e
                 }
             } else {
-                val relativePath = Paths.get("../text2model-parser/src/test/resources/AST2model/$path")
+                val relativePath = Paths.get("../text2model-parser/src/test/resources/SysMLv2/AST2model/$path")
                 if (Files.exists(relativePath)) {
                     sysmlText = Files.readString(relativePath)
                 } else {
@@ -77,25 +81,37 @@ class TestUtil {
             val targetDir = File(DIAGRAMS_OUTPUT_PATH)
             targetDir.mkdirs()
             try {
+                val codeFile = SysMLV2File(sysmlText, path.split("/").last())
                 val sysMLV2CodeParser = ModelCodeParser()
-                val instance = sysMLV2CodeParser.parseSysml(sysmlText) ?: return
+                val scope = Scope()
+                ParseUtil.parseLibrary(scope)
+                val instance = sysMLV2CodeParser.resolveSingleFile(codeFile, mutableListOf(),scope) ?: return mutableListOf()
                 val graphicalElementList = InstanceParse.parseRoot(instance)
                 for(graphicalElement in graphicalElementList){
                     val filePath = prefix + graphicalElement.first + ".svg"
                     val resourcePath = Paths.get("${DIAGRAMS_OUTPUT_PATH}/$filePath")
-                    // 创建文件
+                    // create file
                     if (!Files.exists(resourcePath)) {
                         Files.createFile(resourcePath)
                         println("File created at: $resourcePath")
                     }
                     ImageGenerator().generateSvg(graphicalElement.second as CompositeGraphicalElement,resourcePath.toFile())
                 }
-                return
+                return graphicalElementList
             } catch (e: IOException) {
                 throw e
             }
         }
 
+        /**
+         * This function tests an API that processes a SysML file, parses it, and returns a list of ImageMessages.
+         * It reads the SysML file from a specified path, parses it, and generates a diagram based on the model.
+         *
+         * @param path The path to the SysML file to be processed.
+         * @return A mutable list of ImageMessage objects representing the diagram generated from the SysML model, or null if parsing fails.
+         * @throws IllegalArgumentException If the resource file is not found at the specified path.
+         * @throws IOException If there is an error during file reading or diagram generation.
+         */
         fun apiTest(path : String) : MutableList<ImageMessage>?{
             //READ FILE
             val resource = TestUtil::class.java.classLoader.getResource(path)
@@ -119,8 +135,11 @@ class TestUtil {
             val targetDir = File(DIAGRAMS_OUTPUT_PATH)
             targetDir.mkdirs()
             try {
+                val codeFile = SysMLV2File(sysmlText, path.split("/").last())
                 val sysMLV2CodeParser = ModelCodeParser()
-                val instance = sysMLV2CodeParser.parseSysml(sysmlText) ?: return null
+                val scope = Scope()
+                ParseUtil.parseLibrary(scope)
+                val instance = sysMLV2CodeParser.resolveSingleFile(codeFile, mutableListOf(),scope) ?: return mutableListOf()
                 val result = Instance2Diagram.transFromInstance(instance,"apiTest")
 
                 return result

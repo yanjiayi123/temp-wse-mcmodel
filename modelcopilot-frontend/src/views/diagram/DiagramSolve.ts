@@ -4,38 +4,39 @@ import { type Image } from '@/components/file/FileSolve'
 
 export const diagramSolve = defineStore('diagram', () => {
     // State
-    const zoomLevel = ref(100)
-    const imageOffset = ref({ x: 0, y: 0 })
-    const isDragging = ref(false)
-    const dragStart = ref({ x: 0, y: 0 })
-    const isDropdownOpen = ref(false)
-    const customZoomInput = ref('')
-    const originalWidth = ref(0)
-    const originalHeight = ref(0)
-    const containerRef = ref<HTMLElement | null>(null)
-    let resizeObserver: ResizeObserver | null = null
+    const zoomLevel = ref(100) // 图片放缩比例
+    const imageOffset = ref({ x: 0, y: 0 }) // 图片偏移位置
+    const isDragging = ref(false) // 图片是否出于拖动状态
+    const dragStart = ref({ x: 0, y: 0 }) // 图片拖动起点
+    const isDropdownOpen = ref(false) // 下拉菜单是否打开
+    const customZoomInput = ref('') // 当前放缩比例输入值
+    const originalWidth = ref(0) // 图片原始宽度
+    const originalHeight = ref(0) // 图片原始高度
+    const containerRef = ref<HTMLElement | null>(null) // 当前容器
+    let resizeObserver: ResizeObserver | null = null // 监测 containerRef 的尺寸变化，并在容器大小改变时自动调整图片视图
 
     //FileImage
-    const imageList = ref<Image[]>([]);
-    const currentIndex = ref(0);
+    const imageList = ref<Image[]>([]); // 图片列表
+    const currentIndex = ref(0); // 当前image序号
 
     const currentImage = computed(() => imageList.value[currentIndex.value] || {
         svgData: '',
         filePath: '',
         timestamp: 0
-    });
+    }); // 当前图片信息
 
     const filePath = computed(() => currentImage.value.filePath);
     const timestamp = computed(() => currentImage.value.timestamp);
     const svgData = computed(() => currentImage.value.svgData);
 
     // Getters
-    const scaledWidth = computed(() => originalWidth.value * (zoomLevel.value / 100))
-    const scaledHeight = computed(() => originalHeight.value * (zoomLevel.value / 100))
+    const scaledWidth = computed(() => originalWidth.value * (zoomLevel.value / 100)) // 放缩后图片宽度
+    const scaledHeight = computed(() => originalHeight.value * (zoomLevel.value / 100)) // 放缩后图片高度
     const zoomOptions = [50, 75, 100, 150, 200, 400]
-    const safeSVGData = computed(() => processSVG(svgData.value))
+    const safeSVGData = computed(() => processSVG(svgData.value)) // 图片SVG代码
 
     // Actions
+    // 展示前一张图片
     function previousImage() {
         if (currentIndex.value > 0) {
             currentIndex.value--;
@@ -43,6 +44,7 @@ export const diagramSolve = defineStore('diagram', () => {
         }
     }
 
+    // 展示后一张图片
     function nextImage() {
         if (currentIndex.value < imageList.value.length - 1) {
             currentIndex.value++;
@@ -50,6 +52,7 @@ export const diagramSolve = defineStore('diagram', () => {
         }
     }
 
+    // 图片展示恢复初始设置
     function resetView() {
         zoomLevel.value = 100;
         imageOffset.value = { x: 0, y: 0 };
@@ -66,7 +69,7 @@ export const diagramSolve = defineStore('diagram', () => {
     }
 
 
-    // 更新方法
+    // 图片列表更新方法
     function updateImageList(newList: Image[]) {
         imageList.value = newList;
         currentIndex.value = 0;
@@ -84,6 +87,7 @@ export const diagramSolve = defineStore('diagram', () => {
         })
     }
 
+    // 初始化容器
     function initContainer(el: HTMLElement) {
         containerRef.value = el
         resizeObserver = new ResizeObserver(() => {
@@ -92,17 +96,23 @@ export const diagramSolve = defineStore('diagram', () => {
         resizeObserver.observe(el)
     }
 
+    // 销毁容器
     function disposeContainer() {
         resizeObserver?.disconnect()
         containerRef.value = null
     }
 
-
+    // 记录图片原始大小
     function setOriginalSize(width: number, height: number) {
         originalWidth.value = width
         originalHeight.value = height
     }
 
+    /* 部分浏览器对未转义的字符敏感，使用正则表达式 [\u00A0-\u2666] 匹配 Unicode 范围从 \u00A0 到 \u2666 的所有字符。
+     * 将这些字符转换为 HTML 实体形式（如 &#160;、&#9829;），避免 SVG 中的特殊字符破坏 XML 结构。
+     * 通过 encodeURIComponent 对处理后的字符串进行 URL 编码，确保特殊字符（如 <, >, #）不会破坏 data: URL 的格式。
+     * 最后拼接成能够在浏览器正确显示的 svg 编码。
+     */
     function processSVG(svgString: string) {
         const cleanedSVG = svgString
             .replace(/[\u00A0-\u2666]/g, c => '&#' + c.charCodeAt(0) + ';');

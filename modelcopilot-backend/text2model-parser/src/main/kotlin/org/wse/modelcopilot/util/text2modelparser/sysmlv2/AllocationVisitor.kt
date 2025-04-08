@@ -1,0 +1,41 @@
+package org.wse.modelcopilot.util.text2modelparser.sysmlv2
+
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.Element
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.AllocationDefinition
+import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.AllocationUsage
+import org.wse.modelcopilot.text2modelparser.SysmlParserParser.*
+
+/**
+ * Allocation相关文法的visitor
+ */
+
+internal fun SysMLV2Visitor.Companion.visitAllocationDefinition(ctx: AllocationDefinitionContext?): Element? {
+    if (ctx == null) return null
+    val allocationDefinition: AllocationDefinition = registry.registerAllocationDefinition(ctx)
+
+    visitOccurrenceDefinitionPrefix(ctx.occurrenceDefinitionPrefix(), allocationDefinition)
+    visitDefinition(ctx.definition(), allocationDefinition)
+    return allocationDefinition
+}
+
+internal fun SysMLV2Visitor.Companion.visitAllocationUsage(ctx: AllocationUsageContext?): Element? {
+    if (ctx == null) return null
+
+    val allocationUsage = registry.registerAllocationUsage(ctx)
+
+    visitOccurrenceUsagePrefix(ctx.occurrenceUsagePrefix(), allocationUsage)
+    visitAllocationUsageDeclaration(ctx.allocationUsageDeclaration(), allocationUsage)
+    visitUsageBody(ctx.usageBody(), allocationUsage)
+
+    return allocationUsage
+}
+
+internal fun SysMLV2Visitor.Companion.visitAllocationUsageDeclaration(
+    ctx: AllocationUsageDeclarationContext?,
+    allocationUsage: AllocationUsage
+) {
+    if (ctx == null) return
+
+    visitUsageDeclaration(ctx.usageDeclaration(), allocationUsage)
+    visitConnectorPart(ctx.connectorPart(), allocationUsage)
+}

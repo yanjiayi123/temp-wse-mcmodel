@@ -39,12 +39,6 @@ export const menuSolve = defineStore('menu', {
     },
   }),
   actions: {
-    // 开发测试所使用的函数
-    async menuTest() {
-      console.log('test begin')
-      console.log('test end')
-    },
-
     // 增加输出栏内容
     addOutput(type: string, message: string, filePath?: string, line?: number) {
       outputSolve().setOutputLogs([
@@ -93,7 +87,7 @@ export const menuSolve = defineStore('menu', {
 
     // 编译当前项目(后端)
     async compileProject() {
-      this.addOutput('info', 'Now is compiling project.')
+      this.addOutput('info', 'Project ' + fileSolve().currentProject?.name + ' is being compiled.')
       if (!fileSolve().currentProject) {
         console.error('Please upload a project.')
         this.addOutput('error', 'Please upload a project.')
@@ -109,7 +103,7 @@ export const menuSolve = defineStore('menu', {
         response.root.filePath = ''
         this.handleTreeResponse(response)
         if (!response.message) this.addOutput('success',
-            'Project ' + response.root.name + ' compile success.')
+            'Project ' + response.root.name + ' has been compiled successfully.')
         response.message = ''
         this.handleVisualResponse(response)
       } catch (error) {
@@ -120,8 +114,8 @@ export const menuSolve = defineStore('menu', {
 
     // 编译当前文件(后端)
     async compileModel() {
-      this.addOutput('info', 'Now is compiling model.')
       const currentFile = await this.getCurrentFile()
+      this.addOutput('info',  'File ' + currentFile?.path + ' is being compiled.')
       if (!currentFile) {
         console.error('Please select a file.')
         this.addOutput('error', 'Please select a file.')
@@ -141,7 +135,7 @@ export const menuSolve = defineStore('menu', {
         console.log(response)
         this.handleTreeResponse(response)
         if (!response.message) this.addOutput('success',
-            'File ' + (currentFile.path||'file') + ' compile success.')
+            'File ' + (currentFile.path||'file') + ' has been compiled successfully.')
         response.message = ''
         this.handleVisualResponse(response)
       } catch (error) {
@@ -152,8 +146,8 @@ export const menuSolve = defineStore('menu', {
 
     // 可视化当前文件(后端)
     async visualModel() {
-      this.addOutput('info', 'Now is visualizing model.')
       const currentFile = await this.getCurrentFile()
+      this.addOutput('info',  'File' + currentFile?.path + ' is being visualized.')
       if (!currentFile) {
         console.error('Please select a file.')
         this.addOutput('error', 'Please select a file.')
@@ -168,7 +162,7 @@ export const menuSolve = defineStore('menu', {
         response.root = this.addLeadingSlash(response.root)
         this.handleVisualResponse(response)
         if (!response.message) this.addOutput('success',
-            'File ' + (currentFile.path||'file') + ' visualize success.')
+            'File ' + (currentFile.path||'file') + ' has been visualized successfully.')
       } catch (error) {
         console.error(error)
         this.addOutput('error', this.formatError(error))
@@ -177,7 +171,7 @@ export const menuSolve = defineStore('menu', {
 
     // 部分结构可视化(后端)
     async visualStructure(elementPath: string[], path: string) {
-      this.addOutput('info', 'Now is visualizing partial model.')
+      this.addOutput('info', 'Structure' + elementPath.slice(1).join('/') + ' is being visualized.')
       try {
         const targetFile = await fileSolve().readFileContent(path)
         const imports = await this.findImportedFiles(path)
@@ -192,7 +186,7 @@ export const menuSolve = defineStore('menu', {
         response.root = this.addLeadingSlash(response.root)
         this.handleVisualResponse(response)
         if (!response.message) this.addOutput('success',
-            'Structure ' + payload.struPath + ' in file ' + path + ' visualize success.')
+            'Structure ' + payload.struPath + ' in file ' + path + ' has been visualized successfully.')
       } catch (error) {
         console.error(error)
         this.addOutput('error', this.formatError(error))
@@ -265,7 +259,7 @@ export const menuSolve = defineStore('menu', {
 
     // 处理报错信息
     solveMessage(message: string) {
-      message.split('\n').forEach(msg => {
+      message.slice(0, message.length-1).split('\n').forEach(msg => {
         if (msg.startsWith('[')) {
           const locEnd = msg.indexOf(']');
           const location = msg.slice(1, locEnd);
@@ -288,7 +282,9 @@ export const menuSolve = defineStore('menu', {
         name: node.name,
         type: node.type,
         path: node.filePath,
-        children: node.children.map(child => convertNode(child))
+        children: node.children.map(child => convertNode(child)),
+        lineNumber: node.lineNumber,
+        columnNumber: node.columnNumber,
       });
       
       return [convertNode(dto)];
@@ -497,15 +493,8 @@ export const menuSolve = defineStore('menu', {
       outputSolve().setProblems([])
       await codeEditorSolve().setFile('', '', null)
       if (node?.type === 'file') {
-        // TODO:
         await codeEditorSolve().setFile(path, await fileSolve().readFileContent(node.path) || '', node)
-        // TODO: 生成大纲
       }
-    },
-
-    // 点击大纲
-    async jumpTo(line: number) {
-      // TODO: 编辑框跳转
     },
 
     // 修改文件内容
@@ -526,7 +515,7 @@ export const menuSolve = defineStore('menu', {
       const timestamp = this.selectedImage.timestamp
       const filePath = this.selectedImage.filePath
       const struPath = this.selectedImage.struPath
-      if (timestamp || filePath || struPath) return
+      if (!timestamp || !filePath || !struPath) return
       try {
         const imageData = fileSolve().getImage(filePath, struPath, timestamp)
         if (imageData) {

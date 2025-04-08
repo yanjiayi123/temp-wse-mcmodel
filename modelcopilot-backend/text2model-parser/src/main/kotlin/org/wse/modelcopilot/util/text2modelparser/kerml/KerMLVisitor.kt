@@ -8,7 +8,6 @@ import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.text2modelparser.KerMLParserLexer
 import org.wse.modelcopilot.text2modelparser.KerMLParserParser
 import org.wse.modelcopilot.text2modelparser.KerMLParserParser.*
-import org.wse.modelcopilot.text2modelparser.SysmlParserParser
 import org.wse.modelcopilot.util.text2modelparser.base.*
 import org.wse.modelcopilot.util.text2modelparser.base.finder.*
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
@@ -18,6 +17,7 @@ import org.wse.modelcopilot.util.text2modelparser.exceptions.ParsingException
  */
 class KerMLVisitor : BaseVisitor() {
 
+    val registry = ElementRegistry()
     /**
      * 入口函数
      * @param file 要解析的文件
@@ -39,8 +39,7 @@ class KerMLVisitor : BaseVisitor() {
             throw Exception(errorListener.errors.joinToString("\n"))
         }
 
-        registry.file = file
-        registry.setScope(globalScope)
+        registry.init(globalScope, file)
         val rootNamespace = visitRootNamespace(root.rootNamespace())
         file.isParsed = true
         registry.importList.forEach {
@@ -55,10 +54,6 @@ class KerMLVisitor : BaseVisitor() {
         return rootNamespace
     }
 
-
-    private fun visitRoot(ctx: RootContext?): Element {
-        TODO()
-    }
 
     private fun visitRootNamespace(ctx: RootNamespaceContext?): Element {
         val namespace = registry.curNamespace ?: registry.registerNamespace(ctx!!).also {
@@ -414,8 +409,13 @@ class KerMLVisitor : BaseVisitor() {
     private fun visitImportedMembership(ctx: ImportedMembershipContext?, membershipImport: MembershipImport) {
         if (ctx == null) return
 
-        membershipImport.importedMembership.declaredName = ctx.qualifiedName().text
         membershipImport.isRecursive = ctx.DOUBLE_STAR() != null
+        registry.addReferenceAssignment(
+            ImportAssignment(
+                registry.getDecl(membershipImport)!!,
+                importedName = ctx.qualifiedName().text
+            ), ctx
+        )
     }
 
     private fun visitNamespaceImport(ctx: NamespaceImportContext?): Element? {
@@ -435,8 +435,13 @@ class KerMLVisitor : BaseVisitor() {
     private fun visitImportedNamespace(ctx: ImportedNamespaceContext?, namespaceImport: NamespaceImport) {
         if (ctx == null) return
 
-        namespaceImport.importedNamespace.declaredName = ctx.qualifiedName().text
         namespaceImport.isRecursive = ctx.DOUBLE_STAR() != null
+        registry.addReferenceAssignment(
+            ImportAssignment(
+                registry.getDecl(namespaceImport)!!,
+                importedName = ctx.qualifiedName().text
+            ), ctx
+        )
     }
 
     private fun visitFilterPackage(ctx: FilterPackageContext?): Element? {
@@ -1137,27 +1142,61 @@ class KerMLVisitor : BaseVisitor() {
         }
     }
 
-    private fun visitFeaturePrefix(ctx: FeaturePrefixContext?, feature: Feature) {
+    private fun visitBasicFeaturePrefix(ctx: BasicFeaturePrefixContext?, feature: Feature) {
         ctx!!.featureDirection()?.let { feature.direction = visitFeatureDirection(it) }
         feature.isAbstract = ctx.ABSTRACT() != null
         feature.isComposite = ctx.COMPOSITE() != null
         feature.isPortion = ctx.PORTION() != null
         feature.isReadOnly = ctx.READONLY() != null
         feature.isDerived = ctx.DERIVED() != null
+    }
+
+    private fun visitFeaturePrefix(ctx: FeaturePrefixContext?, feature: Feature) {
+        if (ctx == null) return
+
         feature.isEnd = ctx.END() != null
+        visitOwnedCrossingFeatureMember(ctx.ownedCrossingFeatureMember)?.let {
+            ParseUtil.addRelationship(feature, it as Relationship)
+        }
+        ctx.basicFeaturePrefix()?.let { visitBasicFeaturePrefix(ctx.basicFeaturePrefix(), feature) }
         ctx.prefixMetadataMember()
             .forEach { ParseUtil.addRelationship(feature, visitPrefixMetadataMember(it) as Relationship) }
     }
 
+    private fun visitOwnedCrossingFeatureMember(ctx: OwnedCrossingFeatureMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val owningMembership = registry.registerOwningMembership(ctx)
+        visitOwnedCrossingFeature(ctx.ownedCrossingFeature)?.let {
+            ParseUtil.addRelatedElement(owningMembership, it)
+        }
+
+        return owningMembership
+    }
+
+    private fun visitOwnedCrossingFeature(ctx: OwnedCrossingFeatureContext?): Element? {
+        if (ctx == null) return null
+
+        val feature = registry.registerFeature(ctx)
+        visitBasicFeaturePrefix(ctx.basicFeaturePrefix(), feature)
+        visitFeatureDeclaration(ctx.featureDeclaration(), feature)
+
+        return feature
+    }
+
     private fun visitFeature(ctx: FeatureContext?): Element {
         val feature = registry.registerFeature(ctx!!)
-        visitFeaturePrefix(ctx.featurePrefix(), feature)
-        ctx.featureDeclaration()?.let { visitFeatureDeclaration(it, feature) }
+
+        ctx.featurePrefix()?.let { visitFeaturePrefix(it, feature) }
         ctx.prefixMetadataMember()?.let {
             ParseUtil.addRelationship(feature, visitPrefixMetadataMember(it) as Relationship)
         }
+        ctx.featureDeclaration()?.let { visitFeatureDeclaration(it, feature) }
+        feature.isEnd = ctx.END() != null
+        ctx.basicFeaturePrefix()?.let { visitBasicFeaturePrefix(it, feature) }
         ctx.valuePart()?.let { visitValuePart(it, feature) }
         visitTypeBody(ctx.typeBody(), feature)
+
         return feature
     }
 
@@ -1211,6 +1250,7 @@ class KerMLVisitor : BaseVisitor() {
         ctx!!.typings()?.let { visitTypings(it, feature) }
         ctx.subsettings()?.let { visitSubsettings(it, feature) }
         ctx.references()?.let { visitReferences(it, feature) }
+        ctx.crossings()?.let { visitCrossings(it, feature) }
         ctx.redefinitions()?.let { visitRedefinitions(it, feature) }
     }
 
@@ -1244,6 +1284,10 @@ class KerMLVisitor : BaseVisitor() {
     }
 
     private fun visitReferencesKeyword(ctx: ReferencesKeywordContext?) {
+    }
+
+    private fun visitCrossings(ctx: CrossingsContext?, feature: Feature) {
+        ParseUtil.addRelationship(feature, visitOwnedCrossSubsetting(ctx!!.ownedCrossSubsetting()) as Relationship)
     }
 
     private fun visitRedefinitions(ctx: RedefinitionsContext?, feature: Feature) {
@@ -1404,17 +1448,15 @@ class KerMLVisitor : BaseVisitor() {
         val subsetting = registry.registerSubsetting(ctx!!)
         ctx.identification()?.let { visitIdentification(it, subsetting) }
 
-        if (ctx.subsettedFeature != null || ctx.subsettingFeature != null) {
-            registry.addReferenceAssignment(
-                SubsetAssignment(
-                    registry.getDecl(subsetting)!!,
-                    subsettedFeatureName = ctx.subsettedFeature.text,
-                    subsettingFeatureName = ctx.subsettingFeature.text
-                ), ctx
-            )
-        }
+        registry.addReferenceAssignment(
+            SubsettingAssignment(
+                registry.getDecl(subsetting)!!,
+                subsettedFeatureName = ctx.subsettedFeature?.text,
+                subsettingFeatureName = ctx.subsettingFeature?.text
+            ), ctx
+        )
         ctx.ownedRelatedElement.forEach { ownedFeatureChainCtx ->
-            visitOwnedFeatureChain(ownedFeatureChainCtx)?.let { ParseUtil.addRelatedElement(subsetting, it) }
+            visitOwnedFeatureChain(ownedFeatureChainCtx, needReference = false)?.let { ParseUtil.addRelatedElement(subsetting, it) }
         }
 
         visitRelationshipBody(ctx.relationshipBody(), subsetting)
@@ -1423,56 +1465,81 @@ class KerMLVisitor : BaseVisitor() {
 
     private fun visitOwnedSubsetting(ctx: OwnedSubsettingContext?): Element {
         val ownedSubsetting = registry.registerSubsetting(ctx!!)
+
+        registry.addReferenceAssignment(
+            SubsettingAssignment(
+                registry.getDecl(ownedSubsetting)!!,
+                subsettedFeatureName = ctx.qualifiedName()?.text
+            ), ctx
+        )
         if (ctx.ownedFeatureChain() != null) {
-            visitOwnedFeatureChain(ctx.ownedFeatureChain())?.let { ParseUtil.addRelatedElement(ownedSubsetting, it) }
-        } else {
-            registry.addReferenceAssignment(
-                SubsetAssignment(
-                    registry.getDecl(ownedSubsetting)!!,
-                    subsettedFeatureName = ctx.qualifiedName().text
-                ), ctx
-            )
+            visitOwnedFeatureChain(ctx.ownedFeatureChain(), needReference = false)?.let {
+                ParseUtil.addRelatedElement(
+                    ownedSubsetting,
+                    it
+                )
+            }
         }
+
         return ownedSubsetting
     }
 
     private fun visitOwnedReferenceSubsetting(ctx: OwnedReferenceSubsettingContext?): Element {
         val ownedReferenceSubsetting = registry.registerReferenceSubsetting(ctx!!)
+
+        registry.addReferenceAssignment(
+            ReferenceSubsettingAssignment(
+                registry.getDecl(ownedReferenceSubsetting)!!,
+                referencedFeatureName = ctx.qualifiedName()?.text
+            ), ctx
+        )
+
         if (ctx.ownedFeatureChain() != null) {
-            visitOwnedFeatureChain(ctx.ownedFeatureChain())?.let {
+            visitOwnedFeatureChain(ctx.ownedFeatureChain(), needReference = false)?.let {
                 ParseUtil.addRelatedElement(
                     ownedReferenceSubsetting,
                     it
                 )
             }
-        } else {
-            registry.addReferenceAssignment(
-                ReferenceAssignment(
-                    registry.getDecl(ownedReferenceSubsetting)!!,
-                    "referencedFeature",
-                    ctx.qualifiedName().text,
-                    Feature::class
-                ), ctx
-            )
         }
         return ownedReferenceSubsetting
+    }
+
+    private fun visitOwnedCrossSubsetting(ctx: OwnedCrossSubsettingContext?): Element? {
+        if (ctx == null) return null
+
+        val crossSubsetting = registry.registerCrossSubsetting(ctx)
+        registry.addReferenceAssignment(
+            CrossSubsettingAssignment(
+                registry.getDecl(crossSubsetting)!!,
+                crossedFeatureName = ctx.qualifiedName()?.text
+            ), ctx
+        )
+        if (ctx.ownedFeatureChain() != null) {
+            visitOwnedFeatureChain(ctx.ownedFeatureChain(), needReference = false)?.let {
+                ParseUtil.addRelatedElement(
+                    crossSubsetting,
+                    it
+                )
+            }
+        }
+
+        return crossSubsetting
     }
 
     private fun visitRedefinition(ctx: RedefinitionContext?): Element {
         val redefinition = registry.registerRedefinition(ctx!!)
         ctx.identification()?.let { visitIdentification(it, redefinition) }
 
-        if (ctx.redefiningFeature != null || ctx.redefinedFeature != null) {
-            registry.addReferenceAssignment(
-                RedefineAssignment(
-                    registry.getDecl(redefinition)!!,
-                    redefinedFeatureName = ctx.redefinedFeature?.text,
-                    redefiningFeatureName = ctx.redefiningFeature?.text
-                ), ctx
-            )
-        }
+        registry.addReferenceAssignment(
+            RedefineAssignment(
+                registry.getDecl(redefinition)!!,
+                redefinedFeatureName = ctx.redefinedFeature?.text,
+                redefiningFeatureName = ctx.redefiningFeature?.text
+            ), ctx
+        )
         ctx.ownedRelatedElement.forEach { ownedFeatureChainCtx ->
-            visitOwnedFeatureChain(ownedFeatureChainCtx)?.let {
+            visitOwnedFeatureChain(ownedFeatureChainCtx, needReference = false)?.let {
                 ParseUtil.addRelatedElement(
                     redefinition,
                     it
@@ -1486,15 +1553,20 @@ class KerMLVisitor : BaseVisitor() {
 
     private fun visitOwnedRedefinition(ctx: OwnedRedefinitionContext?): Element {
         val ownedRedefinition = registry.registerRedefinition(ctx!!)
+
+        registry.addReferenceAssignment(
+            RedefineAssignment(
+                registry.getDecl(ownedRedefinition)!!,
+                redefinedFeatureName = ctx.qualifiedName()?.text
+            ), ctx
+        )
         if (ctx.ownedFeatureChain() != null) {
-            visitOwnedFeatureChain(ctx.ownedFeatureChain())?.let { ParseUtil.addRelatedElement(ownedRedefinition, it) }
-        } else {
-            registry.addReferenceAssignment(
-                RedefineAssignment(
-                    registry.getDecl(ownedRedefinition)!!,
-                    redefinedFeatureName = ctx.qualifiedName().text
-                ), ctx
-            )
+            visitOwnedFeatureChain(ctx.ownedFeatureChain(), needReference = false)?.let {
+                ParseUtil.addRelatedElement(
+                    ownedRedefinition,
+                    it
+                )
+            }
         }
         return ownedRedefinition
     }
@@ -1679,13 +1751,40 @@ class KerMLVisitor : BaseVisitor() {
 
     private fun visitConnectorEnd(ctx: ConnectorEndContext?): Element {
         val feature = registry.registerFeature(ctx!!)
+        visitOwnedCrossingMultiplicityMember(ctx.ownedCrossingMultiplicityMember())?.let {
+            ParseUtil.addRelationship(feature, it as Relationship)
+        }
         ctx.declaredName?.let { feature.declaredName = it.text }
         ParseUtil.addRelationship(
             feature,
             visitOwnedReferenceSubsetting(ctx.ownedReferenceSubsetting()) as Relationship
         )
-        ctx.ownedMultiplicity()?.let { ParseUtil.addRelationship(feature, visitOwnedMultiplicity(it) as Relationship) }
         return feature
+    }
+
+    private fun visitOwnedCrossingMultiplicityMember(ctx: OwnedCrossingMultiplicityMemberContext?): Element? {
+        if (ctx == null) return null
+
+        val owningMembership = registry.registerOwningMembership(ctx)
+
+        visitOwnedCrossingMultiplicity(ctx.ownedCrossingMultiplicity)?.let {
+            ParseUtil.addRelatedElement(owningMembership, it)
+        }
+
+        return owningMembership
+    }
+
+    private fun visitOwnedCrossingMultiplicity(ctx: OwnedCrossingMultiplicityContext?): Element? {
+        if (ctx == null) return null
+
+        val feature = registry.registerFeature(ctx)
+
+        visitOwnedMultiplicity(ctx.ownedMultiplicity()).let {
+            ParseUtil.addRelationship(feature, it as Relationship)
+        }
+
+        return feature
+
     }
 
     private fun visitBindingConnector(ctx: BindingConnectorContext?): Element? {
@@ -1930,11 +2029,9 @@ class KerMLVisitor : BaseVisitor() {
             ParseUtil.addRelatedElement(referenceSubsetting, visitFeatureChainPrefix(ctx.featureChainPrefix()))
         } else {
             registry.addReferenceAssignment(
-                ReferenceAssignment(
+                ReferenceSubsettingAssignment(
                     registry.getDecl(referenceSubsetting)!!,
-                    "referencedFeature",
-                    ctx.qualifiedName().text,
-                    Feature::class
+                    referencedFeatureName = ctx.qualifiedName().text
                 ), ctx
             )
         }
@@ -2031,21 +2128,32 @@ class KerMLVisitor : BaseVisitor() {
     }
 
     private fun visitMetadataBody(ctx: MetadataBodyContext?, feature: Feature) {
+        if (ctx == null) return
+
         registry.enterNamespace(feature)
-        ctx?.children?.forEach {
-            ParseUtil.addRelationship(
-                feature, when (it) {
-                    is NonFeatureMemberContext -> visitNonFeatureMember(it)
-                    is MetadataBodyFeatureMemberContext -> visitMetadataBodyFeatureMember(it)
-                    is AliasMemberContext -> visitAliasMember(it)
-                    is ImportRuleContext -> visitImportRule(it)
-                    else -> {
-                        throw ParsingException("metadataBody", ctx, registry.file.name)
-                    }
-                } as Relationship
-            )
+
+        ctx.nonFeatureMember()?.forEach { nonFeatureMemberContext ->
+            visitNonFeatureMember(nonFeatureMemberContext).let {
+                ParseUtil.addRelationship(feature, it as Relationship)
+            }
         }
-        ctx?.let { registry.exitNamespace(it) }
+        ctx.metadataBodyFeatureMember()?.forEach { metadataBodyFeatureMemberContext ->
+            visitMetadataBodyFeatureMember(metadataBodyFeatureMemberContext).let {
+                ParseUtil.addRelationship(feature, it as Relationship)
+            }
+        }
+        ctx.aliasMember()?.forEach { aliasMemberContext ->
+            visitAliasMember(aliasMemberContext).let {
+                ParseUtil.addRelationship(feature, it as Relationship)
+            }
+        }
+        ctx.importRule()?.forEach { importRuleContext ->
+            visitImportRule(importRuleContext).let {
+                ParseUtil.addRelationship(feature, it as Relationship)
+            }
+        }
+
+        registry.exitNamespace(ctx)
     }
 
     private fun visitMetadataBodyFeatureMember(ctx: MetadataBodyFeatureMemberContext?): Element {
@@ -2822,11 +2930,15 @@ class KerMLVisitor : BaseVisitor() {
         return invocationExpression
     }
 
-
-    private fun visitOwnedFeatureChain(ctx: OwnedFeatureChainContext?): Element? {
+    /**
+     * @param needReference 处理带有featureChain的特化时会连带处理featureChain，不添加额外的ReferenceAssignment
+     */
+    private fun visitOwnedFeatureChain(ctx: OwnedFeatureChainContext?, needReference: Boolean = true): Element? {
         if (ctx == null) return null
         val feature = registry.registerFeature(ctx)
-        registry.addReferenceAssignment(FeatureChainAssignment(registry.getDecl(feature)!!), ctx)
+        if (needReference) {
+            registry.addReferenceAssignment(FeatureChainAssignment(registry.getDecl(feature)!!), ctx)
+        }
         visitFeatureChain(ctx.featureChain(), feature)
         return feature
     }
@@ -2981,9 +3093,22 @@ class KerMLVisitor : BaseVisitor() {
         return literalInfinity
     }
 
-    override fun visitExpressionBody(ctx: SysmlParserParser.ExpressionBodyContext?): Element? {
-        val expression = registry.registerExpression(ctx!!)
-        TODO()
+    fun addBinaryExpression(
+        ctx: ParserRuleContext,
+        baseExpression: Expression,
+        operator: String,
+        operands: MutableList<Expression>
+    ): Expression {
+        var currentExpression = baseExpression
+        for (operand in operands) {
+            val newExpression = registry.registerOperatorExpression(ctx)
+            newExpression.argument.add(currentExpression)
+            newExpression.operator = operator
+            newExpression.argument.add(operand)
+            currentExpression = newExpression
+        }
+
+        return currentExpression
     }
 
 }

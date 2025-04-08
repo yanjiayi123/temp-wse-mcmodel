@@ -21,7 +21,7 @@ class Text2SysMLV2ParserController {
     @PostMapping(path = ["/compile/project"])
     fun fetchProjectModels(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<TreeDto> {
         val answer = TreeDto().apply {
-            root = SysMLV2ModelDto("ProjectRoot", "root", "Namespace")
+            root = SysMLV2ModelDto("ProjectRoot", "root", 0, 0, "Namespace")
         }
         val codeFileList = textModelsDto.files.map {
             when(it.language){
@@ -35,20 +35,19 @@ class Text2SysMLV2ParserController {
         }.toMutableList()
         answer.message = ""
         // 循环每轮解析一个主文件
-        repeat(codeFileList.size) {
-            val workingFiles = codeFileList.toMutableList()
+        val parser = ModelCodeParser()
+        parser.resolveProject(codeFileList, ModelCopilotApp.libraryScope )
+        codeFileList.forEach { codeFile ->
+            val rootElement = codeFile.rootDecl!!.element
             val result = TreeDto()
             try {
-                val parser = ModelCodeParser()
-                val mainFile = workingFiles.removeFirst()
-                val rootElement = parser.loadProject(mainFile, workingFiles, ModelCopilotApp.libraryScope)
                 // 构造树状结构
-                val currentRoot = SysMLV2ModelDto(mainFile.name, "root", "Namespace")
-                ControllerUtil.constructJsonTree(mainFile.rootDecl!!, currentRoot)
+                val currentRoot = SysMLV2ModelDto(codeFile.name, "root", 0, 0, "Namespace")
+                ControllerUtil.constructJsonTree(codeFile.rootDecl!!, currentRoot)
                 result.root = currentRoot
                 // 画图
                 if (rootElement != null){
-                    val imageMessages = Instance2Diagram.transFromInstance(rootElement,mainFile.name)
+                    val imageMessages = Instance2Diagram.transFromInstance(rootElement,codeFile.name)
                     for (imageMessage in imageMessages){
                         val imageDto = ImageDto()
                         imageDto.imageFilePath = imageMessage.imageFilePath
@@ -57,7 +56,7 @@ class Text2SysMLV2ParserController {
                         result.images.add(imageDto)
                     }
                 }
-            } catch (error: Exception) {
+            } catch (error:Exception){
                 result.message = error.message
             }
             answer.root.children.addAll(result.root.children ?: emptyList())
@@ -65,8 +64,8 @@ class Text2SysMLV2ParserController {
             if (result.message != null) {
                 answer.message += result.message
             }
-            codeFileList.add(codeFileList.removeFirst())
         }
+
         return ResponseEntity.ok(answer)
     }
     /**
@@ -88,9 +87,9 @@ class Text2SysMLV2ParserController {
         try {
             // 解析
             val parser = ModelCodeParser()
-            val rootElement = parser.loadProject(codeFileList[0], codeFileList.drop(1), ModelCopilotApp.libraryScope)
+            val rootElement = parser.resolveSingleFile(codeFileList[0], codeFileList.drop(1), ModelCopilotApp.libraryScope)
             // 构造树状结构
-            val rootModelDto = SysMLV2ModelDto(codeFileList[0].name, "root", "Namespace")
+            val rootModelDto = SysMLV2ModelDto(codeFileList[0].name, "root", 0, 0, "Namespace")
             ControllerUtil.constructJsonTree(codeFileList[0].rootDecl!!, rootModelDto)
             result.root = rootModelDto
             // 画图
@@ -134,7 +133,7 @@ class Text2SysMLV2ParserController {
             }
         }
         val parser = ModelCodeParser()
-        parser.loadProject(codeFileList[0], codeFileList.drop(1), ModelCopilotApp.libraryScope)
+        parser.resolveSingleFile(codeFileList[0], codeFileList.drop(1), ModelCopilotApp.libraryScope)
         val targetDecl = ControllerUtil.findInJsonTree(codeFileList[0].rootDecl!!, textModelsDto.struPath)
         val result = TreeDto() // 返回结果
         if (targetDecl == null) { // 找不到
@@ -163,10 +162,5 @@ class Text2SysMLV2ParserController {
         val root = LibraryDto("") // 根节点不命名
         ControllerUtil.constructLibraryJsonTree(ModelCopilotApp.libraryScope, root)
         return ResponseEntity.ok(root)
-    }
-
-    @GetMapping(path = ["/test/{x}"])
-    fun test(@PathVariable("x") x: String): ResponseEntity<String> {
-        return ResponseEntity.ok("Welcome ModelCopilot $x")
     }
 }

@@ -4,7 +4,7 @@ import { ElDropdown, ElDropdownMenu, ElDropdownItem } from 'element-plus'
 import { ElTree } from 'element-plus'
 import { treeSolve } from '@/views/tree/TreeSolve'
 import { fileSolve } from "@/components/file/FileSolve";
-import { Folder, Document, Menu, List } from '@element-plus/icons-vue'
+import { Folder, Document, Menu } from '@element-plus/icons-vue'
 
 const tree = treeSolve()
 const file = fileSolve()
@@ -15,11 +15,6 @@ const visibleButtons = ref<any[]>([]) // 可见按钮
 const hiddenButtons = ref<any[]>([]) // 隐藏按钮
 // 顶部栏按钮数组
 const topBarButtons = [
-  /*{
-    title: 'Upload File',
-    action: () => tree.uploadFile(),
-    icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 17l-5-5-5 5" stroke="currentColor" stroke-width="2"/>'
-  },*/
   {
     title: 'Upload Folder',
     action: () => tree.uploadFolder(),
@@ -36,6 +31,7 @@ const topBarButtons = [
     action: () => tree.newFolder(),
     icon: '<path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2zM12 11v6m-3-3h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
   },
+  // TODO:历史系统当前实现依赖于本地文件系统，不够用户友好，待后续转移至服务器数据库
   /*{
     title: 'History Project',
     action: () => tree.showHistory(),
@@ -58,7 +54,7 @@ const handleDrag = (e: MouseEvent) => {
   if (!isDragging) return
   const container = document.querySelector('.tree-view')!.getBoundingClientRect()
   const newY = ((e.clientY - container.top) / container.height) * 100
-  splitterY.value = Math.min(Math.max(newY, 25), 75)
+  splitterY.value = Math.min(Math.max(newY, 15), 85)
 }
 const stopDrag = () => {
   isDragging = false
@@ -76,6 +72,10 @@ const showContextMenu = (e: MouseEvent, type: 'directory' | 'structure', node: a
   e.preventDefault()
   currentMenuType.value = type
   currentMenuNode.value = node
+  // 当结构树无法可视化时进行提示
+  if (type === 'structure' && (!tree.canVisualPartial || getElementPath(node).length === 1)) {
+    treeSolve().struCannotVisual()
+  }
   menuPosition.value = { x: e.clientX, y: e.clientY }
   contextMenuVisible.value = true
 }
@@ -203,10 +203,9 @@ const handleNodeCollapse = (node) => {
         </el-dropdown>
       </div>
     </div>
-
-    <div class="split-container">
-      <!-- 上部分：目录树 -->
-      <div class="tree-container" :style="{ height: `${splitterY}%` }">
+    <!-- 上部分：目录树 -->
+    <div class="scroll-box"  :style="{ height: `${splitterY}%` }">
+      <div class="tree-container">
         <div class="current-file-path">
           Current Path: {{ tree.getCurrentFilePath() }}
         </div>
@@ -241,39 +240,37 @@ const handleNodeCollapse = (node) => {
         </el-tree>
         <div v-else class="empty-tip">Please upload a file or a folder.</div>
       </div>
-
-      <!-- 分割线 -->
-      <div class="splitter" @mousedown="startDrag" ></div>
-      <div class="top-bar">
-        <div class="tabs">
-          <el-button class="switch-button" size="small" :type="tree.activeLowerTree === 'structure' ? 'primary' : 'default'"
-                     @click="tree.activeLowerTree = 'structure'">Structure</el-button>
-          <!-- <el-button class="switch-button" size="small" :type="tree.activeLowerTree === 'outline' ? 'primary' : 'default'"
-                     @click="tree.activeLowerTree = 'outline'">Outline</el-button> -->
-        </div>
-
+    </div>
+    <!-- 分割线 -->
+    <div class="splitter" @mousedown="startDrag" ></div>
+    <div class="top-bar">
+      <div class="tabs">
+        <el-button class="switch-button" size="small" :type="tree.activeLowerTree === 'structure' ? 'primary' : 'default'"
+                   @click="tree.activeLowerTree = 'structure'">Structure</el-button>
       </div>
-      <!-- 下部分：结构/大纲树 -->
+
+    </div>
+    <!-- 下部分：结构树 -->
+    <div class="scroll-box" :style="{ height: `calc(100% - ${splitterY}% - 36px)` }">
       <div class="tree-container">
         <template v-if="tree.activeLowerTree === 'structure'">
           <el-tree
-            v-if="tree.structureTree.length > 0"
-            class="tree-self"
-            :props="{ label: 'name' }"
-            :data="tree.structureTree"
-            node-key="struPath"
-            :highlight-current="true"
-            :current-node-key="tree.currentStructureNode?.struPath"
-            @node-click="(node) => {
+              v-if="tree.structureTree.length > 0"
+              class="tree-self"
+              :props="{ label: 'name' }"
+              :data="tree.structureTree"
+              node-key="struPath"
+              :highlight-current="true"
+              :current-node-key="tree.currentStructureNode?.struPath"
+              @node-click="(node) => {
               tree.handleStructureClick(node)
             }"
-            @node-contextmenu="(e, node) => showContextMenu(e, 'structure', node)"
+              @node-contextmenu="(e, node) => showContextMenu(e, 'structure', node)"
           >
             <template #default="{ node }">
               <span class="custom-tree-node">
                 <el-tooltip :content="node.data.type" placement="top">
                   <el-icon>
-                    <!-- <div class="type-icon">{{ node.data.type?.charAt(0)?.toUpperCase() }}</div> -->
                     <Menu />
                   </el-icon>
                 </el-tooltip>
@@ -283,38 +280,8 @@ const handleNodeCollapse = (node) => {
           </el-tree>
           <div v-else class="empty-tip">Please compile a model or a project.</div>
         </template>
-
-        <template v-else>
-          <el-tree
-            v-if="tree.outlineTree.length > 0"
-            class="tree-self"
-            :props="{ label: 'name' }"
-            :data="tree.outlineTree"
-            node-key="path"
-            :highlight-current="true"
-            :current-node-key="tree.currentOutlineNode?.path"
-            @node-click="(node) => {
-              tree.currentOutlineNode = node
-              tree.handleOutlineClick(node)
-            }"
-          >
-            <template #default="{ node }">
-              <span class="custom-tree-node">
-                <el-tooltip :content="node.data.type" placement="top">
-                  <el-icon>
-                    <!-- <div class="type-icon">{{ node.data.type?.charAt(0)?.toUpperCase() }}</div> -->
-                    <List />
-                  </el-icon>
-                </el-tooltip>
-                {{ node.data.name }}
-              </span>
-            </template>
-          </el-tree>
-          <div v-else class="empty-tip">Please click a file to open it.</div>
-        </template>
       </div>
     </div>
-
     <!-- 右键菜单 -->
     <div
         v-if="contextMenuVisible"
@@ -335,6 +302,9 @@ const handleNodeCollapse = (node) => {
   position: relative;
   width: 100%;
   height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 .top-bar {
@@ -409,19 +379,23 @@ const handleNodeCollapse = (node) => {
   color: var(--button-icon-white);
 }
 
-.split-container {
-  position: relative;
-  height: calc(100% - 32px);
-  background-color: var(--vt-c-white-mute);
-  display: flex;
-  flex-direction: column;
-}
-
 .tree-container {
   position: relative;
   padding-left: 8px;
   padding-top: 8px;
   overflow: hidden;
+  width: fit-content;
+  min-width: 100%;
+}
+
+/* 树图之外的滚动条容器 */
+.scroll-box:last-of-type {
+  flex: 1; /* 占据剩余空间 */
+}
+
+.scroll-box {
+  overflow: auto;
+  background-color: var(--vt-c-white-mute);
 }
 
 .current-file-path{
@@ -497,17 +471,5 @@ const handleNodeCollapse = (node) => {
   text-align: left;
   color: var(--el-text-color-secondary);
   font-size: 16px;
-}
-
-.type-icon {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--el-color-primary);
-  width: 1em;
-  height: 1em;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 </style>

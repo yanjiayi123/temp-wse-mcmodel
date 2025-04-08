@@ -9,25 +9,38 @@ import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.*
 import org.wse.modelcopilot.util.text2modelparser.base.finder.ReferenceAssignment
 import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
+import java.util.*
 
 /**
- * 负责Sysml element的创建和管理
+ * 负责element的创建和管理
  */
 //TODO this class can be optimized
 class ElementRegistry {
-    lateinit var file : ModelCodeFile
-    private var curScope : Scope = Scope()
-    val globalSymbolTable = mutableMapOf<Element, Decl>() //TODO 空间开销大时可以尝试去掉
+    lateinit var file : ModelCodeFile // 目前正在处理的文件
+    private var curScope : Scope = Scope() // 当前所在作用域
+    val globalSymbolTable = mutableMapOf<Element, Decl>() //保存所有注册的element和其对应的decl
 
-    private val referenceAssignmentList = mutableListOf<ReferenceAssignment>() // 用于设置引用对象
-    val importList = mutableListOf<Import>() // 用于处理import
+    private val referenceAssignmentList = mutableListOf<ReferenceAssignment>() // 保存需要进行名称解析的元素 延迟处理
+    val importList = mutableListOf<Import>() // 用于处理import 延迟处理
 
     var curNamespace: Namespace? = null // 当前所在的命名空间
 
-    fun setScope(scope: Scope) {
+    /**
+     * 解析新文件时 初始化
+     * @param file 新文件
+     * @param scope 新文件的顶层作用域
+     */
+    fun init(scope: Scope, file: ModelCodeFile) {
         curScope = scope
+        this.file = file
+        globalSymbolTable.clear()
+        referenceAssignmentList.clear()
+        importList.clear()
     }
 
+    /**
+     * 进入新的命名空间
+     */
     fun enterNamespace(namespace: Namespace) {
         curNamespace = namespace
         // 进入作用域
@@ -35,6 +48,9 @@ class ElementRegistry {
         namespace.declaredName?.let { curScope.name = namespace.declaredName }
     }
 
+    /**
+     * 退出当前命名空间，返回上一层
+     */
     fun exitNamespace(ctx: ParserRuleContext) {
         curNamespace = curNamespace!!.owningNamespace
         // 退出当前作用域
@@ -44,27 +60,35 @@ class ElementRegistry {
         } ?: throw ModelConstraintViolationException("Exited to a non-existent scope", ctx.start.line, file.name)
     }
 
+    /**
+     * 一个作用域访问完成时建立按名称的索引
+     */
     fun createMapForScope() {
         curScope.createNameMap()
     }
 
+    /// 添加一个ReferenceAssignment
+    /// ctx未使用 可能会用于添加日志
     fun addReferenceAssignment(referenceAssignment: ReferenceAssignment, ctx: ParserRuleContext) {
         referenceAssignmentList.add(referenceAssignment)
     }
 
+    /// 获取element对应的decl
     fun getDecl(element: Element): Decl? = globalSymbolTable[element]
 
     fun getReferenceAssignments(): List<ReferenceAssignment> = referenceAssignmentList
 
     private fun register(element: Element, ctx: ParserRuleContext) {
-        val decl = Decl(element = element, owningScope = curScope, file = file, lineNumber = ctx.start.line)
+        element.elementId = UUID.randomUUID().toString()
+        val decl = Decl(element = element, owningScope = curScope, file = file, lineNumber = ctx.start.line, columnNumber = ctx.start.charPositionInLine)
         curScope.addDecl(decl)
         globalSymbolTable[element] = decl
 
         element.owningNamespace = curNamespace
     }
 
-    //---------------------------------
+    /// ---------------------------------
+    /// 每个类型的注册函数 返回初始化好的对象
     fun registerAcceptActionUsage(ctx: ParserRuleContext) : AcceptActionUsage {
         val acceptActionUsage: AcceptActionUsage = AcceptActionUsageImpl(
             payloadParameter = ReferenceUsageImpl()
@@ -1394,6 +1418,19 @@ class ElementRegistry {
         return subsetting
     }
 
+    fun registerCrossSubsetting(ctx: ParserRuleContext) : CrossSubsetting {
+        val crossSubsetting: CrossSubsetting = CrossSubsettingImpl(
+            general = TypeImpl(),
+            specific = TypeImpl(),
+            crossedFeature = FeatureImpl(),
+            crossingFeature = FeatureImpl(),
+            subsettedFeature = FeatureImpl(),
+            subsettingFeature = FeatureImpl(),
+        )
+        register(crossSubsetting, ctx)
+        return crossSubsetting
+    }
+
     fun registerSuccession(ctx: ParserRuleContext) : Succession {
         val succession: Succession = SuccessionImpl()
         register(succession, ctx)
@@ -1595,5 +1632,11 @@ class ElementRegistry {
         )
         register(whileLoopActionUsage, ctx)
         return whileLoopActionUsage
+    }
+
+    fun registerTerminateActionUsage(ctx: ParserRuleContext): TerminateActionUsage {
+        val terminateActionUsage: TerminateActionUsage = TerminateActionUsageImpl()
+        register(terminateActionUsage, ctx)
+        return terminateActionUsage
     }
 }

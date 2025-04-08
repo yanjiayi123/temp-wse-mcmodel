@@ -24,7 +24,6 @@ hs_err_pid*
 /modelcopilot-backend/diagram-base/target
 /modelcopilot-backend/controllerapi/target/
 /modelcopilot-backend/model2diagram-generator/src/main/kotlin/org/wse/modelcopilot/util/model2diagramgenerator/pic/test.svg
-
 /modelcopilot-backend/text2model-parser/gen/
 
 # Ignore diagrams
@@ -33,4 +32,7 @@ hs_err_pid*
 # Ignore front build result and library
 node_modules
 dist
+/modelcopilot-frontend/auto-imports.d.ts
+
+# Ignore user result
 /modelcopilot-backend/modelcopilot-user/target/

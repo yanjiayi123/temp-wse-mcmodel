@@ -17,7 +17,7 @@ import org.wse.modelcopilot.util.diagrambase.diagram.notation.InnerDiagram
  * @param packageNameString The name of the package.
  */
 class PackageNotation(packageNameString: String?=null) : CompositeGraphicalElement() {
-    val nameGraph: AtomicText
+    private val nameGraph: AtomicText
     val name = when(packageNameString) {
         null -> ""
         else -> packageNameString
@@ -25,9 +25,9 @@ class PackageNotation(packageNameString: String?=null) : CompositeGraphicalEleme
     private var headerBorder = Polygon()
     private var bodyBorder = Polygon()
 
-    val widthMargin = 10.0
-    val heightMargin = 5.0
-    val borderMargin = 5.0
+    private val widthMargin = 10.0
+    private val heightMargin = 5.0
+    private val borderMargin = 5.0
 
     private var innerDiagram: InnerDiagram? = null
 
@@ -57,10 +57,7 @@ class PackageNotation(packageNameString: String?=null) : CompositeGraphicalEleme
         elements.clear()
 
         // Calculate the dimension of the package name text
-        var nameDimension = Dimension.ZERO
-        if (nameGraph != null) {
-            nameDimension = nameGraph.calculateDimension()
-        }
+        val nameDimension: Dimension = nameGraph.calculateDimension()
 
         // Determine the body dimension based on the presence of an inner diagram
         val bodyDimension = when(innerDiagram?.elements?.size) {

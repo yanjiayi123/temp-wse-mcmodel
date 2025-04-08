@@ -2,6 +2,7 @@
 import { defineStore } from 'pinia'
 import type { HistoryProject } from '@/components/history/HistorySolve'
 import {ElMessage} from "element-plus";
+import { templates } from '@/components/file/Template'
 
 // 项目基本信息接口
 export interface ProjectInfo {
@@ -15,10 +16,12 @@ export interface ProjectInfo {
 export interface TreeNode {
   struPath?: string, // 结构路径
   name: string, // 显示名称
-  type: string, // SysML元素类型
+  type: string, // file/directory/project/后端返回的元素类型
   path: string, // 关联文件路径
   expanded?: boolean, // 新增展开状态
-  children?: TreeNode[]
+  children?: TreeNode[],
+  lineNumber?: number,
+  columnNumber?: number,
 }
 
 // 结构解析图片接口
@@ -369,8 +372,8 @@ export const fileSolve = defineStore('file', {
           .sort((a, b) => b.timestamp - a.timestamp)
           .map(img => ({
             timestamp: img.timestamp,
-            filePath: img.struPath,
-            struPath: img.filePath,
+            filePath: img.filePath,
+            struPath: img.struPath,
           }));
     },
 
@@ -529,28 +532,7 @@ export const fileSolve = defineStore('file', {
 
     // 新增的样例文件创建方法
     async createSampleFiles(handle: FileSystemDirectoryHandle, type: string) {
-      const samples: { [key: string]: Array<[string, string]> } = {
-        '1': [], // 空模板
-        '2': [['Camera.sysml', '// The template is from \n' +
-        '// \'https://github.com/Systems-Modeling/SysML-v2-Release/tree/master/sysml/src/examples/Camera%20Example\'\n' +
-        'part def Camera {\n\tprivate import PictureTaking::*;\n\t\n' +
-        '\tperform action takePicture[*] :> PictureTaking::takePicture;\n\t\n\tpart focusingSubsystem {\n' +
-        '\t\tperform takePicture.focus;\n\t}\n\t\n\tpart imagingSubsystem {\n\t\tperform takePicture.shoot;\n\t}\n' +
-        '\t\n}'], ['PictureTaking.sysml', '// The template is from \n' +
-        '// \'https://github.com/Systems-Modeling/SysML-v2-Release/tree/master/sysml/src/examples/Camera%20Example\'\n' +
-        'package PictureTaking {\n\tpart def Exposure;\n\t\n' +
-        '\taction def Focus { out xrsl: Exposure; }\n\taction def Shoot { in xsf: Exposure; }\t\n\t\t\n' +
-        '\taction takePicture {\t\t\n\t\taction focus: Focus[1];\n\t\tflow focus.xrsl to shoot.xsf;\n' +
-        '\t\taction shoot: Shoot[1];\n\t}\n}']], // 相机模板
-        '3': [
-          ['/lib/Core.sysml', 'package Core;'],
-          ['/lib/Interfaces.sysml', 'package Interfaces;']
-        ], // TODO:手电筒模板
-        '4': [
-          ['/lib/Core.sysml', 'package Core;'],
-          ['/lib/Interfaces.sysml', 'package Interfaces;']
-        ], // TODO:房屋模板
-      }
+      const samples = templates
       const files = samples[type] || samples['1']
       for (const [filePath, content] of files) {
         const pathSegments = filePath.split('/').filter(p => p)

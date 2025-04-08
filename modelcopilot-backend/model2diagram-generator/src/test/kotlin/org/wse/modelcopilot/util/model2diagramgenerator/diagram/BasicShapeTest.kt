@@ -41,9 +41,7 @@ class BasicShapeTest {
         val rectangle = Rectangle(20.0,20.0,10.0)
         rectangle.startingPoint = MCPoint(100.0, 50.0)
         figure.addGraphicalElement(rectangle)
-
         figure.draw()
-
 
         TestUtil.run(filePath, figure)
     }

@@ -1,27 +1,65 @@
 package org.wse.modelcopilot.util.text2modelparser.base
 
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
-import org.wse.modelcopilot.util.text2modelparser.exceptions.ModelConstraintViolationException
+import org.wse.modelcopilot.util.text2modelparser.constraints.DerivationConstraints
+import org.wse.modelcopilot.util.text2modelparser.constraints.SemanticConstraints
+import org.wse.modelcopilot.util.text2modelparser.constraints.ValidationConstraints
 import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLFile
 import org.wse.modelcopilot.util.text2modelparser.kerml.KerMLVisitor
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
-import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2ParseUtil
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2Visitor
-import java.util.*
 
 /**
- * 提供SysMLV2代码的解析接口
+ * 代码解析接口
  */
 class ModelCodeParser {
     private val errorListener = ErrorListener() // antlr解析的错误监听器
 
+    fun resolveProject(fileList: MutableList<ModelCodeFile>, libraryScope: Scope) : List<Element>{
+        val globalScope = Scope()
+
+        // 加载系统库
+        globalScope.merge(libraryScope)
+
+        // 解析每个文件的元素声明
+        fileList.forEach {
+            parseFile(it, globalScope)
+        }
+
+        // referenceAssignment预处理
+        fileList.forEach {
+            ParseUtil.preProcessReferenceAssignment(it.referenceList)
+        }
+
+        // 处理reference
+        fileList.forEach {
+            ParseUtil.processReferenceAssignment(it.referenceList)
+        }
+
+        // 处理约束
+        fileList.forEach { file ->
+            file.rootDecl?.element?.let {
+                DerivationConstraints(file.globalSymbolTable.keys.toList() as MutableList<Element>).processElement(it)
+                SemanticConstraints(file.globalSymbolTable.keys.toList() as MutableList<Element>).processElement(it)
+                ValidationConstraints(file.globalSymbolTable.keys.toList() as MutableList<Element>).processElement(it)
+            }
+        }
+
+        // 返回每个文件的rootNamespace
+        val results = mutableListOf<Element>()
+        fileList.forEach {
+            results.add(it.rootDecl!!.element)
+        }
+        return results
+    }
+
     /**
-     * 项目解析入口
+     * 解析项目中的单个文件
      * @param primaryFile 用户当前编译的文件
      * @param otherFiles 项目中的所有其他文件
      * @param libraryScope 解析完成的系统库的作用域
      */
-    fun loadProject(primaryFile: ModelCodeFile, otherFiles: List<ModelCodeFile>, libraryScope: Scope? = null): Element? {
+    fun resolveSingleFile(primaryFile: ModelCodeFile, otherFiles: List<ModelCodeFile>, libraryScope: Scope? = null): Element? {
         val globalScope = Scope()
 
         // 加载系统库
@@ -35,13 +73,21 @@ class ModelCodeParser {
             parseFile(it, globalScope)
         }
 
-        // 处理import
-        processImport(primaryFile, otherFiles.toMutableList().apply { add(primaryFile) })
+        // referenceAssignment预处理
+        ParseUtil.preProcessReferenceAssignment(primaryFile.referenceList)
+        otherFiles.forEach {
+            ParseUtil.preProcessReferenceAssignment(it.referenceList)
+        }
 
-        // 设置派生属性
-        if (rootNamespace != null) SysMLV2ParseUtil.processElement(rootNamespace)
+        // 处理reference
+        ParseUtil.processReferenceAssignment(primaryFile.referenceList)
 
-        // 处理import时已处理引用
+        // 处理约束
+        if (rootNamespace != null) {
+            DerivationConstraints(primaryFile.globalSymbolTable.keys.toList() as MutableList<Element>).processElement(rootNamespace)
+            SemanticConstraints(primaryFile.globalSymbolTable.keys.toList() as MutableList<Element>).processElement(rootNamespace)
+            ValidationConstraints(primaryFile.globalSymbolTable.keys.toList() as MutableList<Element>).processElement(rootNamespace)
+        }
 
         return rootNamespace
     }
@@ -55,76 +101,18 @@ class ModelCodeParser {
     }
 
     /**
-     * 处理一个文件中的所有import
-     * @param file 要处理的sysml文件
-     * @param globalScope 全局作用域，维护项目中的所有元素
-     * @param fileList 项目中的所有文件
-     * @param visitedFile 已经访问过的文件列表，保证每个文件只访问一次，避免循环导入
-     */
-    private fun processImport(file: ModelCodeFile, fileList: MutableList<ModelCodeFile>, visitedFile: MutableSet<ModelCodeFile> = mutableSetOf()) {
-        if (file in visitedFile) return
-        visitedFile.add(file)
-
-        file.importList.forEach { importDecl ->
-            val importElement = importDecl.element
-            // import的qualifiedName
-            val name : String = when (importElement) {
-                is MembershipImport -> {
-                    importElement.importedMembership.declaredName!!
-                }
-
-                is NamespaceImport -> {
-                    importElement.importedNamespace.declaredName!!
-                }
-
-                else -> {throw ModelConstraintViolationException("Import isn't MembershipImport or NamespaceImport.", importDecl)}
-            }
-
-            // 根据名称从全局scope中找到要import的元素
-            val importedDecl: Decl = importDecl.owningScope.fullResolution(name)
-                ?: throw ModelConstraintViolationException("Import $name not found.", importDecl)
-            val importedFile = importedDecl.file // 要import的元素所在的文件
-            if (importedFile != file && !importedFile.isProcessImport) { // 若该文件还没有完成import，递归处理
-                if (visitedFile.contains(importedFile)) {
-                    // 发生了循环导入
-                    throw ModelConstraintViolationException("A circular import occurred. Please check the import dependencies.", importDecl)
-                }
-                visitedFile.add(importedFile)
-                processImport(importedFile, fileList, visitedFile) // 递归处理import
-                visitedFile.remove(importedFile)
-            }
-
-            // 在importElement中保存正确的要导入的元素 并把要导入的内容添加进该importElement所在的scope
-            if (importElement is MembershipImport) {
-                importElement.importedMembership = importedDecl.element.owningRelationship as Membership
-                importDecl.owningScope.importMembership(importedDecl, importElement.visibility, importElement.isRecursive)
-            } else if (importElement is NamespaceImport) {
-                importElement.importedNamespace = importedDecl.element as Namespace
-                importDecl.owningScope.importNamespace(importedDecl, importElement.visibility, importElement.isRecursive)
-            }
-        }
-
-        //TODO 是否需要设置好派生属性
-
-        // 完成referenceAssignment
-        file.processReference()
-
-        file.isProcessImport = true
-    }
-
-    /**
      * 解析单个sysml文件
      * 目前只用于测试的接口
      */
-    fun parseSysml(text: String, scope: Scope? = null) : Element? {
-        return loadProject(SysMLV2File(text, ""), listOf<SysMLV2File>(), scope)
+    internal fun parseSysml(text: String, scope: Scope? = null) : Element? {
+        return resolveSingleFile(SysMLV2File(text, ""), listOf<SysMLV2File>(), scope)
     }
 
     /**
      * 解析单个kerml文件
      * 目前只用于测试的接口
      */
-    fun parseKerml(text: String, scope: Scope? = null) : Element? {
-        return loadProject(KerMLFile(text, ""), listOf<KerMLFile>(), scope)
+    internal fun parseKerml(text: String, scope: Scope? = null) : Element? {
+        return resolveSingleFile(KerMLFile(text, ""), listOf<KerMLFile>(), scope)
     }
 }

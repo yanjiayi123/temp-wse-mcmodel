@@ -2,6 +2,10 @@ package org.wse.modelcopilot.util.text2modelparser.sysmlv2.real
 
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.fail
+import org.wse.modelcopilot.util.text2modelparser.base.ModelCodeParser
+import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
+import org.wse.modelcopilot.util.text2modelparser.base.Scope
+import org.wse.modelcopilot.util.text2modelparser.sysmlv2.SysMLV2File
 import org.wse.modelcopilot.util.text2modelparser.sysmlv2.TestUtil
 import java.nio.file.Files
 import java.nio.file.Paths
@@ -17,7 +21,7 @@ class RealExampleTest {
                 try {
                     parser!!.root()
                 }
-                catch (e: TestUtil.Companion.MyErrorListener.ParseException) {
+                catch (e: TestUtil.MyErrorListener.ParseException) {
                     fail("Error parsing file $relativePath \nError message : ${e.message}")
                 }
             }

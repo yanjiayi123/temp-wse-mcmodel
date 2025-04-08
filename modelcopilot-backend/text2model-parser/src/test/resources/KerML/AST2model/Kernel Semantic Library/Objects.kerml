@@ -30,8 +30,8 @@ standard library package Objects {
 
         feature participant: Anything[2] nonunique ordered redefines Link::participant;
 
-        readonly end feature source: Anything[0..*] nonunique subsets participant;
-        readonly end feature target: Anything[0..*] nonunique subsets participant;
+        end feature source: Anything[1] subsets participant;
+        end feature target: Anything[1] subsets participant;
     }
 
     assoc all SelfLink specializes BinaryLink;
@@ -75,7 +75,7 @@ standard library package Objects {
 
 		feature self: Object redefines Occurrence::self;
 
-		composite subobjects: Object[0..*] subsets objects, suboccurrences
+		composite feature subobjects: Object[0..*] subsets objects, suboccurrences
 			intersects objects, suboccurrences {
 			doc
 			/*

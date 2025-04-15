@@ -32,7 +32,39 @@ class UserDao(
      * @return 用户对象或null（当不存在时）
      */
     fun getUserById(id: String): Result<User?> = try {
-        Result.success(collection.find(Filters.eq("_id", id)).first())
+        Result.success(collection.find(Filters.eq("_id", ObjectId(id))).first())
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    /**
+     * 根据用户名和密码获取用户
+     * @param name 用户名
+     * @param pwd 密码
+     * @return 用户对象或null（当凭证不匹配时）
+     */
+    fun getUserLogin(name: String, pwd: String): Result<User?> = try {
+        val filter = Filters.and(
+            Filters.eq("name", name),
+            Filters.eq("pwd", pwd)
+        )
+        Result.success(collection.find(filter).first())
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    /**
+     * 根据用户名和邮箱获取用户（密码未知时找回）
+     * @param name 用户名
+     * @param email 邮箱
+     * @return 用户对象或null（当凭证不匹配时）
+     */
+    fun getUserByEmail(name: String, email: String): Result<User?> = try {
+        val filter = Filters.and(
+            Filters.eq("name", name),
+            Filters.eq("email", email)
+        )
+        Result.success(collection.find(filter).first())
     } catch (e: Exception) {
         Result.failure(e)
     }
@@ -43,6 +75,7 @@ class UserDao(
      * @return 受影响的行数
      */
     fun updateUser(user: User): Result<Long> = try {
+        require(user.id != null) { "User ID cannot be null for update" }
         val result = collection.replaceOne(Filters.eq("_id", user.id), user)
         Result.success(result.modifiedCount)
     } catch (e: Exception) {

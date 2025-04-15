@@ -29,7 +29,7 @@ data class UserPreferences(
  * 用户数据类
  * @property id 用户唯一标识
  * @property name 登录用户名
- * @property pass 加密后的密码
+ * @property pwd 加密后的密码
  * @property email 电子邮箱
  * @property createdAt 账户创建时间
  * @property level 账户权限等级
@@ -38,7 +38,7 @@ data class UserPreferences(
 data class User(
     @BsonId val id: ObjectId? = null,
     val name: String,
-    val pass: String,
+    val pwd: String,
     val email: String,
     val createdAt: Instant = Instant.now(),
     val level: UserLevel = UserLevel.NORMAL,

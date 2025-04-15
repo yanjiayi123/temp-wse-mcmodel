@@ -48,13 +48,15 @@ object MongoManager {
         initCollection(USER_COLLECTION) {
             // 用户名索引不可重复
             it.createIndex(Indexes.ascending("name"), IndexOptions().unique(true))
+            // (name, pwd)具有唯一性
             it.createIndex(Indexes.compoundIndex(
                 Indexes.ascending("name"),
-                Indexes.ascending("pass")
+                Indexes.ascending("pwd")
             ), IndexOptions().unique(true))
         }
 
         initCollection(PROJECT_COLLECTION) {
+            // (userId, name) 具有唯一性
             it.createIndex(Indexes.compoundIndex(
                 Indexes.ascending("userId"),
                 Indexes.ascending("name")
@@ -62,6 +64,7 @@ object MongoManager {
         }
 
         initCollection(LIBRARY_COLLECTION) {
+            // (userId, name) 具有唯一性
             it.createIndex(Indexes.compoundIndex(
                 Indexes.ascending("userId"),
                 Indexes.ascending("name")
@@ -94,7 +97,7 @@ fun main() {
     val userDao = UserDao(MongoManager.getCollection<User>("User"))
     userDao.addUser(User(
         name = "test",
-        pass = "test", 
+        pwd = "test", 
         email = "test"
     )).onFailure { 
         it.printStackTrace() 

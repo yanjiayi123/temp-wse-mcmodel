@@ -4,7 +4,7 @@ import org.bson.codecs.pojo.annotations.BsonId
 import org.bson.types.ObjectId
 
 /**
- * 项目数据类
+ * 自定义库文件类
  * @property id 库文件唯一标识
  * @property userId 库文件所属用户
  * @property name 登录用户名

@@ -49,6 +49,12 @@
 
         <dependency>
             <groupId>org.wse.modelcopilot</groupId>
+            <artifactId>modelcopilot-user</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.wse.modelcopilot</groupId>
             <artifactId>modelcopilot-model2diagramgenerator</artifactId>
             <version>1.0-SNAPSHOT</version>
         </dependency>

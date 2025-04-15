@@ -5,6 +5,7 @@ import org.bson.types.ObjectId
 import java.time.Instant
 
 data class Diagram(
+    @BsonId val id: ObjectId? = null,
     val filePath: String,
     val struPath: String,
     val data: String,
@@ -14,7 +15,11 @@ data class Diagram(
 data class ProjectFile(
     val filePath: String,
     val content: String,
-    val size: Long
+    val language: String,
+    val version: String,
+    val extensions: MutableList<ExtensionPreference> = mutableListOf(),
+    val size: Long,
+    val isValid: Boolean = true // true表示普通文件，false表示空文件夹的占位符
 )
 
 /**
@@ -34,7 +39,7 @@ data class Project(
     val name: String,
     val createdAt: Instant = Instant.now(),
     val updatedAt: Instant = Instant.now(),
-    val diagrams: List<Diagram> = emptyList(),
-    val files: List<ProjectFile> = emptyList(),
+    val diagrams: MutableList<Diagram> = mutableListOf(),
+    val files: MutableList<ProjectFile> = mutableListOf(),
     val filesSize: Long = 0L
 )

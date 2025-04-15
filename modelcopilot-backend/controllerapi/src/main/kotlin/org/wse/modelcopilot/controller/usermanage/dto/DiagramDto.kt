@@ -1,0 +1,20 @@
+package org.wse.modelcopilot.controller.usermanage.dto
+
+/**
+ * 项目图片增删改接口请求体
+ * @property action 操作类型add/delete/modify
+ * @property projectId 项目id
+ * @property diagramId 图片id
+ * @property filePath 图片所属文件路径
+ * @property struPath 图片所属文件内结构
+ * @property createdAt 图片创建时间
+ */
+data class DiagramDto (
+    val action: String,
+    val projectId: String?,
+    val diagramId: String?,
+    val filePath: String?,
+    val struPath: String?,
+    val createdAt: Long?,
+    val data: String?
+)

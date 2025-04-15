@@ -20,9 +20,9 @@ data class ExtensionPreference(
 
 data class UserPreferences(
     val theme: ThemeMode = ThemeMode.DARK,
-    val programmingLang: List<ProgrammingLanguagePreference> = emptyList(),
+    val programmingLang: MutableList<ProgrammingLanguagePreference> = mutableListOf(),
     val interfaceLang: InterfaceLang = InterfaceLang.EN,
-    val extensions: List<ExtensionPreference> = emptyList()
+    val extensions: MutableList<ExtensionPreference> = mutableListOf()
 )
 
 /**

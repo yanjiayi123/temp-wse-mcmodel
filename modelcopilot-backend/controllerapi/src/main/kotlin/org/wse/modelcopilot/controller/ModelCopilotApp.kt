@@ -33,7 +33,7 @@ open class ModelCopilotApp{
         @JvmStatic
         fun main(args: Array<String>) {
             /*
-                get openpai specification from
+                get openapi specification from
                 eg, http://localhost:8080/v3/api-docs
              */
             SpringApplication.run(ModelCopilotApp::class.java, *args)

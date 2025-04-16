@@ -1,15 +1,9 @@
-package Comments {
-	doc /* Documentation Comment */
+package 'Comment Example' {
+	comment about Automobile
+	/* This is an unnamed comment, annotating an
+	 * explicitly specified element.
+	 */
 
-	doc /* Documentation about Package */
+	part def Automobile;
 
-	comment cmt /* Named Comment */	
-	comment cmt_cmt about cmt /* Comment about Comment */
-	
-	comment about C /* Documention Comment on Part Def */
-	part def C {
-		doc /* Documentation in Part Def */
-		comment /* Comment in Part Def */
-		comment about Comments /* Comment about Package */
-	}
 }

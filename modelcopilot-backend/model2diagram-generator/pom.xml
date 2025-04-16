@@ -29,6 +29,31 @@
             <groupId>org.wse.modelcopilot</groupId>
             <artifactId>modelcopilot-diagram-base</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.wse.modelcopilot</groupId>
+            <artifactId>modelcopilot-metamodel</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>net.sourceforge.plantuml</groupId>
+            <artifactId>plantuml</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.jsoup</groupId>
+            <artifactId>jsoup</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.wse.modelcopilot</groupId>
+            <artifactId>modelcopilot-text2modelparser</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>junit</groupId>
+            <artifactId>junit</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+        </dependency>
 
 
     </dependencies>

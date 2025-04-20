@@ -55,41 +55,6 @@ export const treeSolve = defineStore('tree', {
       this.structureTree = addPaths(tree)
       this.currentStructureNode = null
     },
-    // 大纲树更新
-    updateOutlineTree(tree: TreeNode[]) {
-      this.outlineTree = tree
-      this.currentOutlineNode = null
-    },
-    // 样例数据生成
-    initSampleData() {
-      this.directoryTree = [{
-        name: 'src',
-        path: '/src',
-        type: 'directory',
-        children: [
-          { name: 'main.ts', path: '/src/main.ts', type: 'file', children: [] }
-        ]
-      }]
-
-      this.structureTree = [{
-        name: 'Component',
-        path: 'component',
-        type: 'component',
-        children: [
-          { name: 'Props', path: 'props', type: 'props', children: [] }
-        ]
-      }]
-      this.updateStructureTree(this.structureTree)
-
-      this.outlineTree = [{
-        name: 'Chapter 1',
-        path: 'chapter1',
-        type: 'chapter',
-        children: [
-          { name: 'Section 1.1', path: 'section1.1', type: 'section', children: [] }
-        ]
-      }]
-    },
 
     // 获取当前文件路径
     getCurrentFilePath() {
@@ -129,7 +94,7 @@ export const treeSolve = defineStore('tree', {
     // 树节点点击处理
     async handleDirectoryClick(node: TreeNode) {
       if (!this.currentDirectoryNode || node != this.currentDirectoryNode) {
-        await menuSolve().openFile(node.path)
+        await menuSolve().openFile(node.path, node.type)
         this.currentDirectoryNode = node
       }
     },
@@ -174,10 +139,6 @@ export const treeSolve = defineStore('tree', {
     newFolder() {
       menuSolve().newFolder(this.currentDirectoryNode?this.currentDirectoryNode.path:'')
     },
-    // 上传文件
-    uploadFile() { 
-      menuSolve().uploadFile()
-    },
     // 上传文件夹
     uploadFolder() { 
       menuSolve().uploadFolder()
@@ -186,9 +147,5 @@ export const treeSolve = defineStore('tree', {
     showHistory() {
       menuSolve().takeHistory()
     },
-    // 保存当前项目至历史项目
-    saveProject() { 
-      menuSolve().saveProject()
-    }
   }
 })

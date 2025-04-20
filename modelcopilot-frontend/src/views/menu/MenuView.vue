@@ -97,7 +97,6 @@ const createNewProject = async () => {
         <template #dropdown>
           <el-dropdown-menu>
             <el-dropdown-item @click="showNewProjectDialog = true">New Project</el-dropdown-item>
-            <el-dropdown-item @click="menuStore.uploadFile()">Upload File</el-dropdown-item>
             <el-dropdown-item @click="menuStore.uploadFolder()">Upload Folder</el-dropdown-item>
           </el-dropdown-menu>
         </template>
@@ -190,8 +189,9 @@ const createNewProject = async () => {
     <el-table
         :data="menuStore.imageList"
         highlight-current-row
-        @current-change="val => menuStore.selectedImage = { timestamp: val?.timestamp, filePath: val?.filePath, struPath: val?.struPath }"
+        @current-change="val => menuStore.selectedImage = val?.id"
         style="width: 100%">
+      <el-table-column prop="id" label="id" width="240"/>
       <el-table-column prop="filePath" label="filePath" width="240"/>
       <el-table-column prop="struPath" label="struPath" width="240"/>
       <el-table-column prop="timestamp" label="timestamp" sortable>
@@ -204,7 +204,7 @@ const createNewProject = async () => {
       <el-button @click="menuStore.imageDialogVisible = false">Cancel</el-button>
       <el-button
           type="primary"
-          :disabled="!menuStore.selectedImage.filePath"
+          :disabled="!menuStore.selectedImage"
           @click="menuStore.confirmSelectImage()">
         Imply
       </el-button>

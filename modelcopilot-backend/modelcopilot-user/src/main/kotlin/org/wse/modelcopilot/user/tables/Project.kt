@@ -14,14 +14,17 @@ data class Diagram(
     val createdAt: Instant = Instant.now()
 )
 
-data class ProjectFile(
+data class ProjectNode(
+    @BsonId @BsonProperty("_id")
+    val id: ObjectId? = null,
+    val type: String = "file", // type or folder
+    val parents: MutableList<ObjectId> = mutableListOf(),
+    val children: MutableList<ObjectId> = mutableListOf(),
     val filePath: String = "",
     val content: String = "",
     val language: String = "",
     val version: String = "",
     val extensions: MutableList<ExtensionPreference> = mutableListOf(),
-    val size: Long = 0L,
-    val isValid: Boolean = true // true表示普通文件，false表示空文件夹的占位符
 )
 
 /**
@@ -33,7 +36,6 @@ data class ProjectFile(
  * @property updatedAt 项目更新时间
  * @property diagrams 历史图片
  * @property files 项目文件
- * @property filesSize 项目总文件大小（字节）
  */
 data class Project(
     @BsonId @BsonProperty("_id")
@@ -43,6 +45,5 @@ data class Project(
     val createdAt: Instant = Instant.now(),
     val updatedAt: Instant = Instant.now(),
     val diagrams: MutableList<Diagram> = mutableListOf(),
-    val files: MutableList<ProjectFile> = mutableListOf(),
-    val filesSize: Long = 0L
+    val files: MutableList<ProjectNode> = mutableListOf(),
 )

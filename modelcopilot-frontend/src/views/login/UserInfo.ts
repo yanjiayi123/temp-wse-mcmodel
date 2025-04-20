@@ -3,7 +3,7 @@ import { type UserDto } from '@/views/menu/api'
 
 export const userSolve = defineStore('user', {
     state: () => ({
-        // TODO:用户偏好信息后续可与左上角LOGO设置接通
+        // TODO:用户偏好信息后续可在LayoutView载入前与左上角LOGO设置接通
         userInfo: {} as UserDto
     }),
     actions: {

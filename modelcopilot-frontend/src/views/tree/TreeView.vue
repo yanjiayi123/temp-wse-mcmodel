@@ -135,8 +135,6 @@ const getElementPath = (node: any): string[] => {
 }
 
 const handleMenuAction = (action: string) => {
-  console.log(currentMenuNode.value)
-  
   const path = currentMenuNode.value.path || ''
   const elementPath = getElementPath(currentMenuNode.value)
   
@@ -214,9 +212,9 @@ const handleNodeCollapse = (node) => {
             class="tree-self"
             :props="{ label: 'name' }"
             :data="tree.directoryTree"
-            node-key="path"
+            node-key="id"
             :highlight-current="true"
-            :current-node-key="tree.currentDirectoryNode?.path"
+            :current-node-key="tree.currentDirectoryNode?.id"
             :default-expanded-keys="expandedKeys"
             @node-click="(node) => {
               tree.handleDirectoryClick(node)}"

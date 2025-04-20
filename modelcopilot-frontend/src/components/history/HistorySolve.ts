@@ -81,7 +81,6 @@ export const historySolve = defineStore('history', {
       
       try {
         if (!this.db) await this.initDB()
-        console.log('111')
 
         // 添加类型验证
         const isValidSnapshot = (

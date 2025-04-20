@@ -29,8 +29,8 @@ export const menuSolve = defineStore('menu', {
       name: ''
     },
     imageDialogVisible: false,
-    imageList: [] as Array<{timestamp: number; filePath: string; struPath: string}>,
-    selectedImage: { timestamp: 0, filePath: '', struPath:'' },
+    imageList: [] as Array<{id: string, timestamp: number; filePath: string; struPath: string}>,
+    selectedImage: '',
     showSettings: false as Boolean,
     logoUrl: new URL('@/assets/logo_white.png', import.meta.url).href,
     programLang: {
@@ -177,7 +177,6 @@ export const menuSolve = defineStore('menu', {
         const imports = await this.findImportedFiles(path)
         const files: TextModelDto[] = [{ path, content: targetFile||'' },
           ...imports]
-        console.log(elementPath.slice(1).join('/'))
         const payload: TextModelsDto = {
           files: this.processFiles(files),
           struPath: elementPath.slice(1).join('/') // 去除第一个项目/文件名称元素
@@ -301,8 +300,9 @@ export const menuSolve = defineStore('menu', {
         const filePath = image.imageFilePath
         const struPath = image.imageStruPath
         const timestamp = Date.now()
-        imageList.push({timestamp: timestamp, filePath: filePath, struPath: struPath, svgData: svgString})
-        fileSolve().addImage(filePath, struPath, svgString)
+        const id = crypto.randomUUID()
+        imageList.push({id: id, timestamp: timestamp, filePath: filePath, struPath: struPath, svgData: svgString})
+        fileSolve().addImage(filePath, struPath, svgString, id)
       })
       diagramSolve().updateImageList(imageList)
     },
@@ -342,13 +342,7 @@ export const menuSolve = defineStore('menu', {
 
     // 上传文件夹
     async uploadFolder() {
-      await fileSolve().openFileOrDirectory('directory')
-      await this.uploadSame()
-    },
-
-    // 上传文件
-    async uploadFile() {
-      await fileSolve().openFileOrDirectory('file')
+      await fileSolve().openDirectory()
       await this.uploadSame()
     },
 
@@ -360,7 +354,7 @@ export const menuSolve = defineStore('menu', {
 
     // 上传文件与文件夹的共性逻辑
     async uploadSame() {
-      const direTree = fileSolve().getFormattedTree()
+      const direTree = fileSolve().directoryTree[0]
       if (direTree.children) {
         treeSolve().updateDirectoryTree(direTree.children)
       } else {
@@ -368,7 +362,6 @@ export const menuSolve = defineStore('menu', {
       }
       treeSolve().currentDirectoryNode = null
       treeSolve().updateStructureTree([])
-      treeSolve().updateOutlineTree([])
       outputSolve().setOutputLogs([])
       outputSolve().setProblems([])
       diagramSolve().updateImageList([])
@@ -412,7 +405,7 @@ export const menuSolve = defineStore('menu', {
         .forEach(node => codeEditorSolve().closeFile(node.path))
         // 关闭当前文件
         codeEditorSolve().closeFile(path.toString())
-        const direTree = fileSolve().getFormattedTree()
+        const direTree = fileSolve().directoryTree[0]
         if (direTree.children) {
           treeSolve().updateDirectoryTree(direTree.children)
         }
@@ -421,7 +414,6 @@ export const menuSolve = defineStore('menu', {
           (treeSolve().currentDirectoryNode &&
             treeSolve().currentDirectoryNode?.path === path.toString())) {
           treeSolve().currentDirectoryNode = null
-          treeSolve().updateOutlineTree([])
           outputSolve().setProblems([])
         }
       } catch (error) {
@@ -458,7 +450,7 @@ export const menuSolve = defineStore('menu', {
         const fullPath = `${parentPath}/${name}`.replace(/\/+/g, '/')
         await fileSolve().createItem(fullPath, type === 'file' ? 'file' : 'directory')
         // 更新目录树显示
-        const direTree = fileSolve().getFormattedTree()
+        const direTree = fileSolve().directoryTree[0]
         if (direTree.children) {
           treeSolve().updateDirectoryTree(direTree.children)
         }
@@ -476,12 +468,16 @@ export const menuSolve = defineStore('menu', {
     },
 
     // 点击文件/结构
-    async openFile(path: string) {
+    async openFile(path: string, type?: string) {
       // 在目录树中查找路径对应的节点
       if (!fileSolve().currentProject) return
       const findNode = (nodes: TreeNode[]): TreeNode | undefined => {
         for (const node of nodes) {
-          if (node.path === path) return node
+          if (node.path === path) {
+            if (type) {
+              if (node.type == type) return node
+            } else return node
+          }
           if (node.children) {
             const found = findNode(node.children)
             if (found) return found
@@ -489,7 +485,6 @@ export const menuSolve = defineStore('menu', {
         }
       }
       const node = findNode(fileSolve().directoryTree)
-      treeSolve().updateOutlineTree([])
       outputSolve().setProblems([])
       await codeEditorSolve().setFile('', '', null)
       if (node?.type === 'file') {
@@ -507,19 +502,16 @@ export const menuSolve = defineStore('menu', {
     async takeDiagrams() {
       this.imageList = fileSolve().getImageList()
       this.imageDialogVisible = true
-      this.selectedImage = { timestamp: 0, filePath: '', struPath: '' }
+      this.selectedImage = ''
     },
 
     // 确认选择图片
     async confirmSelectImage() {
-      const timestamp = this.selectedImage.timestamp
-      const filePath = this.selectedImage.filePath
-      const struPath = this.selectedImage.struPath
-      if (!timestamp || !filePath || !struPath) return
+      if (!this.selectedImage) return
       try {
-        const imageData = fileSolve().getImage(filePath, struPath, timestamp)
+        const imageData = fileSolve().getImage(this.selectedImage)
         if (imageData) {
-          diagramSolve().updateImageList([{timestamp: timestamp, filePath: filePath, struPath: struPath, svgData: imageData.svgData}])
+          diagramSolve().updateImageList([imageData])
         }
         this.imageDialogVisible = false
       } catch (error) {
@@ -578,17 +570,17 @@ export const menuSolve = defineStore('menu', {
       }
       try {
         const project = await historySolve().getProjectById(this.selectedHistoryId)
-        const success = await fileSolve().restoreFromHistory(project)
+        //const success = await fileSolve().restoreFromHistory(project)
+        const success = true
         if (success) {
           // 刷新目录树
-          const direTree = fileSolve().getFormattedTree()
+          const direTree = fileSolve().directoryTree[0]
           if (direTree.children) {
             treeSolve().updateDirectoryTree(direTree.children)
           } else {
             treeSolve().updateDirectoryTree([])
           }
           treeSolve().updateStructureTree([])
-          treeSolve().updateOutlineTree([])
           outputSolve().setOutputLogs([])
           outputSolve().setProblems([])
           diagramSolve().updateImageList([])

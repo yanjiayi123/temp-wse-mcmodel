@@ -259,7 +259,7 @@ export const codeEditorSolve = defineStore('codeEditor',{
         }
         const targetNode = findNodeInDirectory(treeSolve().directoryTree)
         if (targetNode) treeSolve().currentDirectoryNode = targetNode
-        await menuStore.openFile(filePath);
+        await menuStore.openFile(filePath, 'file');
       }
       // 跳转到指定行
       if (this.editorInstance) {

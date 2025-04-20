@@ -1,19 +1,29 @@
 // FileSolve.ts
 import { defineStore } from 'pinia'
-import type { HistoryProject } from '@/components/history/HistorySolve'
-import {ElMessage} from "element-plus";
 import { templates } from '@/components/file/Template'
+import {menuSolve} from "@/views/menu/MenuSolve";
 
 // 项目基本信息接口
 export interface ProjectInfo {
+  id?: string // 项目id(从后端获取)
   name?: string // 最初项目名称
-  path: string // 项目路径（文件或目录名）
+  path: string // 项目实际名称
   type: 'file' | 'directory' // 项目类型
   openTime: number // 项目打开时间戳
 }
 
+export interface FileOrFolder {
+  id: string // 节点id(从前端定义)
+  type: 'file' | 'folder'
+  filePath: string
+  content: string
+  parents: string[]
+  children: string[]
+}
+
 // 目录/结构节点接口
 export interface TreeNode {
+  id?: string, // 对应的文件节点id
   struPath?: string, // 结构路径
   name: string, // 显示名称
   type: string, // file/directory/project/后端返回的元素类型
@@ -26,6 +36,7 @@ export interface TreeNode {
 
 // 结构解析图片接口
 export interface Image {
+  id: string // 图片id(从前端定义)
   timestamp: number     // 生成时间戳
   filePath: string      // 关联文件路径
   struPath: string      // 结构路径数组
@@ -49,110 +60,160 @@ export interface HistorySnapshot {
 
 export const fileSolve = defineStore('file', {
   state: () => ({
+    fileNodes: [] as FileOrFolder[], // 文件系统扁平化(数据库格式)
     currentProject: null as ProjectInfo | null, // 当前打开的项目
     currentFilePath: null as string | null, // 当前打开的文件
     directoryTree: [] as TreeNode[], // 目录树结构
     fileCache: new Map<string, string>(), // 文件内容缓存
     images: [] as Image[], // 文件/结构解析图片集合
-    fileHandle: null as FileSystemFileHandle | null, // 文件句柄(单文件项目)
-    directoryHandle: null as FileSystemDirectoryHandle | null, // 目录句柄(文件夹项目)
-    permission: { // 当前权限状态
-      writable: false,
-      expiredAt: 0
-    } as FilePermission
+    directoryHandle: null as FileSystemDirectoryHandle | null, // 目录句柄
   }),
 
   actions: {
-    /**
-     * 打开文件或目录
-     * @param type - 打开类型：'file' | 'directory'
-     */
-    async openFileOrDirectory(type: 'file' | 'directory') {
+    // 打开(上传)目录
+    async openDirectory() {
       try {
-        if (type === 'file') {
-          const [handle] = await window.showOpenFilePicker()
-          this.fileHandle = handle
-          this.currentProject = {
-            name: handle.name.replace(/\.[^/.]+$/, ""),
-            path: handle.name,
-            type: 'file',
-            openTime: Date.now()
+        this.directoryHandle = await window.showDirectoryPicker()
+        if (this.directoryHandle) {
+          // 大小验证
+          const { totalSize, maxFileSize, maxFilePath } =
+              await this.calculateDirectorySize(this.directoryHandle);
+          if (totalSize > 1024 * 1024 * 1024) {
+            menuSolve().addOutput('error', 'The total size of the project cannot exceed 1GB.')
+            return
           }
-          await this.buildFileTree() // 构建单文件目录树
-          await this.readFileContent(`/${handle.name}`)
-        } else {
-          this.directoryHandle = await window.showDirectoryPicker()
+          if (maxFileSize > 100 * 1024 * 1024) {
+            menuSolve().addOutput('error', 'The size of a single file('+ maxFilePath +') cannot exceed 100MB.')
+            return
+          }
+
           this.currentProject = {
             name: this.directoryHandle.name.replace(/\.[^/.]+$/, ""),
             path: this.directoryHandle.name,
             type: 'directory',
             openTime: Date.now()
           }
+          this.fileNodes = await this.generateFileNodes()
+          // TODO: 上传项目，返回项目id
           await this.buildDirectoryTree()
         }
-        await this.requestPermission() // 自动请求初始权限
       } catch (error) {
         console.error('打开文件失败:', error)
       }
     },
 
-    /* 构建单文件目录树(单文件项目) */
-    async buildFileTree() {
-      if (!this.fileHandle) return
-      this.directoryTree = [{
-        name: this.fileHandle.name,
-        path: `/${this.fileHandle.name}`,
-        type: 'file',
-        children: []
-      }]
+    // 目录大小计算方法
+    async calculateDirectorySize(handle: FileSystemDirectoryHandle) {
+      let totalSize = 0
+      let maxFileSize = 0
+      let maxFilePath = ''
+      const traverse = async (dirHandle: FileSystemDirectoryHandle) => {
+        for await (const entry of dirHandle.values()) {
+          if (entry.kind === 'file') {
+            const file = await entry.getFile();
+            totalSize += file.size;
+            if (file.size > maxFileSize) {
+              maxFileSize = file.size;
+              maxFilePath = file.name
+            }
+          } else if (entry.kind === 'directory') {
+            await traverse(entry);
+          }
+        }
+      };
+      await traverse(handle);
+      return { totalSize, maxFileSize, maxFilePath };
     },
 
     /* 构建完整目录树(文件夹项目) */
     async buildDirectoryTree() {
-      if (!this.directoryHandle) return
-      this.directoryTree = await this.traverseDirectory(this.directoryHandle)
+      this.directoryTree = await this.traverseDirectory()
     },
 
-    /**
-     * 递归遍历目录生成树结构
-     * @param dirHandle - 目录句柄
-     * @param path - 当前相对路径
-     */
-    async traverseDirectory(
-        dirHandle: FileSystemDirectoryHandle,
-        path = ''
-    ): Promise<TreeNode[]> {
-      const items: TreeNode[] = []
-      for await (const entry of dirHandle.values()) {
-        const itemPath = `${path}/${entry.name}`
-        const item: TreeNode = {
-          name: entry.name,
-          path: itemPath,
-          type: entry.kind === 'directory' ? 'directory' : 'file'
+    // 文件系统扁平化
+    async generateFileNodes(): Promise<FileOrFolder[]> {
+      if (!this.directoryHandle) return []
+      const nodes: FileOrFolder[] = []
+      // 递归遍历
+      const traverse = async (
+        handle: FileSystemDirectoryHandle | FileSystemFileHandle,
+        parents: string[] = []
+      ): Promise<string> => {
+        const isFile = handle.kind === 'file'
+        const id = crypto.randomUUID()
+        const filePath = await this.getRelativePath(handle)
+        
+        // 创建基础节点
+        const node: FileOrFolder = {
+          id,
+          type: isFile ? 'file' : 'folder',
+          filePath,
+          content: '',
+          parents: [...parents],
+          children: []
         }
-        if (entry.kind === 'directory') {
-          item.children = await this.traverseDirectory(
-              entry as FileSystemDirectoryHandle,
-              itemPath
-          )
+        if (isFile) {
+          // 读取文件内容
+          const file = await (handle as FileSystemFileHandle).getFile()
+          node.content = await file.text()
+        } else {
+          // 处理子节点
+          const children: string[] = []
+          for await (const entry of (handle as FileSystemDirectoryHandle).values()) {
+            const childId = await traverse(entry, [...parents, id])
+            children.push(childId)
+          }
+          node.children = children
         }
-        items.push(item)
+        nodes.push(node)
+        return id
       }
-      return items
+
+      // 从根目录开始遍历
+      await traverse(this.directoryHandle, [])
+      return nodes
     },
 
-    /* 获取Element UI兼容格式的目录树 */
-    getFormattedTree(): TreeNode {
-      // 将多个树合并于一个项目树下
-      const format = (items: TreeNode[]): TreeNode => {
+    // 将文件节点数组转换为ID字典结构
+    convertNodeToDict(): { [key: string]: FileOrFolder } {
+      return this.fileNodes.reduce((acc, node) => {
+        acc[node.id] = {
+          ...node,
+          // 深拷贝子节点数组避免引用问题
+          children: [...node.children],
+          parents: [...node.parents]
+        };
+        return acc;
+      }, {} as { [key: string]: FileOrFolder });
+    },
+
+    //获取相对路径
+    async getRelativePath(handle: FileSystemHandle): Promise<string> {
+      if (!this.directoryHandle) return ''
+      const root = await this.directoryHandle.resolve(handle)
+      if (!root) return ''
+      return root.length>0?`/${root.join('/')}` : ''
+    },
+
+    // 从nodeDict生成目录树结构
+    async traverseDirectory(): Promise<TreeNode[]> {
+      // 找到所有根节点（没有父节点的节点）
+      const nodeDict = this.convertNodeToDict()
+      const rootNodes = Object.values(nodeDict)
+          .filter(node => node.parents.length === 0);
+      // 递归构建树结构
+      const buildTree = (nodeId: string): TreeNode => {
+        const node = nodeDict[nodeId];
+        const pathSegments = node.filePath.split('/').filter(p => p);
         return {
-          name: this.currentProject?.name? this.currentProject?.name: 'Project',
-          path: "",
-          type: "directory",
-          children: items,
-        }
-      }
-      return format(this.directoryTree)
+          id: node.id,
+          name: pathSegments[pathSegments.length - 1] || node.filePath,
+          path: node.filePath,
+          type: node.type === 'folder' ? 'directory' : 'file',
+          children: node.children.map(childId => buildTree(childId))
+        };
+      };
+      return rootNodes.map(rootNode => buildTree(rootNode.id));
     },
 
     /* 设定当前打开的文件 */
@@ -168,36 +229,16 @@ export const fileSolve = defineStore('file', {
       if (this.fileCache.has(filePath)) {
         return this.fileCache.get(filePath)
       }
-
-      try {
-        const handle = await this.getFileHandle(filePath)
-        const file = await handle.getFile()
-        const content = await file.text()
-        this.fileCache.set(filePath, content)
-        return content
-      } catch (error) {
-        console.error('读取文件失败:', error)
+      // 从fileNodes中查找匹配的文件节点
+      const fileNode = this.fileNodes.find(node =>
+          node.type === 'file' && node.filePath === filePath)
+      if (fileNode) {
+        this.fileCache.set(filePath, fileNode.content)
+        return fileNode.content
+      } else {
+        console.error('读取文件失败')
         return null
       }
-    },
-
-    /**
-     * 获取文件句柄
-     * @param filePath - 相对路径
-     * @param create - 找不到文件则创建文件
-     */
-    async getFileHandle(filePath: string, create = false) {
-      if (this.currentProject?.type === 'file') {
-        return this.fileHandle!
-      }
-
-      if (!this.directoryHandle) throw new Error('未打开目录')
-      const pathSegments = filePath.split('/').filter(p => p)
-      let handle = this.directoryHandle
-      for (let i = 0; i < pathSegments.length - 1; i++) {
-        handle = await handle.getDirectoryHandle(pathSegments[i], { create })
-      }
-      return handle.getFileHandle(pathSegments[pathSegments.length - 1], { create })
     },
 
     /**
@@ -206,30 +247,36 @@ export const fileSolve = defineStore('file', {
      * @param content - 新内容
      */
     async saveFile(filePath: string, content: string) {
-      if (!await this.checkPermission()) throw new Error('无写入权限')
-
-      try {
-        const pathSegments = filePath.split('/').filter(p => p)
-        let handle = this.directoryHandle!
-        // 自动创建缺失的父目录
-        for (let i = 0; i < pathSegments.length - 1; i++) {
-          try {
-            handle = await handle.getDirectoryHandle(pathSegments[i], { create: true })
-          } catch (error) {
-            console.error('创建父目录失败:', error)
-          }
-        }
-        const fileHandle = await handle.getFileHandle(pathSegments[pathSegments.length - 1], { create: true })
-        const writable = await fileHandle.createWritable()
-        await writable.write(content)
-        await writable.close()
-        this.fileCache.set(filePath, content)
-        return true
-      } catch (error) {
-        ElMessage.error('Cannot find target file.');
-        console.error('保存文件失败:', error)
-        return false
+      const fileNode = this.fileNodes.find(node =>
+          node.type === 'file' && node.filePath === filePath
+      );
+      const newSize = new Blob([content]).size;
+      if (newSize > 100 * 1024 * 1024) {
+        menuSolve().addOutput('error', 'The size of current file has exceeded 100MB.')
+        menuSolve().addOutput('warning', 'Excess content will not be able to be stored.')
+        return
       }
+      if (fileNode) {
+        // 计算新旧内容大小差
+        const oldSize = new Blob([fileNode.content]).size
+        const sizeDelta = newSize - oldSize;
+        // 计算当前项目总大小
+        const currentTotalSize = this.fileNodes
+            .filter(n => n.type === 'file')
+            .reduce((sum, node) => sum + new Blob([node.content]).size, 0)
+        // 验证总大小限制
+        if (currentTotalSize + sizeDelta > 1024 * 1024 * 1024) {
+          menuSolve().addOutput('error', 'The total size of the project cannot exceed 1GB.')
+          menuSolve().addOutput('warning', 'Excess content will not be able to be stored.')
+          return
+        }
+        fileNode.content = content;
+        this.fileCache.set(filePath, content);
+        // TODO: 更新数据库文件
+        return true;
+      }
+      console.error('保存文件失败: 文件不存在');
+      return false;
     },
 
     /**
@@ -238,33 +285,41 @@ export const fileSolve = defineStore('file', {
      * @param type - 创建类型
      */
     async createItem(path: string, type: 'file' | 'directory') {
-      if (!await this.checkPermission()) throw new Error('无写入权限')
-      if (this.currentProject?.type === 'file') return false
-      try {
-        const pathSegments = path.split('/').filter(p => p)
-        let handle = this.directoryHandle!
-        // 自动创建缺失的父目录
-        for (let i = 0; i < pathSegments.length - 1; i++) {
-          try {
-            // 尝试获取或创建目录
-            handle = await handle.getDirectoryHandle(pathSegments[i], { create: true })
-          } catch (error) {
-            console.error('创建父目录失败:', error)
-          }
-        }
-        const name = pathSegments[pathSegments.length - 1]
-        if (type === 'file') {
-          await handle.getFileHandle(name, { create: true })
-        } else {
-          await handle.getDirectoryHandle(name, { create: true })
-        }
-        await this.buildDirectoryTree()
-        return true
-      } catch (error) {
-        ElMessage.error('Cannot find target directory.');
-        console.error('创建失败:', error)
+      const pathSegments = path.split('/').filter(p => p)
+      const name = pathSegments.pop()
+      // 查找父节点
+      let parentId = ''
+      const parentPath = pathSegments.length>0?`/${pathSegments.join('/')}` : ''
+      const parentNode = this.fileNodes.find(n =>
+          n.type === 'folder' && n.filePath === parentPath
+      )
+      if (!parentNode) {
+        console.error('父目录不存在')
         return false
       }
+      parentId = parentNode.id
+      // 创建新节点
+      const newNode: FileOrFolder = {
+        id: crypto.randomUUID(),
+        type: type == 'file'?'file':'folder',
+        filePath: path,
+        content: '',
+        parents: parentId ? [parentId] : [],
+        children: []
+      }
+      // 更新父节点关系
+      if (parentId) {
+        const parent = this.fileNodes.find(n => n.id === parentId)
+        if (parent && parent.type === 'folder') parent.children.push(newNode.id)
+      }
+      // 添加新节点到数组
+      this.fileNodes.push(newNode)
+      // 更新缓存（如果是文件）
+      if (type === 'file') this.fileCache.set(path, '')
+      // TODO: 更新数据库
+      // 重建目录树
+      await this.buildDirectoryTree()
+      return true
     },
 
     /**
@@ -272,81 +327,46 @@ export const fileSolve = defineStore('file', {
      * @param path - 完整相对路径
      */
     async deleteItem(path: string) {
-      if (!await this.checkPermission()) throw new Error('无写入权限')
-      if (this.currentProject?.type === 'file') return false
-      try {
-        const pathSegments = path.split('/').filter(p => p)
-        const parentPath = pathSegments.slice(0, -1)
-        const name = pathSegments[pathSegments.length - 1]
-        let parentHandle = this.directoryHandle!
-        try {
-          for (const segment of parentPath) {
-            parentHandle = await parentHandle.getDirectoryHandle(segment)
+      // 查找目标节点
+      const targetNode = this.fileNodes.find(n => n.filePath === path);
+      if (!targetNode) {
+        console.error('目标文件不存在');
+        return false;
+      }
+      // 收集所有需要删除的节点ID（包含子节点）
+      const deleteIds = new Set<string>();
+      const collectChildren = (nodeId: string) => {
+        deleteIds.add(nodeId);
+        const node = this.fileNodes.find(n => n.id === nodeId);
+        if (node?.type === 'folder') {
+          node.children.forEach(childId => collectChildren(childId));
+        }
+      };
+      collectChildren(targetNode.id);
+      // 从fileNodes中移除所有相关节点
+      this.fileNodes = this.fileNodes.filter(n => !deleteIds.has(n.id));
+      // 更新父节点关系
+      if (targetNode.parents.length > 0) {
+        const parentId = targetNode.parents[0];
+        const parent = this.fileNodes.find(n => n.id === parentId);
+        if (parent && parent.type === 'folder') {
+          parent.children = parent.children.filter(id => id !== targetNode.id);
+        }
+      }
+      // 清理缓存（处理目录时需要清理所有子文件缓存）
+      if (targetNode.type === 'folder') {
+        const dirPath = path.endsWith('/') ? path : `${path}/`;
+        this.fileCache.forEach((_, key) => {
+          if (key.startsWith(dirPath)) {
+            this.fileCache.delete(key);
           }
-        } catch (error) {
-          console.warn('父目录不存在，刷新目录树')
-          await this.buildDirectoryTree()
-          return false
-        }
-        // 删除前获取节点类型
-        const targetNode = this.directoryTree.find(node => node.path === path)
-        const isDirectory = targetNode?.type === 'directory'
-        await parentHandle.removeEntry(name, { recursive: true })
-        await this.buildDirectoryTree()
-        // 清理缓存
-        this.clearFileCache(path)
-        if (isDirectory) {
-          const dirPath = path.endsWith('/') ? path : `${path}/`
-          this.fileCache.forEach((_, key) => {
-            if (key.startsWith(dirPath)) {
-              this.fileCache.delete(key)
-            }
-          })
-        }
-        return true
-      } catch (error) {
-        ElMessage.error('Cannot find target file.');
-        console.error('删除失败:', error)
-        return false
+        });
       }
-    },
-
-    /* 权限有效性检查(同时验证系统权限) */
-    async checkPermission() {
-      // 检查自定义有效期
-      if (!(this.permission.writable && this.permission.expiredAt > Date.now())) {
-        return false
-      }
-      // 验证句柄权限
-      if (this.directoryHandle) {
-        return await this.directoryHandle.queryPermission({ mode: 'readwrite' }) === 'granted'
-      }
-      if (this.fileHandle) {
-        return await this.fileHandle.queryPermission({ mode: 'readwrite' }) === 'granted'
-      }
-      return false
-    },
-
-    /* 请求文件权限(权限初始化) */
-    async requestPermission() {
-      try {
-        let permission = false
-        if (this.directoryHandle) {
-          permission = await this.directoryHandle.requestPermission({ mode: 'readwrite' }) === 'granted'
-        } else if (this.fileHandle) {
-          permission = await this.fileHandle.requestPermission({ mode: 'readwrite' }) === 'granted'
-        }
-        if (permission) {
-          this.permission = {
-            writable: true,
-            expiredAt: Date.now() + 3600000 // 1小时有效期
-          }
-        }
-        return permission
-      } catch (error) {
-        console.error('权限请求失败:', error)
-        return false
-      }
+      this.clearFileCache(path);
+      // TODO: 更新数据库
+      // 更新目录树
+      await this.buildDirectoryTree();
+      return true;
     },
 
     /**
@@ -354,9 +374,11 @@ export const fileSolve = defineStore('file', {
      * @param filePath - 文件路径(null表示项目整体结构)
      * @param struPath - 结构路径
      * @param svgData - SVG数据
+     * @param id - 图片id
      */
-    addImage(filePath: string, struPath: string, svgData: string) {
+    addImage(filePath: string, struPath: string, svgData: string, id?: string) {
       this.images.push({
+        id: id?id: crypto.randomUUID(),
         timestamp: Date.now(),
         filePath,
         struPath: struPath,
@@ -366,137 +388,23 @@ export const fileSolve = defineStore('file', {
       this.images.sort((a, b) => b.timestamp - a.timestamp)
     },
 
-    /* 获取图片菜单 */
+    // 获取图片菜单
     getImageList() {
       return [...this.images]
           .sort((a, b) => b.timestamp - a.timestamp)
           .map(img => ({
+            id: img.id,
             timestamp: img.timestamp,
             filePath: img.filePath,
             struPath: img.struPath,
           }));
     },
 
-    /* 通过文件路径、结构路径和时间戳获取文件图片 */
-    getImage(filePath: string, struPath: string, timestamp: number) {
+    // 通过id获取文件图片
+    getImage(id: string) {
       const image = this.images.find(
-          img => img.filePath === filePath && img.struPath === struPath && img.timestamp === timestamp)
+          img => img.id === id)
       if (image) return image
-    },
-
-    /**
-     * 从历史项目恢复完整状态
-     * @param project - 历史项目
-     */
-    async restoreFromHistory(project: HistoryProject) {
-      if (!project) throw new Error('找不到指定历史项目')
-      
-      try {
-        const validSnapshot = {
-          ...project.snapshot,
-          fileCache: new Map(project.snapshot.fileCache)
-        }
-
-        // 根据原始项目类型执行不同恢复流程
-        if (validSnapshot.project.type === 'file') {
-          // 单文件项目恢复流程
-          const [fileHandle] = await window.showOpenFilePicker()
-          this.fileHandle = fileHandle
-          this.directoryHandle = null  // 清除目录句柄
-          
-          // 写入单个文件
-          const writable = await fileHandle.createWritable()
-          await writable.write(validSnapshot.fileCache.values().next().value || '')
-          await writable.close()
-        } else {
-          // 目录项目恢复流程
-          const dirHandle = await window.showDirectoryPicker()
-          this.directoryHandle = dirHandle
-          this.fileHandle = null  // 清除文件句柄
-          
-          // 清空并写入目录
-          await this.cleanDirectory(dirHandle)
-          await this.writeHistoryToDirectory(dirHandle, validSnapshot)
-        }
-
-        // 统一更新项目状态
-        this.currentProject = {
-          name: project.projectName,
-          path: validSnapshot.project.path,
-          type: validSnapshot.project.type,
-          openTime: project.timestamp
-        }
-
-        // 构建对应类型的目录结构
-        validSnapshot.project.type === 'file' 
-          ? await this.buildFileTree() 
-          : await this.buildDirectoryTree()
-        this.currentFilePath = null
-        return true
-      } catch (error) {
-        console.error('项目恢复失败:', error)
-        return false
-      }
-    },
-
-    /**
-     * 清空目标目录
-     * @param handle - 目录句柄
-     */
-    async cleanDirectory(handle: FileSystemDirectoryHandle) {
-      for await (const entry of handle.values()) {
-        if (entry.kind === 'file') {
-          await handle.removeEntry(entry.name)
-        } else {
-          const subDir = await handle.getDirectoryHandle(entry.name)
-          await this.cleanDirectory(subDir)
-          await handle.removeEntry(entry.name)
-        }
-      }
-    },
-
-    /**
-     * 将历史快照写入目录
-     * @param handle - 目标目录句柄
-     * @param snapshot - 项目快照
-     */
-    async writeHistoryToDirectory(
-      handle: FileSystemDirectoryHandle,
-      snapshot: HistorySnapshot
-    ) {
-      // 转换数组到Map（新增类型转换）
-      const fileCache = snapshot.fileCache instanceof Map
-        ? snapshot.fileCache
-        : new Map(snapshot.fileCache as Array<[string, string]>)
-
-      // 递归写入目录结构
-      async function writeDirectory(
-        dirHandle: FileSystemDirectoryHandle,
-        items: TreeNode[]
-      ) {
-        for (const item of items) {
-          if (item.type === 'directory') {
-            const subDir = await dirHandle.getDirectoryHandle(item.name, { create: true })
-            if (item.children) {
-              await writeDirectory(subDir, item.children)
-            }
-          } else {
-            const fileHandle = await dirHandle.getFileHandle(item.name, { create: true })
-            const writable = await fileHandle.createWritable()
-            const content = fileCache.get(item.path) || ''
-            await writable.write(content)
-            await writable.close()
-          }
-        }
-      }
-
-      if (snapshot.project.type === 'directory') {
-        await writeDirectory(handle, snapshot.directoryTree)
-      } else {
-        const writable = await handle.createWritable()
-        await writable.write(fileCache.values().next().value || '')
-        await writable.close()
-      }
     },
     
     // 清理缓存
@@ -504,50 +412,71 @@ export const fileSolve = defineStore('file', {
       this.fileCache.delete(path)
     },
 
-    // 新增的创建项目方法
+    // 创建项目方法
     async createNewProject(projectName: string, templateType: string) {
-      try {
-        const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
-        const projectHandle = await dirHandle.getDirectoryHandle(projectName, { create: true });
-        // 创建样例文件
-        if (templateType) {
-          await this.createSampleFiles(projectHandle, templateType);
-        }
-        // 初始化项目状态
-        this.directoryHandle = projectHandle;
-        this.currentProject = {
-          name: projectName,
-          path: projectName,
-          type: 'directory',
-          openTime: Date.now()
-        };
-        await this.buildDirectoryTree();
-        await this.requestPermission();
-        return true;
-      } catch (error) {
-        console.error('Project creation failed:', error);
-        return false;
+      // 初始化项目结构
+      this.currentProject = {
+        name: projectName,
+        path: projectName,
+        type: 'directory',
+        openTime: Date.now()
       }
+      // 创建基础项目节点
+      const rootNode: FileOrFolder = {
+        id: crypto.randomUUID(),
+        type: 'folder',
+        filePath: '',
+        content: '',
+        parents: [],
+        children: []
+      }
+      this.fileNodes = [rootNode]
+      // 创建模板文件
+      if (templateType) await this.createSampleFiles(templateType)
+      // TODO:上传数据库
+      // 构建目录树
+      await this.buildDirectoryTree()
+      return true
     },
 
-    // 新增的样例文件创建方法
-    async createSampleFiles(handle: FileSystemDirectoryHandle, type: string) {
-      const samples = templates
-      const files = samples[type] || samples['1']
+    // 样例文件创建方法
+    async createSampleFiles(type: string) {
+      const samples = templates;
+      const files = samples[type] || samples['1'];
       for (const [filePath, content] of files) {
-        const pathSegments = filePath.split('/').filter(p => p)
-        let currentHandle = handle
-        // 递归创建目录结构
-        for (let i = 0; i < pathSegments.length - 1; i++) {
-          currentHandle = await currentHandle.getDirectoryHandle(pathSegments[i], { create: true })
+        const pathSegments = filePath.split('/').filter(p => p);
+        // 当前父节点ID初始化为根节点ID
+        let currentParentId = this.fileNodes[0].id;
+        // 从根节点开始构建路径（rootPath为空时）
+        for (let i = 0; i < pathSegments.length; i++) {
+          const isFile = i === pathSegments.length - 1
+          const currentPath = pathSegments.slice(0, i + 1).length>0?`/${pathSegments.slice(0, i + 1).join('/')}` : ''
+          // 检查节点是否已存在
+          const existingNode = this.fileNodes.find(n => n.filePath === currentPath);
+          if (existingNode) {
+            currentParentId = existingNode.id;
+            continue;
+          }
+          // 创建新节点
+          const newNode: FileOrFolder = {
+            id: crypto.randomUUID(),
+            type: isFile ? 'file' : 'folder',
+            filePath: currentPath,
+            content: isFile ? content : '',
+            parents: [currentParentId],
+            children: []
+          };
+          // 更新父节点
+          const parentNode = this.fileNodes.find(n => n.id === currentParentId);
+          if (parentNode && parentNode.type === 'folder') {
+            parentNode.children.push(newNode.id);
+          }
+          this.fileNodes.push(newNode);
+          currentParentId = newNode.id;
+          // 更新文件缓存
+          if (isFile) this.fileCache.set(currentPath, content);
         }
-        // 创建文件并写入内容
-        const fileName = pathSegments[pathSegments.length - 1]
-        const fileHandle = await currentHandle.getFileHandle(fileName, { create: true })
-        const writable = await fileHandle.createWritable()
-        await writable.write(content)
-        await writable.close()
       }
-    }
+    },
   }
 })

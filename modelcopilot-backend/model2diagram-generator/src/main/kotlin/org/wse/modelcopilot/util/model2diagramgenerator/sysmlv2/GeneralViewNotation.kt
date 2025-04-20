@@ -14,10 +14,12 @@ import java.awt.Color
  * This class defines a structured shape with a header and optional body sections, allowing for diagram creation.
  * It manages the inclusion of features, layout, and hierarchical relationships for the view notation.
  *
+ * @param nameString The name of the node, can be null.
  * @param type The type of this view (currently unused/reserved)
  * @param isSimple Indicates whether the view is rendered in a simplified mode
  */
 class GeneralViewNotation(
+    nameString: String?,
     val type: String? = null,
     var isSimple: Boolean = false,
 ) : CompositeGraphicalElement() {
@@ -38,7 +40,10 @@ class GeneralViewNotation(
     private var stereosStringList: MutableList<String> = mutableListOf()
 
     // The name of the element; defaults to an empty string if null
-    var name = ""
+    val name = when (nameString) {
+        null -> ""
+        else -> nameString
+    }
 
     // Defines the containment hierarchy of features (used for nested display logic)
     private val keyHierarchy = FeatureContainConfig.containTree
@@ -52,18 +57,15 @@ class GeneralViewNotation(
     }
 
     init {
-        for (stereoString in stereosStringList) {
-            stereos.add(LEFT_GUILLEMET + stereoString + RIGHT_GUILLEMET)
-        }
         header = HeaderNotation(stereos, name)
         isSimple = false
         build()
     }
 
-    constructor(stereosStringList: MutableList<String>, nameString: String? = null,) : this() {
+    constructor(stereosStringList: MutableList<String>, nameString: String?) : this(nameString) {
         this.stereosStringList = stereosStringList
-        if(nameString != null) {
-            this.name = nameString
+        for (stereoString in stereosStringList) {
+            stereos.add(LEFT_GUILLEMET + stereoString + RIGHT_GUILLEMET)
         }
     }
 

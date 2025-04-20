@@ -1,6 +1,7 @@
 package org.wse.modelcopilot.user.tables
 
 import org.bson.codecs.pojo.annotations.BsonId
+import org.bson.codecs.pojo.annotations.BsonProperty
 import org.bson.types.ObjectId
 
 /**
@@ -12,9 +13,10 @@ import org.bson.types.ObjectId
  * @property alive 是否使用库文件
  */
 data class Library(
-    @BsonId val id: ObjectId? = null,
-    val userId: String,
-    val name: String,
-    val content: String,
+    @BsonId @BsonProperty("_id")
+    val id: ObjectId? = null,
+    val userId: String = "",
+    val name: String = "",
+    val content: String = "",
     val alive: Boolean = true
 )

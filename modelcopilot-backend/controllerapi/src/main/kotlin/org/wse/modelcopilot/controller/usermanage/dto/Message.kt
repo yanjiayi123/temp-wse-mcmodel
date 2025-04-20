@@ -5,5 +5,5 @@ package org.wse.modelcopilot.controller.usermanage.dto
  * @property message 报错信息
  */
 data class Message (
-    val message: String? = null
+    var message: String? = null
 )

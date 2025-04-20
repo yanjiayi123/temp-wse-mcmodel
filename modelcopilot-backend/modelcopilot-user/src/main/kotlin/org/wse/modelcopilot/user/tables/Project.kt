@@ -1,24 +1,26 @@
 package org.wse.modelcopilot.user.tables
 
 import org.bson.codecs.pojo.annotations.BsonId
+import org.bson.codecs.pojo.annotations.BsonProperty
 import org.bson.types.ObjectId
 import java.time.Instant
 
 data class Diagram(
-    @BsonId val id: ObjectId? = null,
-    val filePath: String,
-    val struPath: String,
-    val data: String,
+    @BsonId @BsonProperty("_id")
+    val id: ObjectId? = null,
+    val filePath: String = "",
+    val struPath: String = "",
+    val data: String = "",
     val createdAt: Instant = Instant.now()
 )
 
 data class ProjectFile(
-    val filePath: String,
-    val content: String,
-    val language: String,
-    val version: String,
+    val filePath: String = "",
+    val content: String = "",
+    val language: String = "",
+    val version: String = "",
     val extensions: MutableList<ExtensionPreference> = mutableListOf(),
-    val size: Long,
+    val size: Long = 0L,
     val isValid: Boolean = true // true表示普通文件，false表示空文件夹的占位符
 )
 
@@ -31,12 +33,13 @@ data class ProjectFile(
  * @property updatedAt 项目更新时间
  * @property diagrams 历史图片
  * @property files 项目文件
- * @property filesSize 项目总文件大小
+ * @property filesSize 项目总文件大小（字节）
  */
 data class Project(
-    @BsonId val id: ObjectId? = null,
-    val userId: String,
-    val name: String,
+    @BsonId @BsonProperty("_id")
+    val id: ObjectId? = null,
+    val userId: String = "",
+    val name: String = "",
     val createdAt: Instant = Instant.now(),
     val updatedAt: Instant = Instant.now(),
     val diagrams: MutableList<Diagram> = mutableListOf(),

@@ -1,6 +1,7 @@
 package org.wse.modelcopilot.user.tables
 
 import org.bson.codecs.pojo.annotations.BsonId
+import org.bson.codecs.pojo.annotations.BsonProperty
 import org.bson.types.ObjectId
 import java.time.Instant
 
@@ -22,7 +23,7 @@ data class UserPreferences(
     val theme: ThemeMode = ThemeMode.DARK,
     val programmingLang: MutableList<ProgrammingLanguagePreference> = mutableListOf(),
     val interfaceLang: InterfaceLang = InterfaceLang.EN,
-    val extensions: MutableList<ExtensionPreference> = mutableListOf()
+    val defaultExtensions: MutableList<ExtensionPreference> = mutableListOf() // 用户默认画图展开设置
 )
 
 /**
@@ -36,7 +37,8 @@ data class UserPreferences(
  * @property preferences 账户偏好设置
  */
 data class User(
-    @BsonId val id: ObjectId? = null,
+    @BsonId @BsonProperty("_id")
+    val id: ObjectId? = null,
     val name: String,
     val pwd: String,
     val email: String,

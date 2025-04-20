@@ -1,13 +1,43 @@
 import axios from 'axios'
 
 const api = axios.create({
-  baseURL: '/api/text2model',
+  baseURL: '/api',
   timeout: 10000
 })
 
+export const login = async (data: LoginDto) => {
+  try {
+    const response = await api.post<UserDto>('/user/account/login', data)
+    return response.data
+  } catch (error) {
+    console.error('Error fetching login:', error);
+    throw error;
+  }
+}
+
+export const signup = async (data: SignupDto) => {
+  try {
+    const response = await api.post<Message>('/user/account/signup', data)
+    return response.data
+  } catch (error) {
+    console.error('Error fetching signup:', error);
+    throw error;
+  }
+}
+
+export const retrieval = async (data: SignupDto) => {
+  try {
+    const response = await api.put<Message>('/user/account/retrieval', data)
+    return response.data
+  } catch (error) {
+    console.error('Error fetching retrieval:', error);
+    throw error;
+  }
+}
+
 export const compileProject = async (data: TextModelsDto) => {
   try {
-    const response = await api.post<TreeDto>('/compile/project', data)
+    const response = await api.post<TreeDto>('/text2model/compile/project', data)
     return response.data
   } catch (error) {
     console.error('Error fetching compile project:', error);
@@ -17,7 +47,7 @@ export const compileProject = async (data: TextModelsDto) => {
 
 export const compileFile = async (data: TextModelsDto) => {
   try {
-    const response = await api.post<TreeDto>('/compile/file', data)
+    const response = await api.post<TreeDto>('/text2model/compile/file', data)
     return response.data
   } catch (error) {
     console.error('Error fetching compile file:', error);
@@ -27,7 +57,7 @@ export const compileFile = async (data: TextModelsDto) => {
 
 export const visualizeFile = async (data: TextModelsDto) => {
   try {
-    const response = await api.post<TreeDto>('/visualize/file', data)
+    const response = await api.post<TreeDto>('/text2model/visualize/file', data)
     return response.data
   } catch (error) {
     console.error('Error fetching visualize file:', error);
@@ -37,7 +67,7 @@ export const visualizeFile = async (data: TextModelsDto) => {
 
 export const visualizePartial = async (data: TextModelsDto) => {
   try {
-    const response = await api.post<TreeDto>('/visualize/partial', data)
+    const response = await api.post<TreeDto>('/text2model/visualize/partial', data)
     return response.data
   } catch (error) {
     console.error('Error fetching visualize partial:', error);
@@ -47,7 +77,7 @@ export const visualizePartial = async (data: TextModelsDto) => {
 
 export const getLibrary = async (language: string) => {
   try {
-    const response = await api.get<LibraryDto>('/library', {
+    const response = await api.get<LibraryDto>('/text2model/library', {
       params: { language }
     })
     return response.data
@@ -55,6 +85,73 @@ export const getLibrary = async (language: string) => {
     console.error('Error fetching library:', error);
     throw error;
   }
+}
+
+/**
+ * 登录请求的数据结构
+ * @property name 用户名
+ * @property pwd 用户密码
+ */
+export interface LoginDto {
+  name: string
+  pwd: string
+}
+
+/**
+ * 注册与找回请求的数据结构
+ * @property name 用户名
+ * @property pwd 用户密码
+ * @property email 邮箱
+ */
+export interface SignupDto {
+  name: string
+  pwd: string
+  email: string
+}
+
+/**
+ * 报错信息的数据结构
+ * @property message 报错信息
+ */
+export interface Message {
+  message?: string
+}
+
+/**
+ * 用户信息的数据结构
+ * @property id 用户id(加密为token)
+ * @property email 用户邮箱
+ * @property level 用户等级
+ * @property preferences 用户个性设置
+ * @property message 报错信息
+ */
+export interface UserDto {
+  id?: string
+  email?: string
+  level?: UserLevel
+  preferences?: UserPreferences
+  message?: string
+}
+
+export enum UserLevel { NORMAL, VIP }
+export enum ThemeMode { DARK, LIGHT }
+export enum InterfaceLang { EN, ZH }
+
+export interface ProgrammingLanguagePreference {
+  language: string
+  version: string
+}
+
+export interface ExtensionPreference {
+  element: string
+  extend: boolean
+}
+
+export interface UserPreferences {
+    theme: ThemeMode
+    programmingLang: ProgrammingLanguagePreference[]
+    interfaceLang: InterfaceLang
+    defaultExtensions: ExtensionPreference[] // 用户默认画图展开设置
 }
 
 /**

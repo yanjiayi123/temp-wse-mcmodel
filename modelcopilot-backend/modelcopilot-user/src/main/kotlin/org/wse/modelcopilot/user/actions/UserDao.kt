@@ -93,4 +93,15 @@ class UserDao(
     } catch (e: Exception) {
         Result.failure(e)
     }
+
+    /**
+     * 根据用户名获取用户
+     * @param name 用户名
+     * @return 用户对象或null（当不存在时）
+     */
+    fun getUserByName(name: String): Result<User?> = try {
+        Result.success(collection.find(Filters.eq("name", name)).first())
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
 }

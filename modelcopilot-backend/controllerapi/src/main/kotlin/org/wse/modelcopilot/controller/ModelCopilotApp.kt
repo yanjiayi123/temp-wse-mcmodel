@@ -9,6 +9,7 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
 import org.wse.modelcopilot.util.text2modelparser.base.Scope
+import org.wse.modelcopilot.user.MongoManager
 
 @SpringBootApplication(exclude = [SecurityAutoConfiguration::class])
 open class ModelCopilotApp{
@@ -20,6 +21,7 @@ open class ModelCopilotApp{
                 registry.addMapping("/**")
                     .allowedOrigins(
                         //todo
+                        "http://localhost:5173",
                     )
                     .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                     .allowedHeaders("*")
@@ -32,6 +34,7 @@ open class ModelCopilotApp{
     companion object {
         @JvmStatic
         fun main(args: Array<String>) {
+            MongoManager.init()
             /*
                 get openapi specification from
                 eg, http://localhost:8080/v3/api-docs

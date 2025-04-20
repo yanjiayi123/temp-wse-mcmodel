@@ -3,6 +3,9 @@ package org.wse.modelcopilot.controller.usermanage
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.wse.modelcopilot.controller.usermanage.dto.*
+import org.wse.modelcopilot.user.MongoManager
+import org.wse.modelcopilot.user.actions.*
+import org.wse.modelcopilot.user.tables.User
 
 @RestController
 @RequestMapping(path = ["/api/user"])
@@ -14,7 +17,24 @@ class UserController {
      */
     @PostMapping(path = ["/account/login"])
     fun userLogin(@RequestBody loginDto: LoginDto): ResponseEntity<UserDto> {
-        val answer = UserDto().apply {}
+        val answer = UserDto()
+        val user = UserDao(MongoManager.getCollection<User>("User"))
+            .getUserLogin(loginDto.name, loginDto.pwd)
+        user.fold(
+            onSuccess = { foundUser ->
+                foundUser?.let {
+                    answer.id = it.id?.toString()
+                    answer.email = it.email
+                    answer.level = it.level
+                    answer.preferences = it.preferences
+                } ?: run {
+                    answer.message = "Wrong username or password."
+                }
+            },
+            onFailure = { e ->
+                answer.message = "Login failed: ${e.message}"
+            }
+        )
         return ResponseEntity.ok(answer)
     }
 
@@ -25,7 +45,32 @@ class UserController {
      */
     @PostMapping(path = ["/account/signup"])
     fun userSignup(@RequestBody signupDto: SignupDto): ResponseEntity<Message> {
-        val answer = Message().apply {}
+        val answer = Message()
+        val userDao = UserDao(MongoManager.getCollection<User>("User"))
+        // 检查用户名是否已存在
+        userDao.getUserByName(signupDto.name).fold(
+            onSuccess = { existingUser ->
+                if (existingUser != null) {
+                    answer.message = "Username already exists."
+                } else {
+                    // 创建新用户
+                    val newUser = User(
+                        name = signupDto.name, 
+                        pwd = signupDto.pwd, 
+                        email = signupDto.email
+                    )
+                    userDao.addUser(newUser).fold(
+                        onSuccess = {},
+                        onFailure = { e ->
+                            answer.message = "Signup failed: ${e.message}"
+                        }
+                    )
+                }
+            },
+            onFailure = { e ->
+                answer.message = "Error checking username: ${e.message}"
+            }
+        )
         return ResponseEntity.ok(answer)
     }
 
@@ -36,7 +81,28 @@ class UserController {
      */
     @PutMapping(path = ["/account/retrieval"])
     fun userRetrieval(@RequestBody retrievalDto: RetrievalDto): ResponseEntity<Message> {
-        val answer = Message().apply {}
+        val answer = Message()
+        val userDao = UserDao(MongoManager.getCollection<User>("User"))
+        // 先验证用户名和邮箱是否匹配
+        userDao.getUserByEmail(retrievalDto.name, retrievalDto.email).fold(
+            onSuccess = { existingUser ->
+                if (existingUser == null) {
+                    answer.message = "User not found with matching name and email."
+                } else {
+                    // 更新密码
+                    val updatedUser = existingUser.copy(pwd = retrievalDto.pwd)
+                    userDao.updateUser(updatedUser).fold(
+                        onSuccess = {},
+                        onFailure = { e ->
+                            answer.message = "Password update failed: ${e.message}"
+                        }
+                    )
+                }
+            },
+            onFailure = { e ->
+                answer.message = "Verification failed: ${e.message}"
+            }
+        )
         return ResponseEntity.ok(answer)
     }
 
@@ -46,7 +112,7 @@ class UserController {
      * @param userDto 包含用户信息修改的请求体
      * @return 返回报错信息
      */
-    @PutMapping(path = ["/account/retrieval"])
+    @PutMapping(path = ["/account/modify"])
     fun userModify(@RequestHeader("Authorization") token: String,
                    @RequestBody userDto: UserDto): ResponseEntity<Message> {
         val answer = Message().apply {}

@@ -1,6 +1,7 @@
 package org.wse.modelcopilot.user
 
 import com.mongodb.ConnectionString
+import com.mongodb.KotlinCodecProvider
 import com.mongodb.MongoClientSettings
 import com.mongodb.client.MongoClients
 import com.typesafe.config.ConfigFactory
@@ -13,7 +14,7 @@ import org.bson.codecs.configuration.CodecRegistries.fromProviders
 import org.bson.codecs.configuration.CodecRegistries.fromRegistries
 import org.bson.codecs.pojo.PojoCodecProvider
 import org.wse.modelcopilot.user.actions.UserDao
-import org.wse.modelcopilot.user.tables.User
+import org.wse.modelcopilot.user.tables.*
 
 /**
  * 负责初始化数据库连接池和配置事务管理
@@ -26,9 +27,22 @@ object MongoManager {
     lateinit var database: MongoDatabase
 
     // 编解码器注册
-    private val codecRegistry = fromRegistries(
+    val codecRegistry = fromRegistries(
         MongoClientSettings.getDefaultCodecRegistry(),
-        fromProviders(PojoCodecProvider.builder().automatic(true).build())
+        fromProviders(
+            // 添加Kotlin数据类支持
+            PojoCodecProvider.builder()
+                .automatic(true)
+                .register("org.wse.modelcopilot.user.tables")
+                // 显式注册嵌套类
+                .register(
+                    User::class.java,
+                    UserPreferences::class.java,
+                    ProgrammingLanguagePreference::class.java,
+                    ExtensionPreference::class.java
+                )
+                .build(),
+        )
     )
 
     /**
@@ -48,11 +62,6 @@ object MongoManager {
         initCollection(USER_COLLECTION) {
             // 用户名索引不可重复
             it.createIndex(Indexes.ascending("name"), IndexOptions().unique(true))
-            // (name, pwd)具有唯一性
-            it.createIndex(Indexes.compoundIndex(
-                Indexes.ascending("name"),
-                Indexes.ascending("pwd")
-            ), IndexOptions().unique(true))
         }
 
         initCollection(PROJECT_COLLECTION) {
@@ -89,17 +98,13 @@ object MongoManager {
 
     inline fun <reified T> getCollection(collectionName: String): MongoCollection<T> {
         return database.getCollection(collectionName, T::class.java)
+            .withCodecRegistry(codecRegistry)
     }
 }
 
 fun main() {
     MongoManager.init()
     val userDao = UserDao(MongoManager.getCollection<User>("User"))
-    userDao.addUser(User(
-        name = "test",
-        pwd = "test", 
-        email = "test"
-    )).onFailure { 
-        it.printStackTrace() 
-    }
+    val temp2 = userDao.getUserLogin(name = "ZY2406202", pwd = "84f5ba89cecc6e866ac4a07cf622c77ea2c08bd72dad3a2f2799730ceda8260a")
+    println(1)
 }

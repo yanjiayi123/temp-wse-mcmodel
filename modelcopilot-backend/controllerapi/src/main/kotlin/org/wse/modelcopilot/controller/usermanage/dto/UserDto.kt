@@ -1,5 +1,6 @@
 package org.wse.modelcopilot.controller.usermanage.dto
 
+import org.wse.modelcopilot.user.tables.UserLevel
 import org.wse.modelcopilot.user.tables.UserPreferences
 
 /**
@@ -11,9 +12,9 @@ import org.wse.modelcopilot.user.tables.UserPreferences
  * @property message 报错信息
  */
 data class UserDto (
-    val id: String? = "id",
-    val email: String? = "email",
-    val level: String? = "normal",
-    val preferences: UserPreferences? = UserPreferences(),
-    val message: String? = null
+    var id: String? = "id",
+    var email: String? = "email",
+    var level: UserLevel = UserLevel.NORMAL,
+    var preferences: UserPreferences? = UserPreferences(),
+    var message: String? = null
 )

@@ -99,6 +99,7 @@
         <jsoup.version>1.18.1</jsoup.version>
         <gson.version>2.11.0</gson.version>
         <junit.version>4.13.2</junit.version>
+        <mongodb.driver.version>4.11.0</mongodb.driver.version>
     </properties>
 
 
@@ -299,6 +300,28 @@
                 <artifactId>junit-vintage-engine</artifactId>
                 <version>${junit.jupiter.version}</version>
                 <scope>test</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-log4j2</artifactId>
+                <version>${springboot.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.mongodb</groupId>
+                <artifactId>mongodb-driver-kotlin-coroutine</artifactId>
+                <version>${mongodb.driver.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mongodb</groupId>
+                <artifactId>mongodb-driver-sync</artifactId>
+                <version>${mongodb.driver.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mongodb</groupId>
+                <artifactId>bson-kotlin</artifactId>
+                <version>${mongodb.driver.version}</version>
             </dependency>
 
         </dependencies>

@@ -99,16 +99,18 @@ class ProjectDao(
      */
     fun updateFileInProject(projectId: String, fileId: String, update: ProjectNode): Result<Long> = try {
         val updates = listOfNotNull(
-            update.type.let { Updates.set("files.$[elem].type", it) },
-            Updates.set("files.$[elem].parents", update.parents),
-            Updates.set("files.$[elem].children", update.children),
-            Updates.set("files.$[elem].filePath", update.filePath),
-            Updates.set("files.$[elem].content", update.content),
-            Updates.set("files.$[elem].language", update.language),
-            Updates.set("files.$[elem].version", update.version),
-            Updates.set("files.$[elem].extensions", update.extensions)
-        )
-        updates.addLast(Updates.set("updatedAt", Instant.now()))
+            update.type.let { Updates.set("files.\$[elem].type", it) },
+            Updates.set("files.\$[elem].parents", update.parents),
+            Updates.set("files.\$[elem].children", update.children),
+            Updates.set("files.\$[elem].filePath", update.filePath),
+            Updates.set("files.\$[elem].content", update.content),
+            Updates.set("files.\$[elem].language", update.language),
+            Updates.set("files.\$[elem].version", update.version),
+            Updates.set("files.\$[elem].extensions", update.extensions)
+        ).toMutableList()
+        
+        updates.add(Updates.set("updatedAt", Instant.now()))
+        
         val result = collection.updateOne(
             Filters.and(
                 Filters.eq("_id", ObjectId(projectId)),

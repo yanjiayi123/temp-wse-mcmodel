@@ -51,10 +51,12 @@ export const uploadProject = async (data: ProjectDto)=> {
 
 export const deleteProject = async (data: string)=> {
   try {
-    const response = await api.post<Message>('/user/project/delete', data, {
-      headers: {
-        'Authorization': localStorage.getItem('token')  // 添加认证头
-      }
+    console.log(data)
+    const response = await api.post<Message>('/user/project/delete',
+        { projectId: data }, {
+        headers: {
+          'Authorization': localStorage.getItem('token')  // 添加认证头
+        }
     })
     return response.data
   } catch (error) {

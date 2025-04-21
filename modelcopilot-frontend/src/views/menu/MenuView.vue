@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { menuSolve } from './MenuSolve'
-import { ElDropdown, ElDropdownMenu, ElDropdownItem, ElFormItem, ElOption, ElMessage, ElIcon } from 'element-plus'
+import { ElDropdown, ElDropdownMenu, ElDropdownItem, ElFormItem, ElOption, ElMessage, ElIcon, ElMessageBox } from 'element-plus'
 import { onMounted, onBeforeUnmount, ref } from 'vue'
 import {historySolve} from "@/components/history/HistorySolve";
+import {fileSolve} from "@/components/file/FileSolve";
 
 const menuStore = menuSolve()
 const settingsPanelRef = ref<HTMLElement>()
@@ -44,6 +45,27 @@ const createNewProject = async () => {
   selectedTemplate.value = '1';
   ElMessage.success('Project created successfully');
 };
+
+// 新增删除处理函数
+const handleDeleteProject = async (projectId: string) => {
+  await ElMessageBox.confirm(
+      'Are you sure to delete this project? This action cannot be undone.',
+      'Warning',
+      { type: 'warning', confirmButtonText: 'Delete', cancelButtonText: 'Cancel' }
+  )
+  await fileSolve().deleteProject(projectId)
+  historySolve().historyList = historySolve().historyList.filter(p => p.id !== projectId)
+}
+
+const handleDeleteImage = async (imageId: string) => {
+  await ElMessageBox.confirm(
+      'Are you sure to delete this diagram? This action cannot be undone.',
+      'Warning',
+      { type: 'warning', confirmButtonText: 'Delete', cancelButtonText: 'Cancel' }
+  )
+  await fileSolve().deleteImage(imageId)
+  menuStore.imageList = menuStore.imageList.filter(img => img.id !== imageId)
+}
 </script>
 
 <template>
@@ -136,17 +158,29 @@ const createNewProject = async () => {
   <el-dialog
       v-model="historySolve().historyDialogVisible"
       title="History Project"
-      width="60%">
+      width="60%"
+      :body-style="{ maxHeight: '80vh', overflow: 'auto' }">
     <el-table
         :data="historySolve().historyList"
         highlight-current-row
+        max-height="500"
         @current-change="val => historySolve().selectedHistoryId = val?.id"
         style="width: 100%">
       <el-table-column prop="projectName" label="projectName" width="240"/>
       <el-table-column prop="id" label="ID" width="240"/>
-      <el-table-column prop="timestamp" label="timestamp" sortable>
+      <el-table-column prop="timestamp" label="timestamp" min-width="150" sortable>
         <template #default="{row}">
           {{ new Date(row.timestamp).toLocaleString() }}
+        </template>
+      </el-table-column>
+      <el-table-column label="Operations" width="120">
+        <template #default="{row}">
+          <el-button
+              type="danger"
+              size="small"
+              @click.stop="handleDeleteProject(row.id)">
+            Delete
+          </el-button>
         </template>
       </el-table-column>
     </el-table>
@@ -186,18 +220,30 @@ const createNewProject = async () => {
   <el-dialog
       v-model="menuStore.imageDialogVisible"
       title="History Diagram"
-      width="60%">
+      width="70%"
+      :body-style="{ maxHeight: '80vh', overflow: 'auto' }">
     <el-table
         :data="menuStore.imageList"
         highlight-current-row
+        max-height="500"
         @current-change="val => menuStore.selectedImage = val?.id"
         style="width: 100%">
       <el-table-column prop="id" label="id" width="240"/>
       <el-table-column prop="filePath" label="filePath" width="240"/>
       <el-table-column prop="struPath" label="struPath" width="240"/>
-      <el-table-column prop="timestamp" label="timestamp" sortable>
+      <el-table-column prop="timestamp" label="timestamp" min-width="150" sortable>
         <template #default="{row}">
           {{ new Date(row.timestamp).toLocaleString() }}
+        </template>
+      </el-table-column>
+      <el-table-column label="Operations" width="120">
+        <template #default="{row}">
+          <el-button
+              type="danger"
+              size="small"
+              @click.stop="handleDeleteImage(row.id)">
+            Delete
+          </el-button>
         </template>
       </el-table-column>
     </el-table>

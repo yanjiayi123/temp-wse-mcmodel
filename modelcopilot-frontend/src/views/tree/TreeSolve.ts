@@ -150,7 +150,7 @@ export const treeSolve = defineStore('tree', {
     },
     // 下载当前项目
     downloadProject() {
-
+      fileSolve().exportProjectAsZip()
     },
   }
 })

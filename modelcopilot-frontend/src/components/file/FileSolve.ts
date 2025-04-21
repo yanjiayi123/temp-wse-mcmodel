@@ -10,9 +10,6 @@ import {
   type ProjectNodeDto,
   type ProjectDiagramDto, changeProjectDiagram,
 } from "@/views/menu/api"
-import {outputSolve} from "@/views/output/OutputSolve";
-import {treeSolve} from "@/views/tree/TreeSolve";
-import {diagramSolve} from "@/views/diagram/DiagramSolve";
 
 // 项目基本信息接口
 export interface ProjectInfo {
@@ -557,6 +554,58 @@ export const fileSolve = defineStore('file', {
           if (isFile) this.fileCache.set(currentPath, content);
         }
       }
+    },
+
+    /**
+     * 导出全部项目文件为ZIP压缩包
+     */
+    async exportProjectAsZip() {
+        const JSZip = (await import('jszip')).default;
+        const zip = new JSZip();
+        
+        // 创建所有文件夹结构（包含空文件夹）
+        this.fileNodes.forEach(node => {
+            if (node.type === 'folder') {
+                const cleanPath = node.filePath.replace(/^\//, '').replace(/\/$/, '');
+                if (cleanPath) {
+                    // 逐级创建目录结构
+                    cleanPath.split('/').reduce((currentFolder, folderName) => {
+                        return currentFolder.folder(folderName) || currentFolder;
+                    }, zip);
+                }
+            }
+        });
+
+        // 遍历所有文件节点
+        this.fileNodes.forEach(node => {
+            if (node.type === 'file') {
+                // 处理文件路径（移除开头的斜杠）
+                const cleanPath = node.filePath.replace(/^\//, '');
+                // 创建目录结构
+                const pathParts = cleanPath.split('/');
+                const fileName = pathParts.pop();
+                
+                // 在zip中创建目录
+                const folder = pathParts.reduce((currentFolder, part) => {
+                    return currentFolder.folder(part) || currentFolder;
+                }, zip);
+                // 添加文件内容
+                if (fileName && folder) {
+                    folder.file(fileName, node.content);
+                }
+            }
+        });
+
+        // 生成ZIP文件并触发下载
+        const content = await zip.generateAsync({ type: 'blob' });
+        const url = URL.createObjectURL(content);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${this.currentProject?.name || 'project'}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
     },
   }
 })

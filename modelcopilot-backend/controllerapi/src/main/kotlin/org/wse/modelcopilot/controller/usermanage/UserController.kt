@@ -191,7 +191,8 @@ class UserController {
      */
     @PostMapping(path = ["/project/delete"])
     fun projectDelete(@RequestHeader("Authorization") token: String,
-                    @RequestBody projectId: String): ResponseEntity<Message> {
+                    @RequestBody request: Map<String, String>): ResponseEntity<Message> {
+        val projectId = request["projectId"] ?: ""    
         val answer = Message()
         try {
             val userId = ObjectId(token)

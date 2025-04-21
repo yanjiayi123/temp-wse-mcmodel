@@ -367,7 +367,6 @@ export const menuSolve = defineStore('menu', {
 
     // 新建文件
     async newFile(path: String) {
-      if (fileSolve().currentProject?.type !== 'directory') return
       // 解析父目录路径
       const parsedPath = await this.resolveParentPath(path.toString())
       this.createDialog = {
@@ -380,7 +379,6 @@ export const menuSolve = defineStore('menu', {
 
     // 新建文件夹
     async newFolder(path: String) {
-      if (fileSolve().currentProject?.type !== 'directory') return
       // 解析父目录路径
       const parsedPath = await this.resolveParentPath(path.toString())
       this.createDialog = {
@@ -393,7 +391,6 @@ export const menuSolve = defineStore('menu', {
 
     // 删除文件/文件夹
     async deleteItem(path: String) {
-      if (!path || fileSolve().currentProject?.type !== 'directory') return
       try {
         await fileSolve().deleteItem(path.toString())
         // 关闭所有被删除路径下的文件

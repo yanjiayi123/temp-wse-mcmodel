@@ -24,7 +24,7 @@ export const treeSolve = defineStore('tree', {
       // 保留现有展开状态
       const preserveExpansion = (oldNodes: TreeNode[], newNodes: TreeNode[]) => {
         newNodes.forEach(node => {
-          if (this.expandedPaths.has(node.path)) {
+          if (this.expandedPaths.has(node.id!!)) {
             node.expanded = true
           }
           if (node.children) {

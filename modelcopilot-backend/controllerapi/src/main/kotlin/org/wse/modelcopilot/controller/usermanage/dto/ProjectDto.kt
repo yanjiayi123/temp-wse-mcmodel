@@ -2,6 +2,7 @@ package org.wse.modelcopilot.controller.usermanage.dto
 
 import org.wse.modelcopilot.controller.text2modelparser.dto.ImageDto
 import org.wse.modelcopilot.controller.text2modelparser.dto.TextModelDto
+import org.wse.modelcopilot.user.tables.Diagram
 
 /**
  * 历史项目存储接口请求体/取出接口返回体
@@ -14,7 +15,7 @@ import org.wse.modelcopilot.controller.text2modelparser.dto.TextModelDto
 data class ProjectDto (
     val name: String = "name",
     val createdAt: Long = 0,
-    val files: MutableList<TextModelDto> = mutableListOf(),
-    val diagrams: MutableList<ImageDto> = mutableListOf(),
+    val files: MutableList<ProjectFileDto> = mutableListOf(),
+    val diagrams: MutableList<DiagramDto> = mutableListOf(),
     val message: String? = null
 )

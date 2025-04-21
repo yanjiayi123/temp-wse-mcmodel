@@ -8,9 +8,10 @@ package org.wse.modelcopilot.controller.usermanage.dto
  * @property filePath 图片所属文件路径
  * @property struPath 图片所属文件内结构
  * @property createdAt 图片创建时间
+ * @property data 图片svg字符串
  */
 data class DiagramDto (
-    val action: String,
+    val action: String?,
     val projectId: String?,
     val diagramId: String?,
     val filePath: String?,

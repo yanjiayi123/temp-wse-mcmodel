@@ -160,7 +160,7 @@ const expandedKeys = computed(() => {
 })
 
 const handleNodeExpand = (node) => {
-  tree.expandedPaths.add(node.path)
+  tree.expandedPaths.add(node.id)
 }
 
 const handleNodeCollapse = (node) => {

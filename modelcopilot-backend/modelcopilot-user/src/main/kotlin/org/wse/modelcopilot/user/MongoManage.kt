@@ -65,11 +65,11 @@ object MongoManager {
         }
 
         initCollection(PROJECT_COLLECTION) {
-            // (userId, name) 具有唯一性
-            it.createIndex(Indexes.compoundIndex(
+            // (userId, name) 具有唯一性(此特性不使用)
+            /*it.createIndex(Indexes.compoundIndex(
                 Indexes.ascending("userId"),
                 Indexes.ascending("name")
-            ), IndexOptions().unique(true))
+            ), IndexOptions().unique(true))*/
         }
 
         initCollection(LIBRARY_COLLECTION) {

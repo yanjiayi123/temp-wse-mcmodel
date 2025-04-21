@@ -35,6 +35,48 @@ export const retrieval = async (data: SignupDto) => {
   }
 }
 
+export const uploadProject = async (data: ProjectDto)=> {
+  try {
+    const response = await api.post<Message>('/user/project/save', data, {
+      headers: {
+        'Authorization': localStorage.getItem('token')  // 添加认证头
+      }
+    })
+    return response.data
+  } catch (error) {
+    console.error('Error project upload:', error);
+    throw error;
+  }
+}
+
+export const deleteProject = async (data: string)=> {
+  try {
+    const response = await api.post<Message>('/user/project/delete', data, {
+      headers: {
+        'Authorization': localStorage.getItem('token')  // 添加认证头
+      }
+    })
+    return response.data
+  } catch (error) {
+    console.error('Error project delete:', error);
+    throw error;
+  }
+}
+
+export const changeProjectFile = async (data: ProjectNodeDto)=> {
+  try {
+    const response = await api.post<Message>('/user/project/file', data, {
+      headers: {
+        'Authorization': localStorage.getItem('token')  // 添加认证头
+      }
+    })
+    return response.data
+  } catch (error) {
+    console.error('Error file change:', error);
+    throw error;
+  }
+}
+
 export const compileProject = async (data: TextModelsDto) => {
   try {
     const response = await api.post<TreeDto>('/text2model/compile/project', data)
@@ -115,6 +157,7 @@ export interface SignupDto {
  */
 export interface Message {
   message?: string
+  id?: string
 }
 
 /**
@@ -154,8 +197,43 @@ export interface UserPreferences {
     defaultExtensions: ExtensionPreference[] // 用户默认画图展开设置
 }
 
+// 项目信息数据结构
+export interface ProjectDto {
+  name: string,
+  createdAt: number,
+  files: ProjectNodeDto[],
+  diagrams: ProjectDiagramDto[],
+  message?: string,
+}
+
+// 项目信息中文件(夹)数据结构
+export interface ProjectNodeDto {
+  action?: string,
+  projectId?: string,
+  fileId?: string,
+  type?: string,
+  parents?: string[],
+  children?: string[],
+  filePath?: string,
+  content?: string,
+  language?: string,
+  version?: string,
+  extensions: ExtensionPreference[]
+}
+
+// 项目信息中图片数据结构
+export interface ProjectDiagramDto {
+  action?: string,
+  projectId?: string,
+  diagramId?: string,
+  filePath?: string,
+  struPath?: string,
+  createdAt?: number,
+  data?: string,
+}
+
 /**
- * 单个文件的数据结构
+ * 面向解析的单个文件的数据结构
  * @property path 文件路径，包含完整的目录结构
  * @property content 文件内容
  * @property language 文件编译语言

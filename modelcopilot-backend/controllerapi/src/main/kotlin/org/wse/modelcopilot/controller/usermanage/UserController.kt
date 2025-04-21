@@ -1,10 +1,13 @@
 package org.wse.modelcopilot.controller.usermanage
 
+import org.bson.types.ObjectId
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.wse.modelcopilot.controller.usermanage.dto.*
 import org.wse.modelcopilot.user.MongoManager
 import org.wse.modelcopilot.user.actions.*
+import org.wse.modelcopilot.user.tables.Project
+import org.wse.modelcopilot.user.tables.ProjectNode
 import org.wse.modelcopilot.user.tables.User
 
 @RestController
@@ -116,6 +119,7 @@ class UserController {
     fun userModify(@RequestHeader("Authorization") token: String,
                    @RequestBody userDto: UserDto): ResponseEntity<Message> {
         val answer = Message().apply {}
+        // TODO: 暂时不用
         return ResponseEntity.ok(answer)
     }
 
@@ -128,7 +132,52 @@ class UserController {
     @PostMapping(path = ["/project/save"])
     fun projectSave(@RequestHeader("Authorization") token: String,
                    @RequestBody projectDto: ProjectDto): ResponseEntity<Message> {
-        val answer = Message().apply {}
+        val answer = Message()
+        try {
+            val userId = ObjectId(token)
+            val userDao = UserDao(MongoManager.getCollection<User>("User"))
+            // 验证用户是否存在
+            userDao.getUserById(userId.toString()).fold(
+                onSuccess = { existingUser ->
+                    if (existingUser == null) {
+                        answer.message = "User not found."
+                    } else {
+                        // 转换DTO到数据库实体
+                        val project = Project(
+                            userId = userId.toString(),
+                            name = projectDto.name,
+                            files = projectDto.files.map { fileDto ->
+                                ProjectNode(
+                                    id = fileDto.fileId,
+                                    type = fileDto.type ?: "file",
+                                    parents = fileDto.parents?: mutableListOf(),
+                                    children = fileDto.children?: mutableListOf(),
+                                    filePath = fileDto.filePath ?: "",
+                                    content = fileDto.content ?: "",
+                                    language = fileDto.language ?: "",
+                                    version = fileDto.version ?: "",
+                                    extensions = fileDto.extensions
+                                )
+                            }.toMutableList(),
+                        )
+                        // 保存项目到数据库
+                        ProjectDao(MongoManager.getCollection<Project>("Project")).addProject(project).fold(
+                            onSuccess = {
+                                answer.id = it.id.toString()
+                            },
+                            onFailure = { e ->
+                                answer.message = "Save failed: ${e.message}"
+                            }
+                        )
+                    }
+                },
+                onFailure = { e ->
+                    answer.message = "User verification failed: ${e.message}"
+                }
+            )
+        } catch (e: IllegalArgumentException) {
+            answer.message = "Invalid user token format."
+        }
         return ResponseEntity.ok(answer)
     }
 
@@ -138,10 +187,40 @@ class UserController {
      * @param projectId 项目id
      * @return 返回报错信息
      */
-    @DeleteMapping(path = ["/project/delete"])
+    @PostMapping(path = ["/project/delete"])
     fun projectDelete(@RequestHeader("Authorization") token: String,
                     @RequestBody projectId: String): ResponseEntity<Message> {
-        val answer = Message().apply {}
+        val answer = Message()
+        try {
+            val userId = ObjectId(token)
+            val userDao = UserDao(MongoManager.getCollection<User>("User"))
+            // 验证用户是否存在
+            userDao.getUserById(userId.toString()).fold(
+                onSuccess = { existingUser ->
+                    if (existingUser == null) {
+                        answer.message = "User not found."
+                    } else {
+                        // 验证项目归属并删除
+                        ProjectDao(MongoManager.getCollection<Project>("Project")).getProjectById(projectId).fold(
+                            onSuccess = { project ->
+                                if (project?.userId == userId.toString()) {
+                                    ProjectDao(MongoManager.getCollection("Project")).deleteProject(projectId).fold(
+                                        onSuccess = { if (it <= 0) answer.message = "Target project does not exist." },
+                                        onFailure = { e -> answer.message = "Delete error: ${e.message}" }
+                                    )
+                                } else answer.message = "Do not have the right to delete target project."
+                            },
+                            onFailure = { e -> answer.message = "Project query failed: ${e.message}" }
+                        )
+                    }
+                },
+                onFailure = { e ->
+                    answer.message = "User verification failed: ${e.message}"
+                }
+            )
+        } catch (e: Error) {
+            answer.message = e.message
+        }
         return ResponseEntity.ok(answer)
     }
 
@@ -178,8 +257,103 @@ class UserController {
     @PostMapping(path = ["/project/file"])
     fun projectFile(@RequestHeader("Authorization") token: String,
                     @RequestBody projectFileDto: ProjectFileDto): ResponseEntity<Message> {
-        val answer = Message().apply {}
+        val answer = Message()
+        
+        try {
+            val userId = ObjectId(token)
+            val projectId = projectFileDto.projectId ?: throw IllegalArgumentException("Missing projectId")
+            val fileId = projectFileDto.fileId
+            
+            // 验证用户和项目归属
+            UserDao(MongoManager.getCollection<User>("User")).getUserById(userId.toString()).fold(
+                onSuccess = user@{ user ->
+                    if (user == null) {
+                        answer.message = "User not found."
+                        return@user
+                    }
+                    ProjectDao(MongoManager.getCollection<Project>("Project")).getProjectById(projectId).fold(
+                        onSuccess = project@{ project ->
+                            if (project?.userId != userId.toString()) {
+                                answer.message = "Project does not belong to user."
+                                return@project
+                            }
+                            // 根据操作类型处理
+                            when (projectFileDto.action?.lowercase()) {
+                                "add" -> handleAddFile(projectId, projectFileDto, answer)
+                                "delete" -> handleDeleteFile(projectId, fileId, answer)
+                                "modify" -> handleModifyFile(projectId, fileId, projectFileDto, answer)
+                                else -> answer.message = "Invalid action type."
+                            }
+                        },
+                        onFailure = { e -> answer.message = "Project query failed: ${e.message}" }
+                    )
+                },
+                onFailure = { e -> answer.message = "User verification failed: ${e.message}" }
+            )
+        } catch (e: IllegalArgumentException) {
+            answer.message = "Invalid ID format: ${e.message}"
+        }
         return ResponseEntity.ok(answer)
+    }
+
+    private fun handleAddFile(projectId: String, dto: ProjectFileDto, answer: Message) {
+        val newNode = ProjectNode(
+            id = dto.fileId,
+            type = dto.type ?: "file",
+            parents = dto.parents,
+            children = dto.children,
+            filePath = dto.filePath ?: "",
+            content = dto.content ?: "",
+            language = dto.language ?: "",
+            version = dto.version ?: "",
+            extensions = dto.extensions
+        )
+        ProjectDao(MongoManager.getCollection("Project")).addFileToProject(projectId, newNode).fold(
+            onSuccess = { modified ->
+                if (modified > 0) answer.id = newNode.id
+                else answer.message = "No changes made."
+            },
+            onFailure = { e -> answer.message = "ProjectFile add failed: ${e.message}" }
+        )
+    }
+
+    private fun handleDeleteFile(projectId: String, fileId: String?, answer: Message) {
+        if (fileId.isNullOrEmpty()) {
+            answer.message = "File ID required for delete."
+            return
+        }
+        ProjectDao(MongoManager.getCollection("Project")).deleteFileFromProject(projectId, fileId).fold(
+            onSuccess = { modified ->
+                if (modified > 0) answer.id = fileId
+                else answer.message = "File not found."
+            },
+            onFailure = { e -> answer.message = "ProjectFile delete failed: ${e.message}" }
+        )
+    }
+
+    private fun handleModifyFile(projectId: String, fileId: String?, dto: ProjectFileDto, answer: Message) {
+        if (fileId.isNullOrEmpty()) {
+            answer.message = "File ID required for modify."
+            return
+        }
+        val updateNode = ProjectNode(
+            id = fileId,
+            type = dto.type ?: "file",
+            parents = dto.parents,
+            children = dto.children,
+            filePath = dto.filePath ?: "",
+            content = dto.content ?: "",
+            language = dto.language ?: "",
+            version = dto.version ?: "",
+            extensions = dto.extensions
+        )
+        ProjectDao(MongoManager.getCollection("Project")).updateFileInProject(projectId, fileId, updateNode).fold(
+            onSuccess = { modified ->
+                if (modified > 0) answer.id = fileId
+                else answer.message = "File not found."
+            },
+            onFailure = { e -> answer.message = "ProjectFile update failed: ${e.message}" }
+        )
     }
 
     /**

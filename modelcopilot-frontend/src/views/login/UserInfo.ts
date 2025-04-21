@@ -3,7 +3,9 @@ import { type UserDto } from '@/views/menu/api'
 
 export const userSolve = defineStore('user', {
     state: () => ({
-        // TODO:用户偏好信息后续可在LayoutView载入前与左上角LOGO设置接通
+        // TODO:用户偏好信息后续可在LayoutView载入前与左上角LOGO设置同步绑定
+        // 以前端种类检测后端偏好属性是否齐全并补充同步至数据库
+        // 同时为fileOrFolder添加偏好属性，上传项目时直接将用户偏好赋值为文件默认偏好
         userInfo: {} as UserDto
     }),
     actions: {

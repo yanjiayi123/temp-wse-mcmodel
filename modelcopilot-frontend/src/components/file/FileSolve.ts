@@ -1,12 +1,19 @@
 // FileSolve.ts
 import { defineStore } from 'pinia'
 import { templates } from '@/components/file/Template'
-import {menuSolve} from "@/views/menu/MenuSolve";
+import { menuSolve } from "@/views/menu/MenuSolve"
+import {
+  uploadProject,
+  deleteProject,
+  changeProjectFile,
+  type ProjectDto,
+  type ProjectNodeDto,
+} from "@/views/menu/api"
 
 // 项目基本信息接口
 export interface ProjectInfo {
   id?: string // 项目id(从后端获取)
-  name?: string // 最初项目名称
+  name: string // 最初项目名称
   path: string // 项目实际名称
   type: 'file' | 'directory' // 项目类型
   openTime: number // 项目打开时间戳
@@ -40,7 +47,7 @@ export interface Image {
   timestamp: number     // 生成时间戳
   filePath: string      // 关联文件路径
   struPath: string      // 结构路径数组
-  svgData: string       // SVG base64数据
+  svgData: string       // SVG 字符串
 }
 
 // 文件权限接口
@@ -86,7 +93,6 @@ export const fileSolve = defineStore('file', {
             menuSolve().addOutput('error', 'The size of a single file('+ maxFilePath +') cannot exceed 100MB.')
             return
           }
-
           this.currentProject = {
             name: this.directoryHandle.name.replace(/\.[^/.]+$/, ""),
             path: this.directoryHandle.name,
@@ -94,11 +100,24 @@ export const fileSolve = defineStore('file', {
             openTime: Date.now()
           }
           this.fileNodes = await this.generateFileNodes()
-          // TODO: 上传项目，返回项目id
+          // 转换文件节点为DTO格式并上传
+          await this.uploadCurrentProject()
           await this.buildDirectoryTree()
         }
       } catch (error) {
         console.error('打开文件失败:', error)
+      }
+    },
+
+    // 删除项目
+    async deleteProject(id: string) {
+      if (this.currentProject?.id == id) {
+        menuSolve().addOutput('error', 'Cannot delete a currently open project.')
+        return
+      }
+      const result = await deleteProject(id)
+      if (result.message) {
+        menuSolve().addOutput('error', result.message)
       }
     },
 
@@ -271,8 +290,9 @@ export const fileSolve = defineStore('file', {
           return
         }
         fileNode.content = content;
-        this.fileCache.set(filePath, content);
-        // TODO: 更新数据库文件
+        this.fileCache.set(filePath, content)
+        console.log('开始修改')
+        await changeProjectFile(this.FOF2PND(fileNode, 'modify'))
         return true;
       }
       console.error('保存文件失败: 文件不存在');
@@ -310,16 +330,37 @@ export const fileSolve = defineStore('file', {
       // 更新父节点关系
       if (parentId) {
         const parent = this.fileNodes.find(n => n.id === parentId)
-        if (parent && parent.type === 'folder') parent.children.push(newNode.id)
+        if (parent && parent.type === 'folder') {
+          parent.children.push(newNode.id)
+          await changeProjectFile(this.FOF2PND(parent, 'modify'))
+        }
       }
       // 添加新节点到数组
       this.fileNodes.push(newNode)
       // 更新缓存（如果是文件）
       if (type === 'file') this.fileCache.set(path, '')
-      // TODO: 更新数据库
+      await changeProjectFile(this.FOF2PND(newNode, 'add'))
       // 重建目录树
       await this.buildDirectoryTree()
       return true
+    },
+
+    // FileOrFolder转换到ProjectNodeDto
+    FOF2PND(fof: FileOrFolder, action: string) {
+      const pnd: ProjectNodeDto = {
+        action: action,
+        projectId: this.currentProject?.id,
+        fileId: fof.id,
+        type: fof.type,
+        parents: fof.parents,
+        children: fof.children,
+        filePath: fof.filePath,
+        content: fof.content,
+        language: '',
+        version: '',
+        extensions: []
+      }
+      return pnd
     },
 
     /**
@@ -328,42 +369,45 @@ export const fileSolve = defineStore('file', {
      */
     async deleteItem(path: string) {
       // 查找目标节点
-      const targetNode = this.fileNodes.find(n => n.filePath === path);
+      const targetNode = this.fileNodes.find(n => n.filePath === path)
       if (!targetNode) {
-        console.error('目标文件不存在');
-        return false;
+        console.error('目标文件不存在')
+        return false
       }
       // 收集所有需要删除的节点ID（包含子节点）
-      const deleteIds = new Set<string>();
+      const deleteIds = new Set<string>()
       const collectChildren = (nodeId: string) => {
-        deleteIds.add(nodeId);
-        const node = this.fileNodes.find(n => n.id === nodeId);
+        deleteIds.add(nodeId)
+        const node = this.fileNodes.find(n => n.id === nodeId)
         if (node?.type === 'folder') {
-          node.children.forEach(childId => collectChildren(childId));
+          node.children.forEach(childId => collectChildren(childId))
         }
       };
       collectChildren(targetNode.id);
       // 从fileNodes中移除所有相关节点
-      this.fileNodes = this.fileNodes.filter(n => !deleteIds.has(n.id));
+      this.fileNodes = this.fileNodes.filter(n => !deleteIds.has(n.id))
       // 更新父节点关系
       if (targetNode.parents.length > 0) {
         const parentId = targetNode.parents[0];
-        const parent = this.fileNodes.find(n => n.id === parentId);
+        const parent = this.fileNodes.find(n => n.id === parentId)
         if (parent && parent.type === 'folder') {
-          parent.children = parent.children.filter(id => id !== targetNode.id);
+          parent.children = parent.children.filter(id => id !== targetNode.id)
+          await changeProjectFile(this.FOF2PND(parent, 'modify'))
         }
       }
       // 清理缓存（处理目录时需要清理所有子文件缓存）
       if (targetNode.type === 'folder') {
-        const dirPath = path.endsWith('/') ? path : `${path}/`;
+        const dirPath = path.endsWith('/') ? path : `${path}/`
         this.fileCache.forEach((_, key) => {
           if (key.startsWith(dirPath)) {
-            this.fileCache.delete(key);
+            this.fileCache.delete(key)
           }
         });
       }
-      this.clearFileCache(path);
-      // TODO: 更新数据库
+      this.clearFileCache(path)
+      for (const deleteId of deleteIds) {
+        await changeProjectFile({action: 'delete', projectId: this.currentProject?.id, fileId: deleteId, extensions:[]})
+      }
       // 更新目录树
       await this.buildDirectoryTree();
       return true;
@@ -384,8 +428,15 @@ export const fileSolve = defineStore('file', {
         struPath: struPath,
         svgData
       })
+      // TODO: 更新数据库
       // 按时间倒序排列
       this.images.sort((a, b) => b.timestamp - a.timestamp)
+    },
+
+    // 删除图片
+    deleteImage(id: string) {
+      this.images = this.images.filter(image => image.id !== id)
+      // TODO: 同步数据库
     },
 
     // 获取图片菜单
@@ -412,6 +463,24 @@ export const fileSolve = defineStore('file', {
       this.fileCache.delete(path)
     },
 
+    async uploadCurrentProject() {
+      // 转换文件节点为DTO格式并上传
+      const projectDto: ProjectDto = {
+        name: this.currentProject!!.name,
+        createdAt: this.currentProject!!.openTime,
+        files: this.fileNodes.map(node => (this.FOF2PND(node, ''))),
+        diagrams: []
+      }
+      const result = await uploadProject(projectDto)
+      console.log(result)
+      if (result.message) {
+        menuSolve().addOutput('error', result.message)
+      } else {
+        this.currentProject!!.id = result.id
+        console.log('projectId: ' + result.id)
+      }
+    },
+
     // 创建项目方法
     async createNewProject(projectName: string, templateType: string) {
       // 初始化项目结构
@@ -433,7 +502,8 @@ export const fileSolve = defineStore('file', {
       this.fileNodes = [rootNode]
       // 创建模板文件
       if (templateType) await this.createSampleFiles(templateType)
-      // TODO:上传数据库
+      // 转换文件节点为DTO格式并上传
+      await this.uploadCurrentProject()
       // 构建目录树
       await this.buildDirectoryTree()
       return true

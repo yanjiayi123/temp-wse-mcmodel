@@ -5,6 +5,9 @@ import org.bson.types.ObjectId
 import org.wse.modelcopilot.user.tables.Project
 import com.mongodb.client.MongoCollection
 import java.time.Instant
+import com.mongodb.client.model.Updates
+import com.mongodb.client.model.UpdateOptions
+import org.wse.modelcopilot.user.tables.ProjectNode
 
 class ProjectDao(
     private val collection: MongoCollection<Project>
@@ -16,8 +19,8 @@ class ProjectDao(
      */
     fun addProject(project: Project): Result<Project> = try {
         val inserted = project.copy(id = null, createdAt = Instant.now(), updatedAt = Instant.now())
-        collection.insertOne(inserted)
-        Result.success(inserted.copy(id = inserted.id ?: ObjectId()))
+        val id = collection.insertOne(inserted).insertedId?.asObjectId()?.value
+        Result.success(inserted.copy(id = id))
     } catch (e: Exception) {
         Result.failure(e)
     }
@@ -66,6 +69,75 @@ class ProjectDao(
      */
     fun getProjectsByUser(userId: String): Result<List<Project>> = try {
         Result.success(collection.find(Filters.eq("userId", userId)).toList())
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    /**
+     * 添加文件到项目
+     * @param projectId 项目ID
+     * @param file 要添加的文件节点
+     */
+    fun addFileToProject(projectId: String, file: ProjectNode): Result<Long> = try {
+        val result = collection.updateOne(
+            Filters.eq("_id", ObjectId(projectId)),
+            Updates.combine(
+                Updates.push("files", file.copy()),
+                Updates.set("updatedAt", Instant.now())
+            )
+        )
+        Result.success(result.modifiedCount)
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    /**
+     * 更新项目中的文件
+     * @param projectId 项目ID
+     * @param fileId 文件ID
+     * @param update 要更新的字段
+     */
+    fun updateFileInProject(projectId: String, fileId: String, update: ProjectNode): Result<Long> = try {
+        val updates = listOfNotNull(
+            update.type.let { Updates.set("files.$[elem].type", it) },
+            Updates.set("files.$[elem].parents", update.parents),
+            Updates.set("files.$[elem].children", update.children),
+            Updates.set("files.$[elem].filePath", update.filePath),
+            Updates.set("files.$[elem].content", update.content),
+            Updates.set("files.$[elem].language", update.language),
+            Updates.set("files.$[elem].version", update.version),
+            Updates.set("files.$[elem].extensions", update.extensions)
+        )
+        updates.addLast(Updates.set("updatedAt", Instant.now()))
+        val result = collection.updateOne(
+            Filters.and(
+                Filters.eq("_id", ObjectId(projectId)),
+                Filters.eq("files._id", fileId)
+            ),
+            Updates.combine(updates),
+            UpdateOptions().arrayFilters(
+                listOf(Filters.eq("elem._id", fileId))
+            )
+        )
+        Result.success(result.modifiedCount)
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    /**
+     * 从项目中删除文件
+     * @param projectId 项目ID
+     * @param fileId 要删除的文件ID
+     */
+    fun deleteFileFromProject(projectId: String, fileId: String): Result<Long> = try {
+        val result = collection.updateOne(
+            Filters.eq("_id", ObjectId(projectId)),
+            Updates.combine(
+                Updates.pull("files", Filters.eq("_id", fileId)),
+                Updates.set("updatedAt", Instant.now())
+            )
+        )
+        Result.success(result.modifiedCount)
     } catch (e: Exception) {
         Result.failure(e)
     }

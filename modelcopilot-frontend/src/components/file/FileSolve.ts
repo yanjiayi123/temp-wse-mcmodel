@@ -8,6 +8,7 @@ import {
   changeProjectFile,
   type ProjectDto,
   type ProjectNodeDto,
+  type ProjectDiagramDto, changeProjectDiagram,
 } from "@/views/menu/api"
 
 // 项目基本信息接口
@@ -291,7 +292,6 @@ export const fileSolve = defineStore('file', {
         }
         fileNode.content = content;
         this.fileCache.set(filePath, content)
-        console.log('开始修改')
         await changeProjectFile(this.FOF2PND(fileNode, 'modify'))
         return true;
       }
@@ -363,6 +363,20 @@ export const fileSolve = defineStore('file', {
       return pnd
     },
 
+    // Image转换到ProjectDiagramDto
+    IMG2PDD(image: Image, action: string) {
+      const pdd: ProjectDiagramDto = {
+        action: action,
+        projectId: this.currentProject?.id,
+        diagramId: image.id,
+        filePath: image.filePath,
+        struPath: image.struPath,
+        data: image.svgData,
+        createdAt: image.timestamp
+      }
+      return pdd
+    },
+
     /**
      * 删除文件/目录
      * @param path - 完整相对路径
@@ -420,23 +434,24 @@ export const fileSolve = defineStore('file', {
      * @param svgData - SVG数据
      * @param id - 图片id
      */
-    addImage(filePath: string, struPath: string, svgData: string, id?: string) {
-      this.images.push({
+    async addImage(filePath: string, struPath: string, svgData: string, id?: string) {
+      const image: Image = {
         id: id?id: crypto.randomUUID(),
         timestamp: Date.now(),
         filePath,
         struPath: struPath,
         svgData
-      })
-      // TODO: 更新数据库
+      }
+      this.images.push(image)
+      await changeProjectDiagram(this.IMG2PDD(image, 'add'))
       // 按时间倒序排列
       this.images.sort((a, b) => b.timestamp - a.timestamp)
     },
 
     // 删除图片
-    deleteImage(id: string) {
+    async deleteImage(id: string) {
       this.images = this.images.filter(image => image.id !== id)
-      // TODO: 同步数据库
+      await changeProjectDiagram({action: 'delete', projectId: this.currentProject?.id, diagramId: id})
     },
 
     // 获取图片菜单

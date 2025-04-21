@@ -11,11 +11,11 @@ package org.wse.modelcopilot.controller.usermanage.dto
  * @property data 图片svg字符串
  */
 data class DiagramDto (
-    val action: String?,
-    val projectId: String?,
-    val diagramId: String?,
-    val filePath: String?,
-    val struPath: String?,
-    val createdAt: Long?,
-    val data: String?
+    val action: String? = null,
+    val projectId: String? = null,
+    val diagramId: String? = null,
+    val filePath: String? = null,
+    val struPath: String? = null,
+    val createdAt: Long? = null,
+    val data: String? = null,
 )

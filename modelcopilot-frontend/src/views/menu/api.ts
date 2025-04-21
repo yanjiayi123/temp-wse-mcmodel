@@ -77,6 +77,20 @@ export const changeProjectFile = async (data: ProjectNodeDto)=> {
   }
 }
 
+export const changeProjectDiagram = async (data: ProjectDiagramDto)=> {
+  try {
+    const response = await api.post<Message>('/user/project/diagram', data, {
+      headers: {
+        'Authorization': localStorage.getItem('token')  // 添加认证头
+      }
+    })
+    return response.data
+  } catch (error) {
+    console.error('Error diagram change:', error);
+    throw error;
+  }
+}
+
 export const compileProject = async (data: TextModelsDto) => {
   try {
     const response = await api.post<TreeDto>('/text2model/compile/project', data)

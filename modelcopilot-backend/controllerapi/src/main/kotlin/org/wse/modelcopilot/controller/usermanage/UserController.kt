@@ -6,9 +6,11 @@ import org.springframework.web.bind.annotation.*
 import org.wse.modelcopilot.controller.usermanage.dto.*
 import org.wse.modelcopilot.user.MongoManager
 import org.wse.modelcopilot.user.actions.*
+import org.wse.modelcopilot.user.tables.Diagram
 import org.wse.modelcopilot.user.tables.Project
 import org.wse.modelcopilot.user.tables.ProjectNode
 import org.wse.modelcopilot.user.tables.User
+import java.time.Instant
 
 @RestController
 @RequestMapping(path = ["/api/user"])
@@ -365,8 +367,70 @@ class UserController {
     @PostMapping(path = ["/project/diagram"])
     fun projectDiagram(@RequestHeader("Authorization") token: String,
                     @RequestBody diagramDto: DiagramDto): ResponseEntity<Message> {
-        val answer = Message().apply {}
+        val answer = Message()
+        try {
+            val userId = ObjectId(token)
+            val projectId = diagramDto.projectId ?: throw IllegalArgumentException("Missing projectId")
+            
+            UserDao(MongoManager.getCollection<User>("User")).getUserById(userId.toString()).fold(
+                onSuccess = user@{ user ->
+                    if (user == null) {
+                        answer.message = "User not found."
+                        return@user
+                    }
+                    ProjectDao(MongoManager.getCollection<Project>("Project")).getProjectById(projectId).fold(
+                        onSuccess = project@{ project ->
+                            if (project?.userId != userId.toString()) {
+                                answer.message = "Project does not belong to user."
+                                return@project
+                            }
+                            when (diagramDto.action?.lowercase()) {
+                                "add" -> handleAddDiagram(projectId, diagramDto, answer)
+                                "delete" -> handleDeleteDiagram(projectId, diagramDto.diagramId, answer)
+                                else -> answer.message = "Invalid action type."
+                            }
+                        },
+                        onFailure = { e -> answer.message = "Project query failed: ${e.message}" }
+                    )
+                },
+                onFailure = { e -> answer.message = "User verification failed: ${e.message}" }
+            )
+        } catch (e: IllegalArgumentException) {
+            answer.message = "Invalid ID format: ${e.message}"
+        }
         return ResponseEntity.ok(answer)
+    }
+
+    private fun handleAddDiagram(projectId: String, dto: DiagramDto, answer: Message) {
+        val newDiagram = Diagram(
+            id = dto.diagramId,
+            filePath = dto.filePath?:"",
+            struPath = dto.struPath ?: "",
+            data = dto.data?:"",
+            createdAt = dto.createdAt?.let { Instant.ofEpochMilli(it) } ?: Instant.now(),
+        )
+        
+        ProjectDao(MongoManager.getCollection("Project")).addDiagramToProject(projectId, newDiagram).fold(
+            onSuccess = { modified ->
+                if (modified > 0) answer.id = newDiagram.id
+                else answer.message = "未找到项目"
+            },
+            onFailure = { e -> answer.message = "图片添加失败: ${e.message}" }
+        )
+    }
+
+    private fun handleDeleteDiagram(projectId: String, diagramId: String?, answer: Message) {
+        if (diagramId.isNullOrEmpty()) {
+            answer.message = "Diagram ID required for delete."
+            return
+        }
+        ProjectDao(MongoManager.getCollection("Project")).deleteDiagramFromProject(projectId, diagramId).fold(
+            onSuccess = { modified ->
+                if (modified > 0) answer.id = diagramId
+                else answer.message = "File not found."
+            },
+            onFailure = { e -> answer.message = "Diagram delete failed: ${e.message}" }
+        )
     }
 
     /**
@@ -379,6 +443,7 @@ class UserController {
     fun libraryFileDiagram(@RequestHeader("Authorization") token: String,
                        @RequestBody libraryFileDto: LibraryFileDto): ResponseEntity<Message> {
         val answer = Message().apply {}
+        // TODO: 暂时不用
         return ResponseEntity.ok(answer)
     }
 
@@ -392,6 +457,7 @@ class UserController {
     fun libraryGet(@RequestHeader("Authorization") token: String,
                    @RequestParam("libraryId") libraryId: String): ResponseEntity<LibraryFileDto> {
         val answer = LibraryFileDto().apply {}
+        // TODO: 暂时不用
         return ResponseEntity.ok(answer)
     }
 
@@ -403,6 +469,7 @@ class UserController {
     @GetMapping(path = ["/library/list"])
     fun libraryList(@RequestHeader("Authorization") token: String): ResponseEntity<LibraryListDto> {
         val answer = LibraryListDto().apply {}
+        // TODO: 暂时不用
         return ResponseEntity.ok(answer)
     }
 }

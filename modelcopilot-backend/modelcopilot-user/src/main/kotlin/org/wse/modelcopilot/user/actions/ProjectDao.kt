@@ -8,6 +8,7 @@ import java.time.Instant
 import com.mongodb.client.model.Updates
 import com.mongodb.client.model.UpdateOptions
 import org.wse.modelcopilot.user.tables.ProjectNode
+import org.wse.modelcopilot.user.tables.Diagram
 
 class ProjectDao(
     private val collection: MongoCollection<Project>
@@ -136,6 +137,42 @@ class ProjectDao(
             Filters.eq("_id", ObjectId(projectId)),
             Updates.combine(
                 Updates.pull("files", Filters.eq("_id", fileId)),
+                Updates.set("updatedAt", Instant.now())
+            )
+        )
+        Result.success(result.modifiedCount)
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    /**
+     * 添加图片到项目
+     * @param projectId 项目ID
+     * @param diagram 要添加的图片对象
+     */
+    fun addDiagramToProject(projectId: String, diagram: Diagram): Result<Long> = try {
+        val result = collection.updateOne(
+            Filters.eq("_id", ObjectId(projectId)),
+            Updates.combine(
+                Updates.push("diagrams", diagram.copy()),
+                Updates.set("updatedAt", Instant.now())
+            )
+        )
+        Result.success(result.modifiedCount)
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
+
+    /**
+     * 从项目中删除图片
+     * @param projectId 项目ID
+     * @param diagramId 要删除的图片ID
+     */
+    fun deleteDiagramFromProject(projectId: String, diagramId: String): Result<Long> = try {
+        val result = collection.updateOne(
+            Filters.eq("_id", ObjectId(projectId)),
+            Updates.combine(
+                Updates.pull("diagrams", Filters.eq("_id", diagramId)),
                 Updates.set("updatedAt", Instant.now())
             )
         )

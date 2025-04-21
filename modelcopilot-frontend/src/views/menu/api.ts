@@ -91,6 +91,35 @@ export const changeProjectDiagram = async (data: ProjectDiagramDto)=> {
   }
 }
 
+export const historyProjectList = async () => {
+  try {
+    const response = await api.get<ProjectListDto>('/user/project/list', {
+      headers: {
+        'Authorization': localStorage.getItem('token')  // 添加认证头
+      }
+    })
+    return response.data
+  } catch (error) {
+    console.error('Error history list:', error);
+    throw error;
+  }
+}
+
+export const getProject = async (id: string) => {
+  try {
+    const response = await api.get<ProjectDto>('/user/project/get', {
+      headers: {
+        'Authorization': localStorage.getItem('token')  // 添加认证头
+      },
+      params: { projectId: id }
+    })
+    return response.data
+  } catch (error) {
+    console.error('Error get project:', error);
+    throw error;
+  }
+}
+
 export const compileProject = async (data: TextModelsDto) => {
   try {
     const response = await api.post<TreeDto>('/text2model/compile/project', data)
@@ -213,6 +242,7 @@ export interface UserPreferences {
 
 // 项目信息数据结构
 export interface ProjectDto {
+  id?: string,
   name: string,
   createdAt: number,
   files: ProjectNodeDto[],
@@ -244,6 +274,28 @@ export interface ProjectDiagramDto {
   struPath?: string,
   createdAt?: number,
   data?: string,
+}
+
+/**
+ * 历史项目列表元素
+ * @property id 项目id
+ * @property name 项目名
+ * @property createdAt 项目创建时间
+ */
+export interface ProjectListItem {
+    id: string,
+    name: string,
+    createdAt: number,
+}
+
+/**
+ * 历史项目接口返回体
+ * @property projects 项目列表
+ * @property message 报错信息
+ */
+export interface ProjectListDto {
+    projects: ProjectListItem[],
+    message?: string,
 }
 
 /**

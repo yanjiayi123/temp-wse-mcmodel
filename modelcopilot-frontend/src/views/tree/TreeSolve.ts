@@ -4,6 +4,7 @@ import {type TreeNode} from '@/components/file/FileSolve'
 import { fileSolve } from '@/components/file/FileSolve'
 import { menuSolve } from '@/views/menu/MenuSolve'
 import {codeEditorSolve} from "@/views/editor/codeEditor/CodeEditorSolve";
+import {historySolve} from "@/components/history/HistorySolve";
 
 export const treeSolve = defineStore('tree', {
   state: () => ({
@@ -145,7 +146,11 @@ export const treeSolve = defineStore('tree', {
     },
     // 历史项目选择
     showHistory() {
-      menuSolve().takeHistory()
+      historySolve().showHistoryProject()
+    },
+    // 下载当前项目
+    downloadProject() {
+
     },
   }
 })

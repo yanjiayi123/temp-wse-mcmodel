@@ -4,12 +4,12 @@ package org.wse.modelcopilot.controller.usermanage.dto
  * 历史项目列表元素
  * @property id 项目id
  * @property name 项目名
- * @property creatAt 项目创建时间
+ * @property createdAt 项目创建时间
  */
 data class ProjectListItem (
     val id: String = "id",
     val name: String = "name",
-    val creatAt: Long = 0
+    val createdAt: Long = 0
 )
 
 /**
@@ -18,6 +18,6 @@ data class ProjectListItem (
  * @property message 报错信息
  */
 data class ProjectListDto (
-    val projects: MutableList<ProjectListItem> = mutableListOf(),
-    val message: String? = null
+    var projects: MutableList<ProjectListItem> = mutableListOf(),
+    var message: String? = null
 )

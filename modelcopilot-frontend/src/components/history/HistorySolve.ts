@@ -1,216 +1,68 @@
 import { defineStore } from 'pinia'
-import CryptoJS from 'crypto-js'
-import type {ProjectInfo, TreeNode, Image, FilePermission } from '@/components/file/FileSolve'
-// TODO:历史系统当前实现依赖于本地文件系统，不够用户友好，待后续转移至服务器数据库
-export interface HistoryProject {
-  id: string;                   // 唯一标识（时间戳+项目名哈希）
-  timestamp: number;            // 保存时间戳
-  projectName: string;          // 项目名称
-  snapshot: {
-    project: ProjectInfo
-    directoryTree: TreeNode[]
-    fileCache: Array<[string, string]>
-    images: Image[]
-    permission: FilePermission
-  };
-}
+import { menuSolve } from "@/views/menu/MenuSolve"
+import { historyProjectList, getProject } from "@/views/menu/api"
+import {fileSolve} from "@/components/file/FileSolve";
+import {outputSolve} from "@/views/output/OutputSolve";
+import {treeSolve} from "@/views/tree/TreeSolve";
+import {diagramSolve} from "@/views/diagram/DiagramSolve";
 
 export const historySolve = defineStore('history', {
   state: () => ({
-    db: null as IDBDatabase | null,  // IndexedDB实例
-    maxStoredProjects: 10,          // 最大保存项目数
-    historyProjects: [] as HistoryProject[], // 内存中的项目列表
-    isSaving: false // 保存状态锁
+    historyDialogVisible: false,
+    historyList: [] as Array<{id: string; projectName: string; timestamp: number}>,
+    selectedHistoryId: '',
   }),
-
   actions: {
-    /* 初始化IndexedDB连接 */
-    async initDB() {
-      return new Promise<void>((resolve, reject) => {
-        const request = indexedDB.open('HistoryProjectsDB', 1)
-
-        request.onupgradeneeded = (event) => {
-          const db = (event.target as IDBOpenDBRequest).result
-          // 创建对象存储空间，keyPath使用id作为主键
-          if (!db.objectStoreNames.contains('projects')) {
-            const store = db.createObjectStore('projects', { keyPath: 'id' })
-            // 创建时间戳索引用于排序
-            store.createIndex('timestamp', 'timestamp', { unique: false })
-          }
-        }
-
-        request.onsuccess = (event) => {
-          this.db = (event.target as IDBOpenDBRequest).result
-          this.loadAllProjects().then(resolve)
-        }
-
-        request.onerror = (event) => {
-          reject((event.target as IDBOpenDBRequest).error)
-        }
-      })
-    },
-
-    /* 从数据库加载所有项目到内存 */
-    async loadAllProjects() {
-      if (!this.db) return
-      
-      return new Promise<void>((resolve, reject) => {
-        const transaction = this.db!.transaction('projects', 'readonly')
-        const store = transaction.objectStore('projects')
-        const request = store.getAll()
-
-        request.onsuccess = () => {
-          this.historyProjects = request.result
-            .sort((a, b) => b.timestamp - a.timestamp)
-            .slice(0, this.maxStoredProjects)
-          resolve()
-        }
-
-        request.onerror = () => reject(request.error)
-      })
-    },
-
-    /**
-     * 保存当前项目到历史记录
-     * @param projectName - 项目名称
-     * @param snapshot - 项目快照数据
-     */
-    async saveProject(projectName: string, snapshot: any) {
-      if (this.isSaving) return; // 防止重复保存
-      this.isSaving = true;
-      
-      try {
-        if (!this.db) await this.initDB()
-
-        // 添加类型验证
-        const isValidSnapshot = (
-          snapshot?.project?.path && 
-          Array.isArray(snapshot.directoryTree) &&
-          Array.isArray(snapshot.fileCache)
-        )
-        
-        if (!isValidSnapshot) {
-          throw new Error('无效的项目快照格式')
-        }
-
-        const project: HistoryProject = {
-          id: `${snapshot.project.openTime}_${CryptoJS.MD5(projectName)}`,
-          timestamp: snapshot.project.openTime,
-          projectName,
-          snapshot: {
-            ...snapshot,
-            fileCache: snapshot.fileCache.filter(([k]: [string]) => k), // 过滤空键，防止无效或非法缓存导致额外占用空间
-          }
-        }
-
-        return new Promise<void>((resolve, reject) => {
-          const transaction = this.db!.transaction('projects', 'readwrite');
-          const store = transaction.objectStore('projects');
-          
-          // 先删除旧版本（如果存在）
-          store.delete(project.id); 
-          
-          // 添加新版本
-          store.add(project);
-          
-          // 调整清理逻辑到事务完成之后
-          transaction.oncomplete = async () => {
-            const cleanTransaction = this.db!.transaction('projects', 'readwrite');
-            const cleanStore = cleanTransaction.objectStore('projects');
-            const index = cleanStore.index('timestamp');
-            
-            let count = 0;
-            index.openCursor(null, 'prev').onsuccess = (e) => {
-              const cursor = (e.target as IDBRequest<IDBCursorWithValue>).result;
-              if (cursor) {
-                count++;
-                if (count > this.maxStoredProjects) {
-                  cursor.delete();
-                }
-                cursor.continue();
-              }
-            };
-          };
-          
-          transaction.onerror = () => reject(transaction.error);
-        });
-      } finally {
-        this.isSaving = false;
+    // 展示历史项目列表
+    async showHistoryProject() {
+      const result = await historyProjectList()
+      if (result.message) {
+        menuSolve().addOutput('error', result.message)
+        return
       }
+      this.historyList = result.projects.map(item => ({
+        id: item.id,
+        projectName: item.name,
+        timestamp: item.createdAt,
+      })).sort((a, b) => b.timestamp - a.timestamp)// 按时间倒序
+      this.selectedHistoryId = ''
+      this.historyDialogVisible = true
     },
 
-    /* 获取历史项目菜单（按时间倒序） */
-    getHistoryMenu() {
-      return this.historyProjects.map(proj => ({
-        id: proj.id,
-        timestamp: proj.timestamp,
-        projectName: proj.projectName
-      }))
-    },
-
-    /**
-     * 根据ID获取完整项目数据
-     * @param projectId - 项目ID
-     */
-    async getProjectById(projectId: string) {
-      if (!this.db) await this.initDB()
-
-      return new Promise<HistoryProject>((resolve, reject) => {
-        const transaction = this.db!.transaction('projects', 'readonly')
-        const store = transaction.objectStore('projects')
-        const request = store.get(projectId)
-
-        request.onsuccess = () => resolve(request.result)
-        request.onerror = () => reject(request.error)
-      })
-    },
-
-    /**
-     * 删除指定历史项目
-     * @param projectId - 项目ID
-     */
-    async deleteProject(projectId: string) {
-      if (!this.db) await this.initDB()
-
-      return new Promise<void>((resolve, reject) => {
-        const transaction = this.db!.transaction('projects', 'readwrite')
-        const store = transaction.objectStore('projects')
-        const request = store.delete(projectId)
-
-        request.onsuccess = () => {
-          this.historyProjects = this.historyProjects.filter(p => p.id !== projectId)
-          resolve()
-        }
-        request.onerror = () => reject(request.error)
-      })
-    },
-
-    // 新增通用序列化方法
-    sanitizeObject(obj: any): any {
-      return JSON.parse(JSON.stringify(obj, (key, value) => {
-        // 过滤所有非常规类型
-        if (typeof value === 'function' || typeof value === 'symbol') return undefined
-        // 处理Map/Set等不可序列化结构
-        if (value instanceof Map) return Array.from(value.entries())
-        if (value instanceof Set) return Array.from(value)
-        return value
-      }))
-    },
-
-    // 特殊处理目录树结构
-    sanitizeTree(items: TreeNode[]): TreeNode[] {
-      return items.map(item => ({
-        ...this.sanitizeObject(item),
-        children: item.children ? this.sanitizeTree(item.children) : []
-      }))
-    },
-
-    // 特殊处理结构节点
-    sanitizeStructure(node: TreeNode): TreeNode {
-      return {
-        ...this.sanitizeObject(node),
-        children: node.children?.map(c => this.sanitizeStructure(c)) || []
+    // 恢复指定历史项目
+    async implyHistoryProject() {
+      if (!this.selectedHistoryId) return
+      const result = await getProject(this.selectedHistoryId)
+      console.log(result)
+      if (result.message) {
+        menuSolve().addOutput('error', result.message)
+        return
       }
-    }
+      fileSolve().currentProject = {
+        id: result.id,
+        name: result.name,
+        openTime: result.createdAt
+      }
+      fileSolve().fileNodes = result.files.map(item => ({
+        id: item.fileId || crypto.randomUUID(),
+        type: item.type as 'file' | 'folder',
+        filePath: item.filePath || '',
+        content: item.content || '',
+        parents: item.parents || [],
+        children: item.children || []
+      }))
+      fileSolve().images = result.diagrams.map(item => ({
+        id: item.diagramId || crypto.randomUUID(),
+        timestamp: item.createdAt || Date.now(),
+        filePath: item.filePath || '',
+        struPath: item.struPath || '',
+        svgData: item.data || ''
+      }))
+      this.historyDialogVisible = false
+      await fileSolve().buildDirectoryTree()
+      await menuSolve().uploadSame()
+    },
+    // 删除指定历史项目
+
   }
 })

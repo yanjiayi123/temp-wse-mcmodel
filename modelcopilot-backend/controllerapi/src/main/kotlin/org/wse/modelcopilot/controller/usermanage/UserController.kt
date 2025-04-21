@@ -210,7 +210,7 @@ class UserController {
                                         onSuccess = { if (it <= 0) answer.message = "Target project does not exist." },
                                         onFailure = { e -> answer.message = "Delete error: ${e.message}" }
                                     )
-                                } else answer.message = "Do not have the right to delete target project."
+                                } else answer.message = "Project does not belong to user."
                             },
                             onFailure = { e -> answer.message = "Project query failed: ${e.message}" }
                         )
@@ -233,7 +233,40 @@ class UserController {
      */
     @GetMapping(path = ["/project/list"])
     fun projectList(@RequestHeader("Authorization") token: String): ResponseEntity<ProjectListDto> {
-        val answer = ProjectListDto().apply {}
+        val answer = ProjectListDto()
+        try {
+            val userId = ObjectId(token)
+            val userDao = UserDao(MongoManager.getCollection<User>("User"))
+            userDao.getUserById(userId.toString()).fold(
+                onSuccess = { user ->
+                    if (user == null) {
+                        answer.message = "User not found."
+                    } else {
+                        ProjectDao(MongoManager.getCollection<Project>("Project"))
+                            .getProjectsByUser(userId.toString())
+                            .fold(
+                                onSuccess = { projects ->
+                                    answer.projects = projects.map { project ->
+                                        ProjectListItem(
+                                            id = project.id?.toString() ?: "",
+                                            name = project.name,
+                                            createdAt = project.createdAt.toEpochMilli()
+                                        )
+                                    }.toMutableList()
+                                },
+                                onFailure = { e ->
+                                    answer.message = "Failed to get projects: ${e.message}"
+                                }
+                            )
+                    }
+                },
+                onFailure = { e ->
+                    answer.message = "User verification failed: ${e.message}"
+                }
+            )
+        } catch (e: IllegalArgumentException) {
+            answer.message = "Invalid user token format."
+        }
         return ResponseEntity.ok(answer)
     }
 
@@ -246,7 +279,59 @@ class UserController {
     @GetMapping(path = ["/project/get"])
     fun projectGet(@RequestHeader("Authorization") token: String,
                    @RequestParam("projectId") projectId: String): ResponseEntity<ProjectDto> {
-        val answer = ProjectDto().apply {}
+        val answer = ProjectDto()
+        try {
+            val userId = ObjectId(token)
+            val userDao = UserDao(MongoManager.getCollection<User>("User"))
+            // 验证用户是否存在
+            userDao.getUserById(userId.toString()).fold(
+                onSuccess = { user ->
+                    if (user == null) {
+                        answer.message = "User not found."
+                    } else {
+                        // 获取并验证项目
+                        ProjectDao(MongoManager.getCollection<Project>("Project")).getProjectById(projectId).fold(
+                            onSuccess = { project ->
+                                if (project?.userId == userId.toString()) {
+                                    // 转换项目数据到DTO
+                                    answer.id = project.id?.toString()
+                                    answer.name = project.name
+                                    answer.createdAt = project.createdAt.toEpochMilli()
+                                    answer.files = project.files.map { file ->
+                                        ProjectFileDto(
+                                            fileId = file.id,
+                                            type = file.type,
+                                            parents = file.parents,
+                                            children = file.children,
+                                            filePath = file.filePath,
+                                            content = file.content,
+                                            language = file.language,
+                                            version = file.version,
+                                            extensions = file.extensions
+                                        )
+                                    }.toMutableList()
+                                    answer.diagrams = project.diagrams.map { diagram ->
+                                        DiagramDto(
+                                            diagramId = diagram.id,
+                                            filePath = diagram.filePath,
+                                            struPath = diagram.struPath,
+                                            data = diagram.data,
+                                            createdAt = diagram.createdAt.toEpochMilli()
+                                        )
+                                    }.toMutableList()
+                                } else {
+                                    answer.message = "Project does not belong to user."
+                                }
+                            },
+                            onFailure = { e -> answer.message = "Project query failed: ${e.message}" }
+                        )
+                    }
+                },
+                onFailure = { e -> answer.message = "User verification failed: ${e.message}" }
+            )
+        } catch (e: Error) {
+            answer.message = e.message
+        }
         return ResponseEntity.ok(answer)
     }
 

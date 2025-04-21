@@ -2,6 +2,7 @@
 import { menuSolve } from './MenuSolve'
 import { ElDropdown, ElDropdownMenu, ElDropdownItem, ElFormItem, ElOption, ElMessage, ElIcon } from 'element-plus'
 import { onMounted, onBeforeUnmount, ref } from 'vue'
+import {historySolve} from "@/components/history/HistorySolve";
 
 const menuStore = menuSolve()
 const settingsPanelRef = ref<HTMLElement>()
@@ -98,6 +99,7 @@ const createNewProject = async () => {
           <el-dropdown-menu>
             <el-dropdown-item @click="showNewProjectDialog = true">New Project</el-dropdown-item>
             <el-dropdown-item @click="menuStore.uploadFolder()">Upload Folder</el-dropdown-item>
+            <el-dropdown-item @click="historySolve().showHistoryProject()">History Project</el-dropdown-item>
           </el-dropdown-menu>
         </template>
       </el-dropdown>
@@ -130,18 +132,17 @@ const createNewProject = async () => {
     </div>
   </div>
 
-  <!-- 历史项目弹窗
-   TODO:历史系统当前实现依赖于本地文件系统，不够用户友好，待后续转移至服务器数据库 -->
+  <!-- 历史项目弹窗 -->
   <el-dialog
-      v-model="menuStore.historyDialogVisible"
-      title="History Project(overwrite saving!!!!!!)"
+      v-model="historySolve().historyDialogVisible"
+      title="History Project"
       width="60%">
     <el-table
-        :data="menuStore.historyList"
+        :data="historySolve().historyList"
         highlight-current-row
-        @current-change="val => menuStore.selectedHistoryId = val?.id"
+        @current-change="val => historySolve().selectedHistoryId = val?.id"
         style="width: 100%">
-      <el-table-column prop="projectName" label="projectName" width="180"/>
+      <el-table-column prop="projectName" label="projectName" width="240"/>
       <el-table-column prop="id" label="ID" width="240"/>
       <el-table-column prop="timestamp" label="timestamp" sortable>
         <template #default="{row}">
@@ -150,12 +151,12 @@ const createNewProject = async () => {
       </el-table-column>
     </el-table>
     <template #footer>
-      <el-button @click="menuStore.historyDialogVisible = false">Cancel</el-button>
+      <el-button @click="historySolve().historyDialogVisible = false">Cancel</el-button>
       <el-button
           type="primary"
-          :disabled="!menuStore.selectedHistoryId"
-          @click="menuStore.implyHistory()">
-        Imply(overwrite!!!!!!)
+          :disabled="!historySolve().selectedHistoryId"
+          @click="historySolve().implyHistoryProject()">
+        Imply
       </el-button>
     </template>
   </el-dialog>

@@ -13,9 +13,10 @@ import org.wse.modelcopilot.user.tables.Diagram
  * @property message 报错信息
  */
 data class ProjectDto (
-    val name: String = "name",
-    val createdAt: Long = 0,
-    val files: MutableList<ProjectFileDto> = mutableListOf(),
-    val diagrams: MutableList<DiagramDto> = mutableListOf(),
-    val message: String? = null
+    var id: String? = null,
+    var name: String = "name",
+    var createdAt: Long = 0,
+    var files: MutableList<ProjectFileDto> = mutableListOf(),
+    var diagrams: MutableList<DiagramDto> = mutableListOf(),
+    var message: String? = null
 )

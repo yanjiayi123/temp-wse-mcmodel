@@ -22,7 +22,7 @@ const closeFile = async (node: TreeNode) => {
         .find(n => n.path === node.path); // 关键修改
     //console.log(realNode)
     if (realNode) {
-      await codeEditorStore.$patch(state => {
+      codeEditorStore.$patch(state => {
         state.openedFilesNode = state.openedFilesNode
             .filter(n => n.path !== realNode.path); // 使用实际引用
       });

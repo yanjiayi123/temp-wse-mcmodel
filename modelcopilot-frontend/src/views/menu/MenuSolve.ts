@@ -19,9 +19,6 @@ import {codeEditorSolve} from "@/views/editor/codeEditor/CodeEditorSolve";
 
 export const menuSolve = defineStore('menu', {
   state: () => ({
-    historyDialogVisible: false,
-    historyList: [] as Array<{id: string; projectName: string; timestamp: number}>,
-    selectedHistoryId: '',
     createDialog: {
       visible: false,
       type: 'file' as 'file' | 'folder',
@@ -514,79 +511,6 @@ export const menuSolve = defineStore('menu', {
           diagramSolve().updateImageList([imageData])
         }
         this.imageDialogVisible = false
-      } catch (error) {
-        console.error(error)
-        this.addOutput('error', this.formatError(error))
-      }
-    },
-
-    // 保存当前项目
-    async saveProject() {
-      // 确保数据库已初始化
-      if (!historySolve().db) {
-        await historySolve().initDB()
-      }
-      // 确保当前存在项目
-      if (!fileSolve().currentProject) {
-        console.error('Please upload a project.')
-        this.addOutput('error', 'Please upload a project.')
-        return
-      }
-      // 构建可序列化的项目快照
-      const snapshot: HistorySnapshot = {
-        project: historySolve().sanitizeObject(fileSolve().currentProject),
-        directoryTree: historySolve().sanitizeTree(fileSolve().directoryTree),
-        fileCache: Array.from(fileSolve().fileCache.entries()),
-        images: fileSolve().images.map(img => historySolve().sanitizeObject(img)),
-        permission: historySolve().sanitizeObject(fileSolve().permission),
-      }
-      // 生成项目名称
-      let projectName = fileSolve().currentProject?.path.replace(/\.[^/.]+$/, "")
-      if (fileSolve().currentProject?.name) {
-        projectName = fileSolve().currentProject?.name
-      }
-      await historySolve().saveProject(projectName || '', snapshot)
-    },
-
-    // 取出历史项目
-    async takeHistory() {
-      // 初始化数据库
-      if (!historySolve().db) {
-        await historySolve().initDB()
-      }
-      // 最新历史数据弹窗
-      await historySolve().loadAllProjects()
-      this.historyDialogVisible = true
-      this.historyList = historySolve().getHistoryMenu()
-        .sort((a, b) => b.timestamp - a.timestamp) // 按时间倒序
-    },
-
-    // 恢复历史项目
-    async implyHistory() {
-      if (!this.selectedHistoryId) return
-      // 初始化数据库
-      if (!historySolve().db) {
-        await historySolve().initDB()
-      }
-      try {
-        const project = await historySolve().getProjectById(this.selectedHistoryId)
-        //const success = await fileSolve().restoreFromHistory(project)
-        const success = true
-        if (success) {
-          // 刷新目录树
-          const direTree = fileSolve().directoryTree[0]
-          if (direTree.children) {
-            treeSolve().updateDirectoryTree(direTree.children)
-          } else {
-            treeSolve().updateDirectoryTree([])
-          }
-          treeSolve().updateStructureTree([])
-          outputSolve().setOutputLogs([])
-          outputSolve().setProblems([])
-          diagramSolve().updateImageList([])
-          await codeEditorSolve().setFile('', '', null)
-        }
-        this.historyDialogVisible = false
       } catch (error) {
         console.error(error)
         this.addOutput('error', this.formatError(error))

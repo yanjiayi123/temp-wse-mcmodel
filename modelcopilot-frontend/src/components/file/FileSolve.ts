@@ -10,13 +10,14 @@ import {
   type ProjectNodeDto,
   type ProjectDiagramDto, changeProjectDiagram,
 } from "@/views/menu/api"
+import {outputSolve} from "@/views/output/OutputSolve";
+import {treeSolve} from "@/views/tree/TreeSolve";
+import {diagramSolve} from "@/views/diagram/DiagramSolve";
 
 // 项目基本信息接口
 export interface ProjectInfo {
   id?: string // 项目id(从后端获取)
-  name: string // 最初项目名称
-  path: string // 项目实际名称
-  type: 'file' | 'directory' // 项目类型
+  name: string // 项目名称
   openTime: number // 项目打开时间戳
 }
 
@@ -96,8 +97,6 @@ export const fileSolve = defineStore('file', {
           }
           this.currentProject = {
             name: this.directoryHandle.name.replace(/\.[^/.]+$/, ""),
-            path: this.directoryHandle.name,
-            type: 'directory',
             openTime: Date.now()
           }
           this.fileNodes = await this.generateFileNodes()
@@ -487,12 +486,10 @@ export const fileSolve = defineStore('file', {
         diagrams: []
       }
       const result = await uploadProject(projectDto)
-      console.log(result)
       if (result.message) {
         menuSolve().addOutput('error', result.message)
       } else {
         this.currentProject!!.id = result.id
-        console.log('projectId: ' + result.id)
       }
     },
 
@@ -501,8 +498,6 @@ export const fileSolve = defineStore('file', {
       // 初始化项目结构
       this.currentProject = {
         name: projectName,
-        path: projectName,
-        type: 'directory',
         openTime: Date.now()
       }
       // 创建基础项目节点

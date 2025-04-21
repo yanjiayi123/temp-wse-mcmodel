@@ -31,17 +31,16 @@ const topBarButtons = [
     action: () => tree.newFolder(),
     icon: '<path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2zM12 11v6m-3-3h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
   },
-  // TODO:历史系统当前实现依赖于本地文件系统，不够用户友好，待后续转移至服务器数据库
-  /*{
+  {
     title: 'History Project',
     action: () => tree.showHistory(),
     icon: '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
   },
   {
-    title: 'Save Project',
-    action: () => tree.saveProject(),
-    icon: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 21v-8H7v8M7 3v5h8" stroke-width="2" stroke-linecap="round"/>'
-  },*/
+    title: 'Download Project',
+    action: () => tree.downloadProject(),
+    icon: '<path d="M12 2v12m0 0-3-3m3 3 3-3M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+  },
 ]
 
 // 上下树分割线拖动逻辑
@@ -286,9 +285,9 @@ const handleNodeCollapse = (node) => {
         class="context-menu"
         :style="{ left: `${menuPosition.x}px`, top: `${menuPosition.y}px` }"
     >
-      <div v-if="currentMenuType === 'directory' && file.currentProject?.type !== 'file' && currentMenuNode?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFile')">New File</div>
-      <div v-if="currentMenuType === 'directory' && file.currentProject?.type !== 'file' && currentMenuNode?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFolder')">New Folder</div>
-      <div v-if="currentMenuType === 'directory' && file.currentProject?.type !== 'file' && currentMenuNode?.path !== ''" class="menu-item" @click="handleMenuAction('delete')">Delete</div>
+      <div v-if="currentMenuType === 'directory' && currentMenuNode?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFile')">New File</div>
+      <div v-if="currentMenuType === 'directory' && currentMenuNode?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFolder')">New Folder</div>
+      <div v-if="currentMenuType === 'directory' && currentMenuNode?.path !== ''" class="menu-item" @click="handleMenuAction('delete')">Delete</div>
       <div v-if="currentMenuType === 'structure' && tree.canVisualPartial === true && getElementPath(currentMenuNode).length > 1" class="menu-item" @click="handleMenuAction('visualize')">Visualize</div>
     </div>
   </div>

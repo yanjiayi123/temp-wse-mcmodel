@@ -3,6 +3,7 @@ package org.wse.modelcopilot.util.model2diagramgenerator.sysmlv2
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.*
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.Annotation
 import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.AnnotationImpl
+import org.wse.modelcopilot.metamodel.generated.kerml.elements.impl.NamespaceImpl
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.*
 import org.wse.modelcopilot.metamodel.generated.sysmlv2.elements.impl.*
 import org.wse.modelcopilot.util.diagrambase.diagram.GraphicalElement
@@ -26,7 +27,7 @@ object InstanceParse {
          * @return A list of pairs containing the name and corresponding graphical element.
          */
         fun parseRoot(instance: Element): MutableList<Pair<String, GraphicalElement>> {
-            if (instance is Namespace) return parseNamespace(instance)
+            if (instance is NamespaceImpl) return parseNamespace(instance)
             return parsePartialInstance(instance)
         }
 

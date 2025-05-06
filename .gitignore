@@ -33,6 +33,7 @@ hs_err_pid*
 node_modules
 dist
 /modelcopilot-frontend/auto-imports.d.ts
+/modelcopilot-frontend/node_modules
 
 # Ignore user result
 /modelcopilot-backend/modelcopilot-user/target/

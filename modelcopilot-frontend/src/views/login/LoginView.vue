@@ -21,6 +21,15 @@
             <el-input class="input" v-model="form.repeat" placeholder="repeat password" :prefix-icon="MoreFilled"></el-input>
           </el-form-item>
         </template>
+        <el-form-item v-if="NowSignup" prop="agree">
+          <div class="custom-checkbox">
+            <el-checkbox v-model="form.agree" />
+            <span class="protocol-text">
+              I have read and agree to
+              <span class="protocol-link" @click.stop="protocolDialogVisible = true">User Service Agreement</span>
+            </span>
+          </div>
+        </el-form-item>
         <div class="btns">
           <el-button type="primary" class="btn" @click="Login">Login</el-button>
           <el-button type="primary" class="btn" @click="Signup">Signup</el-button>
@@ -29,6 +38,17 @@
       </el-form>
     </div>
   </div>
+
+  <!-- 协议弹窗 -->
+  <el-dialog v-model="protocolDialogVisible" title="User Service Agreement" width="70%">
+    <div class="protocol-content">
+      <p>1. You agree to comply with all applicable laws and regulations and the terms of this platform;</p>
+      <p>2. We commit to protecting your personal information security and will not disclose your privacy data to third parties;</p>
+      <p>3. Users are responsible for all activities under their accounts and must not engage in any illegal or infringing behavior;</p>
+      <p>4. The platform reserves the right to modify these terms of service at any time, and will notify users of such modifications;</p>
+      <p>5. The final interpretation of these terms of service belongs to the platform operator.</p>
+    </div>
+  </el-dialog>
 </template>
 
 <script setup lang="ts">
@@ -48,6 +68,7 @@ interface Form {
   email: string
   password: string
   repeat: string
+  agree: boolean
 }
 
 const form = ref<Form>({
@@ -55,11 +76,12 @@ const form = ref<Form>({
   email: "",
   password: "",
   repeat: '',
+  agree: false,
 })
-
 
 const NowSignup = ref(false)
 const NowReset = ref(false)
+const protocolDialogVisible = ref(false)
 
 const Login = async () => {
   if (NowSignup.value || NowReset.value) {
@@ -112,6 +134,10 @@ const Signup = async () => {
     if (!await formRef.value?.validate()) return
     if (form.value.password != form.value.repeat) {
       ElMessage.error('Please keep the password the same for both times.')
+      return
+    }
+    if (!form.value.agree) {
+      ElMessage.error('Please read and agree to User Service Agreement.')
       return
     }
     const res = await signup({name: form.value.name,
@@ -190,6 +216,38 @@ const Signup = async () => {
         }
       }
     }
+  }
+}
+
+.custom-checkbox {
+  display: flex;
+  align-items: center;
+  :deep(.el-checkbox) {
+    margin-right: 8px;
+    .el-checkbox__label {
+      display: none; /* 隐藏默认标签 */
+    }
+  }
+}
+
+.protocol-text {
+  color: inherit; /* 保持原始文本颜色 */
+  font-size: 12px;
+}
+
+.protocol-link {
+  color: #409eff;
+  cursor: pointer;
+  &:hover {
+    text-decoration: underline;
+    color: #66b1ff; /* 悬停颜色微调 */
+  }
+}
+
+.protocol-content {
+  line-height: 1.6;
+  p {
+    margin: 10px 0;
   }
 }
 </style>

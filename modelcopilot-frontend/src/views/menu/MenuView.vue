@@ -190,7 +190,7 @@ const handleDeleteImage = async (imageId: string) => {
           type="primary"
           :disabled="!historySolve().selectedHistoryId"
           @click="historySolve().implyHistoryProject()">
-        Imply
+        Conform
       </el-button>
     </template>
   </el-dialog>
@@ -253,7 +253,7 @@ const handleDeleteImage = async (imageId: string) => {
           type="primary"
           :disabled="!menuStore.selectedImage"
           @click="menuStore.confirmSelectImage()">
-        Imply
+        Conform
       </el-button>
     </template>
   </el-dialog>

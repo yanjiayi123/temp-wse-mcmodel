@@ -1,7 +1,6 @@
 package org.wse.modelcopilot.user
 
 import com.mongodb.ConnectionString
-import com.mongodb.KotlinCodecProvider
 import com.mongodb.MongoClientSettings
 import com.mongodb.client.MongoClients
 import com.typesafe.config.ConfigFactory
@@ -13,7 +12,6 @@ import org.bson.Document
 import org.bson.codecs.configuration.CodecRegistries.fromProviders
 import org.bson.codecs.configuration.CodecRegistries.fromRegistries
 import org.bson.codecs.pojo.PojoCodecProvider
-import org.wse.modelcopilot.user.actions.UserDao
 import org.wse.modelcopilot.user.tables.*
 
 /**
@@ -102,9 +100,8 @@ object MongoManager {
     }
 }
 
-fun main() {
+/*fun main() { // 便于测试
     MongoManager.init()
     val userDao = UserDao(MongoManager.getCollection<User>("User"))
     val temp2 = userDao.getUserLogin(name = "ZY2406202", pwd = "84f5ba89cecc6e866ac4a07cf622c77ea2c08bd72dad3a2f2799730ceda8260a")
-    println(1)
-}
+}*/

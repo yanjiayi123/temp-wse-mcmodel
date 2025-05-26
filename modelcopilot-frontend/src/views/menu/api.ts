@@ -322,6 +322,7 @@ export interface TextModelDto {
 export interface TextModelsDto {
   files: TextModelDto[]
   struPath: string
+  viewType: string
 }
 
 /**

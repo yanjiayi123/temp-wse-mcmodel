@@ -1,6 +1,5 @@
 import {defineStore} from 'pinia'
-import {fileSolve, type HistorySnapshot, type Image, type TreeNode} from '@/components/file/FileSolve'
-import {historySolve} from '@/components/history/HistorySolve'
+import {fileSolve, type Image, type TreeNode} from '@/components/file/FileSolve'
 import {treeSolve} from "@/views/tree/TreeSolve";
 import {diagramSolve} from "@/views/diagram/DiagramSolve"
 import {outputSolve} from "@/views/output/OutputSolve"
@@ -13,7 +12,6 @@ import {
   compileProject as apiCompileProject,
   visualizeFile as apiVisualizeFile,
   visualizePartial as apiVisualizePartial,
-  getLibrary as apiGetLibrary,
 } from './api'
 import {codeEditorSolve} from "@/views/editor/codeEditor/CodeEditorSolve";
 
@@ -30,6 +28,7 @@ export const menuSolve = defineStore('menu', {
     selectedImage: '',
     showSettings: false as Boolean,
     logoUrl: new URL('@/assets/logo_white.png', import.meta.url).href,
+    viewType: 'general',
     programLang: {
       sysmlv2: '' as string,
       kerml: '' as string,
@@ -92,7 +91,7 @@ export const menuSolve = defineStore('menu', {
       }
       try {
         const files = await this.getAllProjectFiles()
-        const payload: TextModelsDto = {files: this.processFiles(files), struPath: ''}
+        const payload: TextModelsDto = {files: this.processFiles(files), struPath: '', viewType: this.viewType}
         const response = await apiCompileProject(payload)
         response.root = this.addLeadingSlash(response.root)
         response.root.name = fileSolve().currentProject?.name || 'project'
@@ -122,14 +121,12 @@ export const menuSolve = defineStore('menu', {
         const imports = await this.findImportedFiles(currentFile.path||'')
         const files: TextModelDto[] = [{ path: currentFile.path||'', content: currentFile.content || '' },
           ...imports]
-        const payload: TextModelsDto = {files: this.processFiles(files), struPath: ''}
+        const payload: TextModelsDto = {files: this.processFiles(files), struPath: '', viewType: this.viewType}
         const response = await apiCompileFile(payload)
         response.root = this.addLeadingSlash(response.root)
         response.root.name = currentFile.path?.split('/').pop()?.split('.')[0] || 'file' // 从路径提取文件名
         response.root.type = 'file'
         response.root.filePath = currentFile.path||''
-        console.log('当前文件')
-        console.log(response)
         this.handleTreeResponse(response)
         if (!response.message) this.addOutput('success',
             'File ' + (currentFile.path||'file') + ' has been compiled successfully.')
@@ -154,7 +151,7 @@ export const menuSolve = defineStore('menu', {
         const imports = await this.findImportedFiles(currentFile.path||'')
         const files: TextModelDto[] = [{ path: currentFile.path||'', content: currentFile.content || '' },
           ...imports]
-        const payload: TextModelsDto = {files: this.processFiles(files), struPath: ''}
+        const payload: TextModelsDto = {files: this.processFiles(files), struPath: '', viewType: this.viewType}
         const response = await apiVisualizeFile(payload)
         response.root = this.addLeadingSlash(response.root)
         this.handleVisualResponse(response)
@@ -176,7 +173,8 @@ export const menuSolve = defineStore('menu', {
           ...imports]
         const payload: TextModelsDto = {
           files: this.processFiles(files),
-          struPath: elementPath.slice(1).join('/') // 去除第一个项目/文件名称元素
+          struPath: elementPath.slice(1).join('/'), // 去除第一个项目/文件名称元素
+          viewType: this.viewType
         }
         const response = await apiVisualizePartial(payload)
         response.root = this.addLeadingSlash(response.root)
@@ -335,6 +333,12 @@ export const menuSolve = defineStore('menu', {
     setThemeColor(color: string) {
       // TODO: 切换主题颜色
       console.log('Set theme color to:', color)
+    },
+
+    // 视图类型切换
+    setViewType(type: string) {
+      this.viewType = type
+      console.log('Set view type to:', type)
     },
 
     // 上传文件夹

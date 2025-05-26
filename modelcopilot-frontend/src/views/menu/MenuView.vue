@@ -94,6 +94,12 @@ const handleDeleteImage = async (imageId: string) => {
           <select @change="menuStore.setThemeColor($event.target.value)">
             <option value="dark">Dark</option>
           </select>
+          <label>View Type:</label>
+          <select @change="menuStore.setViewType($event.target.value)">
+            <option value="general">General</option>
+            <option value="state">State</option>
+            <option value="action">Action</option>
+          </select>
         </div>
         <h3>Program Languages</h3>
         <div class="setting-item">
@@ -341,8 +347,7 @@ const handleDeleteImage = async (imageId: string) => {
 .setting-item {
   margin: 10px;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
 }
 
 .menu-items {

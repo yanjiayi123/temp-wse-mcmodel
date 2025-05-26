@@ -5,7 +5,8 @@ const mockTextModelsDto: TextModelsDto = {
   files: [
     { path: 'src/main.sysml', content: 'package main {}' }
   ],
-  struPath: 'main'
+  struPath: 'main',
+  viewType: 'general'
 };
 
 const mockTreeDto: TreeDto = {

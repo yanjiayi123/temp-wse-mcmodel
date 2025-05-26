@@ -20,6 +20,7 @@ class Text2SysMLV2ParserController {
      */
     @PostMapping(path = ["/compile/project"])
     fun fetchProjectModels(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<TreeDto> {
+        //println("视图类型：" + textModelsDto.viewType)
         val answer = TreeDto().apply {
             root = SysMLV2ModelDto("ProjectRoot", "root", 0, 0, "Namespace")
         }

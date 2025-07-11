@@ -22,6 +22,7 @@ open class ModelCopilotApp{
                     .allowedOrigins(
                         //todo
                         "http://localhost:5173",
+                        "http://10.134.142.199:5173",
                     )
                     .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                     .allowedHeaders("*")

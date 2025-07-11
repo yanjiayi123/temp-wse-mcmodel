@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { type UserDto } from '@/views/menu/api'
+import { sha256 } from 'js-sha256'
 
 export const userSolve = defineStore('user', {
     state: () => ({
@@ -14,7 +15,7 @@ export const userSolve = defineStore('user', {
             const salt = (password.slice(0, 8)).padEnd(8, '0')
             const encoder = new TextEncoder()
             const data = encoder.encode(password + salt)
-            const buffer = await crypto.subtle.digest('SHA-256', data)
+            const buffer = await sha256('SHA-256', data)
             // 将字节转换为两位表示的十六进制字符串
             return Array.from(new Uint8Array(buffer))
                 .map(b => b.toString(16).padStart(2, '0'))

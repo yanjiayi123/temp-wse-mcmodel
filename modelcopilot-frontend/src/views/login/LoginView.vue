@@ -18,7 +18,7 @@
         </el-form-item>
         <template v-if="NowSignup || NowReset">
           <el-form-item prop="repeat">
-            <el-input class="input" v-model="form.repeat" placeholder="repeat password" :prefix-icon="MoreFilled"></el-input>
+            <el-input class="input" type="password" v-model="form.repeat" placeholder="repeat password" :prefix-icon="MoreFilled"></el-input>
           </el-form-item>
         </template>
         <el-form-item v-if="NowSignup" prop="agree">

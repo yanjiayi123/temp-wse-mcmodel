@@ -14,10 +14,9 @@ export const userSolve = defineStore('user', {
         async hashPassword(password: string): Promise<string> {
             const salt = (password.slice(0, 8)).padEnd(8, '0')
             const encoder = new TextEncoder()
-            const data = encoder.encode(password + salt)
-            const buffer = await sha256('SHA-256', data)
+            const data = encoder.encode(sha256(password + salt))
             // 将字节转换为两位表示的十六进制字符串
-            return Array.from(new Uint8Array(buffer))
+            return Array.from(new Uint8Array(data.buffer))
                 .map(b => b.toString(16).padStart(2, '0'))
                 .join('')
         }

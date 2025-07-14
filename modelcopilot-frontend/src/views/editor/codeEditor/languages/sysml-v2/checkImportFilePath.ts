@@ -478,7 +478,7 @@ function enhancedStructureCheck(
             const fatherNode = currentNode;
         }
     }
-    //回溯，第一次出来到这里时，context记录的curentpath最后是import父节点,从父节点的父节点开始，匹配路径
+    //回溯，第一次出来到这里时，context记录的curentpath最后是import父节点,从父节点开始，匹配路径
     context.currentPath = currentPath;
 
     if (currentPath === null) return false;
@@ -487,6 +487,11 @@ function enhancedStructureCheck(
         return false;
     } else {
         let check = false;
+        const emptyNode: NamespaceStructure = { children: new Map(), type: null, startPos:0, endPos:0 };
+        check = tryMatchRemainingPath(currentPath[currentPath.length - 1], emptyNode, context.targetPath);
+        if (check === true) {
+            return true
+        }
         for (let j = currentPath.length - 2; j >= 0; j--) {
             check = tryMatchRemainingPath(currentPath[j], currentPath[j + 1], context.targetPath);
             if (check) {

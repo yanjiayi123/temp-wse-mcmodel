@@ -131,6 +131,10 @@ function checkCurrentFile(
     }
     if (!found) {
       isFatherNode = true;
+      for (let [childKey, childNode] of currentNode.children) {
+        console.log(childKey)
+        importObjects.push({name: childKey, node: childNode});
+      }
       const fatherNode = currentNode;
     }
   }
@@ -323,18 +327,18 @@ export function registerSysmlCompletionProvider() {
 
       // 生成去重后的建议项
       const suggestions: monaco.languages.CompletionItem[] = Array.from(new Set(sysMLV2keywords))
-        .map(keyword => ({
-          label: keyword,
-          kind: monaco.languages.CompletionItemKind.Keyword,
-          documentation: `SysML 关键字: ${keyword}`,
-          insertText: keyword,
-          range: {
-            startLineNumber: position.lineNumber,
-            endLineNumber: position.lineNumber,
-            startColumn: wordInfo.startColumn,
-            endColumn: wordInfo.endColumn
-          }
-        }));
+          .map(keyword => ({
+            label: keyword,
+            kind: monaco.languages.CompletionItemKind.Keyword,
+            documentation: `SysML 关键字: ${keyword}`,
+            insertText: keyword,
+            range: {
+              startLineNumber: position.lineNumber,
+              endLineNumber: position.lineNumber,
+              startColumn: wordInfo.startColumn,
+              endColumn: wordInfo.endColumn
+            }
+          }));
 
       const contextSuggestion = {
         label: 'attributes',

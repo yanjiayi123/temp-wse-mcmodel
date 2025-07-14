@@ -60,7 +60,13 @@ export const codeEditorSolve = defineStore('codeEditor',{
         minimap: { enabled: false },
         automaticLayout: true,
         formatOnPaste: true,
-        formatOnType: true
+        formatOnType: true,
+        hover: {
+          above: false, // 默认在下方显示
+          sticky: true, // 使hover框保持显示直到鼠标移开
+        },
+        fixedOverflowWidgets: true, // 防止溢出部件被截断
+        scrollBeyondLastLine: false, // 防止内容过度滚动
       });
       registerImportValidator();
 

@@ -1,13 +1,30 @@
 <script setup lang="ts">
 import { menuSolve } from './MenuSolve'
 import { ElDropdown, ElDropdownMenu, ElDropdownItem, ElFormItem, ElOption, ElMessage, ElIcon, ElMessageBox } from 'element-plus'
-import { onMounted, onBeforeUnmount, ref } from 'vue'
+import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import {historySolve} from "@/components/history/HistorySolve";
 import {fileSolve} from "@/components/file/FileSolve";
 
 const menuStore = menuSolve()
 const settingsPanelRef = ref<HTMLElement>()
 const logoContainerRef = ref<HTMLElement>()
+
+// 监听设置变化
+watch(() => menuStore.themeColor, (newValue) => {
+  menuStore.setThemeColor(newValue)
+})
+
+watch(() => menuStore.viewType, (newValue) => {
+  menuStore.setViewType(newValue)
+})
+
+watch(() => menuStore.programLang.sysmlv2, (newValue) => {
+  menuStore.setLanguage('sysml', newValue)
+})
+
+watch(() => menuStore.programLang.kerml, (newValue) => {
+  menuStore.setLanguage('kerml', newValue)
+})
 
 const openGitHub = () => {
   window.open('https://github.com/WSE-Lab/WSE-ModelCopilot', '_blank')
@@ -91,11 +108,11 @@ const handleDeleteImage = async (imageId: string) => {
         <h3>Settings</h3>
         <div class="setting-item">
           <label>Theme Color:</label>
-          <select @change="menuStore.setThemeColor($event.target.value)">
+          <select v-model="menuStore.themeColor">
             <option value="dark">Dark</option>
           </select>
           <label>View Type:</label>
-          <select @change="menuStore.setViewType($event.target.value)">
+          <select v-model="menuStore.viewType">
             <option value="general">General</option>
             <option value="state">State</option>
             <option value="action">Action</option>
@@ -104,13 +121,13 @@ const handleDeleteImage = async (imageId: string) => {
         <h3>Program Languages</h3>
         <div class="setting-item">
           <label>SysMLV2:</label>
-          <select @change="menuStore.setLanguage('sysml', $event.target.value)">
+          <select v-model="menuStore.programLang.sysmlv2">
             <option value="Version 2.0 Beta 2.2">Version 2.0 Beta 2.2</option>
           </select>
         </div>
         <div class="setting-item">
           <label>KerML:</label>
-          <select @change="menuStore.setLanguage('kerml', $event.target.value)">
+          <select v-model="menuStore.programLang.kerml">
             <option value="Version 1.0 Beta 2.2">Version 1.0 Beta 2.2</option>
           </select>
         </div>

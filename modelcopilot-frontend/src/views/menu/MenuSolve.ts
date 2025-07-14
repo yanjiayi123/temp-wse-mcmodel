@@ -15,25 +15,49 @@ import {
 } from './api'
 import {codeEditorSolve} from "@/views/editor/codeEditor/CodeEditorSolve";
 
+// 定义设置的类型
+interface Settings {
+  themeColor: string;
+  viewType: string;
+  programLang: {
+    sysmlv2: string;
+    kerml: string;
+  };
+}
+
 export const menuSolve = defineStore('menu', {
-  state: () => ({
-    createDialog: {
-      visible: false,
-      type: 'file' as 'file' | 'folder',
-      parentPath: '',
-      name: ''
-    },
-    imageDialogVisible: false,
-    imageList: [] as Array<{id: string, timestamp: number; filePath: string; struPath: string}>,
-    selectedImage: '',
-    showSettings: false as Boolean,
-    logoUrl: new URL('@/assets/logo_white.png', import.meta.url).href,
-    viewType: 'general',
-    programLang: {
-      sysmlv2: '' as string,
-      kerml: '' as string,
-    },
-  }),
+  state: () => {
+    // 从localStorage读取保存的设置
+    const savedSettings = localStorage.getItem('userSettings');
+    const defaultSettings: Settings = {
+      themeColor: 'dark',
+      viewType: 'general',
+      programLang: {
+        sysmlv2: 'Version 2.0 Beta 2.2',
+        kerml: 'Version 1.0 Beta 2.2'
+      }
+    };
+    const settings: Settings = savedSettings ?
+      { ...defaultSettings, ...JSON.parse(savedSettings) } :
+      defaultSettings;
+
+    return {
+      createDialog: {
+        visible: false,
+        type: 'file' as 'file' | 'folder',
+        parentPath: '',
+        name: ''
+      },
+      imageDialogVisible: false,
+      imageList: [] as Array<{id: string, timestamp: number; filePath: string; struPath: string}>,
+      selectedImage: '',
+      showSettings: false as Boolean,
+      logoUrl: new URL('@/assets/logo_white.png', import.meta.url).href,
+      viewType: settings.viewType,
+      programLang: settings.programLang,
+      themeColor: settings.themeColor
+    }
+  },
   actions: {
     // 增加输出栏内容
     addOutput(type: string, message: string, filePath?: string, line?: number) {
@@ -327,18 +351,19 @@ export const menuSolve = defineStore('menu', {
       } else if (language == 'kerml') {
         this.programLang.kerml = version
       }
+      this.saveSettings();
     },
 
     // 主题颜色切换
     setThemeColor(color: string) {
-      // TODO: 切换主题颜色
-      console.log('Set theme color to:', color)
+      this.themeColor = color;
+      this.saveSettings();
     },
 
     // 视图类型切换
     setViewType(type: string) {
-      this.viewType = type
-      console.log('Set view type to:', type)
+      this.viewType = type;
+      this.saveSettings();
     },
 
     // 上传文件夹
@@ -526,6 +551,16 @@ export const menuSolve = defineStore('menu', {
         console.error(error)
         this.addOutput('error', this.formatError(error))
       }
+    },
+
+    // 保存设置到localStorage
+    saveSettings() {
+      const settings: Settings = {
+        themeColor: this.themeColor,
+        viewType: this.viewType,
+        programLang: this.programLang
+      };
+      localStorage.setItem('userSettings', JSON.stringify(settings));
     },
   }
 })

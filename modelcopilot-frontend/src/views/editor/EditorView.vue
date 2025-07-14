@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { toRaw, computed } from 'vue'
+import { toRaw, computed, onMounted } from 'vue'
 import CodeEditorView from '@/views/editor/codeEditor/CodeEditorView.vue'
 import { codeEditorSolve } from '@/views/editor/codeEditor/CodeEditorSolve'
 import { menuSolve } from '@/views/menu/MenuSolve'
@@ -12,6 +12,20 @@ const codeEditorStore = codeEditorSolve();
 const menuStore = menuSolve();
 const fileStore = fileSolve();
 const treeStore = treeSolve();
+
+// 处理滚轮事件
+onMounted(() => {
+  const tabsScroll = document.querySelector('.tabs-scroll');
+  if (tabsScroll) {
+    tabsScroll.addEventListener('wheel', (e: Event) => {
+      const wheelEvent = e as WheelEvent;
+      if (wheelEvent.deltaY !== 0) {
+        e.preventDefault(); // 阻止默认的垂直滚动
+        tabsScroll.scrollLeft += wheelEvent.deltaY; // 将垂直滚动转换为水平滚动
+      }
+    }, { passive: false }); // 添加passive: false以允许preventDefault
+  }
+});
 
 // 关闭当前文件
 const closeFile = async (node: TreeNode) => {
@@ -201,6 +215,8 @@ const closeFile = async (node: TreeNode) => {
       black calc(100% - 60px),
       transparent
   ); /* 边缘渐变效果 */
+  /* 添加滚轮横向滚动支持 */
+  overscroll-behavior-x: contain; /* 防止滚动传播到父元素 */
 }
 
 .tabs-scroll::-webkit-scrollbar {

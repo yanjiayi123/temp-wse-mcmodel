@@ -371,6 +371,11 @@ export const menuSolve = defineStore('menu', {
 
     // 新建文件
     async newFile(path: String) {
+      // 必须先创建项目
+      if (fileSolve().currentProject == null) {
+        this.addOutput('info', "Please create/upload a project first.")
+        return
+      }
       // 解析父目录路径
       const parsedPath = await this.resolveParentPath(path.toString())
       this.createDialog = {
@@ -383,6 +388,11 @@ export const menuSolve = defineStore('menu', {
 
     // 新建文件夹
     async newFolder(path: String) {
+      // 必须先创建项目
+      if (fileSolve().currentProject == null) {
+        this.addOutput('info', "Please create/upload a project first.")
+        return
+      }
       // 解析父目录路径
       const parsedPath = await this.resolveParentPath(path.toString())
       this.createDialog = {

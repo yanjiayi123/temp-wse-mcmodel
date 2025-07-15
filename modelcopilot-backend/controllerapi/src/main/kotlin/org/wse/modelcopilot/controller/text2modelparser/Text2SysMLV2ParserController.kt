@@ -41,6 +41,7 @@ class Text2SysMLV2ParserController {
             parser.resolveProject(codeFileList, ModelCopilotApp.libraryScope )
         } catch (error: Exception) {
             answer.message = error.message
+            return ResponseEntity.ok(answer)
         }
         codeFileList.forEach { codeFile ->
             val rootElement = codeFile.rootDecl!!.element

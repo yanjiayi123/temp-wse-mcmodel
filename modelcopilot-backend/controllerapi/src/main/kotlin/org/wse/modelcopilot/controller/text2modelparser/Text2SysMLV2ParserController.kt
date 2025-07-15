@@ -37,7 +37,11 @@ class Text2SysMLV2ParserController {
         answer.message = ""
         // 循环每轮解析一个主文件
         val parser = ModelCodeParser()
-        parser.resolveProject(codeFileList, ModelCopilotApp.libraryScope )
+        try {
+            parser.resolveProject(codeFileList, ModelCopilotApp.libraryScope )
+        } catch (error: Exception) {
+            answer.message = error.message
+        }
         codeFileList.forEach { codeFile ->
             val rootElement = codeFile.rootDecl!!.element
             val result = TreeDto()

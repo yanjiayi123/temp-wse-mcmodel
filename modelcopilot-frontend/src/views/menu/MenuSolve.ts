@@ -46,7 +46,8 @@ export const menuSolve = defineStore('menu', {
         visible: false,
         type: 'file' as 'file' | 'folder',
         parentPath: '',
-        name: ''
+        name: '',
+        fileExtension: localStorage.getItem('lastUsedExtension') || 'sysml' // 默认使用上次选择的后缀
       },
       imageDialogVisible: false,
       imageList: [] as Array<{id: string, timestamp: number; filePath: string; struPath: string}>,
@@ -165,7 +166,7 @@ export const menuSolve = defineStore('menu', {
     // 可视化当前文件(后端)
     async visualModel() {
       const currentFile = await this.getCurrentFile()
-      this.addOutput('info',  'File' + currentFile?.path + ' is being visualized.')
+      this.addOutput('info',  'File ' + currentFile?.path + ' is being visualized.')
       if (!currentFile) {
         console.error('Please select a file.')
         this.addOutput('error', 'Please select a file.')
@@ -189,7 +190,7 @@ export const menuSolve = defineStore('menu', {
 
     // 部分结构可视化(后端)
     async visualStructure(elementPath: string[], path: string) {
-      this.addOutput('info', 'Structure' + elementPath.slice(1).join('/') + ' is being visualized.')
+      this.addOutput('info', 'Structure ' + elementPath.slice(1).join('/') + ' is being visualized.')
       try {
         const targetFile = await fileSolve().readFileContent(path)
         const imports = await this.findImportedFiles(path)
@@ -407,7 +408,8 @@ export const menuSolve = defineStore('menu', {
         visible: true,
         type: 'file',
         parentPath: parsedPath,
-        name: ''
+        name: '',
+        fileExtension: this.createDialog.fileExtension
       }
     },
 
@@ -424,7 +426,8 @@ export const menuSolve = defineStore('menu', {
         visible: true,
         type: 'folder',
         parentPath: parsedPath,
-        name: ''
+        name: '',
+        fileExtension: this.createDialog.fileExtension
       }
     },
 
@@ -475,12 +478,22 @@ export const menuSolve = defineStore('menu', {
         : rawPath
     },
 
+    // 保存文件后缀选择
+    saveFileExtension(extension: string) {
+      localStorage.setItem('lastUsedExtension', extension)
+      this.createDialog.fileExtension = extension
+    },
+
     // 确认创建操作
     async confirmCreate() {
-      const { type, parentPath, name } = this.createDialog
+      const { type, parentPath, name, fileExtension } = this.createDialog
       if (!name) return
       try {
-        const fullPath = `${parentPath}/${name}`.replace(/\/+/g, '/')
+        let fullPath = `${parentPath}/${name}`.replace(/\/+/g, '/')
+        // 如果是文件且选择了后缀，则添加后缀
+        if (type === 'file' && fileExtension && !name.endsWith(`.${fileExtension}`)) {
+          fullPath = `${fullPath}.${fileExtension}`
+        }
         await fileSolve().createItem(fullPath, type === 'file' ? 'file' : 'directory')
         // 更新目录树显示
         const direTree = fileSolve().directoryTree[0]
@@ -495,7 +508,8 @@ export const menuSolve = defineStore('menu', {
           visible: false,
           type: 'file',
           parentPath: '',
-          name: ''
+          name: '',
+          fileExtension: this.createDialog.fileExtension
         }
       }
     },

@@ -5,6 +5,12 @@ import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import {historySolve} from "@/components/history/HistorySolve";
 import {fileSolve} from "@/components/file/FileSolve";
 
+// 定义表格行的类型
+interface TableRow {
+  id: string;
+  [key: string]: any;
+}
+
 const menuStore = menuSolve()
 const settingsPanelRef = ref<HTMLElement>()
 const logoContainerRef = ref<HTMLElement>()
@@ -82,6 +88,19 @@ const handleDeleteImage = async (imageId: string) => {
   )
   await fileSolve().deleteImage(imageId)
   menuStore.imageList = menuStore.imageList.filter(img => img.id !== imageId)
+}
+
+// 处理表格选择变化
+const handleHistoryChange = (val: TableRow | null) => {
+  if (val) {
+    historySolve().selectedHistoryId = val.id;
+  }
+}
+
+const handleImageChange = (val: TableRow | null) => {
+  if (val) {
+    menuStore.selectedImage = val.id;
+  }
 }
 </script>
 
@@ -181,13 +200,13 @@ const handleDeleteImage = async (imageId: string) => {
   <el-dialog
       v-model="historySolve().historyDialogVisible"
       title="History Project"
-      width="60%"
+      width="50%"
       :body-style="{ maxHeight: '80vh', overflow: 'auto' }">
     <el-table
         :data="historySolve().historyList"
         highlight-current-row
         max-height="500"
-        @current-change="val => historySolve().selectedHistoryId = val?.id"
+        @current-change="handleHistoryChange"
         style="width: 100%">
       <el-table-column prop="projectName" label="projectName" width="240"/>
       <el-table-column prop="id" label="ID" width="240"/>
@@ -196,25 +215,27 @@ const handleDeleteImage = async (imageId: string) => {
           {{ new Date(row.timestamp).toLocaleString() }}
         </template>
       </el-table-column>
-      <el-table-column label="Operations" width="120">
-        <template #default="{row}">
-          <el-button
-              type="danger"
-              size="small"
-              @click.stop="handleDeleteProject(row.id)">
-            Delete
-          </el-button>
-        </template>
-      </el-table-column>
     </el-table>
     <template #footer>
-      <el-button @click="historySolve().historyDialogVisible = false">Cancel</el-button>
-      <el-button
-          type="primary"
-          :disabled="!historySolve().selectedHistoryId"
-          @click="historySolve().implyHistoryProject()">
-        Conform
-      </el-button>
+      <div class="dialog-footer">
+        <div class="left-buttons">
+          <el-button
+              type="danger"
+              :disabled="!historySolve().selectedHistoryId"
+              @click="handleDeleteProject(historySolve().selectedHistoryId)">
+            Delete
+          </el-button>
+        </div>
+        <div class="right-buttons">
+          <el-button @click="historySolve().historyDialogVisible = false">Cancel</el-button>
+          <el-button
+              type="primary"
+              :disabled="!historySolve().selectedHistoryId"
+              @click="historySolve().implyHistoryProject()">
+            Open
+          </el-button>
+        </div>
+      </div>
     </template>
   </el-dialog>
   <!-- 新建文件/文件夹弹窗 -->
@@ -228,6 +249,18 @@ const handleDeleteImage = async (imageId: string) => {
       :placeholder="`Please input ${menuStore.createDialog.type === 'file' ? 'file' : 'folder'} name`"
       clearable
     />
+    <!-- 文件后缀选择 -->
+    <el-select
+      v-if="menuStore.createDialog.type === 'file'"
+      v-model="menuStore.createDialog.fileExtension"
+      class="mt-2"
+      placeholder="Select file extension(now is custom)"
+      @change="menuStore.saveFileExtension"
+    >
+      <el-option label=".kerml" value="kerml" />
+      <el-option label=".sysml" value="sysml" />
+      <el-option label="Custom" value="" />
+    </el-select>
     <template #footer>
       <el-button @click="menuStore.createDialog.visible = false">Cancel</el-button>
       <el-button
@@ -249,7 +282,7 @@ const handleDeleteImage = async (imageId: string) => {
         :data="menuStore.imageList"
         highlight-current-row
         max-height="500"
-        @current-change="val => menuStore.selectedImage = val?.id"
+        @current-change="handleImageChange"
         style="width: 100%">
       <el-table-column prop="id" label="id" width="240"/>
       <el-table-column prop="filePath" label="filePath" width="240"/>
@@ -259,25 +292,27 @@ const handleDeleteImage = async (imageId: string) => {
           {{ new Date(row.timestamp).toLocaleString() }}
         </template>
       </el-table-column>
-      <el-table-column label="Operations" width="120">
-        <template #default="{row}">
-          <el-button
-              type="danger"
-              size="small"
-              @click.stop="handleDeleteImage(row.id)">
-            Delete
-          </el-button>
-        </template>
-      </el-table-column>
     </el-table>
     <template #footer>
-      <el-button @click="menuStore.imageDialogVisible = false">Cancel</el-button>
-      <el-button
-          type="primary"
-          :disabled="!menuStore.selectedImage"
-          @click="menuStore.confirmSelectImage()">
-        Conform
-      </el-button>
+      <div class="dialog-footer">
+        <div class="left-buttons">
+          <el-button
+              type="danger"
+              :disabled="!menuStore.selectedImage"
+              @click="handleDeleteImage(menuStore.selectedImage)">
+            Delete
+          </el-button>
+        </div>
+        <div class="right-buttons">
+          <el-button @click="menuStore.imageDialogVisible = false">Cancel</el-button>
+          <el-button
+              type="primary"
+              :disabled="!menuStore.selectedImage"
+              @click="menuStore.confirmSelectImage()">
+            Open
+          </el-button>
+        </div>
+      </div>
     </template>
   </el-dialog>
   <!-- 新建项目弹窗 -->
@@ -395,5 +430,32 @@ const handleDeleteImage = async (imageId: string) => {
   transition: background 0.3s;
   display: flex;
   align-items: center;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.left-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.right-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+/* 文件后缀选择器样式 */
+.mt-2 {
+  margin-top: 12px;
+  width: 100%;
+}
+
+.el-select {
+  display: block;
 }
 </style>

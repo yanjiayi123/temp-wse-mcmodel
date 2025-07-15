@@ -95,6 +95,9 @@ const mainHeight = `calc(100vh - ${layout.menuHeight}px)`
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+  transition: background-color 0.2s;
+
   /* 左右拖动条 */
   &.horizontal {
     width: 4px;
@@ -112,14 +115,50 @@ const mainHeight = `calc(100vh - ${layout.menuHeight}px)`
     }
   }
 }
+
 /* 伸展缩进按钮 */
 .collapse-button {
+  position: absolute;
   border: none;
   background: #fff;
-  border-radius: 3px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
   cursor: pointer;
-  font-size: 8px;
-  &:hover { background: #e0e0e0; }
+  font-size: 14px;
+  padding: 8px 12px;
+  color: #606266;
+  transition: all 0.2s ease;
+  z-index: 10;
+
+  /* 水平拖动条的按钮样式 */
+  .horizontal & {
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* 垂直拖动条的按钮样式 */
+  .vertical & {
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &:hover {
+    background: #e6e6e6;
+    color: #409EFF;
+  }
+
+  &:active {
+    background: #d9d9d9;
+  }
 }
 </style>

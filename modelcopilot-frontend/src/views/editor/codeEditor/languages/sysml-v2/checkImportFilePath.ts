@@ -255,6 +255,7 @@ export function removeComments(content: string): string {
 // 命名空间结构表示
 export interface NamespaceStructure {
     children: Map<string, NamespaceStructure>;
+    aliases: Map<string, string>;
     type: SysMLType; // 元素类型
     startPos: number;
     endPos: number;
@@ -378,12 +379,12 @@ function parseImportPath(importPath: string): string[] {
 
 // 解析文件结构
 export function parseStructure(modifiedContent: string, mappingPos: number[]): NamespaceStructure {
-    const root: NamespaceStructure = { children: new Map(), type: null, startPos:0, endPos: mappingPos.length > 0 ? mappingPos[mappingPos.length - 1] : 0 };
+    const root: NamespaceStructure = { children: new Map(), aliases: new Map(), type: null, startPos:0, endPos: mappingPos.length > 0 ? mappingPos[mappingPos.length - 1] : 0 };
     const stack: NamespaceStructure[] = [root];
     let rec = 0;
 
     // 匹配嵌套结构
-    const combinedRegex = /({)|(})|(?<!\w)(?<type>package|block|item|part|interface|enum|actor|valueType|port|connection|constraint|analysis|event|state|transition|view|viewpoint|requirement|case|objective|metadata|render|exhibit|attribute|action|occurrence|flow|message|verify|variant)\b\s*(?:def\s+)?(?:(?<quote>["'])(?<nameQuoted>(?:\\\k<quote>|.)*?)\k<quote>|(?<name>[\w-]+))(?:[^;{]*?)(?<terminator>[;{])/g;
+    const combinedRegex = /({)|(})|(?<!\w)(?<type>package|block|item|part|interface|enum|actor|valueType|port|connection|constraint|analysis|event|state|transition|view|viewpoint|requirement|case|objective|metadata|render|exhibit|attribute|action|occurrence|flow|message|verify|variant|alias)\b\s*(?:def\s+)?(?:(?<quote>["'])(?<nameQuoted>(?:\\\k<quote>|.)*?)\k<quote>|(?<name>[\w-]+))(?:[^;{]*?)(?<terminator>[;{])/g;
     let match;
 
     while ((match = combinedRegex.exec(modifiedContent)) !== null) {
@@ -416,9 +417,24 @@ export function parseStructure(modifiedContent: string, mappingPos: number[]): N
             .replace(/\\"/g, '"')
             .replace(/\\'/g, "'");
 
+        // 处理别名定义
+        if (type === 'alias') {
+            // 从内容中提取别名目标
+            const aliasTargetMatch = /for\s+((?:(?:['"][^'"]*['"]|[\w]+)(?:::(?:['"][^'"]*['"]|[\w]+))*))/.exec(match[0]);
+            console.log(aliasTargetMatch)
+            if (aliasTargetMatch) {
+                const aliasTarget = aliasTargetMatch[1];
+                const currentScope = stack[stack.length - 1];
+                console.log(stack)
+                currentScope.aliases.set(name, aliasTarget);
+            }
+            continue; // 跳过节点创建
+        }
+
         const current = stack[stack.length - 1];
         const newNode: NamespaceStructure = {
             children: new Map(),
+            aliases: new Map(),
             type: type,
             startPos: pos1,
             endPos: pos2,
@@ -442,6 +458,14 @@ function simplePathCheck(
     let current = structure;
     let i = 0;
     for (const part of pathParts) {
+        // 先检查别名
+        if (current.aliases.has(part)) {
+            const aliasTarget = current.aliases.get(part)!;
+            const aliasParts = aliasTarget.split('::');
+            return simplePathCheck(current, [...aliasParts, ...pathParts.slice(i + 1)]);
+        }
+
+        // 再检查子节点
         if (!current.children.has(part)) {
             if ((part === '*' || part === '**') && i === pathParts.length - 1) {
                 return true;
@@ -487,13 +511,13 @@ function enhancedStructureCheck(
         return false;
     } else {
         let check = false;
-        const emptyNode: NamespaceStructure = { children: new Map(), type: null, startPos:0, endPos:0 };
-        check = tryMatchRemainingPath(currentPath[currentPath.length - 1], emptyNode, context.targetPath);
+        const emptyNode: NamespaceStructure = { children: new Map(), aliases: new Map(), type: null, startPos:0, endPos:0 };
+        check = tryMatchRemainingPath(currentPath[currentPath.length - 1], emptyNode, context.targetPath, node, context, importPosition);
         if (check === true) {
             return true
         }
         for (let j = currentPath.length - 2; j >= 0; j--) {
-            check = tryMatchRemainingPath(currentPath[j], currentPath[j + 1], context.targetPath);
+            check = tryMatchRemainingPath(currentPath[j], currentPath[j + 1], context.targetPath, node, context, importPosition);
             if (check) {
                 return true;
             }
@@ -506,11 +530,33 @@ function enhancedStructureCheck(
 function tryMatchRemainingPath(
     fatherNode: NamespaceStructure,
     sonNode: NamespaceStructure,
-    remainingPath: string[]
+    remainingPath: string[],
+    node: NamespaceStructure,
+    context: CheckContext,
+    importPosition: number,
 ): boolean {
     let current = fatherNode;
     let i = 0;
     for (const part of remainingPath) {
+        // 先检查别名
+        if (current.aliases.has(part)) {
+            const aliasTarget = current.aliases.get(part)!;
+            const aliasParts = aliasTarget.split('::');
+            const newPath = [
+                ...remainingPath.slice(0, i), // 已经处理的部分
+                ...aliasParts,                 // 别名解析后的路径
+                ...remainingPath.slice(i + 1)  // 剩余未处理的部分
+            ];
+            const newContext: CheckContext = {
+                isBacktracking: false,
+                foundInScope: false,
+                targetPath: newPath,
+                currentPath: Array<NamespaceStructure>
+            };
+            return enhancedStructureCheck(node, newContext, importPosition);
+        }
+
+        // 再检查子节点
         if (current.children.has(part) && current.children.get(part) !== sonNode) {
             current = current.children.get(part)!;
         } else {

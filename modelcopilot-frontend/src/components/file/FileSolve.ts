@@ -226,7 +226,7 @@ export const fileSolve = defineStore('file', {
           name: pathSegments[pathSegments.length - 1] || node.filePath,
           path: node.filePath,
           type: node.type === 'folder' ? 'directory' : 'file',
-          children: node.children.map(childId => buildTree(childId))
+          children: node.children.filter(childId => nodeDict[childId] != null).map(childId => buildTree(childId))
         };
       };
       return rootNodes.map(rootNode => buildTree(rootNode.id));

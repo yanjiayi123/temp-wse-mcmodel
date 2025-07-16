@@ -428,6 +428,9 @@ export function parseStructure(modifiedContent: string, mappingPos: number[]): N
                 console.log(stack)
                 currentScope.aliases.set(name, aliasTarget);
             }
+            if (terminator === '{') {
+                rec = rec + 1;
+            }
             continue; // 跳过节点创建
         }
 

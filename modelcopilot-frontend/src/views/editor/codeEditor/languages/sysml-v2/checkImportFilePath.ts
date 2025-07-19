@@ -146,7 +146,7 @@ export function registerImportValidator() {
             while ((match = importRegex.exec(content))) {
                 const fullImport = match[0];
                 const importPath = match[1];
-                const importPosition = match.index;
+                const importPosition = mapping[match.index];
 
                 // 解析路径部分（支持带引号的每个段）
                 const pathParts = parseImportPath(importPath);

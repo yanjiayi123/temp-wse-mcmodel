@@ -93,7 +93,7 @@ export const fileSolve = defineStore('file', {
             return
           }
           this.currentProject = {
-            name: this.directoryHandle.name.replace(/\.[^/.]+$/, ""),
+            name: this.directoryHandle.name,
             openTime: Date.now()
           }
           this.fileNodes = await this.generateFileNodes()

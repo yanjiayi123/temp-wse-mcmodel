@@ -110,12 +110,13 @@ export const fileSolve = defineStore('file', {
     async deleteProject(id: string) {
       if (this.currentProject?.id == id) {
         menuSolve().addOutput('error', 'Cannot delete a currently open project.')
-        return
+        return false
       }
       const result = await deleteProject(id)
       if (result.message) {
         menuSolve().addOutput('error', result.message)
-      }
+        return false
+      } else return true
     },
 
     // 目录大小计算方法
@@ -150,6 +151,7 @@ export const fileSolve = defineStore('file', {
     async generateFileNodes(): Promise<FileOrFolder[]> {
       if (!this.directoryHandle) return []
       const nodes: FileOrFolder[] = []
+      let hasRemove = false
       // 递归遍历
       const traverse = async (
         handle: FileSystemDirectoryHandle | FileSystemFileHandle,
@@ -176,6 +178,18 @@ export const fileSolve = defineStore('file', {
           // 处理子节点
           const children: string[] = []
           for await (const entry of (handle as FileSystemDirectoryHandle).values()) {
+            const path = await this.getRelativePath(handle)
+            const name = entry.name
+            // 后缀格式检查
+            if (entry.kind == 'file' && !(name.endsWith('.txt') || name.endsWith('.sysml') || name.endsWith('.kerml'))) {
+              hasRemove = true
+              continue
+            }
+            // 文件名检查
+            /*if (name.length > 50) {
+              hasRemove = true
+              continue
+            }*/
             const childId = await traverse(entry, [...parents, id])
             children.push(childId)
           }
@@ -184,9 +198,11 @@ export const fileSolve = defineStore('file', {
         nodes.push(node)
         return id
       }
-
       // 从根目录开始遍历
       await traverse(this.directoryHandle, [])
+      if (hasRemove) {
+        menuSolve().addOutput('info', 'Some files have been removed due to format(only sysml,kerml,txt allowed) restrictions.')
+      }
       return nodes
     },
 

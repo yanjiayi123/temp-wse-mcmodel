@@ -14,6 +14,13 @@
                     stroke-linejoin="round"/>
             </svg>
           </button>
+
+          <select v-model="menuStore.viewType" class="view-type">
+            <option value="general">General</option>
+            <option value="state">State</option>
+            <option value="action">Action</option>
+          </select>
+
         </div>
         <div class="top-bar-right">
           <div class="zoom-controls">
@@ -392,6 +399,17 @@ onUnmounted(() => {
   width: 18px;
   height: 18px;
   color: var(--button-icon-white);
+}
+
+.view-type {
+  border: none;
+  background: none;
+  color: var(--button-text-white);
+  font-size: 14px;
+}
+
+.view-type option {
+  color: var(--vt-c-black)
 }
 
 .history-button {

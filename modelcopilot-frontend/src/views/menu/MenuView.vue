@@ -56,14 +56,14 @@ onBeforeUnmount(() => {
 })
 
 // 新建项目的状态
-const showNewProjectDialog = ref(false);
+//const showNewProjectDialog = ref(false);
 const newProjectName = ref('');
 const selectedTemplate = ref('1');
 
 // 新建项目方法
 const createNewProject = async () => {
   await menuStore.newProject(newProjectName.value, selectedTemplate.value);
-  showNewProjectDialog.value = false;
+  menuStore.showNewProjectDialog = false;
   newProjectName.value = '';
   selectedTemplate.value = '1';
   ElMessage.success('Project created successfully');
@@ -76,8 +76,11 @@ const handleDeleteProject = async (projectId: string) => {
       'Warning',
       { type: 'warning', confirmButtonText: 'Delete', cancelButtonText: 'Cancel' }
   )
-  await fileSolve().deleteProject(projectId)
-  historySolve().historyList = historySolve().historyList.filter(p => p.id !== projectId)
+  if (await fileSolve().deleteProject(projectId)) {
+    historySolve().historyList = historySolve().historyList.filter(p => p.id !== projectId)
+  } else {
+    historySolve().historyDialogVisible = false
+  }
 }
 
 const handleDeleteImage = async (imageId: string) => {
@@ -161,7 +164,7 @@ const handleImageChange = (val: TableRow | null) => {
         </span>
         <template #dropdown>
           <el-dropdown-menu>
-            <el-dropdown-item @click="showNewProjectDialog = true">New Project</el-dropdown-item>
+            <el-dropdown-item @click="menuStore.showNewProjectDialog = true">New Project</el-dropdown-item>
             <el-dropdown-item @click="menuStore.uploadFolder()">Upload Folder</el-dropdown-item>
             <el-dropdown-item @click="historySolve().showHistoryProject()">History Project</el-dropdown-item>
           </el-dropdown-menu>
@@ -196,10 +199,10 @@ const handleImageChange = (val: TableRow | null) => {
     </div>
   </div>
 
-  <!-- 历史项目弹窗 -->
+  <!-- 项目列表弹窗 -->
   <el-dialog
       v-model="historySolve().historyDialogVisible"
-      title="History Project"
+      title="Projects List"
       width="50%"
       :body-style="{ maxHeight: '80vh', overflow: 'auto' }">
     <el-table
@@ -259,7 +262,7 @@ const handleImageChange = (val: TableRow | null) => {
     >
       <el-option label=".kerml" value="kerml" />
       <el-option label=".sysml" value="sysml" />
-      <el-option label="Custom" value="" />
+      <el-option label=".txt" value="txt" />
     </el-select>
     <template #footer>
       <el-button @click="menuStore.createDialog.visible = false">Cancel</el-button>
@@ -317,7 +320,7 @@ const handleImageChange = (val: TableRow | null) => {
   </el-dialog>
   <!-- 新建项目弹窗 -->
   <el-dialog
-    v-model="showNewProjectDialog"
+    v-model="menuStore.showNewProjectDialog"
     title="New Project"
     width="500px"
   >
@@ -333,7 +336,7 @@ const handleImageChange = (val: TableRow | null) => {
       </el-form-item>
     </el-form>
     <template #footer>
-      <el-button @click="showNewProjectDialog = false">Cancel</el-button>
+      <el-button @click="menuStore.showNewProjectDialog = false">Cancel</el-button>
       <el-button 
         type="primary"
         @click="createNewProject()"

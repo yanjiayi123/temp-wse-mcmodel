@@ -5,6 +5,7 @@ import { ElTree } from 'element-plus'
 import { treeSolve } from '@/views/tree/TreeSolve'
 import { fileSolve } from "@/components/file/FileSolve";
 import { Folder, Document, Menu } from '@element-plus/icons-vue'
+import {menuSolve} from "@/views/menu/MenuSolve";
 
 const tree = treeSolve()
 const file = fileSolve()
@@ -22,17 +23,17 @@ const topBarButtons = [
           '<path d="M12 16v-6m0 0l2.5 2.5M12 10l-2.5 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
   },
   {
-    title: 'New File',
+    title: 'New Model',
     action: () => tree.newFile(),
     icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 2v6h6M12 15v-3m-1.5 1.5H14" stroke-width="2" stroke-linecap="round"/>'
   },
   {
-    title: 'New Folder',
-    action: () => tree.newFolder(),
+    title: 'New Project',
+    action: () => menuSolve().showNewProjectDialog = true,
     icon: '<path d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2zM12 11v6m-3-3h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
   },
   {
-    title: 'History Project',
+    title: 'Projects List',
     action: () => tree.showHistory(),
     icon: '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
   },
@@ -147,6 +148,9 @@ const handleMenuAction = (action: string) => {
     case 'delete':
       tree.handleDirectoryAction('delete', path)
       break
+    case 'compile':
+      tree.handleDirectoryAction('compile', path)
+      break
     case 'visualize':
       tree.visualizeStructure(elementPath, path)
       break
@@ -216,6 +220,7 @@ const handleNodeCollapse = (node) => {
             :current-node-key="tree.currentDirectoryNode?.id"
             :default-expanded-keys="expandedKeys"
             @node-click="(node) => {
+              closeContextMenu()
               tree.handleDirectoryClick(node)}"
             @node-contextmenu="(e, node) => showContextMenu(e, 'directory', node)"
             @node-expand="handleNodeExpand"
@@ -260,6 +265,7 @@ const handleNodeCollapse = (node) => {
               :highlight-current="true"
               :current-node-key="tree.currentStructureNode?.struPath"
               @node-click="(node) => {
+              closeContextMenu()
               tree.handleStructureClick(node)
             }"
               @node-contextmenu="(e, node) => showContextMenu(e, 'structure', node)"
@@ -288,6 +294,7 @@ const handleNodeCollapse = (node) => {
       <div v-if="currentMenuType === 'directory' && currentMenuNode?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFile')">New File</div>
       <div v-if="currentMenuType === 'directory' && currentMenuNode?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFolder')">New Folder</div>
       <div v-if="currentMenuType === 'directory' && currentMenuNode?.path !== ''" class="menu-item" @click="handleMenuAction('delete')">Delete</div>
+      <div v-if="currentMenuType === 'directory'" class="menu-item" @click="handleMenuAction('compile')">Compile</div>
       <div v-if="currentMenuType === 'structure' && tree.canVisualPartial === true && getElementPath(currentMenuNode).length > 1" class="menu-item" @click="handleMenuAction('visualize')">Visualize</div>
     </div>
   </div>

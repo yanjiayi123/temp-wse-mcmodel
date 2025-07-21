@@ -66,7 +66,7 @@ export const treeSolve = defineStore('tree', {
     },
 
     // 目录树右键操作
-    handleDirectoryAction(actionType: 'createFile' | 'createFolder' | 'delete', path: string) {
+    handleDirectoryAction(actionType: 'createFile' | 'createFolder' | 'delete' | 'compile', path: string) {
       const fileStore = fileSolve()
       if (fileStore.currentProject?.type === 'file') return
       switch(actionType) {
@@ -79,6 +79,8 @@ export const treeSolve = defineStore('tree', {
         case 'delete':
           menuSolve().deleteItem(path)
           break
+        case 'compile':
+          menuSolve().compileItem(path)
       }
     },
     // 编译当前项目

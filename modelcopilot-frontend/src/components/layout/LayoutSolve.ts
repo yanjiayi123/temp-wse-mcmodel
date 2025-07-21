@@ -12,10 +12,11 @@ export const layoutSolve = defineStore('layout', {
         editorHeight: 70, // 编辑器占可用高度的70%
         outputHeight: 30, // 输出区占可用高度的30%
 
-        // 伸缩状态
-        isTreeExpanded: true,
-        isOutputExpanded: true,
-        isDiagramExpanded: true,
+
+        // 最大化状态
+        isTreeMax: false,
+        isOutputMax: false,
+        isDiagramMax: false,
 
         // 保存收缩前的尺寸
         originalTreeWidth: 20,
@@ -29,75 +30,97 @@ export const layoutSolve = defineStore('layout', {
         startY: 0
     }),
     actions: {
-        /* 树图伸缩 */
-        toggleTreePanel() {
-            if (this.isTreeExpanded) {
-                this.treeIndent()
+        treeLarger() {
+            if (this.treeWidth == 0) {
+                if (this.originalTreeWidth + this.diagramWidth >= 90) {
+                    this.treeWidth = (100 - this.diagramWidth) / 2
+                } else {
+                    this.treeWidth = this.originalTreeWidth
+                }
+                this.ediOutWidth = 100 - this.treeWidth - this.diagramWidth
+            } else if (this.ediOutWidth == 0) {
+                return
             } else {
-                this.treeExtend()
+                this.originalTreeWidth = this.treeWidth
+                this.treeWidth = 100 - this.diagramWidth
+                this.ediOutWidth = 100 - this.treeWidth - this.diagramWidth
             }
         },
-        treeExtend() {
-            if (!this.isTreeExpanded) {
-                this.treeWidth = this.originalTreeWidth
-                this.isTreeExpanded = !this.isTreeExpanded
-                this.ediOutWidth = 100 - this.treeWidth - this.diagramWidth // 中间区域同步变化
-            }
-        },
-        treeIndent() {
-            if (this.isTreeExpanded) {
+
+        treeSmaller() {
+            if (this.treeWidth == 0) {
+                return
+            } else if (this.ediOutWidth == 0) {
+                if (this.treeWidth == this.originalTreeWidth) {
+                    this.treeWidth /= 2
+                } else {
+                    this.treeWidth = this.originalTreeWidth
+                }
+                this.ediOutWidth = 100 - this.treeWidth - this.diagramWidth
+            } else {
                 this.originalTreeWidth = this.treeWidth
                 this.treeWidth = 0
-                this.isTreeExpanded = !this.isTreeExpanded
-                this.ediOutWidth = 100 - this.treeWidth - this.diagramWidth // 中间区域同步变化
+                this.ediOutWidth = 100 - this.treeWidth - this.diagramWidth
             }
         },
 
-        /* 输出栏伸缩 */
-        toggleOutputPanel() {
-            if (this.isOutputExpanded) {
-                this.outputIndent()
-            } else {
-                this.outputExtend()
-            }
-        },
-        outputExtend() {
-            if (!this.isOutputExpanded) {
+        outputLarger() {
+            if (this.outputHeight == 0) {
                 this.outputHeight = this.originalOutputHeight
-                this.isOutputExpanded = !this.isOutputExpanded
-                this.editorHeight = 100 - this.outputHeight // 编辑区随输出区变化
+                this.editorHeight = 100 - this.outputHeight
+            } else if (this.editorHeight == 0) {
+                return
+            } else {
+                this.originalOutputHeight = this.outputHeight
+                this.outputHeight = 100
+                this.editorHeight = 100 - this.outputHeight
             }
         },
-        outputIndent() {
-            if (this.isOutputExpanded) {
+
+        outputSmaller() {
+            if (this.outputHeight == 0) {
+                return
+            } else if (this.editorHeight == 0) {
+                this.outputHeight = this.originalOutputHeight
+                this.editorHeight = 100 - this.outputHeight
+            } else {
                 this.originalOutputHeight = this.outputHeight
                 this.outputHeight = 0
-                this.isOutputExpanded = !this.isOutputExpanded
-                this.editorHeight = 100 - this.outputHeight // 编辑区随输出区变化
+                this.editorHeight = 100 - this.outputHeight
             }
         },
 
-        /* 图片栏伸缩 */
-        toggleDiagramPanel() {
-            if (this.isDiagramExpanded) {
-                this.diagramIndent()
+        diagramLarger() {
+            if (this.diagramWidth == 0) {
+                if (this.originalDiagramWidth + this.treeWidth >= 90) {
+                    this.diagramWidth = (100 - this.treeWidth) / 2
+                } else {
+                    this.diagramWidth = this.originalDiagramWidth
+                }
+                this.ediOutWidth = 100 - this.treeWidth - this.diagramWidth
+            } else if (this.ediOutWidth == 0) {
+                return
             } else {
-                this.diagramExtend()
+                this.originalDiagramWidth = this.diagramWidth
+                this.diagramWidth = 100 - this.treeWidth
+                this.ediOutWidth = 100 - this.treeWidth - this.diagramWidth
             }
         },
-        diagramExtend() {
-            if (!this.isDiagramExpanded) {
-                this.diagramWidth = this.originalDiagramWidth
-                this.isDiagramExpanded = !this.isDiagramExpanded
-                this.ediOutWidth = 100 - this.treeWidth - this.diagramWidth // 中间区域同步变化
-            }
-        },
-        diagramIndent() {
-            if (this.isDiagramExpanded) {
+
+        diagramSmaller() {
+            if (this.diagramWidth == 0) {
+                return
+            } else if (this.ediOutWidth == 0) {
+                if (this.diagramWidth == this.originalDiagramWidth) {
+                    this.diagramWidth /= 2
+                } else {
+                    this.diagramWidth = this.originalDiagramWidth
+                }
+                this.ediOutWidth = 100 - this.treeWidth - this.diagramWidth
+            } else {
                 this.originalDiagramWidth = this.diagramWidth
                 this.diagramWidth = 0
-                this.isDiagramExpanded = !this.isDiagramExpanded
-                this.ediOutWidth = 100 - this.treeWidth - this.diagramWidth // 中间区域同步变化
+                this.ediOutWidth = 100 - this.treeWidth - this.diagramWidth
             }
         },
 
@@ -118,23 +141,23 @@ export const layoutSolve = defineStore('layout', {
             // 根据拖动类型计算比例变化
             switch (this.dragType) {
                 case 'tree':
-                    if (this.isTreeExpanded) {
+                    if (this.treeWidth > 0  && this.ediOutWidth > 0) {
                         this.treeWidth += (deltaX / window.innerWidth) * 100
-                        this.treeWidth = Math.max(10, Math.min(35, this.treeWidth)) // 限制上下限
+                        this.treeWidth = Math.max(0, Math.min(100 - this.diagramWidth, this.treeWidth)) // 限制上下限
                         this.ediOutWidth = 100 - this.treeWidth - this.diagramWidth // 中间区域同步变化
                     }
                     break
                 case 'diagram':
-                    if (this.isDiagramExpanded) {
+                    if (this.diagramWidth > 0 && this.ediOutWidth > 0) {
                         this.diagramWidth -= (deltaX / window.innerWidth) * 100
-                        this.diagramWidth = Math.max(10, Math.min(55, this.diagramWidth)) // 限制上下限
+                        this.diagramWidth = Math.max(0, Math.min(100 - this.treeWidth, this.diagramWidth)) // 限制上下限
                         this.ediOutWidth = 100 - this.treeWidth - this.diagramWidth // 中间区域同步变化
                     }
                     break
                 case 'output':
-                    if (this.isOutputExpanded) {
+                    if (this.editorHeight > 0 && this.editorHeight < 100) {
                         this.outputHeight -= (deltaY / (window.innerHeight - this.menuHeight)) * 100
-                        this.outputHeight = Math.max(10, Math.min(60, this.outputHeight)) // 限制上下限
+                        this.outputHeight = Math.max(0, Math.min(100, this.outputHeight)) // 限制上下限
                         this.editorHeight = 100 - this.outputHeight // 编辑区随输出区变化
                     }
                     break
@@ -144,8 +167,15 @@ export const layoutSolve = defineStore('layout', {
         },
         stopDrag() {
             this.isDragging = false
+            if (this.ediOutWidth > 0) {
+                this.originalTreeWidth = this.treeWidth
+                this.originalDiagramWidth = this.diagramWidth
+            }
+            if (this.editorHeight > 0 && this.editorHeight < 100) {
+                this.originalOutputHeight = this.outputHeight
+            }
             document.removeEventListener('mousemove', this.handleDrag)
             document.removeEventListener('mouseup', this.stopDrag)
-        }
+        },
     }
 })

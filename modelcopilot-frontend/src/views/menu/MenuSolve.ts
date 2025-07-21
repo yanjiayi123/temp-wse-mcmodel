@@ -50,6 +50,7 @@ export const menuSolve = defineStore('menu', {
         fileExtension: localStorage.getItem('lastUsedExtension') || 'sysml' // 默认使用上次选择的后缀
       },
       imageDialogVisible: false,
+      showNewProjectDialog: false,
       imageList: [] as Array<{id: string, timestamp: number; filePath: string; struPath: string}>,
       selectedImage: '',
       showSettings: false as Boolean,
@@ -389,7 +390,6 @@ export const menuSolve = defineStore('menu', {
       }
       treeSolve().currentDirectoryNode = null
       treeSolve().updateStructureTree([])
-      outputSolve().setOutputLogs([])
       outputSolve().setProblems([])
       diagramSolve().updateImageList([])
       codeEditorSolve().clearAllOpenedFiles()
@@ -452,6 +452,31 @@ export const menuSolve = defineStore('menu', {
           treeSolve().currentDirectoryNode = null
           outputSolve().setProblems([])
         }
+      } catch (error) {
+        console.error(error)
+        this.addOutput('error', this.formatError(error))
+      }
+    },
+
+    // 编译选中部分文件
+    async compileItem(path: string) {
+      this.addOutput('info', 'File/Folder ' + path + ' is being compiled.')
+      try {
+        let files = (await this.getAllProjectFiles())
+        if (path != '') {
+          files = files.filter(file => file.path.startsWith(path))
+        }
+        const payload: TextModelsDto = {files: this.processFiles(files), struPath: '', viewType: this.viewType}
+        const response = await apiCompileProject(payload)
+        response.root = this.addLeadingSlash(response.root)
+        response.root.name = path.split('/').at(path.split('/').length-1) || 'structure'
+        response.root.type = 'project'
+        response.root.filePath = path
+        this.handleTreeResponse(response)
+        if (!response.message) this.addOutput('success',
+            'File/Folder ' + path + ' has been compiled successfully.')
+        response.message = ''
+        this.handleVisualResponse(response)
       } catch (error) {
         console.error(error)
         this.addOutput('error', this.formatError(error))

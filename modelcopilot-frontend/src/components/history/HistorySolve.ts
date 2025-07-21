@@ -33,7 +33,6 @@ export const historySolve = defineStore('history', {
     async implyHistoryProject() {
       if (!this.selectedHistoryId) return
       const result = await getProject(this.selectedHistoryId)
-      console.log(result)
       if (result.message) {
         menuSolve().addOutput('error', result.message)
         return

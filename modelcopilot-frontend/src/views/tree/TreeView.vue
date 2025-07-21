@@ -294,8 +294,8 @@ const handleNodeCollapse = (node) => {
       <div v-if="currentMenuType === 'directory' && currentMenuNode?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFile')">New File</div>
       <div v-if="currentMenuType === 'directory' && currentMenuNode?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFolder')">New Folder</div>
       <div v-if="currentMenuType === 'directory' && currentMenuNode?.path !== ''" class="menu-item" @click="handleMenuAction('delete')">Delete</div>
-      <div v-if="currentMenuType === 'directory'" class="menu-item" @click="handleMenuAction('compile')">Compile</div>
-      <div v-if="currentMenuType === 'structure' && tree.canVisualPartial === true && getElementPath(currentMenuNode).length > 1" class="menu-item" @click="handleMenuAction('visualize')">Visualize</div>
+      <div v-if="currentMenuType === 'directory' && currentMenuNode?.type !== 'file'" class="menu-item" @click="handleMenuAction('compile')">Compile</div>
+      <div v-if="currentMenuType === 'structure' && tree.canVisualPartial && getElementPath(currentMenuNode).length > 1" class="menu-item" @click="handleMenuAction('visualize')">Visualize</div>
     </div>
   </div>
 </template>

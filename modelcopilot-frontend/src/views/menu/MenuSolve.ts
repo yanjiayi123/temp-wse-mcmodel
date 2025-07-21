@@ -289,7 +289,11 @@ export const menuSolve = defineStore('menu', {
             const filePath = '/' + parts.slice(1, parts.length - 2).filter(Boolean).join(' ');
             const lineNumber = parts[parts.length - 1]; // 提取行号
             this.addOutput('error', errorMsg, filePath, Number(lineNumber))
-          } else this.addOutput('error', errorMsg)
+          } else if (location == "Warning") {
+            this.addOutput('warning', errorMsg)
+          } else {
+            this.addOutput('error', errorMsg)
+          }
         } else {
           this.addOutput('error', msg);
         }
@@ -390,6 +394,7 @@ export const menuSolve = defineStore('menu', {
       }
       treeSolve().currentDirectoryNode = null
       treeSolve().updateStructureTree([])
+      fileSolve().fileCache = new Map<string, string>()
       outputSolve().setProblems([])
       diagramSolve().updateImageList([])
       codeEditorSolve().clearAllOpenedFiles()
@@ -460,7 +465,7 @@ export const menuSolve = defineStore('menu', {
 
     // 编译选中部分文件
     async compileItem(path: string) {
-      this.addOutput('info', 'File/Folder ' + path + ' is being compiled.')
+      this.addOutput('info', `Folder ${path || fileSolve().currentProject?.name} is being compiled.`)
       try {
         let files = (await this.getAllProjectFiles())
         if (path != '') {
@@ -474,7 +479,7 @@ export const menuSolve = defineStore('menu', {
         response.root.filePath = path
         this.handleTreeResponse(response)
         if (!response.message) this.addOutput('success',
-            'File/Folder ' + path + ' has been compiled successfully.')
+            `Folder ${path || fileSolve().currentProject?.name} has been compiled successfully.`)
         response.message = ''
         this.handleVisualResponse(response)
       } catch (error) {

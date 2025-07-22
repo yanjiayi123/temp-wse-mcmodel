@@ -21,6 +21,7 @@ object MongoManager {
     private const val USER_COLLECTION = "User"
     private const val PROJECT_COLLECTION = "Project"
     private const val LIBRARY_COLLECTION = "Library"
+    private const val FEEDBACK_COLLECTION = "Feedback"
     
     lateinit var database: MongoDatabase
 
@@ -77,6 +78,8 @@ object MongoManager {
                 Indexes.ascending("name")
             ), IndexOptions().unique(true))
         }
+
+        initCollection(FEEDBACK_COLLECTION) {}
     }
 
     private fun initCollection(collectionName: String, indexConfig: (MongoCollection<Document>) -> Unit) {

@@ -10,6 +10,8 @@ import {
   type ProjectNodeDto,
   type ProjectDiagramDto, changeProjectDiagram,
 } from "@/views/menu/api"
+import {treeSolve} from "@/views/tree/TreeSolve";
+import {codeEditorSolve} from "@/views/editor/codeEditor/CodeEditorSolve";
 
 // 项目基本信息接口
 export interface ProjectInfo {
@@ -437,6 +439,70 @@ export const fileSolve = defineStore('file', {
       // 更新目录树
       await this.buildDirectoryTree();
       return true;
+    },
+
+    // 文件/文件夹重命名
+    async renameItem() {
+      const name = menuSolve().renameDialog.name
+      const ext = menuSolve().renameDialog.fileExtension
+      const path = menuSolve().renameDialog.path
+      const type = menuSolve().renameDialog.type
+      let newPath = ''
+      if (type == 'file') newPath = path.split('/').slice(0,-1).join('/') + `/${name}.${ext}`
+      else newPath = path.split('/').slice(0,-1).join('/') + `/${name}`
+      console.log(this.fileNodes)
+      // 查找目标节点
+      const targetNode = this.fileNodes.find(n => n.filePath === path)
+      if (!targetNode) {
+        console.error('目标文件不存在')
+        return false
+      }
+      // 收集所有需要路径重命名的节点ID
+      const renameIds = new Set<string>()
+      const collectChildren = (nodeId: string) => {
+        renameIds.add(nodeId)
+        const node = this.fileNodes.find(n => n.id === nodeId)
+        if (node?.type === 'folder') {
+          node.children.forEach(childId => collectChildren(childId))
+        }
+      }
+      collectChildren(targetNode.id)
+      // 更新fileNodes,同步数据库
+      for (const id of renameIds) {
+        const node = this.fileNodes.find(n => n.id === id)
+        if (node) {
+          node.filePath = node.filePath.replace(path, newPath)
+          await changeProjectFile(this.FOF2PND(node, 'modify'))
+        }
+      }
+      // 清理缓存
+      this.fileCache.forEach((_, key) => {
+        if (key.startsWith(path)) {
+          this.fileCache.delete(key)
+        }
+      })
+      // 同步树目录
+      await this.buildDirectoryTree()
+      // 同步编辑目录
+      // 1. 获取编辑器store
+      const editorStore = codeEditorSolve()
+      // 2. 遍历 openedFilesNode，更新 filePath 和 name
+      editorStore.openedFilesNode.forEach(node => {
+        if (node.path.startsWith(path)) {
+          // 只要是被重命名的文件或其子文件，都要同步
+          node.path = node.path.replace(path, newPath)
+          // 更新显示名称
+          const nameArr = node.path.split('/')
+          node.name = nameArr[nameArr.length - 1]
+        }
+      })
+      // 3. 如果当前打开的文件是被重命名的，也要同步 filePath
+      if (editorStore.filePath.startsWith(path)) {
+        editorStore.filePath = editorStore.filePath.replace(path, newPath)
+      }
+      // 强制刷新目录树
+      treeSolve().updateDirectoryTree(this.directoryTree[0]?.children || [])
+      menuSolve().renameDialog.visible = false
     },
 
     /**

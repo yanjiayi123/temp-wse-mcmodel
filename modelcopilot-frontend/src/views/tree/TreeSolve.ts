@@ -81,6 +81,7 @@ export const treeSolve = defineStore('tree', {
           break
         case 'compile':
           menuSolve().compileItem(path)
+          break
       }
     },
     // 编译当前项目

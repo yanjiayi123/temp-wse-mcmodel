@@ -151,6 +151,24 @@ const handleMenuAction = (action: string) => {
     case 'compile':
       tree.handleDirectoryAction('compile', path)
       break
+    case 'rename':
+      let name = ''
+      let ext = ''
+      if (currentMenuNode.value.type == 'file') {
+        const nameSplit = currentMenuNode.value.name.split('.')
+        ext = nameSplit.at(-1)
+        name = nameSplit.splice(0, nameSplit.length-1)
+      } else {
+        name = currentMenuNode.value.name
+      }
+        menuSolve().renameDialog = {
+        visible: true,
+        path: currentMenuNode.value.path,
+        name: name,
+        fileExtension: ext,
+        type: currentMenuNode.value.type,
+      }
+      break
     case 'visualize':
       tree.visualizeStructure(elementPath, path)
       break
@@ -295,6 +313,7 @@ const handleNodeCollapse = (node) => {
       <div v-if="currentMenuType === 'directory' && currentMenuNode?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFolder')">New Folder</div>
       <div v-if="currentMenuType === 'directory' && currentMenuNode?.path !== ''" class="menu-item" @click="handleMenuAction('delete')">Delete</div>
       <div v-if="currentMenuType === 'directory' && currentMenuNode?.type !== 'file'" class="menu-item" @click="handleMenuAction('compile')">Compile</div>
+      <div v-if="currentMenuType === 'directory' && currentMenuNode?.path !== ''" class="menu-item" @click="handleMenuAction('rename')">Rename</div>
       <div v-if="currentMenuType === 'structure' && tree.canVisualPartial && getElementPath(currentMenuNode).length > 1" class="menu-item" @click="handleMenuAction('visualize')">Visualize</div>
     </div>
   </div>

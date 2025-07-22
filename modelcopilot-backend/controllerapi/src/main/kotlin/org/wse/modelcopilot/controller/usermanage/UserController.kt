@@ -3,14 +3,16 @@ package org.wse.modelcopilot.controller.usermanage
 import org.bson.types.ObjectId
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
+import org.springframework.web.multipart.MultipartFile
 import org.wse.modelcopilot.controller.usermanage.dto.*
 import org.wse.modelcopilot.user.MongoManager
 import org.wse.modelcopilot.user.actions.*
-import org.wse.modelcopilot.user.tables.Diagram
-import org.wse.modelcopilot.user.tables.Project
-import org.wse.modelcopilot.user.tables.ProjectNode
-import org.wse.modelcopilot.user.tables.User
+import org.wse.modelcopilot.user.tables.*
 import java.time.Instant
+import org.springframework.web.bind.annotation.GetMapping
+import org.wse.modelcopilot.user.actions.FeedbackDao
+import org.wse.modelcopilot.user.tables.Feedback
+import java.util.Base64
 
 @RestController
 @RequestMapping(path = ["/api/user"])
@@ -124,6 +126,69 @@ class UserController {
         // TODO: 暂时不用
         return ResponseEntity.ok(answer)
     }
+
+    /**
+     * 用户反馈接口
+     * @param token 用户token
+     * @param email 用户邮箱
+     * @param text 反馈文本
+     * @param image 反馈图片（可选，最大10MB，存入GridFS）
+     */
+    @PostMapping(path = ["/feedback/submit"])
+    fun feedback(
+        @RequestHeader("Authorization") token: String,
+        @RequestParam("email") email: String,
+        @RequestParam("text") text: String,
+        @RequestParam("image", required = false) image: MultipartFile?
+    ): ResponseEntity<Message> {
+        val answer = Message()
+        try {
+            val userId = ObjectId(token)
+            val userDao = UserDao(MongoManager.getCollection<User>("User"))
+            val user = userDao.getUserById(userId.toString()).getOrNull()
+            if (user == null) {
+                answer.message = "User not found."
+                return ResponseEntity.ok(answer)
+            }
+            val imageBytes = image?.bytes // 存储为base64
+            if (imageBytes != null && imageBytes.size > 10 * 1024 * 1024) {
+                answer.message = "Image size exceeds 10MB."
+                return ResponseEntity.ok(answer)
+            }
+            val feedback = Feedback(
+                userId = userId.toString(),
+                email = email,
+                text = text,
+                image = imageBytes
+            )
+            FeedbackDao(MongoManager.getCollection<Feedback>("Feedback")).addFeedback(feedback)
+        } catch (e: Exception) {
+            answer.message = e.message
+        }
+        return ResponseEntity.ok(answer)
+    }
+
+    /*/**
+     * 获取所有用户反馈内容接口
+     * 返回所有反馈的id、邮箱、用户id、图片（Base64字符串）等
+     */
+    @GetMapping("/feedback/all")
+    fun getAllFeedback(): ResponseEntity<List<Map<String, Any?>>> {
+        val feedbackDao = FeedbackDao(MongoManager.getCollection<Feedback>("Feedback"))
+        val feedbackList = feedbackDao.getAll()
+        val result = feedbackList.map { fb ->
+            mapOf(
+                "id" to (fb.id?.toHexString() ?: ""),
+                "userId" to fb.userId,
+                "email" to fb.email,
+                "text" to fb.text,
+                // 直接使用<img :src="'data:image/jpeg;base64,'+image" />显示图片
+                "image" to (fb.image?.let { Base64.getEncoder().encodeToString(it) }),
+                "createdAt" to fb.createdAt.time
+            )
+        }
+        return ResponseEntity.ok(result)
+    }*/
 
     /**
      * 项目上传存储接口

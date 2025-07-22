@@ -166,14 +166,16 @@ export const layoutSolve = defineStore('layout', {
             this.startY = event.clientY
         },
         stopDrag() {
+            if (this.isDragging) {
+                if (this.ediOutWidth > 0) {
+                    if (this.treeWidth > 0 && this.treeWidth < 100) this.originalTreeWidth = this.treeWidth
+                    if (this.diagramWidth > 0 && this.diagramWidth < 100) this.originalDiagramWidth = this.diagramWidth
+                }
+                if (this.editorHeight > 0 && this.editorHeight < 100) {
+                    this.originalOutputHeight = this.outputHeight
+                }
+            }
             this.isDragging = false
-            if (this.ediOutWidth > 0) {
-                this.originalTreeWidth = this.treeWidth
-                this.originalDiagramWidth = this.diagramWidth
-            }
-            if (this.editorHeight > 0 && this.editorHeight < 100) {
-                this.originalOutputHeight = this.outputHeight
-            }
             document.removeEventListener('mousemove', this.handleDrag)
             document.removeEventListener('mouseup', this.stopDrag)
         },

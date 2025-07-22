@@ -49,6 +49,13 @@ export const menuSolve = defineStore('menu', {
         name: '',
         fileExtension: localStorage.getItem('lastUsedExtension') || 'sysml' // 默认使用上次选择的后缀
       },
+      renameDialog: {
+        visible: false,
+        path: '',
+        name: '',
+        fileExtension: '',
+        type: 'file' as 'file' | 'folder',
+      },
       imageDialogVisible: false,
       showNewProjectDialog: false,
       imageList: [] as Array<{id: string, timestamp: number; filePath: string; struPath: string}>,

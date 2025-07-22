@@ -122,6 +122,21 @@ export const getProject = async (id: string) => {
   }
 }
 
+export const sendFeedback = async (data: FormData) => {
+  try {
+    console.log(localStorage.getItem('token'))
+    const response = await api.post<Message>('/user/feedback/submit', data, {
+      headers: {
+        'Authorization': localStorage.getItem('token')  // 添加认证头
+      }
+    })
+    return response.data
+  } catch (error) {
+    console.error('Error sending feedback:', error);
+    throw error;
+  }
+}
+
 export const compileProject = async (data: TextModelsDto) => {
   try {
     const response = await api.post<TreeDto>('/text2model/compile/project', data)

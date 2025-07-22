@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { menuSolve } from './MenuSolve'
+import { menuSolve } from '@/views/menu/MenuSolve'
 import { ElDropdown, ElDropdownMenu, ElDropdownItem, ElFormItem, ElOption, ElMessage, ElIcon, ElMessageBox } from 'element-plus'
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
-import {historySolve} from "@/components/history/HistorySolve";
-import {fileSolve} from "@/components/file/FileSolve";
+import { historySolve } from "@/components/history/HistorySolve";
+import { fileSolve } from "@/components/file/FileSolve";
+import { userSolve } from '@/views/login/UserInfo'
+import { sendFeedback as apiSendFeedback } from '@/views/menu/api'
+import { EditPen } from '@element-plus/icons-vue'
 
 // 定义表格行的类型
 interface TableRow {
@@ -14,6 +17,66 @@ interface TableRow {
 const menuStore = menuSolve()
 const settingsPanelRef = ref<HTMLElement>()
 const logoContainerRef = ref<HTMLElement>()
+
+const feedbackDialogVisible = ref(false)
+const feedbackText = ref('')
+const feedbackEmail = ref('')
+const feedbackImage = ref<File | null>(null)
+const feedbackImageUrl = ref('')
+const feedbackFileInput = ref(null)
+
+const userStore = userSolve()
+const userId = userStore.userInfo?.id || ''
+
+function handleFeedbackImageChange(e: Event) {
+  const files = (e.target as HTMLInputElement).files
+  if (files && files[0]) {
+    if (files[0].size > 10 * 1024 * 1024) {
+      ElMessage.warning('The size of picture cannot be bigger than 10MB!')
+      feedbackImage.value = null
+      feedbackImageUrl.value = ''
+    return
+    }
+    feedbackImage.value = files[0]
+    feedbackImageUrl.value = URL.createObjectURL(files[0])
+  }
+}
+
+async function submitFeedback() {
+  // 必须有图片或文字
+  if (!feedbackText.value && !feedbackImage.value) {
+    ElMessage.warning('Please provide feedback text or upload an image!')
+    return
+  }
+  // 必须有邮箱
+  if (!feedbackEmail.value) {
+    ElMessage.warning('Please provide your email!')
+    return
+  }
+  const formData = new FormData();
+  formData.append('email', feedbackEmail.value)
+  formData.append('text', feedbackText.value)
+  if (feedbackImage.value) {
+    formData.append('image', feedbackImage.value)
+  }
+  let hasError = false
+  try {
+    const message = (await apiSendFeedback(formData)).message
+    if (message) menuSolve().addOutput('error', message)
+  } catch (error) {
+    menuSolve().addOutput('error', menuSolve().formatError(error))
+    hasError = true
+  }
+  if (!hasError) menuSolve().addOutput('success', `Sending feedback successfully.`)
+  feedbackDialogVisible.value = false
+  feedbackText.value = ''
+  feedbackEmail.value = ''
+  feedbackImage.value = null
+  feedbackImageUrl.value = ''
+  if (feedbackFileInput.value) {
+    feedbackFileInput.value.value = ''
+  }
+}
 
 // 监听设置变化
 watch(() => menuStore.themeColor, (newValue) => {
@@ -100,6 +163,7 @@ const handleHistoryChange = (val: TableRow | null) => {
   }
 }
 
+// 处理图片选择变化
 const handleImageChange = (val: TableRow | null) => {
   if (val) {
     menuStore.selectedImage = val.id;
@@ -111,6 +175,7 @@ const handleImageChange = (val: TableRow | null) => {
   <div class="menu-bar">
     <!-- 左侧logo和设置栏 -->
     <div class="logo-container" ref="logoContainerRef">
+      <!-- logo和设置栏 -->
       <img
         :src=menuStore.logoUrl
         class="logo"
@@ -185,9 +250,14 @@ const handleImageChange = (val: TableRow | null) => {
       </el-dropdown>
     </div>
 
-    <!-- github跳转按钮 -->
-    <div class="github-container">
-      <div class="github-button" @click="openGitHub">
+    <!-- github和反馈按钮横向排列 -->
+    <div class="icon-row">
+      <!-- 反馈按钮 -->
+      <div class="feedback-button" @click="feedbackDialogVisible = true" title="Feedback">
+        <svg t="1753194563664" class="icon" viewBox="0 0 1040 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1595" width="20" height="20"><path d="M991.033168 399.828244c-14.744819 0-26.786063 11.707646-26.786063 26.199709l0 466.932572c0 29.103852-23.961738 52.642964-53.56701 52.642964L107.280352 945.603489c-29.613458 0-53.56701-23.539112-53.56701-52.642964l0-761.800299c0-29.101805 23.953551-52.648081 53.56701-52.648081l517.372358 0c14.744819 0 26.786063-11.835559 26.786063-26.322505 0-14.609743-12.041244-26.322505-26.786063-26.322505L101.874225 25.867134c-56.145741 0-101.609189 44.680619-101.609189 99.977016l0 772.310677c0 55.180763 45.463448 99.977016 101.729939 99.977016l814.090223 0c56.148811 0 101.729939-44.678572 101.729939-99.977016L1017.815137 426.028976C1017.694387 411.536914 1005.773893 399.828244 991.033168 399.828244L991.033168 399.828244 991.033168 399.828244 991.033168 399.828244zM493.313406 736.953402l509.387499-500.621858c30.224372-29.702486 27.52489-81.020268-6.260587-114.107851l-48.16293-47.334052c-33.665751-33.205263-85.884043-35.863812-116.106368-6.161327L322.780451 569.476039 493.313406 736.953402 493.313406 736.953402 493.313406 736.953402zM870.13261 106.163925c11.55415-11.349489 31.332612-10.264784 44.112684 2.292206l48.160883 47.330982c12.778024 12.682857 13.762445 32.004925 2.333138 43.355437l-56.517201 55.544037-93.869924-93.578282L870.13261 106.163925 870.13261 106.163925 870.13261 106.163925zM868.044042 293.931403 489.382886 666.073074l-94.480838-92.853781L774.420735 200.228277 868.044042 293.931403 868.044042 293.931403 868.044042 293.931403 868.044042 293.931403zM322.534857 570.31822l-52.335972 188.611705c-2.341325 8.213056 0.12075 16.905018 6.142907 23.065322 6.142907 5.912663 14.985296 8.330736 23.462365 6.03546l191.794188-51.440579-39.199791-38.636972-124.703163 33.44881 34.032094-122.441657L322.534857 570.31822 322.534857 570.31822 322.534857 570.31822zM322.534857 570.31822" p-id="1596" fill="#ffffff"></path></svg>
+      </div>
+      <!-- github跳转按钮 -->
+      <div class="github-button" @click="openGitHub" title="Github">
         <svg
             viewBox="0 0 1024 1024"
             xmlns="http://www.w3.org/2000/svg"
@@ -199,11 +269,31 @@ const handleImageChange = (val: TableRow | null) => {
     </div>
   </div>
 
+  <!-- 反馈弹窗 -->
+  <el-dialog v-model="feedbackDialogVisible" title="User Feedback" width="400px">
+    <el-form label-width="80px">
+      <el-form-item label="email">
+        <el-input v-model="feedbackEmail" placeholder="Please input email" required />
+      </el-form-item>
+      <el-form-item label="content">
+        <el-input v-model="feedbackText" type="textarea" :rows="4" placeholder="Please input feedback content" required />
+      </el-form-item>
+      <el-form-item label="diagram">
+        <input type="file" ref="feedbackFileInput" @change="handleFeedbackImageChange" />
+        <img v-if="feedbackImageUrl" :src="feedbackImageUrl" alt="Preview" style="max-width:100%;margin-top:8px;" />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button @click="feedbackDialogVisible = false">Cancel</el-button>
+      <el-button type="primary" @click="submitFeedback">Submit</el-button>
+    </template>
+  </el-dialog>
   <!-- 项目列表弹窗 -->
   <el-dialog
       v-model="historySolve().historyDialogVisible"
       title="Projects List"
-      width="50%"
+      width="fit-content"
+      :style="{ maxWidth: '50vw' }"
       :body-style="{ maxHeight: '80vh', overflow: 'auto' }">
     <el-table
         :data="historySolve().historyList"
@@ -279,7 +369,8 @@ const handleImageChange = (val: TableRow | null) => {
   <el-dialog
       v-model="menuStore.imageDialogVisible"
       title="History Diagram"
-      width="70%"
+      width="fit-content"
+      :style="{ maxWidth: '70vw' }"
       :body-style="{ maxHeight: '80vh', overflow: 'auto' }">
     <el-table
         :data="menuStore.imageList"
@@ -343,6 +434,39 @@ const handleImageChange = (val: TableRow | null) => {
         :disabled="!newProjectName"
       >
         Create
+      </el-button>
+    </template>
+  </el-dialog>
+  <!-- 重命名文件/文件夹弹窗 -->
+  <el-dialog
+      v-model="menuStore.renameDialog.visible"
+      :title="menuStore.renameDialog.type === 'file' ? 'Rename File' : 'Rename Folder'"
+      width="400px"
+  >
+    <el-input
+        v-model="menuStore.renameDialog.name"
+        :placeholder="`Please input new name`"
+        clearable
+    />
+    <!-- 文件后缀选择 -->
+    <el-select
+        v-if="menuStore.renameDialog.type === 'file'"
+        v-model="menuStore.renameDialog.fileExtension"
+        class="mt-2"
+        placeholder="Select file extension"
+    >
+      <el-option label=".kerml" value="kerml" />
+      <el-option label=".sysml" value="sysml" />
+      <el-option label=".txt" value="txt" />
+    </el-select>
+    <template #footer>
+      <el-button @click="menuStore.renameDialog.visible = false">Cancel</el-button>
+      <el-button
+          type="primary"
+          @click="fileSolve().renameItem()"
+          :disabled="!menuStore.renameDialog.name"
+      >
+        Confirm
       </el-button>
     </template>
   </el-dialog>
@@ -422,19 +546,6 @@ const handleImageChange = (val: TableRow | null) => {
   background-color: var(--button-background-blue-1);
 }
 
-.github-container {
-  margin-left: auto;
-}
-
-.github-button {
-  padding: 8px 20px;
-  border-radius: 20px;
-  cursor: pointer;
-  transition: background 0.3s;
-  display: flex;
-  align-items: center;
-}
-
 .dialog-footer {
   display: flex;
   justify-content: space-between;
@@ -460,5 +571,29 @@ const handleImageChange = (val: TableRow | null) => {
 
 .el-select {
   display: block;
+}
+
+.icon-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.feedback-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s;
+  transform: translateY(10%);
+}
+.github-button {
+  border-radius: 20px;
+  padding: 8px 20px;
+  cursor: pointer;
+  transition: background 0.2s;
+  display: flex;
+  align-items: center;
+  background: transparent;
 }
 </style>

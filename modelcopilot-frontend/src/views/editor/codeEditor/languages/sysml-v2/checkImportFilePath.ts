@@ -22,7 +22,6 @@ export function removeCommentsWithMapping(original: string): { cleaned: string, 
     let cleaned = '';
     const mapping: number[] = [];
     let i = 0;
-
     while (i < original.length) {
         // 处理多行注释
         if (original.substr(i, 2) === '/*') {
@@ -135,7 +134,12 @@ export function registerImportValidator() {
                 fileStructures.set(file.path, parseStructure(modifiedContent, mappingPos));
             }
 
-            addImportStructure(fileStructures, allFiles)
+            const filteredFiles = allFiles.filter(file => file.path !== currentFile.path);
+            const lastFile = allFiles.filter(file => file.path === currentFile.path);
+            // 将目标文件添加到数组末尾
+            const fileList = [...filteredFiles, lastFile[0]];
+
+            addImportStructure(fileStructures, fileList)
 
             const rawContent = toRaw(model).getValue();
 
@@ -590,7 +594,8 @@ export function parseStructure(modifiedContent: string, mappingPos: number[]): N
     let rec = 0;
 
     // 匹配嵌套结构
-    const combinedRegex = /({)|(})|(?<!\w)(?<type>package|block|item|part|interface|enum|actor|valueType|port|connection|constraint|analysis|event|state|transition|view|viewpoint|requirement|case|objective|metadata|render|exhibit|attribute|action|occurrence|flow|message|verify|variant|alias)\b\s*(?:def\s+)?(?:(?<quote>["'])(?<nameQuoted>(?:\\\k<quote>|.)*?)\k<quote>|(?<name>[\w-]+))(?:[^;{]*?)(?<terminator>[;{])/g;
+    const combinedRegex = /({)|(})|(?<!\w)(?<type>package|block|item|part|interface|enum|actor|valueType|port|connection|constraint|analysis|event|state|transition|view|viewpoint|requirement|case|objective|metadata|render|exhibit|attribute|action|occurrence|flow|message|verify|variant|alias)\b\s*(?:def\s+)?(?:(?:<\s*(?<quoteShort>['"])(?<shortNameQuoted>(?:\\\k<quoteShort>|.)*?)\k<quoteShort>\s*>)\s*)?(?:(?<quote>["'])(?<nameQuoted>(?:\\\k<quote>|.)*?)\k<quote>|(?<name>[\w-]+))(?:[^;{]*?)(?<terminator>[;{])/g;
+    //const combinedRegex = /({)|(})|(?<!\w)(?<type>package|block|item|part|interface|enum|actor|valueType|port|connection|constraint|analysis|event|state|transition|view|viewpoint|requirement|case|objective|metadata|render|exhibit|attribute|action|occurrence|flow|message|verify|variant|alias)\b\s*(?:def\s+)?(?:(?<quote>["'])(?<nameQuoted>(?:\\\k<quote>|.)*?)\k<quote>|(?<name>[\w-]+))(?:[^;{]*?)(?<terminator>[;{])/g;
     let match;
 
     while ((match = combinedRegex.exec(modifiedContent)) !== null) {
@@ -612,6 +617,7 @@ export function parseStructure(modifiedContent: string, mappingPos: number[]): N
 
         // 处理元素定义
         const type = match.groups?.type as SysMLType;
+        const rawShortName = match.groups?.shortNameQuoted;
         const rawName = match.groups?.nameQuoted || match.groups?.name;
         const terminator = match.groups?.terminator;
         const pos1 = mappingPos[match.index];
@@ -619,9 +625,11 @@ export function parseStructure(modifiedContent: string, mappingPos: number[]): N
         if (!type || !rawName) continue;
 
         // 处理转义字符
-        const name = rawName
+        const unescape = (str: string) => str
             .replace(/\\"/g, '"')
             .replace(/\\'/g, "'");
+
+        const name = rawName ? unescape(rawName) : unescape(rawShortName!);
 
         // 处理别名定义
         if (type === 'alias') {

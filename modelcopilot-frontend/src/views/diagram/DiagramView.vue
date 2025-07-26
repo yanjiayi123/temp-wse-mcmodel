@@ -85,6 +85,12 @@
         </div>
       </div>
       <!-- 图片展示 -->
+      <div v-if="diagramStore.imageList.length > 0" class="view-type-tip">
+        View: 
+        <span :class="'view-type-tag ' + (currentViewTypeClass)">
+          {{ currentViewTypeLabel }}
+        </span>
+      </div>
       <div
         class="image-display"
         ref="imageDisplay"
@@ -93,12 +99,6 @@
         @mouseup="diagramStore.stopDrag"
         @mouseleave="diagramStore.stopDrag"
       >
-        <div v-if="diagramStore.imageList.length > 0" class="view-type-tip">
-          View: 
-          <span :class="'view-type-tag ' + (currentViewTypeClass)">
-            {{ currentViewTypeLabel }}
-          </span>
-        </div>
         <img
           v-if="diagramStore.svgData != ''"
           :src="diagramStore.safeSVGData"

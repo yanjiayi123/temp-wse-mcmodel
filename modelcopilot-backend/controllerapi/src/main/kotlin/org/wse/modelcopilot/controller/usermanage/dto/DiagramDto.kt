@@ -9,7 +9,7 @@ package org.wse.modelcopilot.controller.usermanage.dto
  * @property struPath 图片所属文件内结构
  * @property createdAt 图片创建时间
  * @property data 图片svg字符串
- * @property typeView 图片视图类型
+ * @property viewType 图片视图类型
  */
 data class DiagramDto (
     val action: String? = null,
@@ -19,5 +19,5 @@ data class DiagramDto (
     val struPath: String? = null,
     val createdAt: Long? = null,
     val data: String? = null,
-    val typeView: String? = null,
+    val viewType: String? = null,
 )

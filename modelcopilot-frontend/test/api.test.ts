@@ -15,6 +15,7 @@ const mockTreeDto: TreeDto = {
     imageData: 'base64',
     imageFilePath: 'src/main.sysml',
     imageStruPath: 'main',
+    viewType: 'general',
   }],
   root: {
     name: 'main',

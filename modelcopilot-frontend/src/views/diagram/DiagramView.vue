@@ -340,6 +340,10 @@ onUnmounted(() => {
 watch(() => menuStore.viewType, async (newValue, oldValue) => {
   if (newValue !== oldValue) {
     if (await menuSolve().getCurrentFile()) await menuStore.visualModel()
+    else {
+      ElMessage.warning('Switching the view type after opening the target file can automatically visualized!')
+      menuSolve().addOutput('warning', 'Switching the view type after opening the target file can automatically visualized.')
+    }
   }
 })
 

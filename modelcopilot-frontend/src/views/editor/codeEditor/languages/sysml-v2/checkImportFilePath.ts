@@ -3,6 +3,7 @@ import { menuSolve } from '@/views/menu/MenuSolve';
 import { codeEditorSolve } from '@/views/editor/codeEditor/CodeEditorSolve'
 import { outputSolve } from '@/views/output/OutputSolve';
 import { getLibrary, type LibraryDto } from '@/views/menu/api';
+import {type TextModelDto} from '@/views/menu/api';
 import { toRaw } from 'vue'
 
 export interface fileInfo {
@@ -21,7 +22,6 @@ export function removeCommentsWithMapping(original: string): { cleaned: string, 
     let cleaned = '';
     const mapping: number[] = [];
     let i = 0;
-
     while (i < original.length) {
         // 处理多行注释
         if (original.substr(i, 2) === '/*') {
@@ -133,6 +133,13 @@ export function registerImportValidator() {
                 const { cleaned: modifiedContent, mapping: mappingPos } = removeCommentsWithMapping(file.content);
                 fileStructures.set(file.path, parseStructure(modifiedContent, mappingPos));
             }
+
+            const filteredFiles = allFiles.filter(file => file.path !== currentFile.path);
+            const lastFile = allFiles.filter(file => file.path === currentFile.path);
+            // 将目标文件添加到数组末尾
+            const fileList = [...filteredFiles, lastFile[0]];
+
+            addImportStructure(fileStructures, fileList)
 
             const rawContent = toRaw(model).getValue();
 
@@ -255,6 +262,7 @@ export function removeComments(content: string): string {
 // 命名空间结构表示
 export interface NamespaceStructure {
     children: Map<string, NamespaceStructure>;
+    childrenNum: number;
     aliases: Map<string, string>;
     type: SysMLType; // 元素类型
     startPos: number;
@@ -266,6 +274,204 @@ interface CheckContext {
     foundInScope: boolean;
     targetPath: string[];
     currentPath: NamespaceStructure[];
+}
+
+function addImportStructure(
+    fileStructures: Map<string, NamespaceStructure>,
+    allFiles: TextModelDto[],
+): null {
+    for (const file of allFiles) {
+        const { cleaned: content, mapping } = removeCommentsWithMapping(file.content);
+        const structure: NamespaceStructure = fileStructures.get(file.path);
+        const importRegex = /import\s+((?:['"][^'"]*['"]|[\w*]+)(?:::((?:['"][^'"]*['"]|[\w*]+)))*)\s*(?:as\s+\w+)?\s*;/g;
+        let match;
+
+        while ((match = importRegex.exec(content))) {
+            const importPath = match[1];
+            const importPosition = mapping[match.index];
+
+            const pathParts = parseImportPath(importPath);
+            let currentPath: NamespaceStructure[] = [structure];
+            let isFatherNode = false;
+            let currentNode = structure;
+            let i = 0
+            while (!isFatherNode) {
+                let found = false;
+                let childRec = 0;
+                for (let [key, tmpNode] of currentNode.children) {
+                    childRec += 1;
+                    if (tmpNode.startPos < importPosition && tmpNode.endPos >= importPosition) {
+                        currentNode = tmpNode;
+                        found = true;
+                        currentPath.push(tmpNode)
+                        break;
+                    }
+                    if (currentNode.childrenNum <= childRec) {
+                        break;
+                    }
+                }
+                if (!found) {
+                    isFatherNode = true;
+                    const fatherNode = currentNode;
+                }
+                i += 1;
+                if (i >= 300) {
+                    break;
+                }
+            }
+            if (currentPath.length > 1) {
+                let check = false;
+                // const emptyNode: NamespaceStructure = { children: new Map(), aliases: new Map(), type: null, startPos:0, endPos:0 };
+                // check = tryMatchRemainingPath(currentPath[currentPath.length - 1], emptyNode, context.targetPath, node, context, importPosition);
+
+                //先检查alias，有就新建path，用于验证
+                //父节点alias如果匹配，换掉path，用while，check，每一遍根据alias更新path，不对就break，对就改check
+                //for上级节点，用while进行一样的查找替换
+                //找其他文件
+                let i = 0
+                let newPath = pathParts
+                let currentNode = currentPath[currentPath.length - 1];
+                while (!check) {
+                    if (currentNode.aliases.has(newPath[i])) {
+                        const aliasTarget = currentNode.aliases.get(newPath[i])!;
+                        const aliasParts = parseImportPath(aliasTarget);
+                        newPath = [
+                            ...newPath.slice(0, i), // 已经处理的部分
+                            ...aliasParts,                 // 别名解析后的路径
+                            ...newPath.slice(i + 1)  // 剩余未处理的部分
+                        ];
+                    }
+                    if (i == newPath.length - 1) {
+                        if (currentNode.children.has(newPath[i]) && !currentPath[currentPath.length - 1].children.has(newPath[i])) {
+                            currentPath[currentPath.length - 1].children.set(newPath[i], currentNode.children.get(newPath[i]))
+                            check = true;
+                        }
+                    } else if (i == newPath.length - 2 && newPath[newPath.length - 1] == '*') {//**?
+                        if (currentNode.children.has(newPath[i])) {
+                            currentNode.children.get(newPath[i]).children.forEach((value, key) => {
+                                if (!currentPath[currentPath.length - 1].children.has(key)) {
+                                    currentPath[currentPath.length - 1].children.set(key, value);
+                                }
+                            });
+                            currentNode.children.get(newPath[i]).aliases.forEach((value, key) => {
+                                if (!currentPath[currentPath.length - 1].aliases.has(key)) {
+                                    currentPath[currentPath.length - 1].aliases.set(key, value);
+                                }
+                            })
+                            check = true;
+                        }
+                    }
+                    if (currentNode.children.has(newPath[i]) && check == false) {
+                        currentNode = currentNode.children.get(newPath[i])!;
+                        i += 1;
+                    } else {
+                        break;
+                    }
+                }
+                if (check) {
+                    continue;
+                }
+                for (let j = currentPath.length - 2; j >= 0; j--) {
+                    let i = 0
+                    let check = false;
+                    let newPath = pathParts
+                    let currentNode = currentPath[j];
+                    while (!check) {
+                        if (currentNode.aliases.has(newPath[i])) {
+                            const aliasTarget = currentNode.aliases.get(newPath[i])!;
+                            const aliasParts = parseImportPath(aliasTarget);
+                            newPath = [
+                                ...newPath.slice(0, i), // 已经处理的部分
+                                ...aliasParts,                 // 别名解析后的路径
+                                ...newPath.slice(i + 1)  // 剩余未处理的部分
+                            ];
+                        }
+                        if (i == newPath.length - 1) {
+                            if (currentNode.children.has(newPath[i]) && !currentPath[currentPath.length - 1].children.has(newPath[i])) {
+                                currentPath[currentPath.length - 1].children.set(newPath[i], currentNode.children.get(newPath[i]))
+                                check = true;
+                            }
+                        } else if (i == newPath.length - 2 && newPath[newPath.length - 1] == '*') {//**?
+                            if (currentNode.children.has(newPath[i])) {
+                                currentNode.children.get(newPath[i]).children.forEach((value, key) => {
+                                    if (!currentPath[currentPath.length - 1].children.has(key)) {
+                                        currentPath[currentPath.length - 1].children.set(key, value);
+                                    }
+                                });
+                                currentNode.children.get(newPath[i]).aliases.forEach((value, key) => {
+                                    if (!currentPath[currentPath.length - 1].aliases.has(key)) {
+                                        currentPath[currentPath.length - 1].aliases.set(key, value);
+                                    }
+                                })
+                                check = true;
+                            }
+                        }
+                        if (currentNode.children.has(newPath[i]) && check == false && currentNode.children.get(newPath[i]) != currentPath[j + 1]) {
+                            currentNode = currentNode.children.get(newPath[i])!;
+                            i += 1;
+                        } else {
+                            break;
+                        }
+                    }
+                    if (check) {
+                        break;
+                    }
+                }
+                if (check) {
+                    continue;
+                }
+                //其他文件
+                for (const [path, node] of fileStructures) {
+                    if (path != file.path) {
+                        let i = 0
+                        let check = false;
+                        let newPath = pathParts
+                        let currentNode = node;
+                        while (!check) {
+                            if (currentNode.aliases.has(newPath[i])) {
+                                const aliasTarget = currentNode.aliases.get(newPath[i])!;
+                                const aliasParts = parseImportPath(aliasTarget);
+                                newPath = [
+                                    ...newPath.slice(0, i), // 已经处理的部分
+                                    ...aliasParts,                 // 别名解析后的路径
+                                    ...newPath.slice(i + 1)  // 剩余未处理的部分
+                                ];
+                            }
+                            if (i == newPath.length - 1) {
+                                if (currentNode.children.has(newPath[i]) && !currentPath[currentPath.length - 1].children.has(newPath[i])) {
+                                    currentPath[currentPath.length - 1].children.set(newPath[i], currentNode.children.get(newPath[i]))
+                                    check = true;
+                                }
+                            } else if (i == newPath.length - 2 && newPath[newPath.length - 1] == '*') {//**?
+                                if (currentNode.children.has(newPath[i])) {
+                                    currentNode.children.get(newPath[i]).children.forEach((value, key) => {
+                                        if (!currentPath[currentPath.length - 1].children.has(key)) {
+                                            currentPath[currentPath.length - 1].children.set(key, value);
+                                        }
+                                    });
+                                    currentNode.children.get(newPath[i]).aliases.forEach((value, key) => {
+                                        if (!currentPath[currentPath.length - 1].aliases.has(key)) {
+                                            currentPath[currentPath.length - 1].aliases.set(key, value);
+                                        }
+                                    })
+                                    check = true;
+                                }
+                            }
+                            if (currentNode.children.has(newPath[i]) && check == false) {
+                                currentNode = currentNode.children.get(newPath[i])!;
+                                i += 1;
+                            } else {
+                                break;
+                            }
+                        }
+                        if (check) {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 function checkPathInStructure(
@@ -307,6 +513,10 @@ function checkLibrary(
         if (!foundInScope) {
             if ((part === '*' || part === '**') && i === pathParts.length - 1) {
                 return true;
+            } else if (i === pathParts.length - 2) {
+                if (part === '*' && pathParts[pathParts.length - 1] === '**') {
+                    return true;
+                }
             }
             return false;
         }
@@ -379,12 +589,13 @@ function parseImportPath(importPath: string): string[] {
 
 // 解析文件结构
 export function parseStructure(modifiedContent: string, mappingPos: number[]): NamespaceStructure {
-    const root: NamespaceStructure = { children: new Map(), aliases: new Map(), type: null, startPos:0, endPos: mappingPos.length > 0 ? mappingPos[mappingPos.length - 1] : 0 };
+    const root: NamespaceStructure = { children: new Map(), childrenNum:0, aliases: new Map(), type: null, startPos:0, endPos: mappingPos.length > 0 ? mappingPos[mappingPos.length - 1] : 0 };
     const stack: NamespaceStructure[] = [root];
     let rec = 0;
 
     // 匹配嵌套结构
-    const combinedRegex = /({)|(})|(?<!\w)(?<type>package|block|item|part|interface|enum|actor|valueType|port|connection|constraint|analysis|event|state|transition|view|viewpoint|requirement|case|objective|metadata|render|exhibit|attribute|action|occurrence|flow|message|verify|variant|alias)\b\s*(?:def\s+)?(?:(?<quote>["'])(?<nameQuoted>(?:\\\k<quote>|.)*?)\k<quote>|(?<name>[\w-]+))(?:[^;{]*?)(?<terminator>[;{])/g;
+    const combinedRegex = /({)|(})|(?<!\w)(?<type>package|block|item|part|interface|enum|actor|valueType|port|connection|constraint|analysis|event|state|transition|view|viewpoint|requirement|case|objective|metadata|render|exhibit|attribute|action|occurrence|flow|message|verify|variant|alias)\b\s*(?:def\s+)?(?:(?:<\s*(?<quoteShort>['"])(?<shortNameQuoted>(?:\\\k<quoteShort>|.)*?)\k<quoteShort>\s*>)\s*)?(?:(?<quote>["'])(?<nameQuoted>(?:\\\k<quote>|.)*?)\k<quote>|(?<name>[\w-]+))(?:[^;{]*?)(?<terminator>[;{])/g;
+    //const combinedRegex = /({)|(})|(?<!\w)(?<type>package|block|item|part|interface|enum|actor|valueType|port|connection|constraint|analysis|event|state|transition|view|viewpoint|requirement|case|objective|metadata|render|exhibit|attribute|action|occurrence|flow|message|verify|variant|alias)\b\s*(?:def\s+)?(?:(?<quote>["'])(?<nameQuoted>(?:\\\k<quote>|.)*?)\k<quote>|(?<name>[\w-]+))(?:[^;{]*?)(?<terminator>[;{])/g;
     let match;
 
     while ((match = combinedRegex.exec(modifiedContent)) !== null) {
@@ -406,6 +617,7 @@ export function parseStructure(modifiedContent: string, mappingPos: number[]): N
 
         // 处理元素定义
         const type = match.groups?.type as SysMLType;
+        const rawShortName = match.groups?.shortNameQuoted;
         const rawName = match.groups?.nameQuoted || match.groups?.name;
         const terminator = match.groups?.terminator;
         const pos1 = mappingPos[match.index];
@@ -413,19 +625,19 @@ export function parseStructure(modifiedContent: string, mappingPos: number[]): N
         if (!type || !rawName) continue;
 
         // 处理转义字符
-        const name = rawName
+        const unescape = (str: string) => str
             .replace(/\\"/g, '"')
             .replace(/\\'/g, "'");
+
+        const name = rawName ? unescape(rawName) : unescape(rawShortName!);
 
         // 处理别名定义
         if (type === 'alias') {
             // 从内容中提取别名目标
             const aliasTargetMatch = /for\s+((?:(?:['"][^'"]*['"]|[\w]+)(?:::(?:['"][^'"]*['"]|[\w]+))*))/.exec(match[0]);
-            console.log(aliasTargetMatch)
             if (aliasTargetMatch) {
                 const aliasTarget = aliasTargetMatch[1];
                 const currentScope = stack[stack.length - 1];
-                console.log(stack)
                 currentScope.aliases.set(name, aliasTarget);
             }
             if (terminator === '{') {
@@ -437,12 +649,14 @@ export function parseStructure(modifiedContent: string, mappingPos: number[]): N
         const current = stack[stack.length - 1];
         const newNode: NamespaceStructure = {
             children: new Map(),
+            childrenNum: 0,
             aliases: new Map(),
             type: type,
             startPos: pos1,
             endPos: pos2,
         };
         current.children.set(name, newNode);
+        current.childrenNum += 1;
 
         // 处理结构开始
         if (terminator === '{') {
@@ -464,7 +678,7 @@ function simplePathCheck(
         // 先检查别名
         if (current.aliases.has(part)) {
             const aliasTarget = current.aliases.get(part)!;
-            const aliasParts = aliasTarget.split('::');
+            const aliasParts = parseImportPath(aliasTarget);
             return simplePathCheck(current, [...aliasParts, ...pathParts.slice(i + 1)]);
         }
 
@@ -472,6 +686,10 @@ function simplePathCheck(
         if (!current.children.has(part)) {
             if ((part === '*' || part === '**') && i === pathParts.length - 1) {
                 return true;
+            } else if (i === pathParts.length - 2) {
+                if (part === '*' && pathParts[pathParts.length - 1] === '**') {
+                    return true;
+                }
             }
             return false;
         }
@@ -492,11 +710,16 @@ function enhancedStructureCheck(
 
     while (!isFatherNode) {
         let found = false;
+        let childRec = 0;
         for (let [key, tmpNode] of currentNode.children) {
+            childRec += 1;
             if (tmpNode.startPos < importPosition && tmpNode.endPos >= importPosition) {
                 currentNode = tmpNode;
                 found = true;
                 currentPath.push(tmpNode)
+                break;
+            }
+            if (currentNode.childrenNum <= childRec) {
                 break;
             }
         }
@@ -505,20 +728,20 @@ function enhancedStructureCheck(
             const fatherNode = currentNode;
         }
     }
-    //回溯，第一次出来到这里时，context记录的curentpath最后是import父节点,从父节点开始，匹配路径
+    //回溯，第一次出来到这里时，context记录的curentpath最后是import父节点,从父节点的父节点开始，匹配路径
     context.currentPath = currentPath;
-
     if (currentPath === null) return false;
 
     if (currentPath.length <= 1) {
-        return false;
+        return simplePathCheck(node, context.targetPath);
     } else {
         let check = false;
-        const emptyNode: NamespaceStructure = { children: new Map(), aliases: new Map(), type: null, startPos:0, endPos:0 };
+        const emptyNode: NamespaceStructure = { children: new Map(), childrenNum:0, aliases: new Map(), type: null, startPos:0, endPos:0 };
         check = tryMatchRemainingPath(currentPath[currentPath.length - 1], emptyNode, context.targetPath, node, context, importPosition);
         if (check === true) {
             return true
         }
+
         for (let j = currentPath.length - 2; j >= 0; j--) {
             check = tryMatchRemainingPath(currentPath[j], currentPath[j + 1], context.targetPath, node, context, importPosition);
             if (check) {
@@ -544,7 +767,7 @@ function tryMatchRemainingPath(
         // 先检查别名
         if (current.aliases.has(part)) {
             const aliasTarget = current.aliases.get(part)!;
-            const aliasParts = aliasTarget.split('::');
+            const aliasParts = parseImportPath(aliasTarget);
             const newPath = [
                 ...remainingPath.slice(0, i), // 已经处理的部分
                 ...aliasParts,                 // 别名解析后的路径
@@ -561,10 +784,15 @@ function tryMatchRemainingPath(
 
         // 再检查子节点
         if (current.children.has(part) && current.children.get(part) !== sonNode) {
+
             current = current.children.get(part)!;
         } else {
             if ((part === '*' || part === '**') && i === remainingPath.length - 1) {
                 return true;
+            } else if (i === remainingPath.length - 2) {
+                if (part === '*' && remainingPath[remainingPath.length - 1] === '**') {
+                    return true;
+                }
             }
             return false;
         }

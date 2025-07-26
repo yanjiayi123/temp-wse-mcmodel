@@ -289,6 +289,7 @@ export interface ProjectDiagramDto {
   diagramId?: string,
   filePath?: string,
   struPath?: string,
+  viewType?: string,
   createdAt?: number,
   data?: string,
 }
@@ -345,11 +346,13 @@ export interface TextModelsDto {
  * @property imageData Base64编码的svg图片数据
  * @property imageFilePath 图片对应文件的路径
  * @property imageStruPath 图片对应文件内的结构路径(至少包含一个元素，用/分割)
+ * @property viewType 视图类型
  */
 export interface ImageDto {
   imageData: string
   imageFilePath: string
   imageStruPath: string
+  viewType: string
 }
 
 /**

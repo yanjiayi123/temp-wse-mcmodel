@@ -32,9 +32,30 @@ class ProjectDao(
      * @return 项目对象或null
      */
     fun getProjectById(id: String): Result<Project?> = try {
-        Result.success(collection.find(Filters.eq("_id", ObjectId(id))).first())
+        val project = collection.find(Filters.eq("_id", ObjectId(id))).first()
+        // 处理缺失字段的兼容性
+        project?.let { handleMissingFields(it) }
+        Result.success(project)
     } catch (e: Exception) {
         Result.failure(e)
+    }
+    
+    /**
+     * 处理项目数据中缺失的字段，确保向后兼容
+     * @param project 项目对象
+     * @return 处理后的项目对象
+     */
+    private fun handleMissingFields(project: Project): Project {
+        val updatedDiagrams = project.diagrams.map { diagram ->
+            // 如果viewType为null，设置为默认值
+            if (diagram.viewType == null) {
+                diagram.copy(viewType = "")
+            } else {
+                diagram
+            }
+        }.toMutableList()
+        
+        return project.copy(diagrams = updatedDiagrams)
     }
 
     /**
@@ -69,7 +90,10 @@ class ProjectDao(
      * @return 项目列表（可能为空）
      */
     fun getProjectsByUser(userId: String): Result<List<Project>> = try {
-        Result.success(collection.find(Filters.eq("userId", userId)).toList())
+        val projects = collection.find(Filters.eq("userId", userId)).toList()
+        // 处理缺失字段的兼容性
+        val processedProjects = projects.map { handleMissingFields(it) }
+        Result.success(processedProjects)
     } catch (e: Exception) {
         Result.failure(e)
     }

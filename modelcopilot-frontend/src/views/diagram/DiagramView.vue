@@ -14,11 +14,12 @@
                     stroke-linejoin="round"/>
             </svg>
           </button>
-
+          <!-- 视图类型 -->
           <select v-model="menuStore.viewType" class="view-type">
             <option value="general">General</option>
             <option value="state">State</option>
             <option value="action">Action</option>
+            <option value="all">All</option>
           </select>
 
         </div>
@@ -52,6 +53,21 @@
               </ul>
             </div>
           </div>
+          <!-- 清除图片按钮 -->
+          <button 
+            v-if="diagramStore.imageList.length > 0"
+            class="clear-button" 
+            title="Clear All Images" 
+            @click="clearAllImages"
+          >
+            <svg class="clear-icon" viewBox="0 0 24 24" fill="none">
+              <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0v14m4-14v14" 
+                    stroke="currentColor" 
+                    stroke-width="2" 
+                    stroke-linecap="round" 
+                    stroke-linejoin="round"/>
+            </svg>
+          </button>
           <!-- 历史记录按钮 -->
           <button class="history-button" title="History Image" @click="menuStore.takeDiagrams">
             <svg class="history-icon" viewBox="0 0 24 24" fill="none">
@@ -77,6 +93,12 @@
         @mouseup="diagramStore.stopDrag"
         @mouseleave="diagramStore.stopDrag"
       >
+        <div v-if="diagramStore.imageList.length > 0" class="view-type-tip">
+          View: 
+          <span :class="'view-type-tag ' + (currentViewTypeClass)">
+            {{ currentViewTypeLabel }}
+          </span>
+        </div>
         <img
           v-if="diagramStore.svgData != ''"
           :src="diagramStore.safeSVGData"
@@ -104,7 +126,7 @@
         >
           ◀
         </button>
-        <div class="counter">
+        <div class="counter" @click="showImageList = !showImageList">
           {{ diagramStore.currentIndex + 1 }} / {{ diagramStore.imageList.length }}
         </div>
         <button
@@ -115,18 +137,49 @@
           ▶
         </button>
       </div>
+      
+      <!-- 图片列表弹窗 -->
+      <div v-if="showImageList && diagramStore.imageList.length > 1" class="image-list-overlay" @click="showImageList = false">
+        <div class="image-list-modal" @click.stop>
+          <div class="image-list-header">
+            <h3>Image List</h3>
+            <button class="close-btn" @click="showImageList = false">×</button>
+          </div>
+          <div class="image-list-content">
+            <div 
+              v-for="(image, index) in diagramStore.imageList" 
+              :key="image.id"
+              class="image-list-item"
+              :class="{ active: index === diagramStore.currentIndex }"
+              @click="selectImage(index)"
+            >
+              <div class="image-thumbnail">
+                <img :src="processSVG(image.svgData)" alt="Thumbnail" />
+              </div>
+              <div class="image-info">
+                <div class="image-title">Image {{ index + 1 }}</div>
+                <div class="image-path">{{ image.filePath.split('/').at(image.filePath.split('/').length-1) || 'None' }}</div>
+                <div class="image-path">{{ image.viewType || 'None' }}</div>
+                <!--div class="image-time">{{ new Date(image.timestamp).toLocaleString() }}</div-->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
+import { ElMessageBox, ElMessage } from 'element-plus';
 import {diagramSolve} from '@/views/diagram/DiagramSolve'
 import { menuSolve } from '@/views/menu/MenuSolve'
 
 const diagramStore = diagramSolve();
 const menuStore = menuSolve();
 const isNavVisible = ref(false);
+const showImageList = ref(false);
 
 // Refs
 const imageDisplay = ref<HTMLElement | null>(null)
@@ -160,6 +213,26 @@ const isImageOverflowing = computed(() => {
   }
   return false
 })
+
+const currentViewTypeLabel = computed(() => {
+  const img = diagramStore.imageList[diagramStore.currentIndex] || {};
+  if (!img.viewType) return 'Unknown';
+  switch (img.viewType) {
+    case 'general': return 'General';
+    case 'state': return 'State';
+    case 'action': return 'Action';
+    default: return img.viewType.charAt(0).toUpperCase() + img.viewType.slice(1);
+  }
+});
+const currentViewTypeClass = computed(() => {
+  const img = diagramStore.imageList[diagramStore.currentIndex] || {};
+  switch (img.viewType) {
+    case 'general': return 'tag-general';
+    case 'state': return 'tag-state';
+    case 'action': return 'tag-action';
+    default: return 'tag-other';
+  }
+});
 
 // 方法
 const downloadImage = () => {
@@ -206,6 +279,45 @@ const onDrag = (e: MouseEvent) => {
   diagramStore.updateDragPosition(e, imageDisplay.value)
 }
 
+// 选择图片方法
+const selectImage = (index: number) => {
+  diagramStore.selectImageByIndex(index)
+  showImageList.value = false
+}
+
+// SVG处理函数
+const processSVG = (svgString: string) => {
+  const cleanedSVG = svgString
+    .replace(/[\u00A0-\u2666]/g, c => '&#' + c.charCodeAt(0) + ';');
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(cleanedSVG)}`;
+}
+
+// 清除所有图片
+const clearAllImages = async () => {
+  try {
+    // 确认对话框
+    const confirmed = await ElMessageBox.confirm(
+      'Are you sure to clear all images?',
+      'Clear Images',
+      {
+        confirmButtonText: 'Clear',
+        cancelButtonText: 'Cancel',
+        type: 'warning'
+      }
+    )
+    
+    if (confirmed) {
+      // 清除DiagramSolve中的图片列表
+      diagramStore.clearAllImages()
+      // 显示成功消息
+      ElMessage.success('All images cleared successfully')
+    }
+  } catch (error) {
+    // 用户取消操作
+    console.log('Clear operation cancelled')
+  }
+}
+
 // 监听容器大小变化
 onMounted(() => {
   // 确保在图片加载完成后获取尺寸
@@ -222,6 +334,13 @@ onMounted(() => {
 
 onUnmounted(() => {
   diagramStore.disposeContainer()
+})
+
+// 切换类型自动可视化更新
+watch(() => menuStore.viewType, async (newValue, oldValue) => {
+  if (newValue !== oldValue) {
+    if (await menuSolve().getCurrentFile()) await menuStore.visualModel()
+  }
 })
 
 </script>
@@ -436,6 +555,30 @@ onUnmounted(() => {
   background-color: var(--button-background-grey-2);
 }
 
+.clear-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  width: 31px;
+  height: 31px;
+  padding: 6px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+.clear-button:hover {
+  background-color: var(--button-background-grey-2);
+}
+
+.clear-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--button-icon-white);
+}
+
 .zoom-controls {
   display: flex;
   align-items: center;
@@ -572,5 +715,174 @@ onUnmounted(() => {
   text-align: left;
   color: var(--el-text-color-secondary);
   font-size: 16px;
+}
+
+.view-type-tip {
+  text-align: center;
+  margin-bottom: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  color: #333;
+}
+.view-type-tag {
+  display: inline-block;
+  padding: 2px 12px;
+  border-radius: 12px;
+  margin-left: 6px;
+  font-weight: bold;
+  font-size: 15px;
+}
+.tag-general {
+  background: #e6f0ff;
+  color: #409eff;
+}
+.tag-state {
+  background: #e6ffe6;
+  color: #67c23a;
+}
+.tag-action {
+  background: #fff7e6;
+  color: #e6a23c;
+}
+.tag-other {
+  background: #f0f0f0;
+  color: #909399;
+}
+
+/* 图片列表弹窗样式 */
+.image-list-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 2000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.image-list-modal {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  max-width: 80%;
+  max-height: 80%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.image-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e4e7ed;
+  background: #f5f7fa;
+}
+
+.image-list-header h3 {
+  margin: 0;
+  color: #303133;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #909399;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.close-btn:hover {
+  color: #f56c6c;
+}
+
+.image-list-content {
+  padding: 20px;
+  overflow-y: auto;
+  max-height: 60vh;
+}
+
+.image-list-item {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid #e4e7ed;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.image-list-item:hover {
+  border-color: #409eff;
+  background: #f0f9ff;
+}
+
+.image-list-item.active {
+  border-color: #409eff;
+  background: #e6f7ff;
+}
+
+.image-thumbnail {
+  width: 80px;
+  height: 60px;
+  margin-right: 12px;
+  border: 1px solid #e4e7ed;
+  border-radius: 4px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f5f7fa;
+}
+
+.image-thumbnail img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.image-info {
+  flex: 1;
+}
+
+.image-title {
+  font-weight: 600;
+  color: #303133;
+  margin-bottom: 4px;
+}
+
+.image-path {
+  font-size: 12px;
+  color: #606266;
+  margin-bottom: 2px;
+  word-break: break-all;
+}
+
+.image-time {
+  font-size: 12px;
+  color: #909399;
+}
+
+/* 让计数器可点击 */
+.counter {
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s;
+}
+
+.counter:hover {
+  color: #409eff;
+  transform: scale(1.05);
 }
 </style>

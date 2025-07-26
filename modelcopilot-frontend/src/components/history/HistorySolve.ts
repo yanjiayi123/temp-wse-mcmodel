@@ -55,6 +55,7 @@ export const historySolve = defineStore('history', {
         timestamp: item.createdAt || Date.now(),
         filePath: item.filePath || '',
         struPath: item.struPath || '',
+        viewType: item.viewType || '',
         svgData: item.data || ''
       }))
       this.historyDialogVisible = false

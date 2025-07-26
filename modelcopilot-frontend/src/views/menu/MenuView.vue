@@ -6,7 +6,6 @@ import { historySolve } from "@/components/history/HistorySolve";
 import { fileSolve } from "@/components/file/FileSolve";
 import { userSolve } from '@/views/login/UserInfo'
 import { sendFeedback as apiSendFeedback } from '@/views/menu/api'
-import { EditPen } from '@element-plus/icons-vue'
 
 // 定义表格行的类型
 interface TableRow {
@@ -23,7 +22,11 @@ const feedbackText = ref('')
 const feedbackEmail = ref('')
 const feedbackImage = ref<File | null>(null)
 const feedbackImageUrl = ref('')
-const feedbackFileInput = ref(null)
+const feedbackFileInput = ref<HTMLInputElement | null>(null)
+
+// 邮箱和内容长度限制
+const MAX_EMAIL_LENGTH = 30
+const MAX_CONTENT_LENGTH = 300
 
 const userStore = userSolve()
 const userId = userStore.userInfo?.id || ''
@@ -35,14 +38,35 @@ function handleFeedbackImageChange(e: Event) {
       ElMessage.warning('The size of picture cannot be bigger than 10MB!')
       feedbackImage.value = null
       feedbackImageUrl.value = ''
-    return
+      return
     }
     feedbackImage.value = files[0]
     feedbackImageUrl.value = URL.createObjectURL(files[0])
   }
 }
 
+// 清除图片功能
+function clearFeedbackImage() {
+  feedbackImage.value = null
+  feedbackImageUrl.value = ''
+  if (feedbackFileInput.value) {
+    feedbackFileInput.value.value = ''
+  }
+}
+
 async function submitFeedback() {
+  // 验证邮箱长度
+  if (feedbackEmail.value.length > MAX_EMAIL_LENGTH) {
+    ElMessage.warning(`Email length cannot exceed ${MAX_EMAIL_LENGTH} characters!`)
+    return
+  }
+  
+  // 验证内容长度
+  if (feedbackText.value.length > MAX_CONTENT_LENGTH) {
+    ElMessage.warning(`Content length cannot exceed ${MAX_CONTENT_LENGTH} characters!`)
+    return
+  }
+  
   // 必须有图片或文字
   if (!feedbackText.value && !feedbackImage.value) {
     ElMessage.warning('Please provide feedback text or upload an image!')
@@ -203,6 +227,7 @@ const handleImageChange = (val: TableRow | null) => {
             <option value="general">General</option>
             <option value="state">State</option>
             <option value="action">Action</option>
+            <option value="all">All</option>
           </select>
         </div>
         <h3>Program Languages</h3>
@@ -273,10 +298,24 @@ const handleImageChange = (val: TableRow | null) => {
   <el-dialog v-model="feedbackDialogVisible" title="User Feedback" width="400px">
     <el-form label-width="80px">
       <el-form-item label="email">
-        <el-input v-model="feedbackEmail" placeholder="Please input email" required />
+        <el-input 
+          v-model="feedbackEmail" 
+          placeholder="Please input email" 
+          required 
+          :maxlength="MAX_EMAIL_LENGTH"
+          show-word-limit
+        />
       </el-form-item>
       <el-form-item label="content">
-        <el-input v-model="feedbackText" type="textarea" :rows="4" placeholder="Please input feedback content" required />
+        <el-input 
+          v-model="feedbackText" 
+          type="textarea" 
+          :rows="4" 
+          placeholder="Please input feedback content" 
+          required 
+          :maxlength="MAX_CONTENT_LENGTH"
+          show-word-limit
+        />
       </el-form-item>
       <el-form-item label="diagram">
         <input type="file" ref="feedbackFileInput" @change="handleFeedbackImageChange" />
@@ -381,6 +420,7 @@ const handleImageChange = (val: TableRow | null) => {
       <el-table-column prop="id" label="id" width="240"/>
       <el-table-column prop="filePath" label="filePath" width="240"/>
       <el-table-column prop="struPath" label="struPath" width="240"/>
+      <el-table-column prop="viewType" label="viewType" width="100"/>
       <el-table-column prop="timestamp" label="timestamp" min-width="150" sortable>
         <template #default="{row}">
           {{ new Date(row.timestamp).toLocaleString() }}

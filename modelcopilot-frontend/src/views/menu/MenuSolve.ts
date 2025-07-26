@@ -14,6 +14,7 @@ import {
   visualizePartial as apiVisualizePartial,
 } from './api'
 import {codeEditorSolve} from "@/views/editor/codeEditor/CodeEditorSolve";
+import {ElMessage} from "element-plus";
 
 // 定义设置的类型
 interface Settings {
@@ -58,7 +59,7 @@ export const menuSolve = defineStore('menu', {
       },
       imageDialogVisible: false,
       showNewProjectDialog: false,
-      imageList: [] as Array<{id: string, timestamp: number; filePath: string; struPath: string}>,
+      imageList: [] as Array<{id: string, timestamp: number; filePath: string; struPath: string, viewType: string}>,
       selectedImage: '',
       showSettings: false as Boolean,
       logoUrl: new URL('@/assets/logo_white.png', import.meta.url).href,
@@ -174,12 +175,13 @@ export const menuSolve = defineStore('menu', {
     // 可视化当前文件(后端)
     async visualModel() {
       const currentFile = await this.getCurrentFile()
-      this.addOutput('info',  'File ' + currentFile?.path + ' is being visualized.')
       if (!currentFile) {
         console.error('Please select a file.')
+        ElMessage.warning('Please select a file!')
         this.addOutput('error', 'Please select a file.')
         return
       }
+      this.addOutput('info',  'File ' + currentFile?.path + ' is being visualized.')
       try {
         const imports = await this.findImportedFiles(currentFile.path||'')
         const files: TextModelDto[] = [{ path: currentFile.path||'', content: currentFile.content || '' },
@@ -191,7 +193,6 @@ export const menuSolve = defineStore('menu', {
         if (!response.message) this.addOutput('success',
             'File ' + (currentFile.path||'file') + ' has been visualized successfully.')
       } catch (error) {
-        console.error(error)
         this.addOutput('error', this.formatError(error))
       }
     },
@@ -326,15 +327,17 @@ export const menuSolve = defineStore('menu', {
       if (data.message) {
         this.solveMessage(data.message)
       }
+      console.log(data)
       const imageList: Image[] = [];
       data.images.forEach((image) => {
         const svgString = this.base64ToSvg(image.imageData)
         const filePath = image.imageFilePath
         const struPath = image.imageStruPath
+        const viewType = image.viewType
         const timestamp = Date.now()
         const id = crypto.randomUUID()
-        imageList.push({id: id, timestamp: timestamp, filePath: filePath, struPath: struPath, svgData: svgString})
-        fileSolve().addImage(filePath, struPath, svgString, id)
+        imageList.push({id: id, timestamp: timestamp, filePath: filePath, struPath: struPath, viewType: viewType, svgData: svgString})
+        fileSolve().addImage(filePath, struPath, viewType, svgString, id)
       })
       diagramSolve().updateImageList(imageList)
     },

@@ -10,8 +10,9 @@ data class Diagram(
     val id: String? = null,
     val filePath: String = "",
     val struPath: String = "",
+    val viewType: String? = "",
     val data: String = "",
-    val createdAt: Instant = Instant.now()
+    val createdAt: Instant = Instant.now(),
 )
 
 data class ProjectNode(

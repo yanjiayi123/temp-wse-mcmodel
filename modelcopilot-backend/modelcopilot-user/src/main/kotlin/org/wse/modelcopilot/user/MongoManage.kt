@@ -80,6 +80,27 @@ object MongoManager {
         }
 
         initCollection(FEEDBACK_COLLECTION) {}
+        
+        // 执行数据库迁移
+        runDatabaseMigration()
+    }
+    
+    /**
+     * 执行数据库迁移
+     */
+    private fun runDatabaseMigration() {
+        try {
+            // 检查是否需要迁移
+            if (MongoMigration.needsMigration()) {
+                println("检测到数据库需要迁移，开始执行...")
+                MongoMigration.runAllMigrations()
+            } else {
+                println("数据库结构已是最新，无需迁移")
+            }
+        } catch (e: Exception) {
+            println("数据库迁移过程中发生错误: ${e.message}")
+            // 不抛出异常，避免影响应用启动
+        }
     }
 
     private fun initCollection(collectionName: String, indexConfig: (MongoCollection<Document>) -> Unit) {

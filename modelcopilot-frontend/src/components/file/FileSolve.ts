@@ -12,6 +12,7 @@ import {
 } from "@/views/menu/api"
 import {treeSolve} from "@/views/tree/TreeSolve";
 import {codeEditorSolve} from "@/views/editor/codeEditor/CodeEditorSolve";
+import {ElMessage} from "element-plus";
 
 // 项目基本信息接口
 export interface ProjectInfo {
@@ -48,6 +49,7 @@ export interface Image {
   timestamp: number     // 生成时间戳
   filePath: string      // 关联文件路径
   struPath: string      // 结构路径数组
+  viewType: string      // 视图类型
   svgData: string       // SVG 字符串
 }
 
@@ -111,7 +113,8 @@ export const fileSolve = defineStore('file', {
     // 删除项目
     async deleteProject(id: string) {
       if (this.currentProject?.id == id) {
-        menuSolve().addOutput('error', 'Cannot delete a currently open project.')
+        menuSolve().addOutput('error', 'Cannot delete the currently open project.')
+        ElMessage.warning('Cannot delete the currently open project!')
         return false
       }
       const result = await deleteProject(id)
@@ -385,6 +388,7 @@ export const fileSolve = defineStore('file', {
         diagramId: image.id,
         filePath: image.filePath,
         struPath: image.struPath,
+        viewType: image.viewType,
         data: image.svgData,
         createdAt: image.timestamp
       }
@@ -509,16 +513,18 @@ export const fileSolve = defineStore('file', {
      * 添加结构解析图片
      * @param filePath - 文件路径(null表示项目整体结构)
      * @param struPath - 结构路径
+     * @param viewType - 视图类型
      * @param svgData - SVG数据
      * @param id - 图片id
      */
-    async addImage(filePath: string, struPath: string, svgData: string, id?: string) {
+    async addImage(filePath: string, struPath: string, viewType: string, svgData: string, id?: string) {
       const image: Image = {
         id: id?id: crypto.randomUUID(),
         timestamp: Date.now(),
-        filePath,
+        filePath: filePath,
+        viewType: viewType,
         struPath: struPath,
-        svgData
+        svgData: svgData
       }
       this.images.push(image)
       await changeProjectDiagram(this.IMG2PDD(image, 'add'))
@@ -541,6 +547,7 @@ export const fileSolve = defineStore('file', {
             timestamp: img.timestamp,
             filePath: img.filePath,
             struPath: img.struPath,
+            viewType: img.viewType,
           }));
     },
 

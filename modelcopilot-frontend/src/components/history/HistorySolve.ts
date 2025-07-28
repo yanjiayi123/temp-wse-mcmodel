@@ -42,6 +42,7 @@ export const historySolve = defineStore('history', {
         name: result.name,
         openTime: result.createdAt
       }
+      fileSolve().fileCache = new Map<string, string>()
       fileSolve().fileNodes = result.files.map(item => ({
         id: item.fileId || crypto.randomUUID(),
         type: item.type as 'file' | 'folder',

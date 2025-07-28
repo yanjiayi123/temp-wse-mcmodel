@@ -59,15 +59,6 @@ export interface FilePermission {
   expiredAt: number     // 权限过期时间戳
 }
 
-// 历史快照接口
-export interface HistorySnapshot {
-  project: ProjectInfo
-  directoryTree: TreeNode[]
-  fileCache: Map<string, string>
-  images: Image[]
-  permission: FilePermission
-}
-
 export const fileSolve = defineStore('file', {
   state: () => ({
     fileNodes: [] as FileOrFolder[], // 文件系统扁平化(数据库格式)
@@ -100,6 +91,7 @@ export const fileSolve = defineStore('file', {
             name: this.directoryHandle.name,
             openTime: Date.now()
           }
+          this.fileCache = new Map<string, string>()
           this.fileNodes = await this.generateFileNodes()
           // 转换文件节点为DTO格式并上传
           await this.uploadCurrentProject()

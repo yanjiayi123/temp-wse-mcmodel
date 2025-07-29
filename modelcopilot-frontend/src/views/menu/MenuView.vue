@@ -227,6 +227,7 @@ const handleImageChange = (val: TableRow | null) => {
             <option value="general">General</option>
             <option value="state">State</option>
             <option value="action">Action</option>
+            <option value="structure">Structure</option>
             <option value="all">All</option>
           </select>
         </div>

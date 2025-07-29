@@ -19,6 +19,7 @@
             <option value="general">General</option>
             <option value="state">State</option>
             <option value="action">Action</option>
+            <option value="structure">Structure</option>
             <option value="all">All</option>
           </select>
 
@@ -221,6 +222,7 @@ const currentViewTypeLabel = computed(() => {
     case 'general': return 'General';
     case 'state': return 'State';
     case 'action': return 'Action';
+    case 'structure': return 'Structure';
     default: return img.viewType.charAt(0).toUpperCase() + img.viewType.slice(1);
   }
 });
@@ -230,6 +232,7 @@ const currentViewTypeClass = computed(() => {
     case 'general': return 'tag-general';
     case 'state': return 'tag-state';
     case 'action': return 'tag-action';
+    case 'structure': return 'tag-structure';
     default: return 'tag-other';
   }
 });
@@ -747,6 +750,10 @@ watch(() => menuStore.viewType, async (newValue, oldValue) => {
 .tag-action {
   background: #fff7e6;
   color: #e6a23c;
+}
+.tag-structure {
+  background: #ffeae6;
+  color: #e6553c;
 }
 .tag-other {
   background: #f0f0f0;

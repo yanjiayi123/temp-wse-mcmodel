@@ -112,6 +112,7 @@
           alt="SVG Image"
           ref="image"
           @load="onImageLoad"
+          draggable="false"
         />
         <div v-else class="empty-tip">Wait for visualization.</div>
       </div>
@@ -155,7 +156,11 @@
               @click="selectImage(index)"
             >
               <div class="image-thumbnail">
-                <img :src="processSVG(image.svgData)" alt="Thumbnail" />
+                <img 
+                  :src="processSVG(image.svgData)" 
+                  alt="Thumbnail"
+                  draggable="false"
+                />
               </div>
               <div class="image-info">
                 <div class="image-title">Image {{ index + 1 }}</div>

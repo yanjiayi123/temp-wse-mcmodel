@@ -204,6 +204,7 @@ const handleImageChange = (val: TableRow | null) => {
         :src=menuStore.logoUrl
         class="logo"
         @click="menuStore.showSettings = !menuStore.showSettings"
+        draggable="false"
       />
       <el-icon 
         class="settings-hint" 

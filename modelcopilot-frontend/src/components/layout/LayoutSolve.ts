@@ -130,6 +130,13 @@ export const layoutSolve = defineStore('layout', {
             this.dragType = type
             this.startX = event.clientX
             this.startY = event.clientY
+            
+            // 禁用文本选择
+            document.body.style.userSelect = 'none'
+            document.body.style.setProperty('-webkit-user-select', 'none')
+            document.body.style.setProperty('-moz-user-select', 'none')
+            document.body.style.setProperty('-ms-user-select', 'none')
+            
             document.addEventListener('mousemove', this.handleDrag) // 鼠标移动
             document.addEventListener('mouseup', this.stopDrag) // 鼠标松开
         },
@@ -176,6 +183,13 @@ export const layoutSolve = defineStore('layout', {
                 }
             }
             this.isDragging = false
+            
+            // 恢复文本选择
+            document.body.style.userSelect = ''
+            document.body.style.setProperty('-webkit-user-select', '')
+            document.body.style.setProperty('-moz-user-select', '')
+            document.body.style.setProperty('-ms-user-select', '')
+            
             document.removeEventListener('mousemove', this.handleDrag)
             document.removeEventListener('mouseup', this.stopDrag)
         },

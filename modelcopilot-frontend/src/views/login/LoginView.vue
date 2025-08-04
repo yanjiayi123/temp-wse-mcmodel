@@ -2,7 +2,7 @@
   <div id="login">
     <div class="login-box">
       <div class="logo">
-        <el-image src='src/assets/logo_blue.png' fit="fill" :lazy="true"></el-image>
+        <el-image src='src/assets/logo_blue.png' fit="fill" :lazy="true" draggable="false"></el-image>
       </div>
       <el-form :model="form" :rules="rules" ref="formRef">
           <el-form-item prop="name">
@@ -58,10 +58,9 @@ import { ElMessage } from 'element-plus'
 import { rules } from '@/views/login/LoginRule'
 import { login, signup, retrieval } from '@/views/menu/api'
 import router from '@/router'
-import type { FormInstance } from 'element-plus'
 import { userSolve } from '@/views/login/UserInfo'
 
-const formRef = ref<FormInstance>()
+const formRef = ref<any>()
 
 interface Form {
   name: string
@@ -162,7 +161,7 @@ const Signup = async () => {
   align-items: center;
   .login-box{
     width: 360px;
-    height: 500px;
+    min-height: 500px;
     background-color: #fff;
     border-radius: 10px;
     display: flex;
@@ -233,6 +232,7 @@ const Signup = async () => {
 .protocol-text {
   color: inherit; /* 保持原始文本颜色 */
   font-size: 12px;
+  white-space: nowrap;
 }
 
 .protocol-link {

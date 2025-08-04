@@ -225,11 +225,13 @@ const handleImageChange = (val: TableRow | null) => {
           </select>
           <label>View Type:</label>
           <select v-model="menuStore.viewType">
-            <option value="general">General</option>
-            <option value="state">State</option>
-            <option value="action">Action</option>
-            <option value="structure">Structure</option>
-            <option value="all">All</option>
+            <option 
+              v-for="viewType in menuStore.sortedViewTypeList" 
+              :key="viewType" 
+              :value="viewType"
+            >
+              {{ viewType.charAt(0).toUpperCase() + viewType.slice(1) }}
+            </option>
           </select>
         </div>
         <h3>Program Languages</h3>

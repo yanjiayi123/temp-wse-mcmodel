@@ -65,7 +65,23 @@ export const menuSolve = defineStore('menu', {
       logoUrl: new URL('@/assets/logo_white.png', import.meta.url).href,
       viewType: settings.viewType,
       programLang: settings.programLang,
-      themeColor: settings.themeColor
+      themeColor: settings.themeColor,
+      viewTypeList: ['all', 'general', 'state', 'action', 'structure'] as Array<string>,
+    }
+  },
+  getters: {
+    // 获取排序后的视图类型列表，all始终在第一位
+    sortedViewTypeList: (state) => {
+      const list = [...state.viewTypeList];
+      // 将all移到第一位
+      const allIndex = list.indexOf('all');
+      if (allIndex > 0) {
+        list.splice(allIndex, 1);
+        list.unshift('all');
+      }
+      // 其余按字母顺序排序
+      const others = list.slice(1).sort();
+      return ['all', ...others];
     }
   },
   actions: {

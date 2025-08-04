@@ -16,11 +16,13 @@
           </button>
           <!-- 视图类型 -->
           <select v-model="menuStore.viewType" class="view-type">
-            <option value="general">General</option>
-            <option value="state">State</option>
-            <option value="action">Action</option>
-            <option value="structure">Structure</option>
-            <option value="all">All</option>
+            <option 
+              v-for="viewType in menuStore.sortedViewTypeList" 
+              :key="viewType" 
+              :value="viewType"
+            >
+              {{ viewType.charAt(0).toUpperCase() + viewType.slice(1) }}
+            </option>
           </select>
 
         </div>

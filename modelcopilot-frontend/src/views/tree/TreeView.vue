@@ -180,11 +180,11 @@ const expandedKeys = computed(() => {
   return Array.from(tree.expandedPaths)
 })
 
-const handleNodeExpand = (node) => {
+const handleNodeExpand = (node: any) => {
   tree.expandedPaths.add(node.id)
 }
 
-const handleNodeCollapse = (node) => {
+const handleNodeCollapse = (node: any) => {
   tree.expandedPaths.delete(node.path)
 }
 </script>
@@ -237,10 +237,10 @@ const handleNodeCollapse = (node) => {
             :highlight-current="true"
             :current-node-key="tree.currentDirectoryNode?.id"
             :default-expanded-keys="expandedKeys"
-            @node-click="(node) => {
+            @node-click="(node: any) => {
               closeContextMenu()
               tree.handleDirectoryClick(node)}"
-            @node-contextmenu="(e, node) => showContextMenu(e, 'directory', node)"
+            @node-contextmenu="(e: any, node: any) => showContextMenu(e, 'directory', node)"
             @node-expand="handleNodeExpand"
             @node-collapse="handleNodeCollapse"
         >
@@ -282,11 +282,11 @@ const handleNodeCollapse = (node) => {
               node-key="struPath"
               :highlight-current="true"
               :current-node-key="tree.currentStructureNode?.struPath"
-              @node-click="(node) => {
+              @node-click="(node: any) => {
               closeContextMenu()
               tree.handleStructureClick(node)
             }"
-              @node-contextmenu="(e, node) => showContextMenu(e, 'structure', node)"
+              @node-contextmenu="(e: any, node: any) => showContextMenu(e, 'structure', node)"
           >
             <template #default="{ node }">
               <span class="custom-tree-node">

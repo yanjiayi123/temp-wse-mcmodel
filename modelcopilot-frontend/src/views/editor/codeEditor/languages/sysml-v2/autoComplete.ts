@@ -48,8 +48,13 @@ function findInProject(pathParts: string[], roots: Root[]): NamespaceStructure |
     if (pathParts.length > 1) {
       let tmp = currentNode;
       for (const part of pathParts.slice(1)) {
-        if (tmp.children.has(part)) {
-          tmp = tmp.children.get(part);
+        if (tmp && tmp.children.has(part)) {
+          const child = tmp.children.get(part);
+          if (child) {
+            tmp = child;
+          } else {
+            return null;
+          }
         } else {
           return null;
         }
@@ -218,16 +223,19 @@ export function registerSysmlCompletionProvider() {
         }
         const codeEditorStore = codeEditorSolve();
         const importPosition = importMatch.index;
-        let importObjects = checkCurrentFile(fileStructures.get(codeEditorStore.filePath), importPosition);
+        const currentFileStructure = fileStructures.get(codeEditorStore.filePath);
+        let importObjects = currentFileStructure && importPosition !== undefined ? checkCurrentFile(currentFileStructure, importPosition) : [];
         importObjects.reverse()
         for (const file of allFiles) {
           if (codeEditorStore.filePath !== file.path) {
-            for (let [nodeName, child] of fileStructures.get(file.path).children) {
+            const fileStructure = fileStructures.get(file.path);
+            if (!fileStructure) continue;
+            for (let [nodeName, child] of fileStructure.children) {
               importObjects.push({name: nodeName, node: child})
             }
           }
         }
-        let baseSuggestions = [];
+        let baseSuggestions: any[] = [];
         if (pathParts.length === 0) {
           const projectSugestions = importObjects.map(root => ({
             label: root.name,

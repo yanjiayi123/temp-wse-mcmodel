@@ -20,7 +20,7 @@ export const outputSolve = defineStore('output', {
   }),
   actions: {
     // problems 添加
-    setProblems(problems: Array<{ severity: string; message: string; line: number; column: number }>) {
+    setProblems(problems: Array<{ severity: 'error' | 'warning' | 'info'; message: string; line: number; column: number }>) {
       this.problems = problems;
     },
     // messages 添加

@@ -16,7 +16,7 @@ type SysMLType =
     'valueType' | 'port' | 'connector' | 'constraint' | 'analysis' | 'event' |
     'state' | 'transition' | 'view' | 'viewpoint' | 'requirement' | 'case' |
     'objective' | 'metadata' | 'render' | 'exhibit' | 'attribute' | 'action' |
-    'occurrence' | 'flow' | 'message' | 'verify' | 'variant' | null;
+    'occurrence' | 'flow' | 'message' | 'verify' | 'variant' | 'alias' | null;
 
 export function removeCommentsWithMapping(original: string): { cleaned: string, mapping: number[] } {
     let cleaned = '';
@@ -181,9 +181,10 @@ export function registerImportValidator() {
                         ...allFiles.filter(f => f.path != currentFile.path),
                     ].map(f => f.path);
 
-                    foundInOtherFile = otherFiles.find(filePath =>
-                        checkPathInStructure(fileStructures.get(filePath)!, pathParts)
-                    );
+                    foundInOtherFile = otherFiles.find(filePath => {
+                        const structure = fileStructures.get(filePath);
+                        return structure ? checkPathInStructure(structure, pathParts) : false;
+                    }) !== undefined;
                 }
 
                 let foundInLibrary = false;
@@ -209,7 +210,7 @@ export function registerImportValidator() {
         } finally {
             // 将验证结果同步到输出面板
             outputStore.setProblems(markers.map(marker => ({
-                severity: convertSeverity(marker.severity),
+                severity: convertSeverity(marker.severity) as 'error' | 'warning' | 'info',
                 message: marker.message,
                 line: marker.startLineNumber,
                 column: marker.startColumn
@@ -279,10 +280,11 @@ interface CheckContext {
 function addImportStructure(
     fileStructures: Map<string, NamespaceStructure>,
     allFiles: TextModelDto[],
-): null {
+): void {
     for (const file of allFiles) {
         const { cleaned: content, mapping } = removeCommentsWithMapping(file.content);
-        const structure: NamespaceStructure = fileStructures.get(file.path);
+        const structure: NamespaceStructure | undefined = fileStructures.get(file.path);
+        if (!structure) continue;
         const importRegex = /import\s+((?:['"][^'"]*['"]|[\w*]+)(?:::((?:['"][^'"]*['"]|[\w*]+)))*)\s*(?:as\s+\w+)?\s*;/g;
         let match;
 
@@ -343,17 +345,21 @@ function addImportStructure(
                     }
                     if (i == newPath.length - 1) {
                         if (currentNode.children.has(newPath[i]) && !currentPath[currentPath.length - 1].children.has(newPath[i])) {
-                            currentPath[currentPath.length - 1].children.set(newPath[i], currentNode.children.get(newPath[i]))
-                            check = true;
+                            const childNode = currentNode.children.get(newPath[i]);
+                            if (childNode) {
+                                currentPath[currentPath.length - 1].children.set(newPath[i], childNode);
+                                check = true;
+                            }
                         }
                     } else if (i == newPath.length - 2 && newPath[newPath.length - 1] == '*') {//**?
-                        if (currentNode.children.has(newPath[i])) {
-                            currentNode.children.get(newPath[i]).children.forEach((value, key) => {
+                        const childNode = currentNode.children.get(newPath[i]);
+                        if (childNode) {
+                            childNode.children.forEach((value, key) => {
                                 if (!currentPath[currentPath.length - 1].children.has(key)) {
                                     currentPath[currentPath.length - 1].children.set(key, value);
                                 }
                             });
-                            currentNode.children.get(newPath[i]).aliases.forEach((value, key) => {
+                            childNode.aliases.forEach((value, key) => {
                                 if (!currentPath[currentPath.length - 1].aliases.has(key)) {
                                     currentPath[currentPath.length - 1].aliases.set(key, value);
                                 }
@@ -388,17 +394,21 @@ function addImportStructure(
                         }
                         if (i == newPath.length - 1) {
                             if (currentNode.children.has(newPath[i]) && !currentPath[currentPath.length - 1].children.has(newPath[i])) {
-                                currentPath[currentPath.length - 1].children.set(newPath[i], currentNode.children.get(newPath[i]))
-                                check = true;
+                                const childNode = currentNode.children.get(newPath[i]);
+                                if (childNode) {
+                                    currentPath[currentPath.length - 1].children.set(newPath[i], childNode);
+                                    check = true;
+                                }
                             }
                         } else if (i == newPath.length - 2 && newPath[newPath.length - 1] == '*') {//**?
-                            if (currentNode.children.has(newPath[i])) {
-                                currentNode.children.get(newPath[i]).children.forEach((value, key) => {
+                            const childNode = currentNode.children.get(newPath[i]);
+                            if (childNode) {
+                                childNode.children.forEach((value, key) => {
                                     if (!currentPath[currentPath.length - 1].children.has(key)) {
                                         currentPath[currentPath.length - 1].children.set(key, value);
                                     }
                                 });
-                                currentNode.children.get(newPath[i]).aliases.forEach((value, key) => {
+                                childNode.aliases.forEach((value, key) => {
                                     if (!currentPath[currentPath.length - 1].aliases.has(key)) {
                                         currentPath[currentPath.length - 1].aliases.set(key, value);
                                     }
@@ -439,17 +449,21 @@ function addImportStructure(
                             }
                             if (i == newPath.length - 1) {
                                 if (currentNode.children.has(newPath[i]) && !currentPath[currentPath.length - 1].children.has(newPath[i])) {
-                                    currentPath[currentPath.length - 1].children.set(newPath[i], currentNode.children.get(newPath[i]))
-                                    check = true;
+                                    const childNode = currentNode.children.get(newPath[i]);
+                                    if (childNode) {
+                                        currentPath[currentPath.length - 1].children.set(newPath[i], childNode);
+                                        check = true;
+                                    }
                                 }
                             } else if (i == newPath.length - 2 && newPath[newPath.length - 1] == '*') {//**?
-                                if (currentNode.children.has(newPath[i])) {
-                                    currentNode.children.get(newPath[i]).children.forEach((value, key) => {
+                                const childNode = currentNode.children.get(newPath[i]);
+                                if (childNode) {
+                                    childNode.children.forEach((value, key) => {
                                         if (!currentPath[currentPath.length - 1].children.has(key)) {
                                             currentPath[currentPath.length - 1].children.set(key, value);
                                         }
                                     });
-                                    currentNode.children.get(newPath[i]).aliases.forEach((value, key) => {
+                                    childNode.aliases.forEach((value, key) => {
                                         if (!currentPath[currentPath.length - 1].aliases.has(key)) {
                                             currentPath[currentPath.length - 1].aliases.set(key, value);
                                         }
@@ -489,10 +503,10 @@ function checkPathInStructure(
         isBacktracking: false,
         foundInScope: false,
         targetPath: pathParts,
-        currentPath: Array<NamespaceStructure>
+        currentPath: [] as NamespaceStructure[]
     };
 
-    return enhancedStructureCheck(structure, context, importPosition);
+    return enhancedStructureCheck(structure, context, importPosition || 0);
 }
 
 function checkLibrary(
@@ -609,7 +623,9 @@ export function parseStructure(modifiedContent: string, mappingPos: number[]): N
             } else {
                 if (stack.length > 1) {
                     let tmp = stack.pop();
-                    tmp.endPos = mappingPos[match.index];
+                    if (tmp) {
+                        tmp.endPos = mappingPos[match.index];
+                    }
                 }
             }
             continue;
@@ -777,7 +793,7 @@ function tryMatchRemainingPath(
                 isBacktracking: false,
                 foundInScope: false,
                 targetPath: newPath,
-                currentPath: Array<NamespaceStructure>
+                currentPath: [] as NamespaceStructure[]
             };
             return enhancedStructureCheck(node, newContext, importPosition);
         }
@@ -812,7 +828,7 @@ function convertSeverity(severity: monaco.MarkerSeverity): string {
 }
 
 const debounce = (fn: Function, delay: number) => {
-    let timer: number;
+    let timer: ReturnType<typeof setTimeout>;
     const wrappedFn = (...args: any[]) => {
         clearTimeout(timer);
         timer = setTimeout(() => fn(...args), delay);

@@ -123,15 +123,15 @@ export const fileSolve = defineStore('file', {
       let maxFilePath = ''
       const traverse = async (dirHandle: FileSystemDirectoryHandle) => {
         for await (const entry of dirHandle.values()) {
-          if (entry.kind === 'file') {
-            const file = await entry.getFile();
+                      if (entry.kind === 'file') {
+              const file = await (entry as FileSystemFileHandle).getFile();
             totalSize += file.size;
             if (file.size > maxFileSize) {
               maxFileSize = file.size;
               maxFilePath = file.name
             }
-          } else if (entry.kind === 'directory') {
-            await traverse(entry);
+                      } else if (entry.kind === 'directory') {
+              await traverse(entry as FileSystemDirectoryHandle);
           }
         }
       };
@@ -155,6 +155,7 @@ export const fileSolve = defineStore('file', {
         parents: string[] = []
       ): Promise<string> => {
         const isFile = handle.kind === 'file'
+        const typedHandle = isFile ? handle as FileSystemFileHandle : handle as FileSystemDirectoryHandle
         const id = crypto.randomUUID()
         const filePath = await this.getRelativePath(handle)
         
@@ -187,7 +188,7 @@ export const fileSolve = defineStore('file', {
               hasRemove = true
               continue
             }*/
-            const childId = await traverse(entry, [...parents, id])
+            const childId = await traverse(entry as FileSystemDirectoryHandle | FileSystemFileHandle, [...parents, id])
             children.push(childId)
           }
           node.children = children

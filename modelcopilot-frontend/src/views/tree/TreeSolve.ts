@@ -68,7 +68,7 @@ export const treeSolve = defineStore('tree', {
     // 目录树右键操作
     handleDirectoryAction(actionType: 'createFile' | 'createFolder' | 'delete' | 'compile', path: string) {
       const fileStore = fileSolve()
-      if (fileStore.currentProject?.type === 'file') return
+      if (fileStore.currentProject && 'type' in fileStore.currentProject && fileStore.currentProject.type === 'file') return
       switch(actionType) {
         case 'createFile':
           menuSolve().newFile(path)

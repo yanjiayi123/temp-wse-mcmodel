@@ -24,6 +24,15 @@ export function removeCommentsWithMapping(original: string): { cleaned: string, 
     let i = 0;
     while (i < original.length) {
         // 处理多行注释
+        if (original.substr(i, 3) === '//*') {
+            i += 3;
+            while (i < original.length && original.substr(i, 2) !== '*/') {
+                i++;
+            }
+            i += 2; // 跳过*/
+            continue;
+        }
+
         if (original.substr(i, 2) === '/*') {
             i += 2;
             while (i < original.length && original.substr(i, 2) !== '*/') {
@@ -247,17 +256,6 @@ export function registerImportValidator() {
         },
         releaseDocumentSemanticTokens: () => {}
     });
-}
-
-// 对代码中的comment进行过滤，防止在建树或import路径检查的语句匹配过程中匹配到comment
-export function removeComments(content: string): string {
-    // 移除多行注释 /* ... */
-    let cleaned = content.replace(/\/\*[\s\S]*?\*\//g, '');
-
-    // 移除单行注释 //
-    cleaned = cleaned.replace(/\/\/.*$/gm, '');
-
-    return cleaned;
 }
 
 // 命名空间结构表示

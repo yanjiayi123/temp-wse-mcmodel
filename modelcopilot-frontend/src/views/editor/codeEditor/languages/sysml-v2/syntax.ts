@@ -50,6 +50,7 @@ export function registerSysMLLanguage() {
       ],
       whitespace: [
         [/[ \t\r\n]+/, ''],
+        [/\/\/\*/, 'comment', '@comment'],
         [/\/\/.*$/, 'comment'],
         [/\/\*/, 'comment', '@comment'],
       ],

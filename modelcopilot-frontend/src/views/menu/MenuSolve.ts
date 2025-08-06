@@ -206,7 +206,7 @@ export const menuSolve = defineStore('menu', {
         const response = await apiVisualizeFile(payload)
         response.root = this.addLeadingSlash(response.root)
         this.handleVisualResponse(response)
-        if (!response.message) this.addOutput('success',
+        if (!response.message && this.handleVisualResponse(response)) this.addOutput('success',
             'File ' + (currentFile.path||'file') + ' has been visualized successfully.')
       } catch (error) {
         this.addOutput('error', this.formatError(error))
@@ -228,8 +228,7 @@ export const menuSolve = defineStore('menu', {
         }
         const response = await apiVisualizePartial(payload)
         response.root = this.addLeadingSlash(response.root)
-        this.handleVisualResponse(response)
-        if (!response.message) this.addOutput('success',
+        if (!response.message && this.handleVisualResponse(response)) this.addOutput('success',
             'Structure ' + payload.struPath + ' in file ' + path + ' has been visualized successfully.')
       } catch (error) {
         console.error(error)
@@ -343,7 +342,12 @@ export const menuSolve = defineStore('menu', {
       if (data.message) {
         this.solveMessage(data.message)
       }
-      console.log(data)
+      if (data.images.length == 0) {
+        menuSolve().addOutput('warning', `The model/structure cannot generate ${this.viewType} diagram.`)
+        ElMessage.warning(`The model/structure cannot generate ${this.viewType} diagram.`)
+        diagramSolve().updateImageList([])
+        return false
+      }
       const imageList: Image[] = [];
       data.images.forEach((image) => {
         const svgString = this.base64ToSvg(image.imageData)
@@ -356,6 +360,7 @@ export const menuSolve = defineStore('menu', {
         fileSolve().addImage(filePath, struPath, viewType, svgString, id)
       })
       diagramSolve().updateImageList(imageList)
+      return true
     },
 
     // svg图片由去前缀的base64字符串转化为svg字符串
@@ -550,16 +555,24 @@ export const menuSolve = defineStore('menu', {
         if (type === 'file' && fileExtension && !name.endsWith(`.${fileExtension}`)) {
           fullPath = `${fullPath}.${fileExtension}`
         }
-        await fileSolve().createItem(fullPath, type === 'file' ? 'file' : 'directory')
-        // 更新目录树显示
+        
+        const success = await fileSolve().createItem(fullPath, type === 'file' ? 'file' : 'directory')
+        if (!success) {
+          // 如果创建失败（通常是因为重名），显示错误信息
+          this.addOutput('error', `${type === 'file' ? 'File' : 'Folder'} already exists: ${fullPath}`)
+          ElMessage.error(`${type === 'file' ? 'File' : 'Folder'} already exists: ${fullPath}`)
+          return // 不关闭对话框，让用户重新输入
+        }
+        
+        // 创建成功，更新目录树显示
         const direTree = fileSolve().directoryTree[0]
         if (direTree.children) {
           treeSolve().updateDirectoryTree(direTree.children)
         }
-      } catch (error) {
-        console.error(error)
-        this.addOutput('error', this.formatError(error))
-      } finally {
+        
+        this.addOutput('success', `${type === 'file' ? 'File' : 'Folder'} created successfully: ${fullPath}`)
+        
+        // 关闭对话框
         this.createDialog = {
           visible: false,
           type: 'file',
@@ -567,6 +580,9 @@ export const menuSolve = defineStore('menu', {
           name: '',
           fileExtension: this.createDialog.fileExtension
         }
+      } catch (error) {
+        console.error(error)
+        this.addOutput('error', this.formatError(error))
       }
     },
 

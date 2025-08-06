@@ -204,6 +204,47 @@ export const fileSolve = defineStore('file', {
       return nodes
     },
 
+    // 按字典序将子节点插入到父节点的children数组中
+    insertChildInOrder(parent: FileOrFolder, newChild: FileOrFolder) {
+      const newChildName = newChild.filePath.split('/').pop() || '';
+      
+      // 如果没有子节点，直接添加
+      if (parent.children.length === 0) {
+        parent.children.push(newChild.id);
+        return;
+      }
+      
+      // 找到合适的插入位置
+      let insertIndex = parent.children.length;
+      for (let i = 0; i < parent.children.length; i++) {
+        const childId = parent.children[i];
+        const childNode = this.fileNodes.find(n => n.id === childId);
+        if (!childNode) continue;
+        
+        const childName = childNode.filePath.split('/').pop() || '';
+        
+        // 比较规则：目录优先，然后按名称字典序
+        const shouldInsertHere = this.shouldInsertBefore(newChild.type, newChildName, childNode.type, childName);
+        
+        if (shouldInsertHere) {
+          insertIndex = i;
+          break;
+        }
+      }
+      
+      parent.children.splice(insertIndex, 0, newChild.id);
+    },
+
+    // 判断是否应该在指定位置之前插入
+    shouldInsertBefore(newType: string, newName: string, existingType: string, existingName: string): boolean {
+      // 目录优先于文件
+      if (newType === 'folder' && existingType === 'file') return true;
+      if (newType === 'file' && existingType === 'folder') return false;
+      
+      // 同类型按名称字典序比较
+      return newName.localeCompare(existingName) < 0;
+    },
+
     // 将文件节点数组转换为ID字典结构
     convertNodeToDict(): { [key: string]: FileOrFolder } {
       return this.fileNodes.reduce((acc, node) => {
@@ -231,19 +272,46 @@ export const fileSolve = defineStore('file', {
       const nodeDict = this.convertNodeToDict()
       const rootNodes = Object.values(nodeDict)
           .filter(node => node.parents.length === 0);
+      
       // 递归构建树结构
       const buildTree = (nodeId: string): TreeNode => {
         const node = nodeDict[nodeId];
         const pathSegments = node.filePath.split('/').filter(p => p);
+        
+        // 获取有效的子节点并构建TreeNode
+        const childNodes = node.children
+          .filter(childId => nodeDict[childId] != null)
+          .map(childId => buildTree(childId));
+        
+        // 按照字典序排序子节点：目录优先，然后按名称排序
+        childNodes.sort((a, b) => {
+          // 目录优先
+          if (a.type === 'directory' && b.type === 'file') return -1;
+          if (a.type === 'file' && b.type === 'directory') return 1;
+          // 同类型按名称字典序排序
+          return a.name.localeCompare(b.name);
+        });
+        
         return {
           id: node.id,
           name: pathSegments[pathSegments.length - 1] || node.filePath,
           path: node.filePath,
           type: node.type === 'folder' ? 'directory' : 'file',
-          children: node.children.filter(childId => nodeDict[childId] != null).map(childId => buildTree(childId))
+          children: childNodes
         };
       };
-      return rootNodes.map(rootNode => buildTree(rootNode.id));
+      
+      // 对根节点也进行排序
+      const rootTreeNodes = rootNodes.map(rootNode => buildTree(rootNode.id));
+      rootTreeNodes.sort((a, b) => {
+        // 目录优先
+        if (a.type === 'directory' && b.type === 'file') return -1;
+        if (a.type === 'file' && b.type === 'directory') return 1;
+        // 同类型按名称字典序排序
+        return a.name.localeCompare(b.name);
+      });
+      
+      return rootTreeNodes;
     },
 
     /* 设定当前打开的文件 */
@@ -317,6 +385,14 @@ export const fileSolve = defineStore('file', {
     async createItem(path: string, type: 'file' | 'directory') {
       const pathSegments = path.split('/').filter(p => p)
       const name = pathSegments.pop()
+      
+      // 检查是否已存在同名文件/文件夹
+      const existingNode = this.fileNodes.find(n => n.filePath === path)
+      if (existingNode) {
+        console.error(`${type === 'file' ? '文件' : '文件夹'}已存在: ${path}`)
+        return false
+      }
+      
       // 查找父节点
       let parentId = ''
       const parentPath = pathSegments.length>0?`/${pathSegments.join('/')}` : ''
@@ -341,7 +417,8 @@ export const fileSolve = defineStore('file', {
       if (parentId) {
         const parent = this.fileNodes.find(n => n.id === parentId)
         if (parent && parent.type === 'folder') {
-          parent.children.push(newNode.id)
+          // 按字典序插入新节点ID到合适位置
+          this.insertChildInOrder(parent, newNode)
           await changeProjectFile(this.FOF2PND(parent, 'modify'))
         }
       }

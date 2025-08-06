@@ -260,7 +260,7 @@ const handleImageChange = (val: TableRow | null) => {
           <el-dropdown-menu>
             <el-dropdown-item @click="menuStore.showNewProjectDialog = true">New Project</el-dropdown-item>
             <el-dropdown-item @click="menuStore.uploadFolder()">Upload Folder</el-dropdown-item>
-            <el-dropdown-item @click="historySolve().showHistoryProject()">History Project</el-dropdown-item>
+            <el-dropdown-item @click="historySolve().showHistoryProject()">Project List</el-dropdown-item>
           </el-dropdown-menu>
         </template>
       </el-dropdown>

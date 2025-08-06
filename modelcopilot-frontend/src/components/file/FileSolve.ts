@@ -97,8 +97,10 @@ export const fileSolve = defineStore('file', {
           await this.uploadCurrentProject()
           await this.buildDirectoryTree()
         }
+        return true
       } catch (error) {
         console.error('打开文件失败:', error)
+        return false
       }
     },
 

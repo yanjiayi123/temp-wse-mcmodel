@@ -405,8 +405,7 @@ export const menuSolve = defineStore('menu', {
 
     // 上传文件夹
     async uploadFolder() {
-      await fileSolve().openDirectory()
-      await this.uploadSame()
+      if (await fileSolve().openDirectory()) await this.uploadSame()
     },
 
     // 新建项目

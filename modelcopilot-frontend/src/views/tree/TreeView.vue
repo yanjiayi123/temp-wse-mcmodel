@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, nextTick, computed } from 'vue'
-import { ElDropdown, ElDropdownMenu, ElDropdownItem } from 'element-plus'
+import { ElDropdown, ElDropdownMenu, ElDropdownItem, ElMessageBox } from 'element-plus'
 import { ElTree } from 'element-plus'
 import { treeSolve } from '@/views/tree/TreeSolve'
 import { fileSolve } from "@/components/file/FileSolve";
@@ -146,7 +146,8 @@ const handleMenuAction = (action: string) => {
       tree.handleDirectoryAction('createFolder', path)
       break
     case 'delete':
-      tree.handleDirectoryAction('delete', path)
+      // 添加二次确认
+      confirmDelete(path, currentMenuNode.value)
       break
     case 'compile':
       tree.handleDirectoryAction('compile', path)
@@ -174,6 +175,48 @@ const handleMenuAction = (action: string) => {
       break
   }
   closeContextMenu()
+}
+
+// 确认删除函数
+const confirmDelete = async (path: string, node: any) => {
+  const isFolder = node.type === 'directory'
+  const itemName = node.name
+  const itemType = isFolder ? 'folder' : 'file'
+  
+  // 如果是文件夹，检查是否包含子文件
+  let hasChildren = false
+  if (isFolder && node.children && node.children.length > 0) {
+    hasChildren = true
+  }
+  
+  let message = `Are you sure to delete this ${itemType}?`
+  if (isFolder && hasChildren) {
+    message = `Are you sure to delete this folder and all its contents? This action cannot be undone.`
+  } else if (isFolder) {
+    message = `Are you sure to delete this empty folder?`
+  } else {
+    message = `Are you sure to delete this file? This action cannot be undone.`
+  }
+  
+  try {
+    await ElMessageBox.confirm(
+      message,
+      `Delete ${itemType.charAt(0).toUpperCase() + itemType.slice(1)}`,
+      { 
+        type: 'warning', 
+        confirmButtonText: 'Delete', 
+        cancelButtonText: 'Cancel',
+        confirmButtonClass: 'el-button--danger'
+      }
+    )
+    
+    // 用户确认删除，执行删除操作
+    tree.handleDirectoryAction('delete', path)
+    
+  } catch (error) {
+    // 用户取消删除，不做任何操作
+    console.log('Delete cancelled by user')
+  }
 }
 
 const expandedKeys = computed(() => {

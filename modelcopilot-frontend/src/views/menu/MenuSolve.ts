@@ -205,7 +205,6 @@ export const menuSolve = defineStore('menu', {
         const payload: TextModelsDto = {files: this.processFiles(files), struPath: '', viewType: this.viewType}
         const response = await apiVisualizeFile(payload)
         response.root = this.addLeadingSlash(response.root)
-        this.handleVisualResponse(response)
         if (!response.message && this.handleVisualResponse(response)) this.addOutput('success',
             'File ' + (currentFile.path||'file') + ' has been visualized successfully.')
       } catch (error) {

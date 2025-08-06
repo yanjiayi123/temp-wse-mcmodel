@@ -35,7 +35,7 @@ const topBarButtons = [
   {
     title: 'Projects List',
     action: () => tree.showHistory(),
-    icon: '<circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+    icon: '<circle cx="3" cy="5" r="1.5" stroke="currentColor" stroke-width="2" fill="currentColor"/><path d="M9 5h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="3" cy="12" r="1.5" stroke="currentColor" stroke-width="2" fill="currentColor"/><path d="M9 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="3" cy="19" r="1.5" stroke="currentColor" stroke-width="2" fill="currentColor"/><path d="M9 19h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
   },
   {
     title: 'Download Project',
@@ -228,7 +228,7 @@ const handleNodeExpand = (node: any) => {
 }
 
 const handleNodeCollapse = (node: any) => {
-  tree.expandedPaths.delete(node.path)
+  tree.expandedPaths.delete(node.id)
 }
 </script>
 
@@ -250,7 +250,7 @@ const handleNodeCollapse = (node: any) => {
           </button>
         </template>
         <!-- 额外扩展按钮 -->
-        <el-dropdown v-if="hiddenButtons.length > 0" class="small-button" trigger="click" >
+        <el-dropdown v-if="hiddenButtons.length > 0" class="small-button" trigger="click" :title="'Other'">
           <svg class="small-button-icon" viewBox="0 0 24 24" fill="none">
             <circle cx="12" cy="5" r="2"/>
             <circle cx="12" cy="12" r="2"/>

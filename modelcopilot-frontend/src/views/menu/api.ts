@@ -51,7 +51,6 @@ export const uploadProject = async (data: ProjectDto)=> {
 
 export const deleteProject = async (data: string)=> {
   try {
-    console.log(data)
     const response = await api.post<Message>('/user/project/delete',
         { projectId: data }, {
         headers: {
@@ -89,6 +88,21 @@ export const changeProjectDiagram = async (data: ProjectDiagramDto)=> {
     return response.data
   } catch (error) {
     console.error('Error diagram change:', error);
+    throw error;
+  }
+}
+
+export const renameProject = async (projectId: string, newName: string) => {
+  try {
+    const response = await api.post<Message>('/user/project/rename', 
+      { projectId, newName }, {
+        headers: {
+          'Authorization': localStorage.getItem('token')  // 添加认证头
+        }
+    })
+    return response.data
+  } catch (error) {
+    console.error('Error project rename:', error);
     throw error;
   }
 }

@@ -13,6 +13,8 @@ import {
 import {treeSolve} from "@/views/tree/TreeSolve";
 import {codeEditorSolve} from "@/views/editor/codeEditor/CodeEditorSolve";
 import {ElMessage} from "element-plus";
+import {outputSolve} from "@/views/output/OutputSolve";
+import {diagramSolve} from "@/views/diagram/DiagramSolve";
 
 // 项目基本信息接口
 export interface ProjectInfo {
@@ -107,9 +109,14 @@ export const fileSolve = defineStore('file', {
     // 删除项目
     async deleteProject(id: string) {
       if (this.currentProject?.id == id) {
-        menuSolve().addOutput('error', 'Cannot delete the currently open project.')
-        ElMessage.warning('Cannot delete the currently open project!')
-        return false
+        fileSolve().currentProject = null
+        treeSolve().directoryTree = []
+        treeSolve().currentDirectoryNode = null
+        treeSolve().structureTree = []
+        fileSolve().fileCache = new Map<string, string>()
+        outputSolve().setProblems([])
+        diagramSolve().updateImageList([])
+        codeEditorSolve().clearAllOpenedFiles()
       }
       const result = await deleteProject(id)
       if (result.message) {
@@ -526,7 +533,6 @@ export const fileSolve = defineStore('file', {
       let newPath = ''
       if (type == 'file') newPath = path.split('/').slice(0,-1).join('/') + `/${name}.${ext}`
       else newPath = path.split('/').slice(0,-1).join('/') + `/${name}`
-      console.log(this.fileNodes)
       // 查找目标节点
       const targetNode = this.fileNodes.find(n => n.filePath === path)
       if (!targetNode) {
@@ -576,6 +582,35 @@ export const fileSolve = defineStore('file', {
       if (editorStore.filePath.startsWith(path)) {
         editorStore.filePath = editorStore.filePath.replace(path, newPath)
       }
+      
+      // 同步结构树 - 更新所有相关节点的路径
+      const treeStore = treeSolve()
+      let isFirst = true
+      const updateStructureTreePaths = (nodes: TreeNode[]) => {
+        nodes.forEach(node => {
+          // 如果节点的path与重命名的路径相同，更新路径
+          if (node.path === path) {
+            node.path = newPath
+            // 如果是根节点且路径相同，同时更新名称
+            if (isFirst) {
+              node.name = newPath.split('/').pop()?.split('.').at(0) || node.name
+            }
+          }
+          // 如果节点的path以重命名的路径开头，更新路径
+          else if (node.path.startsWith(path + '/')) {
+            node.path = node.path.replace(path, newPath)
+          }
+          isFirst = false
+          // 递归处理子节点
+          if (node.children) {
+            updateStructureTreePaths(node.children)
+          }
+        })
+      }
+      
+      // 更新结构树中的所有相关节点
+      updateStructureTreePaths(treeStore.structureTree)
+      
       // 强制刷新目录树
       treeSolve().updateDirectoryTree(this.directoryTree[0]?.children || [])
       menuSolve().renameDialog.visible = false

@@ -384,6 +384,7 @@ const handleImageChange = (val: TableRow | null) => {
       v-model="menuStore.createDialog.name"
       :placeholder="`Please input ${menuStore.createDialog.type === 'file' ? 'file' : 'folder'} name`"
       clearable
+      @keyup.enter="menuStore.confirmCreate"
     />
     <!-- 文件后缀选择 -->
     <el-select
@@ -461,7 +462,7 @@ const handleImageChange = (val: TableRow | null) => {
   >
     <el-form label-width="120px">
       <el-form-item label="Project Name">
-        <el-input v-model="newProjectName" placeholder="Please input project name"/>
+        <el-input v-model="newProjectName" placeholder="Please input project name" @keyup.enter="createNewProject"/>
       </el-form-item>
       <el-form-item label="Template">
         <el-select v-model="selectedTemplate" placeholder="Select template">
@@ -491,6 +492,7 @@ const handleImageChange = (val: TableRow | null) => {
         v-model="menuStore.renameDialog.name"
         :placeholder="`Please input new name`"
         clearable
+        @keyup.enter="fileSolve().renameItem()"
     />
     <!-- 文件后缀选择 -->
     <el-select
@@ -509,6 +511,40 @@ const handleImageChange = (val: TableRow | null) => {
           type="primary"
           @click="fileSolve().renameItem()"
           :disabled="!menuStore.renameDialog.name"
+      >
+        Confirm
+      </el-button>
+    </template>
+  </el-dialog>
+  <!-- 重命名项目弹窗 -->
+  <el-dialog
+    v-model="menuStore.renameProjectDialog.visible"
+    title="Rename Project"
+    width="400px"
+  >
+    <el-form label-width="100px">
+      <el-form-item label="Current Name">
+        <el-input
+          v-model="menuStore.renameProjectDialog.projectName"
+          disabled
+          placeholder="Current project name"
+        />
+      </el-form-item>
+      <el-form-item label="New Name">
+        <el-input
+          v-model="menuStore.renameProjectDialog.newName"
+          placeholder="Please input new project name"
+          clearable
+          @keyup.enter="menuStore.confirmRenameProject"
+        />
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <el-button @click="menuStore.renameProjectDialog.visible = false">Cancel</el-button>
+      <el-button
+        type="primary"
+        @click="menuStore.confirmRenameProject"
+        :disabled="!menuStore.renameProjectDialog.newName || menuStore.renameProjectDialog.newName.trim() === ''"
       >
         Confirm
       </el-button>

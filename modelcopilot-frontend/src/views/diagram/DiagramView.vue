@@ -348,11 +348,11 @@ onUnmounted(() => {
 
 // 切换类型自动可视化更新
 watch(() => menuStore.viewType, async (newValue, oldValue) => {
-  if (newValue !== oldValue) {
+  if (newValue !== oldValue && !menuStore.isCompiling) {
     if (await menuSolve().getCurrentFile()) await menuStore.visualModel()
     else {
-      ElMessage.warning('Switching the view type after opening the target file can automatically visualized!')
-      menuSolve().addOutput('warning', 'Switching the view type after opening the target file can automatically visualized.')
+      ElMessage.warning('Switching view can be applied only if one specific model is selected!')
+      menuSolve().addOutput('info', 'Switching view can be applied only if one specific model is selected.')
     }
   }
 })

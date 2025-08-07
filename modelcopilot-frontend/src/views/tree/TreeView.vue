@@ -134,11 +134,10 @@ const getElementPath = (node: any): string[] => {
   return fullPath.length > 0 ? fullPath : [node.name]
 }
 
-const handleMenuAction = (action: string) => {
-  const path = currentMenuNode.value.path || ''
+const handleMenuAction = (actionType: string) => {
+  const path = currentMenuNode.value?.path || ''
   const elementPath = getElementPath(currentMenuNode.value)
-  
-  switch(action) {
+  switch (actionType) {
     case 'createFile':
       tree.handleDirectoryAction('createFile', path)
       break
@@ -146,11 +145,7 @@ const handleMenuAction = (action: string) => {
       tree.handleDirectoryAction('createFolder', path)
       break
     case 'delete':
-      // 添加二次确认
       confirmDelete(path, currentMenuNode.value)
-      break
-    case 'compile':
-      tree.handleDirectoryAction('compile', path)
       break
     case 'rename':
       let name = ''
@@ -174,6 +169,16 @@ const handleMenuAction = (action: string) => {
       tree.visualizeStructure(elementPath, path)
       break
   }
+  closeContextMenu()
+}
+
+// 处理编译子菜单
+const handleCompileWithViewType = (viewType: string) => {
+  const path = currentMenuNode.value?.path || ''
+  // 静默更新viewtype
+  menuSolve().setViewType(viewType)
+  // 使用指定viewtype编译
+  menuSolve().compileItemWithViewType(path, viewType)
   closeContextMenu()
 }
 
@@ -250,7 +255,7 @@ const handleNodeCollapse = (node: any) => {
           </button>
         </template>
         <!-- 额外扩展按钮 -->
-        <el-dropdown v-if="hiddenButtons.length > 0" class="small-button" trigger="click" :title="'Other'">
+        <el-dropdown v-if="hiddenButtons.length > 0" class="small-button" trigger="click" :title="'Others'">
           <svg class="small-button-icon" viewBox="0 0 24 24" fill="none">
             <circle cx="12" cy="5" r="2"/>
             <circle cx="12" cy="12" r="2"/>
@@ -355,8 +360,21 @@ const handleNodeCollapse = (node: any) => {
       <div v-if="currentMenuType === 'directory' && currentMenuNode?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFile')">New File</div>
       <div v-if="currentMenuType === 'directory' && currentMenuNode?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFolder')">New Folder</div>
       <div v-if="currentMenuType === 'directory' && currentMenuNode?.path !== ''" class="menu-item" @click="handleMenuAction('delete')">Delete</div>
-      <div v-if="currentMenuType === 'directory' && currentMenuNode?.type !== 'file'" class="menu-item" @click="handleMenuAction('compile')">Compile</div>
+      <div v-if="currentMenuType === 'directory' && currentMenuNode?.type !== 'file'" class="menu-item compile-menu-item">
+        <span>Compile</span>
+        <div class="compile-submenu">
+          <div 
+            v-for="viewType in menuSolve().sortedViewTypeList" 
+            :key="viewType"
+            class="submenu-item"
+            @click="handleCompileWithViewType(viewType)"
+          >
+            {{ viewType.charAt(0).toUpperCase() + viewType.slice(1) }}
+          </div>
+        </div>
+      </div>
       <div v-if="currentMenuType === 'directory' && currentMenuNode?.path !== ''" class="menu-item" @click="handleMenuAction('rename')">Rename</div>
+      <div v-if="currentMenuType === 'directory' && currentMenuNode?.path === ''" class="menu-item" @click="menuSolve().openRenameProjectDialog(fileSolve().currentProject?.id!!, fileSolve().currentProject?.name!!)">Rename</div>
       <div v-if="currentMenuType === 'structure' && tree.canVisualPartial && getElementPath(currentMenuNode).length > 1" class="menu-item" @click="handleMenuAction('visualize')">Visualize</div>
     </div>
   </div>
@@ -512,17 +530,56 @@ const handleNodeCollapse = (node: any) => {
 .context-menu {
   position: fixed;
   background: white;
-  border: 1px solid #ddd;
-  box-shadow: 2px 2px 5px rgba(0,0,0,0.2);
-  z-index: 2000;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  min-width: 120px;
 }
 
 .menu-item {
-  padding: 8px 16px;
+  padding: 8px 12px;
   cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  transition: background-color 0.2s;
+  position: relative;
 }
 
 .menu-item:hover {
+  background-color: #f5f5f5;
+}
+
+.compile-menu-item {
+  position: relative;
+}
+
+.compile-menu-item:hover .compile-submenu {
+  display: block;
+}
+
+.compile-submenu {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  min-width: 120px;
+  display: none;
+  z-index: 1001;
+}
+
+.submenu-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  transition: background-color 0.2s;
+}
+
+.submenu-item:hover {
   background-color: #f5f5f5;
 }
 

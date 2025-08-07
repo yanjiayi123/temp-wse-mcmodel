@@ -204,4 +204,23 @@ class ProjectDao(
     } catch (e: Exception) {
         Result.failure(e)
     }
+
+    /**
+     * 重命名项目
+     * @param projectId 项目ID
+     * @param newName 新的项目名称
+     * @return 受影响的行数
+     */
+    fun renameProject(projectId: String, newName: String): Result<Long> = try {
+        val result = collection.updateOne(
+            Filters.eq("_id", ObjectId(projectId)),
+            Updates.combine(
+                Updates.set("name", newName),
+                Updates.set("updatedAt", Instant.now())
+            )
+        )
+        Result.success(result.modifiedCount)
+    } catch (e: Exception) {
+        Result.failure(e)
+    }
 } 

@@ -14,6 +14,14 @@ let isDragging = false // 开始拖动边界
 const buttonContainer = ref<HTMLElement>() // 小按钮栏容器
 const visibleButtons = ref<any[]>([]) // 可见按钮
 const hiddenButtons = ref<any[]>([]) // 隐藏按钮
+
+// 拖拽相关状态
+const selectedNodes = ref<Set<string>>(new Set()) // 选中的节点ID集合
+const lastSelectedNode = ref<string | null>(null) // 最后选中的节点ID
+const isDraggingNodes = ref(false) // 是否正在拖拽节点
+const dragSourceNode = ref<any>(null) // 拖拽源节点
+const dragTargetNode = ref<any>(null) // 拖拽目标节点
+const dragData = ref<any[]>([]) // 拖拽的数据
 // 顶部栏按钮数组
 const topBarButtons = [
   {
@@ -235,6 +243,199 @@ const handleNodeExpand = (node: any) => {
 const handleNodeCollapse = (node: any) => {
   tree.expandedPaths.delete(node.id)
 }
+
+// 拖拽相关方法
+const handleNodeClick = (node: any, event: MouseEvent) => {
+  closeContextMenu()
+  // 处理多选
+  if (event.ctrlKey) {
+    // Ctrl 点击：切换选中状态
+    if (selectedNodes.value.has(node.id)) {
+      selectedNodes.value.delete(node.id)
+      // 如果删除的是最后选中的节点，清空最后选中节点
+      if (lastSelectedNode.value === node.id) {
+        lastSelectedNode.value = null
+      }
+    } else {
+      selectedNodes.value.add(node.id)
+      lastSelectedNode.value = node.id
+    }
+    return
+  } else if (event.shiftKey && lastSelectedNode.value) {
+    // Shift 点击：范围选择
+    const nodes = getAllNodes(tree.directoryTree)
+    const lastSelectedIndex = nodes.findIndex(n => n.id === lastSelectedNode.value)
+    const currentIndex = nodes.findIndex(n => n.id === node.id)
+    if (lastSelectedIndex !== -1 && currentIndex !== -1) {
+      const start = Math.min(lastSelectedIndex, currentIndex)
+      const end = Math.max(lastSelectedIndex, currentIndex)
+      // 清除之前的选择（除了最后选中的节点）
+      selectedNodes.value.clear()
+      selectedNodes.value.add(lastSelectedNode.value)
+      // 添加范围内的所有节点
+      for (let i = start; i <= end; i++) {
+        selectedNodes.value.add(nodes[i].id)
+      }
+    }
+    return
+  } else {
+    // 普通点击：清除选择并选中当前节点
+    selectedNodes.value.clear()
+    selectedNodes.value.add(node.id)
+    lastSelectedNode.value = node.id
+  }
+}
+
+// 获取所有节点（扁平化）
+const getAllNodes = (nodes: any[]): any[] => {
+  const result: any[] = []
+  const traverse = (nodeList: any[]) => {
+    nodeList.forEach(node => {
+      result.push(node)
+      if (node.children && node.children.length > 0) {
+        traverse(node.children)
+      }
+    })
+  }
+  traverse(nodes)
+  return result
+}
+
+// 检查是否会导致循环拖拽
+const isCircularDrag = (sourceNode: any, targetNode: any): boolean => {
+  if (!sourceNode || !targetNode) return false
+  // 如果目标节点是源节点的子节点，则会导致循环
+  const isChildOf = (parent: any, child: any): boolean => {
+    if (!parent.children) return false
+    return parent.children.some((node: any) => {
+      if (node.id === child.id) return true
+      return isChildOf(node, child)
+    })
+  }
+  return isChildOf(sourceNode, targetNode)
+}
+
+// 拖拽开始
+const handleDragStart = (event: DragEvent, node: any) => {
+  if (!event.dataTransfer) return
+  const nodesToDrag = selectedNodes.value.size > 0 && selectedNodes.value.has(node.id)
+    ? Array.from(selectedNodes.value).map(id => findNodeById(tree.directoryTree, id)).filter(Boolean)
+    : [node]
+  dragData.value = nodesToDrag
+  dragSourceNode.value = node
+  event.dataTransfer.effectAllowed = 'move'
+  event.dataTransfer.setData('text/plain', JSON.stringify(nodesToDrag.map(n => ({ id: n.id, name: n.name, type: n.type }))))
+  
+  isDraggingNodes.value = true
+}
+
+// 拖拽结束
+const handleDragEnd = () => {
+  // 只有在没有正在进行的拖拽操作时才清空数据
+  if (!isDraggingNodes.value) {
+    return
+  }
+  isDraggingNodes.value = false
+  dragSourceNode.value = null
+  dragTargetNode.value = null
+  dragData.value = []
+}
+
+// 拖拽进入目标
+const handleDragEnter = (event: DragEvent, node: any) => {
+  event.preventDefault()
+  if (event.dataTransfer) {
+    event.dataTransfer.dropEffect = 'move'
+  }
+  dragTargetNode.value = node
+}
+
+// 拖拽离开目标
+const handleDragLeave = (event: DragEvent) => {
+  event.preventDefault()
+  dragTargetNode.value = null
+}
+
+// 拖拽悬停
+const handleDragOver = (event: DragEvent) => {
+  event.preventDefault()
+  if (event.dataTransfer) {
+    event.dataTransfer.dropEffect = 'move'
+  }
+}
+
+// 拖拽放置
+const handleDrop = async (event: DragEvent, targetNode: any) => {
+  event.preventDefault()
+  if (!dragData.value.length || !targetNode) return
+  if (targetNode.type == 'file') {
+    menuSolve().addOutput('error', 'Can only move items into folders.')
+    return
+  }
+  // 检查是否会导致循环拖拽
+  for (const sourceNode of dragData.value) {
+    if (isCircularDrag(sourceNode, targetNode)) {
+      menuSolve().addOutput('error', 'Cannot move a folder into its own subfolder.')
+      return
+    }
+  }
+  // 二次确认
+  const itemCount = dragData.value.length
+  const itemType = itemCount === 1 ? (dragData.value[0].type === 'directory' ? 'folder' : 'file') : 'items'
+  const targetName = targetNode.name
+  // 保存拖拽数据的副本，防止在确认对话框期间被清空
+  const nodesToMove = [...dragData.value]
+  try {
+    await ElMessageBox.confirm(
+      `Are you sure to move ${itemCount} ${itemType} to "${targetName}"?`,
+      'Confirm Move',
+      {
+        type: 'warning',
+        confirmButtonText: 'Move',
+        cancelButtonText: 'Cancel',
+        confirmButtonClass: 'el-button--primary'
+      }
+    )
+    // 执行移动操作
+    await tree.moveNodes(nodesToMove, targetNode)
+    // 清除选择
+    selectedNodes.value.clear()
+  } catch (error) {
+    // 用户取消操作
+    console.log('Move cancelled by user')
+  }
+  // 手动清空拖拽状态
+  isDraggingNodes.value = false
+  dragSourceNode.value = null
+  dragTargetNode.value = null
+  dragData.value = []
+}
+
+// 根据ID查找节点
+const findNodeById = (nodes: any[], id: string): any => {
+  for (const node of nodes) {
+    if (node.id === id) return node
+    if (node.children) {
+      const found = findNodeById(node.children, id)
+      if (found) return found
+    }
+  }
+  return null
+}
+// 获取节点的CSS类
+const getNodeClass = (node: any) => {
+  const classes = ['custom-tree-node']
+  if (selectedNodes.value.has(node.id)) {
+    classes.push('selected-node')
+  }
+  if (isDraggingNodes.value && dragData.value.some(n => n.id === node.id)) {
+    classes.push('dragging-node')
+  }
+  if (dragTargetNode.value && dragTargetNode.value.id === node.id) {
+    classes.push('drag-target')
+  }
+  return classes.join(' ')
+}
 </script>
 
 <template>
@@ -286,14 +487,25 @@ const handleNodeCollapse = (node: any) => {
             :current-node-key="tree.currentDirectoryNode?.id"
             :default-expanded-keys="expandedKeys"
             @node-click="(node: any) => {
-              closeContextMenu()
               tree.handleDirectoryClick(node)}"
             @node-contextmenu="(e: any, node: any) => showContextMenu(e, 'directory', node)"
             @node-expand="handleNodeExpand"
             @node-collapse="handleNodeCollapse"
         >
           <template #default="{ node }">
-            <span class="custom-tree-node">
+            <span
+              class="custom-tree-node"
+              :class="getNodeClass(node.data)"
+              draggable="true"
+              @click="(e) => handleNodeClick(node.data, e)"
+              @dragstart="(e) => handleDragStart(e, node.data)"
+              @dragend="handleDragEnd"
+              @dragenter="(e) => handleDragEnter(e, node.data)"
+              @dragleave="handleDragLeave"
+              @dragover="handleDragOver"
+              @drop="(e) => handleDrop(e, node.data)"
+              style="position: relative;"
+            >
               <el-tooltip :content="node.data.type" placement="top">
                 <el-icon v-if="node.data.type === 'directory'">
                   <Folder />
@@ -587,6 +799,31 @@ const handleNodeCollapse = (node: any) => {
   display: flex;
   align-items: center;
   gap: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.custom-tree-node:hover {
+  background-color: rgba(64, 158, 255, 0.1);
+}
+
+.custom-tree-node.selected-node {
+  background-color: rgba(64, 158, 255, 0.2);
+}
+
+.custom-tree-node.selected-node {
+  background-color: rgba(64, 158, 255, 0.2);
+  border-radius: 4px;
+}
+
+.custom-tree-node.dragging-node {
+  opacity: 0.5;
+}
+
+.custom-tree-node.drag-target {
+  background-color: rgba(103, 194, 58, 0.2);
+  border: 2px dashed #67c23a;
+  border-radius: 4px;
 }
 
 .empty-tip {

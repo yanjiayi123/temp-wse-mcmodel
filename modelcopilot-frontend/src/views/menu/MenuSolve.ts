@@ -730,5 +730,38 @@ export const menuSolve = defineStore('menu', {
         }
       }
     },
+
+    // 关闭当前项目
+    async closeCurrentProject() {
+      try {
+        // 清除当前项目状态
+        fileSolve().currentProject = null
+        fileSolve().directoryTree = []
+        fileSolve().fileCache = new Map<string, string>()
+        fileSolve().images = []
+        fileSolve().directoryHandle = null
+        
+        // 清除树形结构
+        treeSolve().directoryTree = []
+        treeSolve().structureTree = []
+        treeSolve().currentDirectoryNode = null
+        treeSolve().currentStructureNode = null
+        treeSolve().expandedPaths = new Set<string>()
+        treeSolve().canVisualPartial = false
+        
+        // 清除输出和图表
+        outputSolve().setProblems([])
+        outputSolve().setOutputLogs([])
+        diagramSolve().updateImageList([])
+        
+        // 关闭所有打开的文件
+        codeEditorSolve().clearAllOpenedFiles()
+        
+        this.addOutput('info', 'Current project has been closed.')
+      } catch (error) {
+        console.error(error)
+        this.addOutput('error', this.formatError(error))
+      }
+    },
   }
 })

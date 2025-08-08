@@ -5,6 +5,7 @@ import { fileSolve } from '@/components/file/FileSolve'
 import { menuSolve } from '@/views/menu/MenuSolve'
 import {codeEditorSolve} from "@/views/editor/codeEditor/CodeEditorSolve";
 import {historySolve} from "@/components/history/HistorySolve";
+import { changeProjectFile } from '@/views/menu/api'
 
 export const treeSolve = defineStore('tree', {
   state: () => ({
@@ -129,6 +130,111 @@ export const treeSolve = defineStore('tree', {
     struCannotVisual() {
       menuSolve().addOutput('info',
           'Only non-root nodes can be visualized when files have not been modified.')
+    },
+
+    // 移动节点方法
+    async moveNodes(sourceNodes: TreeNode[], targetNode: TreeNode) {
+      const fileStore = fileSolve()
+      try {
+        // 确保目标节点是文件夹
+        if (targetNode.type !== 'directory') {
+          menuSolve().addOutput('error', 'Can only move items into folders.')
+          return
+        }
+        // 处理每个源节点
+        for (const sourceNode of sourceNodes) {
+          await this.moveSingleNode(sourceNode, targetNode)
+        }
+        // 更新目录树
+        await fileStore.buildDirectoryTree()
+        // 更新树视图
+        this.updateDirectoryTree(fileStore.directoryTree[0]?.children || [])
+        menuSolve().addOutput('success', `Successfully moved ${sourceNodes.length} item(s) to "${targetNode.name}"`)
+      } catch (error) {
+        console.error('Move operation failed:', error)
+        menuSolve().addOutput('error', 'Failed to move items. Please try again.')
+      }
+    },
+
+    // 移动单个节点
+    async moveSingleNode(sourceNode: TreeNode, targetNode: TreeNode) {
+      const fileStore = fileSolve()
+      // 计算新的路径
+      const newPath = targetNode.path === '' 
+        ? `/${sourceNode.name}` 
+        : `${targetNode.path}/${sourceNode.name}`
+      // 查找源节点在fileNodes中的对应项
+      // 优先通过ID查找，如果找不到再通过路径查找
+      let sourceFileNode = fileStore.fileNodes.find(node => node.id === sourceNode.id)
+      if (!sourceFileNode) {
+        sourceFileNode = fileStore.fileNodes.find(node => 
+          node.filePath === sourceNode.path
+        )
+      }
+      if (sourceFileNode) {
+        console.log(`Source node details:`, {
+          id: sourceFileNode.id,
+          path: sourceFileNode.filePath,
+          type: sourceFileNode.type
+        })
+      }
+      if (!sourceFileNode) {
+        throw new Error(`Source node not found: ${sourceNode.path}`)
+      }
+      // 查找目标文件夹在fileNodes中的对应项
+      const targetFileNode = fileStore.fileNodes.find(node => 
+        node.filePath === targetNode.path && node.type === 'folder'
+      )
+      if (!targetFileNode) {
+        throw new Error(`Target folder not found: ${targetNode.path}`)
+      }
+      // 更新源节点的父节点关系
+      const oldParentId = sourceFileNode.parents[0]
+      const newParentId = targetFileNode.id
+      // 从旧父节点移除
+      if (oldParentId) {
+        const oldParent = fileStore.fileNodes.find(node => node.id === oldParentId)
+        if (oldParent) {
+          oldParent.children = oldParent.children.filter(id => id !== sourceFileNode!!.id)
+          await changeProjectFile(fileStore.FOF2PND(oldParent, 'modify'))
+        }
+      }
+      // 更新源节点的父节点
+      sourceFileNode.parents = [newParentId]
+      // 更新源节点及其所有子节点的路径
+      await this.updateNodePaths(sourceFileNode, sourceNode.path, newPath)
+      // 将源节点添加到新父节点
+      fileStore.insertChildInOrder(targetFileNode, sourceFileNode)
+      await changeProjectFile(fileStore.FOF2PND(targetFileNode, 'modify'))
+      // 更新源节点
+      await changeProjectFile(fileStore.FOF2PND(sourceFileNode, 'modify'))
+    },
+    // 更新节点及其子节点的路径
+    async updateNodePaths(fileNode: any, oldPath: string, newPath: string) {
+      const fileStore = fileSolve()
+      // 更新当前节点路径
+      fileNode.filePath = newPath
+      // 同步到后端
+      await changeProjectFile(fileStore.FOF2PND(fileNode, 'modify'))
+      // 如果是文件夹，递归更新所有子节点
+      if (fileNode.type === 'folder') {
+        for (const childId of fileNode.children) {
+          const childNode = fileStore.fileNodes.find(node => node.id === childId)
+          if (childNode) {
+            const childOldPath = childNode.filePath
+            const childNewPath = childNode.filePath.replace(oldPath, newPath)
+            await this.updateNodePaths(childNode, childOldPath, childNewPath)
+          }
+        }
+      }
+      // 更新文件缓存
+      if (fileNode.type === 'file') {
+        const content = fileStore.fileCache.get(oldPath)
+        if (content !== undefined) {
+          fileStore.fileCache.delete(oldPath)
+          fileStore.fileCache.set(newPath, content)
+        }
+      }
     },
 
     // 顶部菜单按钮操作

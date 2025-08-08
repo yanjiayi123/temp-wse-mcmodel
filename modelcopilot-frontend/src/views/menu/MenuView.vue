@@ -193,6 +193,35 @@ const handleImageChange = (val: TableRow | null) => {
     menuStore.selectedImage = val.id;
   }
 }
+
+// 关闭当前项目
+const closeCurrentProject = async () => {
+  if (!fileSolve().currentProject) {
+    ElMessage.warning('No project is currently open.')
+    return
+  }
+  
+  try {
+    await ElMessageBox.confirm(
+      'Are you sure to close the current project? All unsaved changes will be lost.',
+      'Close Project',
+      { 
+        type: 'warning', 
+        confirmButtonText: 'Close', 
+        cancelButtonText: 'Cancel',
+        confirmButtonClass: 'el-button--danger'
+      }
+    )
+    
+    // 关闭项目
+    await menuStore.closeCurrentProject()
+    ElMessage.success('Project closed successfully.')
+    
+  } catch (error) {
+    // 用户取消关闭，不做任何操作
+    console.log('Close project cancelled by user')
+  }
+}
 </script>
 
 <template>
@@ -261,6 +290,7 @@ const handleImageChange = (val: TableRow | null) => {
             <el-dropdown-item @click="menuStore.showNewProjectDialog = true">New Project</el-dropdown-item>
             <el-dropdown-item @click="menuStore.uploadFolder()">Upload Folder</el-dropdown-item>
             <el-dropdown-item @click="historySolve().showHistoryProject()">Project List</el-dropdown-item>
+            <el-dropdown-item @click="closeCurrentProject()" :disabled="!fileSolve().currentProject">Close Project</el-dropdown-item>
           </el-dropdown-menu>
         </template>
       </el-dropdown>

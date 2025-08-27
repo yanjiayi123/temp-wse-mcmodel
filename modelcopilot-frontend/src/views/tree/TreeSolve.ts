@@ -171,13 +171,6 @@ export const treeSolve = defineStore('tree', {
           node.filePath === sourceNode.path
         )
       }
-      if (sourceFileNode) {
-        console.log(`Source node details:`, {
-          id: sourceFileNode.id,
-          path: sourceFileNode.filePath,
-          type: sourceFileNode.type
-        })
-      }
       if (!sourceFileNode) {
         throw new Error(`Source node not found: ${sourceNode.path}`)
       }

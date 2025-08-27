@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { menuSolve } from '@/views/menu/MenuSolve'
 import { ElDropdown, ElDropdownMenu, ElDropdownItem, ElFormItem, ElOption, ElMessage, ElIcon, ElMessageBox } from 'element-plus'
-import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
+import { onMounted, onBeforeUnmount, ref, watch, nextTick } from 'vue'
 import { historySolve } from "@/components/history/HistorySolve";
 import { fileSolve } from "@/components/file/FileSolve";
 import { userSolve } from '@/views/login/UserInfo'
@@ -23,6 +23,11 @@ const feedbackEmail = ref('')
 const feedbackImage = ref<File | null>(null)
 const feedbackImageUrl = ref('')
 const feedbackFileInput = ref<HTMLInputElement | null>(null)
+const feedbackEmailInput = ref<HTMLInputElement | null>(null)
+const newProjectNameInput = ref<HTMLInputElement | null>(null)
+const renameItemInput = ref<HTMLInputElement | null>(null)
+const renameProjectInput = ref<HTMLInputElement | null>(null)
+const newItemInput = ref<HTMLInputElement | null>(null)
 
 // 邮箱和内容长度限制
 const MAX_EMAIL_LENGTH = 30
@@ -141,6 +146,47 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener('click', handleClickOutside)
 })
+
+// 添加弹窗打开事件处理函数
+const handleFeedbackDialogOpened = () => {
+  nextTick(() => {
+    if (feedbackEmailInput.value) {
+      feedbackEmailInput.value.focus()
+    }
+  })
+}
+
+const handleNewProjectDialogOpened = () => {
+  nextTick(() => {
+    if (newProjectNameInput.value) {
+      newProjectNameInput.value.focus()
+    }
+  })
+}
+
+const handleCreateItemDialogOpened = () => {
+  nextTick(() => {
+    if (newItemInput.value) {
+      newItemInput.value.focus()
+    }
+  })
+}
+
+const handleRenameItemDialogOpened = () => {
+  nextTick(() => {
+    if (renameItemInput.value) {
+      renameItemInput.value.focus()
+    }
+  })
+}
+
+const handleRenameProjectDialogOpened = () => {
+  nextTick(() => {
+    if (renameProjectInput.value) {
+      renameProjectInput.value.focus()
+    }
+  })
+}
 
 // 新建项目的状态
 //const showNewProjectDialog = ref(false);
@@ -329,10 +375,11 @@ const closeCurrentProject = async () => {
   </div>
 
   <!-- 反馈弹窗 -->
-  <el-dialog v-model="feedbackDialogVisible" title="User Feedback" width="400px">
+  <el-dialog v-model="feedbackDialogVisible" title="User Feedback" width="400px" @opened="handleFeedbackDialogOpened">
     <el-form label-width="80px">
       <el-form-item label="email">
         <el-input 
+          ref="feedbackEmailInput"
           v-model="feedbackEmail" 
           placeholder="Please input email" 
           required 
@@ -409,8 +456,10 @@ const closeCurrentProject = async () => {
     v-model="menuStore.createDialog.visible"
     :title="menuStore.createDialog.type === 'file' ? 'New File' : 'New Folder'"
     width="400px"
+    @opened="handleCreateItemDialogOpened"
   >
     <el-input
+      ref="newItemInput"
       v-model="menuStore.createDialog.name"
       :placeholder="`Please input ${menuStore.createDialog.type === 'file' ? 'file' : 'folder'} name`"
       clearable
@@ -489,10 +538,16 @@ const closeCurrentProject = async () => {
     v-model="menuStore.showNewProjectDialog"
     title="New Project"
     width="500px"
+    @opened="handleNewProjectDialogOpened"
   >
     <el-form label-width="120px">
       <el-form-item label="Project Name">
-        <el-input v-model="newProjectName" placeholder="Please input project name" @keyup.enter="createNewProject"/>
+        <el-input
+        ref="newProjectNameInput"
+        v-model="newProjectName" 
+        placeholder="Please input project name" 
+        @keyup.enter="createNewProject"
+        />
       </el-form-item>
       <el-form-item label="Template">
         <el-select v-model="selectedTemplate" placeholder="Select template">
@@ -517,8 +572,10 @@ const closeCurrentProject = async () => {
       v-model="menuStore.renameDialog.visible"
       :title="menuStore.renameDialog.type === 'file' ? 'Rename File' : 'Rename Folder'"
       width="400px"
+      @opened="handleRenameItemDialogOpened"
   >
     <el-input
+        ref="renameItemInput"
         v-model="menuStore.renameDialog.name"
         :placeholder="`Please input new name`"
         clearable
@@ -551,6 +608,7 @@ const closeCurrentProject = async () => {
     v-model="menuStore.renameProjectDialog.visible"
     title="Rename Project"
     width="400px"
+    @opened="handleRenameProjectDialogOpened"
   >
     <el-form label-width="100px">
       <el-form-item label="Current Name">
@@ -562,6 +620,7 @@ const closeCurrentProject = async () => {
       </el-form-item>
       <el-form-item label="New Name">
         <el-input
+            ref="renameProjectInput"
           v-model="menuStore.renameProjectDialog.newName"
           placeholder="Please input new project name"
           clearable

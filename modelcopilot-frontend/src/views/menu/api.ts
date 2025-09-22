@@ -66,12 +66,16 @@ export const deleteProject = async (data: string)=> {
 
 export const changeProjectFile = async (data: ProjectNodeDto)=> {
   try {
-    const response = await api.post<Message>('/user/project/file', data, {
+    const config = {
       headers: {
         'Authorization': localStorage.getItem('token')  // 添加认证头
       }
-    })
-    return response.data
+    }
+    let response
+    if (data.action == 'add') response = await api.post<Message>('/user/project/file', data, config)
+    else if (data.action == 'modify') response = await api.put<Message>('/user/project/file', data, config)
+    else if (data.action == 'delete') response = await api.delete<Message>('/user/project/file', { ...config, data })
+    if (response?.data) return response.data
   } catch (error) {
     console.error('Error file change:', error);
     throw error;
@@ -80,12 +84,15 @@ export const changeProjectFile = async (data: ProjectNodeDto)=> {
 
 export const changeProjectDiagram = async (data: ProjectDiagramDto)=> {
   try {
-    const response = await api.post<Message>('/user/project/diagram', data, {
+    const config = {
       headers: {
         'Authorization': localStorage.getItem('token')  // 添加认证头
       }
-    })
-    return response.data
+    }
+    let response
+    if (data.action == "add") response = await api.post<Message>('/user/project/diagram', data, config)
+    else if (data.action == "delete") response = await api.delete<Message>('/user/project/diagram', { ...config, data })
+    if (response?.data) return response.data
   } catch (error) {
     console.error('Error diagram change:', error);
     throw error;

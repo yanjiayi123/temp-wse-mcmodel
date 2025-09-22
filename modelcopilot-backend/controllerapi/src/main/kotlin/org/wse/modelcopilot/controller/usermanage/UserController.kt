@@ -471,46 +471,91 @@ class UserController {
      * @param projectFileDto 包含项目文件变更信息的请求体
      * @return 返回报错信息
      */
-    @PostMapping(path = ["/project/file"])
-    fun projectFile(@RequestHeader("Authorization") token: String,
+    @PutMapping(path = ["/project/file"])
+    fun projectFileMod(@RequestHeader("Authorization") token: String,
                     @RequestBody projectFileDto: ProjectFileDto): ResponseEntity<Message> {
         val answer = Message()
-
         try {
             val userId = ObjectId(token)
             val projectId = projectFileDto.projectId ?: throw IllegalArgumentException("Missing projectId")
             val fileId = projectFileDto.fileId
-
             // 验证用户和项目归属
-            UserDao(MongoManager.getCollection<User>("User")).getUserById(userId.toString()).fold(
-                onSuccess = user@{ user ->
-                    if (user == null) {
-                        answer.message = "User not found."
-                        return@user
-                    }
-                    ProjectDao(MongoManager.getCollection<Project>("Project")).getProjectById(projectId).fold(
-                        onSuccess = project@{ project ->
-                            if (project?.userId != userId.toString()) {
-                                answer.message = "Project does not belong to user."
-                                return@project
-                            }
-                            // 根据操作类型处理
-                            when (projectFileDto.action?.lowercase()) {
-                                "add" -> handleAddFile(projectId, projectFileDto, answer)
-                                "delete" -> handleDeleteFile(projectId, fileId, answer)
-                                "modify" -> handleModifyFile(projectId, fileId, projectFileDto, answer)
-                                else -> answer.message = "Invalid action type."
-                            }
-                        },
-                        onFailure = { e -> answer.message = "Project query failed: ${e.message}" }
-                    )
-                },
-                onFailure = { e -> answer.message = "User verification failed: ${e.message}" }
-            )
+            val message = verifyProject(userId, projectId)
+            if (message.isNotEmpty()) {
+                answer.message = message
+                return ResponseEntity.ok(answer)
+            }
+            handleModifyFile(projectId, fileId, projectFileDto, answer)
         } catch (e: IllegalArgumentException) {
             answer.message = "Invalid ID format: ${e.message}"
         }
         return ResponseEntity.ok(answer)
+    }
+
+    @PostMapping(path = ["/project/file"])
+    fun projectFileAdd(@RequestHeader("Authorization") token: String,
+                    @RequestBody projectFileDto: ProjectFileDto): ResponseEntity<Message> {
+        val answer = Message()
+        try {
+            val userId = ObjectId(token)
+            val projectId = projectFileDto.projectId ?: throw IllegalArgumentException("Missing projectId")
+            val fileId = projectFileDto.fileId
+            // 验证用户和项目归属
+            val message = verifyProject(userId, projectId)
+            if (message.isNotEmpty()) {
+                answer.message = message
+                return ResponseEntity.ok(answer)
+            }
+            handleAddFile(projectId, projectFileDto, answer)
+        } catch (e: IllegalArgumentException) {
+            answer.message = "Invalid ID format: ${e.message}"
+        }
+        return ResponseEntity.ok(answer)
+    }
+
+    @DeleteMapping(path = ["/project/file"])
+    fun projectFileDel(@RequestHeader("Authorization") token: String,
+                    @RequestBody projectFileDto: ProjectFileDto): ResponseEntity<Message> {
+        val answer = Message()
+        try {
+            val userId = ObjectId(token)
+            val projectId = projectFileDto.projectId ?: throw IllegalArgumentException("Missing projectId")
+            val fileId = projectFileDto.fileId
+            // 验证用户和项目归属
+            val message = verifyProject(userId, projectId)
+            if (message.isNotEmpty()) {
+                answer.message = message
+                return ResponseEntity.ok(answer)
+            }
+            handleDeleteFile(projectId, fileId, answer)
+        } catch (e: IllegalArgumentException) {
+            answer.message = "Invalid ID format: ${e.message}"
+        }
+        return ResponseEntity.ok(answer)
+    }
+
+    private fun verifyProject(userId: ObjectId, projectId: String): String {
+        // 验证用户和项目归属
+        var message = ""
+        UserDao(MongoManager.getCollection<User>("User")).getUserById(userId.toString()).fold(
+            onSuccess = user@{ user ->
+                if (user == null) {
+                    message = "User not found."
+                    return@user
+                }
+                ProjectDao(MongoManager.getCollection<Project>("Project")).getProjectById(projectId).fold(
+                    onSuccess = project@{ project ->
+                        if (project?.userId != userId.toString()) {
+                            message = "Project does not belong to user."
+                            return@project
+                        }
+                    },
+                    onFailure = { e -> message = "Project query failed: ${e.message}" }
+                )
+            },
+            onFailure = { e -> message = "User verification failed: ${e.message}" }
+        )
+        return message
     }
 
     private fun handleAddFile(projectId: String, dto: ProjectFileDto, answer: Message) {
@@ -580,36 +625,39 @@ class UserController {
      * @return 返回报错信息
      */
     @PostMapping(path = ["/project/diagram"])
-    fun projectDiagram(@RequestHeader("Authorization") token: String,
+    fun projectDiagAdd(@RequestHeader("Authorization") token: String,
                     @RequestBody diagramDto: DiagramDto): ResponseEntity<Message> {
         val answer = Message()
         try {
             val userId = ObjectId(token)
             val projectId = diagramDto.projectId ?: throw IllegalArgumentException("Missing projectId")
+            // 验证用户和项目归属
+            val message = verifyProject(userId, projectId)
+            if (message.isNotEmpty()) {
+                answer.message = message
+                return ResponseEntity.ok(answer)
+            }
+            handleAddDiagram(projectId, diagramDto, answer)
+        } catch (e: IllegalArgumentException) {
+            answer.message = "Invalid ID format: ${e.message}"
+        }
+        return ResponseEntity.ok(answer)
+    }
 
-            UserDao(MongoManager.getCollection<User>("User")).getUserById(userId.toString()).fold(
-                onSuccess = user@{ user ->
-                    if (user == null) {
-                        answer.message = "User not found."
-                        return@user
-                    }
-                    ProjectDao(MongoManager.getCollection<Project>("Project")).getProjectById(projectId).fold(
-                        onSuccess = project@{ project ->
-                            if (project?.userId != userId.toString()) {
-                                answer.message = "Project does not belong to user."
-                                return@project
-                            }
-                            when (diagramDto.action?.lowercase()) {
-                                "add" -> handleAddDiagram(projectId, diagramDto, answer)
-                                "delete" -> handleDeleteDiagram(projectId, diagramDto.diagramId, answer)
-                                else -> answer.message = "Invalid action type."
-                            }
-                        },
-                        onFailure = { e -> answer.message = "Project query failed: ${e.message}" }
-                    )
-                },
-                onFailure = { e -> answer.message = "User verification failed: ${e.message}" }
-            )
+    @DeleteMapping(path = ["/project/diagram"])
+    fun projectDiagDel(@RequestHeader("Authorization") token: String,
+                       @RequestBody diagramDto: DiagramDto): ResponseEntity<Message> {
+        val answer = Message()
+        try {
+            val userId = ObjectId(token)
+            val projectId = diagramDto.projectId ?: throw IllegalArgumentException("Missing projectId")
+            // 验证用户和项目归属
+            val message = verifyProject(userId, projectId)
+            if (message.isNotEmpty()) {
+                answer.message = message
+                return ResponseEntity.ok(answer)
+            }
+            handleDeleteDiagram(projectId, diagramDto.diagramId, answer)
         } catch (e: IllegalArgumentException) {
             answer.message = "Invalid ID format: ${e.message}"
         }

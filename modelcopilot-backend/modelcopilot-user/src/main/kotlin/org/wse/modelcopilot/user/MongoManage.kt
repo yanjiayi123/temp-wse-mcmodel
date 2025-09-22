@@ -13,6 +13,7 @@ import org.bson.codecs.configuration.CodecRegistries.fromProviders
 import org.bson.codecs.configuration.CodecRegistries.fromRegistries
 import org.bson.codecs.pojo.PojoCodecProvider
 import org.wse.modelcopilot.user.tables.*
+import org.slf4j.LoggerFactory
 
 /**
  * 负责初始化数据库连接池和配置事务管理
@@ -22,6 +23,8 @@ object MongoManager {
     private const val PROJECT_COLLECTION = "Project"
     private const val LIBRARY_COLLECTION = "Library"
     private const val FEEDBACK_COLLECTION = "Feedback"
+
+    private val logger = LoggerFactory.getLogger(MongoMigration::class.java)
     
     lateinit var database: MongoDatabase
 
@@ -63,13 +66,7 @@ object MongoManager {
             it.createIndex(Indexes.ascending("name"), IndexOptions().unique(true))
         }
 
-        initCollection(PROJECT_COLLECTION) {
-            // (userId, name) 具有唯一性(此特性不使用)
-            /*it.createIndex(Indexes.compoundIndex(
-                Indexes.ascending("userId"),
-                Indexes.ascending("name")
-            ), IndexOptions().unique(true))*/
-        }
+        initCollection(PROJECT_COLLECTION) {}
 
         initCollection(LIBRARY_COLLECTION) {
             // (userId, name) 具有唯一性
@@ -92,13 +89,13 @@ object MongoManager {
         try {
             // 检查是否需要迁移
             if (MongoMigration.needsMigration()) {
-                println("检测到数据库需要迁移，开始执行...")
+                logger.info("检测到数据库需要迁移，开始执行...")
                 MongoMigration.runAllMigrations()
             } else {
-                println("数据库结构已是最新，无需迁移")
+                logger.info("数据库结构已是最新，无需迁移")
             }
         } catch (e: Exception) {
-            println("数据库迁移过程中发生错误: ${e.message}")
+            logger.info("数据库迁移过程中发生错误: ${e.message}")
             // 不抛出异常，避免影响应用启动
         }
     }
@@ -123,9 +120,3 @@ object MongoManager {
             .withCodecRegistry(codecRegistry)
     }
 }
-
-/*fun main() { // 便于测试
-    MongoManager.init()
-    val userDao = UserDao(MongoManager.getCollection<User>("User"))
-    val temp2 = userDao.getUserLogin(name = "ZY2406202", pwd = "84f5ba89cecc6e866ac4a07cf622c77ea2c08bd72dad3a2f2799730ceda8260a")
-}*/

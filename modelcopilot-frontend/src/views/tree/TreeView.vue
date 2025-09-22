@@ -16,8 +16,6 @@ const visibleButtons = ref<any[]>([]) // 可见按钮
 const hiddenButtons = ref<any[]>([]) // 隐藏按钮
 
 // 拖拽相关状态
-const selectedNodes = ref<Set<string>>(new Set()) // 选中的节点ID集合
-const lastSelectedNode = ref<string | null>(null) // 最后选中的节点ID
 const isDraggingNodes = ref(false) // 是否正在拖拽节点
 const dragSourceNode = ref<any>(null) // 拖拽源节点
 const dragTargetNode = ref<any>(null) // 拖拽目标节点
@@ -153,7 +151,31 @@ const handleMenuAction = (actionType: string) => {
       tree.handleDirectoryAction('createFolder', path)
       break
     case 'delete':
-      confirmDelete(path, currentMenuNode.value)
+      // 检查当前节点是否在多选列表中
+      if (tree.selectedNodes.has(currentMenuNode.value.path)) {
+        // 多选删除
+        confirmDeleteMultiple(Array.from(tree.selectedNodes))
+      } else {
+        // 单个删除
+        confirmDelete(path, currentMenuNode.value)
+      }
+      break
+    case 'copy':
+      // 检查当前节点是否在多选列表中
+      if (tree.selectedNodes.has(currentMenuNode.value.path)) {
+        // 多选复制
+        const nodesToCopy = Array.from(tree.selectedNodes)
+          .map(path => findNodeByPath(tree.directoryTree, path))
+          .filter(Boolean)
+        tree.copyNodes(nodesToCopy)
+      } else {
+        // 单个复制
+        tree.copyNodes([currentMenuNode.value])
+      }
+      console.log(tree.copiedNodes)
+      break
+    case 'paste':
+      tree.handleDirectoryAction('paste', path)
       break
     case 'rename':
       let name = ''
@@ -165,7 +187,7 @@ const handleMenuAction = (actionType: string) => {
       } else {
         name = currentMenuNode.value.name
       }
-        menuSolve().renameDialog = {
+      menuSolve().renameDialog = {
         visible: true,
         path: currentMenuNode.value.path,
         name: name,
@@ -232,6 +254,35 @@ const confirmDelete = async (path: string, node: any) => {
   }
 }
 
+// 多选删除确认函数
+const confirmDeleteMultiple = async (nodePaths: string[]) => {
+  const itemCount = nodePaths.length
+  const itemType = itemCount === 1 ? 'item' : 'items'
+  
+  try {
+    await ElMessageBox.confirm(
+      `Are you sure to delete ${itemCount} ${itemType}? This action cannot be undone.`,
+      `Delete ${itemCount} ${itemType}`,
+      { 
+        type: 'warning', 
+        confirmButtonText: 'Delete', 
+        cancelButtonText: 'Cancel',
+        confirmButtonClass: 'el-button--danger'
+      }
+    )
+    
+    // 用户确认删除，执行删除操作
+    await tree.deleteSelectedNodes(new Set(nodePaths))
+    // 清除选择
+    tree.selectedNodes.clear()
+    tree.lastSelectedNode = null
+    
+  } catch (error) {
+    // 用户取消删除，不做任何操作
+    console.log('Delete cancelled by user')
+  }
+}
+
 const expandedKeys = computed(() => {
   return Array.from(tree.expandedPaths)
 })
@@ -244,45 +295,53 @@ const handleNodeCollapse = (node: any) => {
   tree.expandedPaths.delete(node.id)
 }
 
-// 拖拽相关方法
+// 目录树节点多选
 const handleNodeClick = (node: any, event: MouseEvent) => {
   closeContextMenu()
+  
+  // 禁止根节点被选中（根节点的 path 为空字符串）
+  if (node.path === '') {
+    return
+  }
+  
   // 处理多选
   if (event.ctrlKey) {
     // Ctrl 点击：切换选中状态
-    if (selectedNodes.value.has(node.id)) {
-      selectedNodes.value.delete(node.id)
+    if (tree.selectedNodes.has(node.path)) {
+      tree.selectedNodes.delete(node.path)
       // 如果删除的是最后选中的节点，清空最后选中节点
-      if (lastSelectedNode.value === node.id) {
-        lastSelectedNode.value = null
+      if (tree.lastSelectedNode === node.path) {
+        tree.lastSelectedNode = null
       }
     } else {
-      selectedNodes.value.add(node.id)
-      lastSelectedNode.value = node.id
+      tree.selectedNodes.add(node.path)
+      tree.lastSelectedNode = node.path
     }
     return
-  } else if (event.shiftKey && lastSelectedNode.value) {
+  } else if (event.shiftKey && tree.lastSelectedNode) {
     // Shift 点击：范围选择
     const nodes = getAllNodes(tree.directoryTree)
-    const lastSelectedIndex = nodes.findIndex(n => n.id === lastSelectedNode.value)
-    const currentIndex = nodes.findIndex(n => n.id === node.id)
+    const lastSelectedIndex = nodes.findIndex(n => n.path === tree.lastSelectedNode)
+    const currentIndex = nodes.findIndex(n => n.path === node.path)
     if (lastSelectedIndex !== -1 && currentIndex !== -1) {
       const start = Math.min(lastSelectedIndex, currentIndex)
       const end = Math.max(lastSelectedIndex, currentIndex)
       // 清除之前的选择（除了最后选中的节点）
-      selectedNodes.value.clear()
-      selectedNodes.value.add(lastSelectedNode.value)
-      // 添加范围内的所有节点
+      tree.selectedNodes.clear()
+      tree.selectedNodes.add(tree.lastSelectedNode)
+      // 添加范围内的所有节点（排除根节点）
       for (let i = start; i <= end; i++) {
-        selectedNodes.value.add(nodes[i].id)
+        if (nodes[i].path !== '') { // 排除根节点
+          tree.selectedNodes.add(nodes[i].path)
+        }
       }
     }
     return
   } else {
     // 普通点击：清除选择并选中当前节点
-    selectedNodes.value.clear()
-    selectedNodes.value.add(node.id)
-    lastSelectedNode.value = node.id
+    tree.selectedNodes.clear()
+    tree.selectedNodes.add(node.path)
+    tree.lastSelectedNode = node.path
   }
 }
 
@@ -318,8 +377,8 @@ const isCircularDrag = (sourceNode: any, targetNode: any): boolean => {
 // 拖拽开始
 const handleDragStart = (event: DragEvent, node: any) => {
   if (!event.dataTransfer) return
-  const nodesToDrag = selectedNodes.value.size > 0 && selectedNodes.value.has(node.id)
-    ? Array.from(selectedNodes.value).map(id => findNodeById(tree.directoryTree, id)).filter(Boolean)
+  const nodesToDrag = tree.selectedNodes.size > 0 && tree.selectedNodes.has(node.path)
+    ? Array.from(tree.selectedNodes).map(path => findNodeByPath(tree.directoryTree, path)).filter(Boolean)
     : [node]
   dragData.value = nodesToDrag
   dragSourceNode.value = node
@@ -399,7 +458,7 @@ const handleDrop = async (event: DragEvent, targetNode: any) => {
     // 执行移动操作
     await tree.moveNodes(nodesToMove, targetNode)
     // 清除选择
-    selectedNodes.value.clear()
+    tree.selectedNodes.clear()
   } catch (error) {
     // 用户取消操作
     console.log('Move cancelled by user')
@@ -411,12 +470,12 @@ const handleDrop = async (event: DragEvent, targetNode: any) => {
   dragData.value = []
 }
 
-// 根据ID查找节点
-const findNodeById = (nodes: any[], id: string): any => {
+// 根据路径查找节点
+const findNodeByPath = (nodes: any[], path: string): any => {
   for (const node of nodes) {
-    if (node.id === id) return node
+    if (node.path === path) return node
     if (node.children) {
-      const found = findNodeById(node.children, id)
+      const found = findNodeByPath(node.children, path)
       if (found) return found
     }
   }
@@ -425,13 +484,13 @@ const findNodeById = (nodes: any[], id: string): any => {
 // 获取节点的CSS类
 const getNodeClass = (node: any) => {
   const classes = ['custom-tree-node']
-  if (selectedNodes.value.has(node.id)) {
+  if (tree.selectedNodes.has(node.path)) {
     classes.push('selected-node')
   }
-  if (isDraggingNodes.value && dragData.value.some(n => n.id === node.id)) {
+  if (isDraggingNodes.value && dragData.value.some(n => n.path === node.path)) {
     classes.push('dragging-node')
   }
-  if (dragTargetNode.value && dragTargetNode.value.id === node.id) {
+  if (dragTargetNode.value && dragTargetNode.value.path === node.path) {
     classes.push('drag-target')
   }
   return classes.join(' ')
@@ -495,8 +554,11 @@ const getNodeClass = (node: any) => {
           <template #default="{ node }">
             <span
               class="custom-tree-node"
-              :class="getNodeClass(node.data)"
-              draggable="true"
+              :class="[
+                getNodeClass(node.data),
+                node.data.path === '' ? 'root-node' : ''
+              ]"
+              :draggable="node.data.path !== ''"
               @click="(e) => handleNodeClick(node.data, e)"
               @dragstart="(e) => handleDragStart(e, node.data)"
               @dragend="handleDragEnd"
@@ -569,25 +631,55 @@ const getNodeClass = (node: any) => {
         class="context-menu"
         :style="{ left: `${menuPosition.x}px`, top: `${menuPosition.y}px` }"
     >
-      <div v-if="currentMenuType === 'directory' && currentMenuNode?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFile')">New File</div>
-      <div v-if="currentMenuType === 'directory' && currentMenuNode?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFolder')">New Folder</div>
-      <div v-if="currentMenuType === 'directory' && currentMenuNode?.path !== ''" class="menu-item" @click="handleMenuAction('delete')">Delete</div>
-      <div v-if="currentMenuType === 'directory' && currentMenuNode?.type !== 'file'" class="menu-item compile-menu-item">
-        <span>Compile</span>
-        <div class="compile-submenu">
-          <div 
-            v-for="viewType in menuSolve().sortedViewTypeList" 
-            :key="viewType"
-            class="submenu-item"
-            @click="handleCompileWithViewType(viewType)"
-          >
-            {{ viewType.charAt(0).toUpperCase() + viewType.slice(1) }}
+      <!-- 目录树菜单 -->
+      <template v-if="currentMenuType === 'directory'">
+        <!-- 新建选项 -->
+        <div v-if="currentMenuNode?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFile')">New File</div>
+        <div v-if="currentMenuNode?.type !== 'file'" class="menu-item" @click="handleMenuAction('createFolder')">New Folder</div>
+        
+        <!-- 复制选项（根节点不显示） -->
+        <div v-if="currentMenuNode?.path !== ''" class="menu-item" @click="handleMenuAction('copy')">
+          {{ tree.selectedNodes.has(currentMenuNode?.path) ? 'Copy Selected' : 'Copy' }}
+        </div>
+        
+        <!-- 粘贴选项（只在文件夹节点显示，且需要先复制） -->
+        <div 
+          v-if="currentMenuNode?.type !== 'file' && tree.copiedNodes.length>0"
+          class="menu-item" 
+          @click="handleMenuAction('paste')"
+        >
+          Paste
+        </div>
+        
+        <!-- 删除选项（根节点不显示） -->
+        <div v-if="currentMenuNode?.path !== ''" class="menu-item" @click="handleMenuAction('delete')">
+          {{ tree.selectedNodes.has(currentMenuNode?.path) ? 'Delete Selected' : 'Delete' }}
+        </div>
+        
+        <!-- 编译选项 -->
+        <div v-if="currentMenuNode?.type !== 'file'" class="menu-item compile-menu-item">
+          <span>Compile</span>
+          <div class="compile-submenu">
+            <div 
+              v-for="viewType in menuSolve().sortedViewTypeList" 
+              :key="viewType"
+              class="submenu-item"
+              @click="handleCompileWithViewType(viewType)"
+            >
+              {{ viewType.charAt(0).toUpperCase() + viewType.slice(1) }}
+            </div>
           </div>
         </div>
-      </div>
-      <div v-if="currentMenuType === 'directory' && currentMenuNode?.path !== ''" class="menu-item" @click="handleMenuAction('rename')">Rename</div>
-      <div v-if="currentMenuType === 'directory' && currentMenuNode?.path === ''" class="menu-item" @click="menuSolve().openRenameProjectDialog(fileSolve().currentProject?.id!!, fileSolve().currentProject?.name!!)">Rename</div>
-      <div v-if="currentMenuType === 'structure' && tree.canVisualPartial && getElementPath(currentMenuNode).length > 1" class="menu-item" @click="handleMenuAction('visualize')">Visualize</div>
+        
+        <!-- 重命名选项 -->
+        <div v-if="currentMenuNode?.path !== ''" class="menu-item" @click="handleMenuAction('rename')">Rename</div>
+        <div v-if="currentMenuNode?.path === ''" class="menu-item" @click="menuSolve().openRenameProjectDialog(fileSolve().currentProject?.id!!, fileSolve().currentProject?.name!!)">Rename</div>
+      </template>
+      
+      <!-- 结构树菜单 -->
+      <template v-if="currentMenuType === 'structure'">
+        <div v-if="tree.canVisualPartial && getElementPath(currentMenuNode).length > 1" class="menu-item" @click="handleMenuAction('visualize')">Visualize</div>
+      </template>
     </div>
   </div>
 </template>
@@ -809,10 +901,6 @@ const getNodeClass = (node: any) => {
 
 .custom-tree-node.selected-node {
   background-color: rgba(64, 158, 255, 0.2);
-}
-
-.custom-tree-node.selected-node {
-  background-color: rgba(64, 158, 255, 0.2);
   border-radius: 4px;
 }
 
@@ -831,5 +919,25 @@ const getNodeClass = (node: any) => {
   text-align: left;
   color: var(--el-text-color-secondary);
   font-size: 16px;
+}
+
+/* 粘贴选项样式 */
+.menu-item:disabled {
+  color: #ccc;
+  cursor: not-allowed;
+}
+
+.menu-item:disabled:hover {
+  background-color: transparent;
+}
+
+/* 根节点不可选中的样式 */
+.custom-tree-node.root-node {
+  cursor: default;
+  user-select: none;
+}
+
+.custom-tree-node.root-node:hover {
+  background-color: transparent;
 }
 </style>

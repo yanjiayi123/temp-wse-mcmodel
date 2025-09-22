@@ -742,12 +742,7 @@ export const menuSolve = defineStore('menu', {
         fileSolve().directoryHandle = null
         
         // 清除树形结构
-        treeSolve().directoryTree = []
-        treeSolve().structureTree = []
-        treeSolve().currentDirectoryNode = null
-        treeSolve().currentStructureNode = null
-        treeSolve().expandedPaths = new Set<string>()
-        treeSolve().canVisualPartial = false
+        treeSolve().cleanState()
         
         // 清除输出和图表
         outputSolve().setProblems([])

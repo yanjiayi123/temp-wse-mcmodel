@@ -14,9 +14,9 @@ import org.bson.types.ObjectId
  */
 data class Library(
     @BsonId @BsonProperty("_id")
-    val id: ObjectId? = null,
-    val userId: String = "",
-    val name: String = "",
+    val id: ObjectId = ObjectId(), // 数据库自行分配
+    val userId: String,
+    val name: String,
     val content: String = "",
     val alive: Boolean = true
 )

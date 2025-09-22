@@ -6,6 +6,7 @@ import { menuSolve } from '@/views/menu/MenuSolve'
 import {codeEditorSolve} from "@/views/editor/codeEditor/CodeEditorSolve";
 import {historySolve} from "@/components/history/HistorySolve";
 import { changeProjectFile } from '@/views/menu/api'
+import {ref} from "vue";
 
 export const treeSolve = defineStore('tree', {
   state: () => ({
@@ -16,17 +17,33 @@ export const treeSolve = defineStore('tree', {
     currentStructureNode: null as TreeNode | null, // 结构树当前节点
     currentOutlineNode: null as TreeNode | null, // 大纲树当前节点
     activeLowerTree: 'structure' as 'structure' | 'outline', // 下树(结构树与大纲树)切换标签
-    expandedPaths: new Set<string>(), // 新增展开路径记录
+    expandedPaths: new Set<string>(), // 展开路径记录
     canVisualPartial: false as boolean, // 可否部分结构可视化(防止结构路径与文件不匹配)
+    selectedNodes: new Set<string>(), // 选中的节点路径集合
+    lastSelectedNode: null as string | null, // 最后选中的节点路径
+    copiedNodes: [] as TreeNode[], // 复制的节点列表
   }),
   actions: {
+    // 数据重置
+    cleanState() {
+      this.directoryTree = []
+      this.currentDirectoryNode = null
+      this.structureTree = []
+      this.currentStructureNode = null
+      this.expandedPaths = new Set<string>()
+      this.canVisualPartial = false
+      this.copiedNodes = []
+      this.selectedNodes.clear()
+      this.lastSelectedNode = null
+    },
+
     // 目录树更新 
     updateDirectoryTree(newTree: TreeNode[]) {
       if (!fileSolve().currentProject) return
       // 保留现有展开状态
       const preserveExpansion = (oldNodes: TreeNode[], newNodes: TreeNode[]) => {
         newNodes.forEach(node => {
-          if (this.expandedPaths.has(node.id!!)) {
+          if (this.expandedPaths.has(node.path)) {
             node.expanded = true
           }
           if (node.children) {
@@ -67,9 +84,10 @@ export const treeSolve = defineStore('tree', {
     },
 
     // 目录树右键操作
-    handleDirectoryAction(actionType: 'createFile' | 'createFolder' | 'delete', path: string) {
+    handleDirectoryAction(actionType: 'createFile' | 'createFolder' | 'delete' | 'copy' | 'paste', path: string, selectedNodePaths?: Set<string>) {
       const fileStore = fileSolve()
       if (fileStore.currentProject && 'type' in fileStore.currentProject && fileStore.currentProject.type === 'file') return
+      
       switch(actionType) {
         case 'createFile':
           menuSolve().newFile(path)
@@ -78,7 +96,34 @@ export const treeSolve = defineStore('tree', {
           menuSolve().newFolder(path)
           break
         case 'delete':
-          menuSolve().deleteItem(path)
+          if (selectedNodePaths && selectedNodePaths.size > 0) {
+            // 多选删除
+            this.deleteSelectedNodes(selectedNodePaths)
+          } else {
+            // 单个删除
+            menuSolve().deleteItem(path)
+          }
+          break
+        case 'copy':
+          if (selectedNodePaths && selectedNodePaths.size > 0) {
+            // 多选复制
+            const nodesToCopy = Array.from(selectedNodePaths)
+              .map(path => this.findNodeByPath(this.directoryTree, path))
+              .filter((node): node is TreeNode => node !== null)
+            this.copyNodes(nodesToCopy)
+          } else {
+            // 单个复制
+            const nodeToCopy = this.findNodeByPath(this.directoryTree, path)
+            if (nodeToCopy) {
+              this.copyNodes([nodeToCopy])
+            }
+          }
+          break
+        case 'paste':
+          const targetNode = this.findNodeByPath(this.directoryTree, path)
+          if (targetNode) {
+            this.pasteNodes(targetNode)
+          }
           break
       }
     },
@@ -250,6 +295,160 @@ export const treeSolve = defineStore('tree', {
     // 下载当前项目
     downloadProject() {
       fileSolve().exportProjectAsZip()
+    },
+
+    // 复制节点
+    copyNodes(nodes: TreeNode[]) {
+      this.copiedNodes = [...nodes]
+      menuSolve().addOutput('info', `Copied ${nodes.length} item(s)`)
+    },
+
+    // 粘贴节点到目标文件夹
+    async pasteNodes(targetNode: TreeNode) {
+      if (this.copiedNodes.length === 0) {
+        menuSolve().addOutput('error', 'No items to paste')
+        return
+      }
+
+      if (targetNode.type !== 'directory') {
+        menuSolve().addOutput('error', 'Can only paste into folders')
+        return
+      }
+
+      try {
+        // 为每个复制的节点创建新文件/文件夹
+        for (const copiedNode of this.copiedNodes) {
+          await this.pasteSingleNode(copiedNode, targetNode)
+        }
+        
+        // 更新目录树
+        await fileSolve().buildDirectoryTree()
+        this.updateDirectoryTree(fileSolve().directoryTree[0]?.children || [])
+        
+        menuSolve().addOutput('success', `Pasted ${this.copiedNodes.length} item(s) to "${targetNode.name}"`)
+      } catch (error) {
+        console.error('Paste operation failed:', error)
+        menuSolve().addOutput('error', 'Failed to paste items. Please try again.')
+      }
+    },
+
+    // 粘贴单个节点
+    async pasteSingleNode(copiedNode: TreeNode, targetNode: TreeNode) {
+      const fileStore = fileSolve()
+      
+      // 生成新的文件名（避免重名）
+      let newName = copiedNode.name
+      let counter = 1
+      while (await this.checkNameExists(newName, targetNode.path)) {
+        const nameParts = copiedNode.name.split('.')
+        if (nameParts.length > 1) {
+          const ext = nameParts.pop()
+          newName = `${nameParts.join('.')}_${counter}.${ext}`
+        } else {
+          newName = `${copiedNode.name}_${counter}`
+        }
+        counter++
+      }
+
+      // 计算新路径
+      const newPath = targetNode.path === '' 
+        ? `/${newName}` 
+        : `${targetNode.path}/${newName}`
+
+      // 查找目标文件夹在fileNodes中的对应项
+      const targetFileNode = fileStore.fileNodes.find(node => 
+        node.filePath === targetNode.path && node.type === 'folder'
+      )
+      if (!targetFileNode) {
+        throw new Error(`Target folder not found: ${targetNode.path}`)
+      }
+
+      // 创建新节点
+      const newNode: any = {
+        id: crypto.randomUUID(),
+        type: copiedNode.type === 'directory' ? 'folder' : 'file',
+        filePath: newPath,
+        content: '',
+        parents: [targetFileNode.id],
+        children: []
+      }
+
+      // 如果是文件，需要复制内容
+      if (copiedNode.type === 'file') {
+        const originalContent = await fileStore.readFileContent(copiedNode.path)
+        newNode.content = originalContent || ''
+        fileStore.fileCache.set(newPath, newNode.content)
+      }
+
+      // 添加到fileNodes
+      fileStore.fileNodes.push(newNode)
+
+      // 更新父节点关系
+      fileStore.insertChildInOrder(targetFileNode, newNode)
+      await changeProjectFile(fileStore.FOF2PND(targetFileNode, 'modify'))
+
+      // 同步到后端
+      await changeProjectFile(fileStore.FOF2PND(newNode, 'add'))
+
+      // 如果是文件夹，递归复制子节点
+      if (copiedNode.type === 'directory' && copiedNode.children) {
+        for (const childNode of copiedNode.children) {
+          await this.pasteSingleNode(childNode, { ...copiedNode, path: newPath })
+        }
+      }
+    },
+
+    // 检查名称是否已存在
+    async checkNameExists(name: string, parentPath: string): Promise<boolean> {
+      const fileStore = fileSolve()
+      const checkPath = parentPath === '' ? `/${name}` : `${parentPath}/${name}`
+      return fileStore.fileNodes.some(node => node.filePath === checkPath)
+    },
+
+    // 多选删除
+    async deleteSelectedNodes(selectedNodePaths: Set<string>) {
+      if (selectedNodePaths.size === 0) {
+        menuSolve().addOutput('error', 'No items selected for deletion')
+        return
+      }
+
+      try {
+        // 获取所有选中的节点
+        const nodesToDelete = Array.from(selectedNodePaths)
+          .map(path => this.findNodeByPath(this.directoryTree, path))
+          .filter((node): node is TreeNode => node !== null)
+
+        if (nodesToDelete.length === 0) {
+          menuSolve().addOutput('error', 'Selected items not found')
+          return
+        }
+
+        // 删除每个节点
+        for (const node of nodesToDelete) {
+          await fileSolve().deleteItem(node.path)
+        }
+
+        // 更新目录树
+        await fileSolve().buildDirectoryTree()
+        this.updateDirectoryTree(fileSolve().directoryTree[0]?.children || [])
+
+        menuSolve().addOutput('success', `Successfully deleted ${nodesToDelete.length} item(s)`)
+      } catch (error) {
+        console.error('Delete operation failed:', error)
+        menuSolve().addOutput('error', 'Failed to delete items. Please try again.')
+      }
+    },
+
+    // 根据路径查找节点
+    findNodeByPath(nodes: TreeNode[], path: string): TreeNode | null {
+      for (const node of nodes) {
+        if (node.path === path) return node
+        if (node.children) {
+          const found = this.findNodeByPath(node.children, path)
+          if (found) return found
+        }
+      }
+      return null
     },
   }
 })

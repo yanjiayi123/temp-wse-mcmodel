@@ -37,6 +37,7 @@ export const historySolve = defineStore('history', {
         menuSolve().addOutput('error', result.message)
         return
       }
+      treeSolve().cleanState()
       fileSolve().currentProject = {
         id: result.id,
         name: result.name,

@@ -39,7 +39,7 @@ export interface TreeNode {
   name: string, // 显示名称
   type: string, // file/directory/project/后端返回的元素类型
   path: string, // 关联文件路径
-  expanded?: boolean, // 新增展开状态
+  expanded?: boolean, // 展开状态
   children?: TreeNode[],
   lineNumber?: number,
   columnNumber?: number,
@@ -110,9 +110,7 @@ export const fileSolve = defineStore('file', {
     async deleteProject(id: string) {
       if (this.currentProject?.id == id) {
         fileSolve().currentProject = null
-        treeSolve().directoryTree = []
-        treeSolve().currentDirectoryNode = null
-        treeSolve().structureTree = []
+        treeSolve().cleanState()
         fileSolve().fileCache = new Map<string, string>()
         outputSolve().setProblems([])
         diagramSolve().updateImageList([])

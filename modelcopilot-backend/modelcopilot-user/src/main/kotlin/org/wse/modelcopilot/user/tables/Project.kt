@@ -7,7 +7,7 @@ import java.time.Instant
 
 data class Diagram(
     @BsonId @BsonProperty("_id")
-    val id: String? = null,
+    val id: String,
     val filePath: String = "",
     val struPath: String = "",
     val viewType: String? = "",
@@ -17,7 +17,7 @@ data class Diagram(
 
 data class ProjectNode(
     @BsonId @BsonProperty("_id")
-    val id: String? = null,
+    val id: String,
     val type: String = "file", // type or folder
     val parents: MutableList<String> = mutableListOf(),
     val children: MutableList<String> = mutableListOf(),
@@ -40,9 +40,9 @@ data class ProjectNode(
  */
 data class Project(
     @BsonId @BsonProperty("_id")
-    val id: ObjectId? = null,
-    val userId: String = "",
-    val name: String = "",
+    val id: ObjectId = ObjectId(), // 数据库自行分配
+    val userId: String,
+    val name: String,
     val createdAt: Instant = Instant.now(),
     val updatedAt: Instant = Instant.now(),
     val diagrams: MutableList<Diagram> = mutableListOf(),

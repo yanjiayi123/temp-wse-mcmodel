@@ -9,7 +9,7 @@ import java.util.Date
 
 data class Feedback(
     @BsonId @BsonProperty("_id")
-    val id: ObjectId? = null,
+    val id: ObjectId = ObjectId(), // 数据库自行分配
     val userId: String,
     val email: String,
     val text: String,

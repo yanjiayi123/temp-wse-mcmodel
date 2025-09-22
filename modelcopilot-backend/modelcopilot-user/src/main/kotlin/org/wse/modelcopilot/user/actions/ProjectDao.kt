@@ -19,9 +19,9 @@ class ProjectDao(
      * @return 包含生成id的项目对象
      */
     fun addProject(project: Project): Result<Project> = try {
-        val inserted = project.copy(id = null, createdAt = Instant.now(), updatedAt = Instant.now())
-        val id = collection.insertOne(inserted).insertedId?.asObjectId()?.value
-        Result.success(inserted.copy(id = id))
+        val inserted = project.copy(id = ObjectId(), createdAt = Instant.now(), updatedAt = Instant.now())
+        collection.insertOne(inserted)
+        Result.success(inserted.copy())
     } catch (e: Exception) {
         Result.failure(e)
     }
@@ -64,7 +64,6 @@ class ProjectDao(
      * @return 受影响的行数
      */
     fun updateProject(project: Project): Result<Long> = try {
-        require(project.id != null) { "Project ID cannot be null for update" }
         val updated = project.copy(updatedAt = Instant.now())
         val result = collection.replaceOne(Filters.eq("_id", project.id), updated)
         Result.success(result.modifiedCount)

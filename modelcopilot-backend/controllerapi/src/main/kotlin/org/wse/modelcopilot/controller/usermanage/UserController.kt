@@ -30,7 +30,7 @@ class UserController {
         user.fold(
             onSuccess = { foundUser ->
                 foundUser?.let {
-                    answer.id = it.id?.toString()
+                    answer.id = it.id.toString()
                     answer.email = it.email
                     answer.level = it.level
                     answer.preferences = it.preferences
@@ -62,8 +62,8 @@ class UserController {
                 } else {
                     // 创建新用户
                     val newUser = User(
-                        name = signupDto.name, 
-                        pwd = signupDto.pwd, 
+                        name = signupDto.name,
+                        pwd = signupDto.pwd,
                         email = signupDto.email
                     )
                     userDao.addUser(newUser).fold(
@@ -113,7 +113,7 @@ class UserController {
         return ResponseEntity.ok(answer)
     }
 
-    /**
+    /*/**
      * 用户信息修改接口
      * @param token 用户标识符
      * @param userDto 包含用户信息修改的请求体
@@ -123,9 +123,9 @@ class UserController {
     fun userModify(@RequestHeader("Authorization") token: String,
                    @RequestBody userDto: UserDto): ResponseEntity<Message> {
         val answer = Message().apply {}
-        // TODO: 暂时不用
+        // TODO: 未来可能加入的用户个性化信息系统
         return ResponseEntity.ok(answer)
-    }
+    }*/
 
     /**
      * 用户反馈接口
@@ -215,10 +215,10 @@ class UserController {
                             name = projectDto.name,
                             files = projectDto.files.map { fileDto ->
                                 ProjectNode(
-                                    id = fileDto.fileId,
+                                    id = fileDto.fileId ?: ObjectId().toString(),
                                     type = fileDto.type ?: "file",
-                                    parents = fileDto.parents?: mutableListOf(),
-                                    children = fileDto.children?: mutableListOf(),
+                                    parents = fileDto.parents,
+                                    children = fileDto.children,
                                     filePath = fileDto.filePath ?: "",
                                     content = fileDto.content ?: "",
                                     language = fileDto.language ?: "",
@@ -257,7 +257,7 @@ class UserController {
     @PostMapping(path = ["/project/delete"])
     fun projectDelete(@RequestHeader("Authorization") token: String,
                     @RequestBody request: Map<String, String>): ResponseEntity<Message> {
-        val projectId = request["projectId"] ?: ""    
+        val projectId = request["projectId"] ?: ""
         val answer = Message()
         try {
             val userId = ObjectId(token)
@@ -293,6 +293,69 @@ class UserController {
     }
 
     /**
+     * 项目重命名接口
+     * @param token 用户标识符
+     * @param request 包含项目ID和新名称的请求体
+     * @return 返回报错信息
+     */
+    @PostMapping(path = ["/project/rename"])
+    fun projectRename(@RequestHeader("Authorization") token: String,
+                     @RequestBody request: Map<String, String>): ResponseEntity<Message> {
+        val projectId = request["projectId"] ?: ""
+        val newName = request["newName"] ?: ""
+        val answer = Message()
+        
+        if (newName.trim().isEmpty()) {
+            answer.message = "Project name cannot be empty."
+            return ResponseEntity.ok(answer)
+        }
+        
+        try {
+            val userId = ObjectId(token)
+            val userDao = UserDao(MongoManager.getCollection<User>("User"))
+            // 验证用户是否存在
+            userDao.getUserById(userId.toString()).fold(
+                onSuccess = { existingUser ->
+                    if (existingUser == null) {
+                        answer.message = "User not found."
+                    } else {
+                        // 验证项目归属并重命名
+                        ProjectDao(MongoManager.getCollection<Project>("Project")).getProjectById(projectId).fold(
+                            onSuccess = { project ->
+                                if (project?.userId == userId.toString()) {
+                                    ProjectDao(MongoManager.getCollection("Project")).renameProject(projectId, newName.trim()).fold(
+                                        onSuccess = { 
+                                            if (it > 0) {
+                                                answer.id = projectId
+                                            } else {
+                                                answer.message = "Target project does not exist."
+                                            }
+                                        },
+                                        onFailure = { e -> 
+                                            answer.message = "Rename error: ${e.message}" 
+                                        }
+                                    )
+                                } else {
+                                    answer.message = "Project does not belong to user."
+                                }
+                            },
+                            onFailure = { e -> 
+                                answer.message = "Project query failed: ${e.message}" 
+                            }
+                        )
+                    }
+                },
+                onFailure = { e ->
+                    answer.message = "User verification failed: ${e.message}"
+                }
+            )
+        } catch (e: IllegalArgumentException) {
+            answer.message = "Invalid user token format."
+        }
+        return ResponseEntity.ok(answer)
+    }
+
+    /**
      * 项目列表接口
      * @param token 用户标识符
      * @return 返回用户项目列表
@@ -314,7 +377,7 @@ class UserController {
                                 onSuccess = { projects ->
                                     answer.projects = projects.map { project ->
                                         ProjectListItem(
-                                            id = project.id?.toString() ?: "",
+                                            id = project.id.toString(),
                                             name = project.name,
                                             createdAt = project.createdAt.toEpochMilli()
                                         )
@@ -360,7 +423,7 @@ class UserController {
                             onSuccess = { project ->
                                 if (project?.userId == userId.toString()) {
                                     // 转换项目数据到DTO
-                                    answer.id = project.id?.toString()
+                                    answer.id = project.id.toString()
                                     answer.name = project.name
                                     answer.createdAt = project.createdAt.toEpochMilli()
                                     answer.files = project.files.map { file ->
@@ -381,6 +444,7 @@ class UserController {
                                             diagramId = diagram.id,
                                             filePath = diagram.filePath,
                                             struPath = diagram.struPath,
+                                            viewType = diagram.viewType,
                                             data = diagram.data,
                                             createdAt = diagram.createdAt.toEpochMilli()
                                         )
@@ -411,12 +475,12 @@ class UserController {
     fun projectFile(@RequestHeader("Authorization") token: String,
                     @RequestBody projectFileDto: ProjectFileDto): ResponseEntity<Message> {
         val answer = Message()
-        
+
         try {
             val userId = ObjectId(token)
             val projectId = projectFileDto.projectId ?: throw IllegalArgumentException("Missing projectId")
             val fileId = projectFileDto.fileId
-            
+
             // 验证用户和项目归属
             UserDao(MongoManager.getCollection<User>("User")).getUserById(userId.toString()).fold(
                 onSuccess = user@{ user ->
@@ -451,7 +515,7 @@ class UserController {
 
     private fun handleAddFile(projectId: String, dto: ProjectFileDto, answer: Message) {
         val newNode = ProjectNode(
-            id = dto.fileId,
+            id = dto.fileId?: ObjectId().toString(),
             type = dto.type ?: "file",
             parents = dto.parents,
             children = dto.children,
@@ -522,7 +586,7 @@ class UserController {
         try {
             val userId = ObjectId(token)
             val projectId = diagramDto.projectId ?: throw IllegalArgumentException("Missing projectId")
-            
+
             UserDao(MongoManager.getCollection<User>("User")).getUserById(userId.toString()).fold(
                 onSuccess = user@{ user ->
                     if (user == null) {
@@ -554,13 +618,14 @@ class UserController {
 
     private fun handleAddDiagram(projectId: String, dto: DiagramDto, answer: Message) {
         val newDiagram = Diagram(
-            id = dto.diagramId,
+            id = dto.diagramId?: ObjectId().toString(),
             filePath = dto.filePath?:"",
             struPath = dto.struPath ?: "",
+            viewType = dto.viewType ?: "",
             data = dto.data?:"",
             createdAt = dto.createdAt?.let { Instant.ofEpochMilli(it) } ?: Instant.now(),
         )
-        
+
         ProjectDao(MongoManager.getCollection("Project")).addDiagramToProject(projectId, newDiagram).fold(
             onSuccess = { modified ->
                 if (modified > 0) answer.id = newDiagram.id
@@ -584,21 +649,21 @@ class UserController {
         )
     }
 
-    /**
+    /*/**
      * 自定义库文件变更接口
      * @param token 用户标识符
      * @param libraryFileDto 包含库文件变更信息的请求体
      * @return 返回报错信息
      */
     @PostMapping(path = ["/library/file"])
-    fun libraryFileDiagram(@RequestHeader("Authorization") token: String,
+    fun libraryFile(@RequestHeader("Authorization") token: String,
                        @RequestBody libraryFileDto: LibraryFileDto): ResponseEntity<Message> {
         val answer = Message().apply {}
-        // TODO: 暂时不用
+        // TODO: 后续可能实现自定义库文件
         return ResponseEntity.ok(answer)
-    }
+    }*/
 
-    /**
+    /*/**
      * 自定义库文件获取接口
      * @param token 用户标识符
      * @param libraryId 库文件id
@@ -608,11 +673,11 @@ class UserController {
     fun libraryGet(@RequestHeader("Authorization") token: String,
                    @RequestParam("libraryId") libraryId: String): ResponseEntity<LibraryFileDto> {
         val answer = LibraryFileDto().apply {}
-        // TODO: 暂时不用
+        // TODO: 后续可能实现自定义库文件
         return ResponseEntity.ok(answer)
-    }
+    }*/
 
-    /**
+    /*/**
      * 自定义库文件列表接口
      * @param token 用户标识符
      * @return 返回用户项目列表
@@ -620,7 +685,7 @@ class UserController {
     @GetMapping(path = ["/library/list"])
     fun libraryList(@RequestHeader("Authorization") token: String): ResponseEntity<LibraryListDto> {
         val answer = LibraryListDto().apply {}
-        // TODO: 暂时不用
+        // TODO: 后续可能实现自定义库文件
         return ResponseEntity.ok(answer)
-    }
+    }*/
 }

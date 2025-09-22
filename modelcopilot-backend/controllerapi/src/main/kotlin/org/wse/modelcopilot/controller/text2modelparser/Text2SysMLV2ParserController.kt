@@ -20,7 +20,6 @@ class Text2SysMLV2ParserController {
      */
     @PostMapping(path = ["/compile/project"])
     fun fetchProjectModels(@RequestBody textModelsDto: TextModelsDto): ResponseEntity<TreeDto> {
-        //println("视图类型：" + textModelsDto.viewType)
         val answer = TreeDto().apply {
             root = SysMLV2ModelDto("ProjectRoot", "root", 0, 0, "Namespace")
         }
@@ -94,10 +93,6 @@ class Text2SysMLV2ParserController {
             // 解析
             val parser = ModelCodeParser()
             val rootElement = parser.resolveSingleFile(codeFileList[0], codeFileList.drop(1), ModelCopilotApp.libraryScope)
-            /*if (parser.warningList.isNotEmpty()) {
-                if (result.message == null) result.message = ""
-                result.message += parser.warningList.joinToString("\n")
-            }*/
             // 构造树状结构
             val rootModelDto = SysMLV2ModelDto(codeFileList[0].name, "root", 0, 0, "Namespace")
             ControllerUtil.constructJsonTree(codeFileList[0].rootDecl!!, rootModelDto)

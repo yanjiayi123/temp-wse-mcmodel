@@ -19,9 +19,9 @@ class UserDao(
      */
     fun addUser(user: User): Result<User> = try {
         // 消除id以使mongdb自动生成id
-        val inserted = user.copy(id = null)
+        val inserted = user.copy(id = ObjectId())
         collection.insertOne(inserted)
-        Result.success(inserted.copy(id = inserted.id ?: ObjectId()))
+        Result.success(inserted.copy())
     } catch (e: Exception) {
         Result.failure(e)
     }
@@ -75,7 +75,6 @@ class UserDao(
      * @return 受影响的行数
      */
     fun updateUser(user: User): Result<Long> = try {
-        require(user.id != null) { "User ID cannot be null for update" }
         val result = collection.replaceOne(Filters.eq("_id", user.id), user)
         Result.success(result.modifiedCount)
     } catch (e: Exception) {

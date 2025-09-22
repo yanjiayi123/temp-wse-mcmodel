@@ -14,9 +14,9 @@ class LibraryDao(
      * @return 包含生成id的库文件对象
      */
     fun addLibrary(library: Library): Result<Library> = try {
-        val inserted = library.copy(id = null)
+        val inserted = library.copy(id = ObjectId())
         collection.insertOne(inserted)
-        Result.success(inserted.copy(id = inserted.id ?: ObjectId()))
+        Result.success(inserted.copy(id = inserted.id))
     } catch (e: Exception) {
         Result.failure(e)
     }
@@ -39,7 +39,6 @@ class LibraryDao(
      * @return 受影响的行数
      */
     fun updateLibrary(library: Library): Result<Long> = try {
-        require(library.id != null) { "Library ID cannot be null for update" }
         val result = collection.replaceOne(Filters.eq("_id", library.id), library)
         Result.success(result.modifiedCount)
     } catch (e: Exception) {

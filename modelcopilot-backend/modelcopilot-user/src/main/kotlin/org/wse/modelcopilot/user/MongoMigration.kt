@@ -3,21 +3,21 @@ package org.wse.modelcopilot.user
 import com.mongodb.client.model.Filters
 import com.mongodb.client.model.Updates
 import org.bson.Document
-import org.wse.modelcopilot.user.tables.Diagram
+import org.slf4j.LoggerFactory
 
 /**
  * 数据库迁移工具类
  * 用于处理数据库结构变更，如新增字段等
  */
 object MongoMigration {
-    
+    private val logger = LoggerFactory.getLogger(MongoMigration::class.java)
     /**
      * 为现有的Diagram文档添加viewType字段
      * 如果viewType字段不存在，则设置为默认值
      */
     fun migrateDiagramViewType() {
         val collection = MongoManager.database.getCollection("Project")
-        
+
         // 查找所有包含diagrams数组的文档
         val documents = collection.find().toList()
         
@@ -50,21 +50,20 @@ object MongoMigration {
                 migratedCount++
             }
         }
-        
-        println("迁移完成：更新了 $migratedCount 个项目的diagram数据")
+        logger.info("迁移完成：更新了 $migratedCount 个项目的diagram数据")
     }
     
     /**
      * 执行所有迁移
      */
     fun runAllMigrations() {
-        println("开始执行数据库迁移...")
+        logger.info("开始执行数据库迁移...")
         
         try {
             migrateDiagramViewType()
-            println("所有迁移执行完成")
+            logger.info("所有迁移执行完成")
         } catch (e: Exception) {
-            println("迁移过程中发生错误: ${e.message}")
+            logger.error("迁移过程中发生错误: ${e.message}")
             e.printStackTrace()
         }
     }

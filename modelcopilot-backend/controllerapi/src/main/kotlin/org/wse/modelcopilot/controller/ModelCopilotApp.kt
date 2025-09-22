@@ -20,9 +20,9 @@ open class ModelCopilotApp{
             override fun addCorsMappings(registry: CorsRegistry) {
                 registry.addMapping("/**")
                     .allowedOrigins(
-                        //todo
-                        "http://localhost:5173",
-                        "http://10.134.142.199:5173",
+                        Config.localAddress,
+                        Config.interAddress,
+                        Config.exterAddress
                     )
                     .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                     .allowedHeaders("*")
@@ -35,6 +35,7 @@ open class ModelCopilotApp{
     companion object {
         @JvmStatic
         fun main(args: Array<String>) {
+            // 建立与mongodb数据库的连接与必要的初始化
             MongoManager.init()
             /*
                 get openapi specification from

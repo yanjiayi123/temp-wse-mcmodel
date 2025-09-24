@@ -160,6 +160,7 @@ export const sendFeedback = async (data: FormData) => {
 
 export const compileProject = async (data: TextModelsDto) => {
   try {
+    console.log(data)
     const response = await api.post<TreeDto>('/text2model/compile/project', data)
     return response.data
   } catch (error) {
@@ -261,6 +262,8 @@ export enum UserLevel { NORMAL, VIP }
 export enum ThemeMode { DARK, LIGHT }
 export enum InterfaceLang { EN, ZH }
 
+export enum ViewType {ALL, ACTION, STATE, STRUCTURE, GENERAL}
+
 export interface ProgrammingLanguagePreference {
   language: string
   version: string
@@ -310,7 +313,7 @@ export interface ProjectDiagramDto {
   diagramId?: string,
   filePath?: string,
   struPath?: string,
-  viewType?: string,
+  viewType: ViewType,
   createdAt?: number,
   data?: string,
 }
@@ -359,7 +362,7 @@ export interface TextModelDto {
 export interface TextModelsDto {
   files: TextModelDto[]
   struPath: string
-  viewType: string
+  viewType: ViewType
 }
 
 /**
@@ -373,7 +376,7 @@ export interface ImageDto {
   imageData: string
   imageFilePath: string
   imageStruPath: string
-  viewType: string
+  viewType: ViewType
 }
 
 /**

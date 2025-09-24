@@ -1,5 +1,7 @@
 package org.wse.modelcopilot.controller.usermanage.dto
 
+import org.wse.modelcopilot.db.tables.ViewType
+
 /**
  * 项目图片增删改接口请求体
  * @property action 操作类型add/delete/modify
@@ -19,5 +21,5 @@ data class DiagramDto (
     val struPath: String? = null,
     val createdAt: Long? = null,
     val data: String? = null,
-    val viewType: String? = null,
+    val viewType: ViewType = ViewType.GENERAL
 )

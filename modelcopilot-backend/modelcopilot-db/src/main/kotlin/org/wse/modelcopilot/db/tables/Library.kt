@@ -1,4 +1,4 @@
-package org.wse.modelcopilot.user.tables
+package org.wse.modelcopilot.db.tables
 
 import org.bson.codecs.pojo.annotations.BsonId
 import org.bson.codecs.pojo.annotations.BsonProperty

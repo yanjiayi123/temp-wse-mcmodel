@@ -19,7 +19,7 @@
             <option 
               v-for="viewType in menuStore.sortedViewTypeList" 
               :key="viewType" 
-              :value="viewType"
+              :value="toViewType(viewType)"
             >
               {{ viewType.charAt(0).toUpperCase() + viewType.slice(1) }}
             </option>
@@ -183,6 +183,7 @@ import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { ElMessageBox, ElMessage } from 'element-plus';
 import {diagramSolve} from '@/views/diagram/DiagramSolve'
 import { menuSolve } from '@/views/menu/MenuSolve'
+import {toViewType} from "@/components/file/FileSolve";
 
 const diagramStore = diagramSolve();
 const menuStore = menuSolve();
@@ -224,18 +225,11 @@ const isImageOverflowing = computed(() => {
 
 const currentViewTypeLabel = computed(() => {
   const img = diagramStore.imageList[diagramStore.currentIndex] || {};
-  if (!img.viewType) return 'Unknown';
-  switch (img.viewType) {
-    case 'general': return 'General';
-    case 'state': return 'State';
-    case 'action': return 'Action';
-    case 'structure': return 'Structure';
-    default: return img.viewType.charAt(0).toUpperCase() + img.viewType.slice(1);
-  }
+  return img.viewType.toString().charAt(0).toUpperCase() + img.viewType.toString().slice(1).toLowerCase()
 });
 const currentViewTypeClass = computed(() => {
   const img = diagramStore.imageList[diagramStore.currentIndex] || {};
-  switch (img.viewType) {
+  switch (img.viewType.toString().toLowerCase()) {
     case 'general': return 'tag-general';
     case 'state': return 'tag-state';
     case 'action': return 'tag-action';

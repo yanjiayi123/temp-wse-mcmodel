@@ -9,7 +9,7 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 import org.wse.modelcopilot.util.text2modelparser.base.ParseUtil
 import org.wse.modelcopilot.util.text2modelparser.base.Scope
-import org.wse.modelcopilot.user.MongoManager
+import org.wse.modelcopilot.db.MongoManager
 
 @SpringBootApplication(exclude = [SecurityAutoConfiguration::class])
 open class ModelCopilotApp{

@@ -7,7 +7,7 @@ package org.wse.modelcopilot.controller.usermanage.dto
  * @property email 用户邮箱
  */
 data class SignupDto (
-    val name: String = "name",
-    val pwd: String = "pwd",
-    val email: String = "email"
+    val name: String,
+    val pwd: String,
+    val email: String
 )

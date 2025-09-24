@@ -1,16 +1,19 @@
-package org.wse.modelcopilot.user.tables
+package org.wse.modelcopilot.db.tables
 
 import org.bson.codecs.pojo.annotations.BsonId
 import org.bson.codecs.pojo.annotations.BsonProperty
 import org.bson.types.ObjectId
 import java.time.Instant
 
+// 界面显示语言
+enum class ViewType { ALL, ACTION, STATE, STRUCTURE, GENERAL }
+
 data class Diagram(
     @BsonId @BsonProperty("_id")
     val id: String,
     val filePath: String = "",
     val struPath: String = "",
-    val viewType: String? = "",
+    val viewType: ViewType = ViewType.GENERAL,
     val data: String = "",
     val createdAt: Instant = Instant.now(),
 )

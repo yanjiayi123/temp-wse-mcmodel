@@ -1,11 +1,11 @@
-package org.wse.modelcopilot.user.tables
+package org.wse.modelcopilot.db.tables
 
 import org.bson.codecs.pojo.annotations.BsonId
 import org.bson.codecs.pojo.annotations.BsonProperty
 import org.bson.types.ObjectId
 import java.time.Instant
 
-// 用户权限等级
+// 用户权限等级(用于后续可能实现的会员功能区分预留)
 enum class UserLevel { NORMAL, VIP }
 // 界面颜色主题
 enum class ThemeMode { DARK, LIGHT }

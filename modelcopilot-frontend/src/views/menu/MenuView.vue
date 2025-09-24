@@ -3,7 +3,7 @@ import { menuSolve } from '@/views/menu/MenuSolve'
 import { ElDropdown, ElDropdownMenu, ElDropdownItem, ElFormItem, ElOption, ElMessage, ElIcon, ElMessageBox } from 'element-plus'
 import { onMounted, onBeforeUnmount, ref, watch, nextTick } from 'vue'
 import { historySolve } from "@/components/history/HistorySolve";
-import { fileSolve } from "@/components/file/FileSolve";
+import {fileSolve, toViewType} from "@/components/file/FileSolve";
 import { userSolve } from '@/views/login/UserInfo'
 import { sendFeedback as apiSendFeedback } from '@/views/menu/api'
 
@@ -303,7 +303,7 @@ const closeCurrentProject = async () => {
             <option 
               v-for="viewType in menuStore.sortedViewTypeList" 
               :key="viewType" 
-              :value="viewType"
+              :value="toViewType(viewType)"
             >
               {{ viewType.charAt(0).toUpperCase() + viewType.slice(1) }}
             </option>

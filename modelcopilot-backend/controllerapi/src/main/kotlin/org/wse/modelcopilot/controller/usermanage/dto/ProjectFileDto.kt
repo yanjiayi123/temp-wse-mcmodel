@@ -1,7 +1,6 @@
 package org.wse.modelcopilot.controller.usermanage.dto
 
-import org.bson.types.ObjectId
-import org.wse.modelcopilot.user.tables.ExtensionPreference
+import org.wse.modelcopilot.db.tables.ExtensionPreference
 
 /**
  * 项目文件增删改接口请求体

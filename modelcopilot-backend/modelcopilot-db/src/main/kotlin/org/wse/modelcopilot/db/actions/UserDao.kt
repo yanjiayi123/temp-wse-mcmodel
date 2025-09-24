@@ -1,8 +1,8 @@
-package org.wse.modelcopilot.user.actions
+package org.wse.modelcopilot.db.actions
 
 import com.mongodb.client.model.Filters
 import org.bson.types.ObjectId
-import org.wse.modelcopilot.user.tables.User
+import org.wse.modelcopilot.db.tables.User
 import com.mongodb.client.MongoCollection
 
 /**

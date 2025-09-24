@@ -6,6 +6,6 @@ package org.wse.modelcopilot.controller.usermanage.dto
  * @property pwd 加密后的用户密码
  */
 data class LoginDto (
-    val name: String = "name",
-    val pwd: String = "pwd"
+    val name: String,
+    val pwd: String
 )

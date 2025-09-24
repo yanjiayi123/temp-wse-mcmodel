@@ -1,4 +1,4 @@
-package org.wse.modelcopilot.user
+package org.wse.modelcopilot.db
 
 import com.mongodb.ConnectionString
 import com.mongodb.MongoClientSettings
@@ -12,7 +12,7 @@ import org.bson.Document
 import org.bson.codecs.configuration.CodecRegistries.fromProviders
 import org.bson.codecs.configuration.CodecRegistries.fromRegistries
 import org.bson.codecs.pojo.PojoCodecProvider
-import org.wse.modelcopilot.user.tables.*
+import org.wse.modelcopilot.db.tables.*
 import org.slf4j.LoggerFactory
 
 /**
@@ -88,12 +88,7 @@ object MongoManager {
     private fun runDatabaseMigration() {
         try {
             // 检查是否需要迁移
-            if (MongoMigration.needsMigration()) {
-                logger.info("检测到数据库需要迁移，开始执行...")
-                MongoMigration.runAllMigrations()
-            } else {
-                logger.info("数据库结构已是最新，无需迁移")
-            }
+            MongoMigration.runAllMigrations()
         } catch (e: Exception) {
             logger.info("数据库迁移过程中发生错误: ${e.message}")
             // 不抛出异常，避免影响应用启动
@@ -104,13 +99,13 @@ object MongoManager {
         if (!database.listCollectionNames().into(mutableListOf()).any { it == collectionName }) {
             try {
                 database.createCollection(collectionName)
-                println("Created collection: $collectionName")
+                logger.info("Created collection: $collectionName")
                 
                 val collection = database.getCollection(collectionName)
                 indexConfig(collection)
-                println("Created indexes for $collectionName")
+                logger.info("Created indexes for $collectionName")
             } catch (e: Exception) {
-                System.err.println("Failed to initialize $collectionName: ${e.message}")
+                logger.error("Failed to initialize $collectionName: ${e.message}")
             }
         }
     }

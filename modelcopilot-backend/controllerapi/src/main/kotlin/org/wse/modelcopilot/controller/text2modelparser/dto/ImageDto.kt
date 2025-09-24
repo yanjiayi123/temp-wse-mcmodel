@@ -1,5 +1,7 @@
 package org.wse.modelcopilot.controller.text2modelparser.dto
 
+import org.wse.modelcopilot.db.tables.ViewType
+
 /**
  * 图片接口的返回体
  * @property imageData Base64编码的svg图片数据
@@ -11,4 +13,4 @@ class ImageDto(
     var imageData: String = "base64",
     var imageFilePath: String = "path",
     var imageStruPath: String = "structurePath",
-    var viewType: String = "general")
+    var viewType: ViewType = ViewType.GENERAL)

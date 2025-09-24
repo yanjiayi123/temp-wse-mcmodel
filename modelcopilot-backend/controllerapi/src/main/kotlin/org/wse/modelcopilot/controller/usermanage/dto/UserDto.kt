@@ -1,7 +1,7 @@
 package org.wse.modelcopilot.controller.usermanage.dto
 
-import org.wse.modelcopilot.user.tables.UserLevel
-import org.wse.modelcopilot.user.tables.UserPreferences
+import org.wse.modelcopilot.db.tables.UserLevel
+import org.wse.modelcopilot.db.tables.UserPreferences
 
 /**
  * 用户登录接口的返回体/信息修改接口的请求体
@@ -12,8 +12,8 @@ import org.wse.modelcopilot.user.tables.UserPreferences
  * @property message 报错信息
  */
 data class UserDto (
-    var id: String? = "id",
-    var email: String? = "email",
+    var id: String? = null,
+    var email: String? = null,
     var level: UserLevel = UserLevel.NORMAL,
     var preferences: UserPreferences? = UserPreferences(),
     var message: String? = null

@@ -5,14 +5,13 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.multipart.MultipartFile
 import org.wse.modelcopilot.controller.usermanage.dto.*
-import org.wse.modelcopilot.user.MongoManager
-import org.wse.modelcopilot.user.actions.*
-import org.wse.modelcopilot.user.tables.*
+import org.wse.modelcopilot.db.MongoManager
+import org.wse.modelcopilot.db.actions.*
+import org.wse.modelcopilot.db.tables.*
 import java.time.Instant
 import org.springframework.web.bind.annotation.GetMapping
-import org.wse.modelcopilot.user.actions.FeedbackDao
-import org.wse.modelcopilot.user.tables.Feedback
-import java.util.Base64
+import org.wse.modelcopilot.db.actions.FeedbackDao
+import org.wse.modelcopilot.db.tables.Feedback
 
 @RestController
 @RequestMapping(path = ["/api/user"])
@@ -212,7 +211,7 @@ class UserController {
                         // 转换DTO到数据库实体
                         val project = Project(
                             userId = userId.toString(),
-                            name = projectDto.name,
+                            name = projectDto.name!!,
                             files = projectDto.files.map { fileDto ->
                                 ProjectNode(
                                     id = fileDto.fileId ?: ObjectId().toString(),
@@ -669,7 +668,7 @@ class UserController {
             id = dto.diagramId?: ObjectId().toString(),
             filePath = dto.filePath?:"",
             struPath = dto.struPath ?: "",
-            viewType = dto.viewType ?: "",
+            viewType = dto.viewType,
             data = dto.data?:"",
             createdAt = dto.createdAt?.let { Instant.ofEpochMilli(it) } ?: Instant.now(),
         )

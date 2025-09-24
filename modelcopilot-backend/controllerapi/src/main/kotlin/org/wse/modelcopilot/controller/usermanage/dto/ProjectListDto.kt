@@ -7,9 +7,9 @@ package org.wse.modelcopilot.controller.usermanage.dto
  * @property createdAt 项目创建时间
  */
 data class ProjectListItem (
-    val id: String = "id",
-    val name: String = "name",
-    val createdAt: Long = 0
+    val id: String,
+    val name: String,
+    val createdAt: Long
 )
 
 /**

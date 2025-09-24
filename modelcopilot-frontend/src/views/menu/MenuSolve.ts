@@ -4,15 +4,16 @@ import {treeSolve} from "@/views/tree/TreeSolve";
 import {diagramSolve} from "@/views/diagram/DiagramSolve"
 import {outputSolve} from "@/views/output/OutputSolve"
 import {
+  compileFile as apiCompileFile,
+  compileProject as apiCompileProject,
+  renameProject as apiRenameProject,
   type SysMLV2ModelDto,
   type TextModelDto,
   type TextModelsDto,
   type TreeDto,
-  compileFile as apiCompileFile,
-  compileProject as apiCompileProject,
+  ViewType,
   visualizeFile as apiVisualizeFile,
   visualizePartial as apiVisualizePartial,
-  renameProject as apiRenameProject,
 } from './api'
 import {codeEditorSolve} from "@/views/editor/codeEditor/CodeEditorSolve";
 import {ElMessage} from "element-plus";
@@ -20,7 +21,7 @@ import {ElMessage} from "element-plus";
 // 定义设置的类型
 interface Settings {
   themeColor: string;
-  viewType: string;
+  viewType: ViewType;
   programLang: {
     sysmlv2: string;
     kerml: string;
@@ -33,7 +34,7 @@ export const menuSolve = defineStore('menu', {
     const savedSettings = localStorage.getItem('userSettings');
     const defaultSettings: Settings = {
       themeColor: 'dark',
-      viewType: 'general',
+      viewType: ViewType.GENERAL,
       programLang: {
         sysmlv2: 'Version 2.0 Beta 2.2',
         kerml: 'Version 1.0 Beta 2.2'
@@ -67,14 +68,14 @@ export const menuSolve = defineStore('menu', {
       isCompiling: false, // 是否正在编译
       imageDialogVisible: false,
       showNewProjectDialog: false,
-      imageList: [] as Array<{id: string, timestamp: number; filePath: string; struPath: string, viewType: string}>,
+      imageList: [] as Array<{id: string, timestamp: number; filePath: string; struPath: string, viewType: ViewType}>,
       selectedImage: '',
       showSettings: false as Boolean,
       logoUrl: new URL('@/assets/logo_white.png', import.meta.url).href,
       viewType: settings.viewType,
       programLang: settings.programLang,
       themeColor: settings.themeColor,
-      viewTypeList: ['all', 'general', 'state', 'action', 'structure'] as Array<string>,
+      viewTypeList: (Object.values(ViewType).filter(v => typeof v === 'string') as string[]).map(v => v.toLowerCase()),
     }
   },
   getters: {
@@ -141,7 +142,7 @@ export const menuSolve = defineStore('menu', {
 
     // 编译当前项目(后端)
     async compileProject() {
-      this.addOutput('info', 'Project ' + fileSolve().currentProject?.name + ` is being compiled in the ${this.viewType} view.`)
+      this.addOutput('info', 'Project ' + fileSolve().currentProject?.name + ` is being compiled in the ${this.viewType.toString().toLowerCase()} view.`)
       if (!fileSolve().currentProject) {
         console.error('Please upload a project.')
         this.addOutput('error', 'Please upload a project.')
@@ -179,7 +180,7 @@ export const menuSolve = defineStore('menu', {
         this.addOutput('error', 'Please select a file.')
         return
       }
-      this.addOutput('info',  'File ' + currentFile?.path + ` is being compiled in the ${this.viewType} view.`)
+      this.addOutput('info',  'File ' + currentFile?.path + ` is being compiled in the ${this.viewType.toString().toLowerCase()} view.`)
       try {
         const imports = await this.findImportedFiles(currentFile.path||'')
         const files: TextModelDto[] = [{ path: currentFile.path||'', content: currentFile.content || '' },
@@ -214,7 +215,7 @@ export const menuSolve = defineStore('menu', {
         this.addOutput('error', 'Please select a file.')
         return
       }
-      this.addOutput('info',  'File ' + currentFile?.path + ` is being visualized in the ${this.viewType} view.`)
+      this.addOutput('info',  'File ' + currentFile?.path + ` is being visualized in the ${this.viewType.toString().toLowerCase()} view.`)
       try {
         const imports = await this.findImportedFiles(currentFile.path||'')
         const files: TextModelDto[] = [{ path: currentFile.path||'', content: currentFile.content || '' },
@@ -236,7 +237,7 @@ export const menuSolve = defineStore('menu', {
 
     // 部分结构可视化(后端)
     async visualStructure(elementPath: string[], path: string) {
-      this.addOutput('info', 'Structure ' + elementPath.slice(1).join('/') + ` is being visualized in the ${this.viewType} view.`)
+      this.addOutput('info', 'Structure ' + elementPath.slice(1).join('/') + ` is being visualized in the ${this.viewType.toString().toLowerCase()} view.`)
       try {
         const targetFile = await fileSolve().readFileContent(path)
         const imports = await this.findImportedFiles(path)
@@ -417,13 +418,13 @@ export const menuSolve = defineStore('menu', {
     },
 
     // 视图类型切换
-    setViewType(type: string) {
+    setViewType(type: ViewType) {
       this.viewType = type;
       this.saveSettings();
     },
 
     // 使用指定viewtype编译文件夹
-    async compileItemWithViewType(path: string, viewType: string) {
+    async compileItemWithViewType(path: string, viewType: ViewType) {
       this.isCompiling = true
       this.addOutput('info', `Folder ${path || fileSolve().currentProject?.name} is being compiled in the ${viewType} view.`)
       try {

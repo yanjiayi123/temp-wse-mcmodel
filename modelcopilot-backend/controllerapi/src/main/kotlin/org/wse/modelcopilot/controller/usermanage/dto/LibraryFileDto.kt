@@ -9,9 +9,9 @@ package org.wse.modelcopilot.controller.usermanage.dto
  * @property alive 库文件是否激活
  */
 data class LibraryFileDto (
-    val action: String? = "add",
-    val id: String? = null,
-    val name: String? = "name",
-    val content: String? = "content",
-    val alive: Boolean? = false
+    val action: String,
+    val id: String,
+    val name: String,
+    val content: String,
+    val alive: Boolean
 )

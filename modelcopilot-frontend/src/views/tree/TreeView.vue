@@ -3,9 +3,10 @@ import { ref, onMounted, onUnmounted, nextTick, computed } from 'vue'
 import { ElDropdown, ElDropdownMenu, ElDropdownItem, ElMessageBox } from 'element-plus'
 import { ElTree } from 'element-plus'
 import { treeSolve } from '@/views/tree/TreeSolve'
-import { fileSolve } from "@/components/file/FileSolve";
+import {fileSolve, toViewType} from "@/components/file/FileSolve";
 import { Folder, Document, Menu } from '@element-plus/icons-vue'
 import {menuSolve} from "@/views/menu/MenuSolve";
+import type {ViewType} from "@/views/menu/api";
 
 const tree = treeSolve()
 const file = fileSolve()
@@ -203,7 +204,7 @@ const handleMenuAction = (actionType: string) => {
 }
 
 // 处理编译子菜单
-const handleCompileWithViewType = (viewType: string) => {
+const handleCompileWithViewType = (viewType: ViewType) => {
   const path = currentMenuNode.value?.path || ''
   // 静默更新viewtype
   menuSolve().setViewType(viewType)
@@ -664,7 +665,7 @@ const getNodeClass = (node: any) => {
               v-for="viewType in menuSolve().sortedViewTypeList" 
               :key="viewType"
               class="submenu-item"
-              @click="handleCompileWithViewType(viewType)"
+              @click="handleCompileWithViewType(toViewType(viewType))"
             >
               {{ viewType.charAt(0).toUpperCase() + viewType.slice(1) }}
             </div>

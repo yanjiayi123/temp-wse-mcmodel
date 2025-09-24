@@ -1,20 +1,38 @@
 // FileSolve.ts
-import { defineStore } from 'pinia'
-import { templates } from '@/components/file/Template'
-import { menuSolve } from "@/views/menu/MenuSolve"
+import {defineStore} from 'pinia'
+import {templates} from '@/components/file/Template'
+import {menuSolve} from "@/views/menu/MenuSolve"
 import {
-  uploadProject,
-  deleteProject,
+  changeProjectDiagram,
   changeProjectFile,
+  deleteProject,
+  type ProjectDiagramDto,
   type ProjectDto,
   type ProjectNodeDto,
-  type ProjectDiagramDto, changeProjectDiagram,
+  uploadProject,
+  ViewType,
 } from "@/views/menu/api"
 import {treeSolve} from "@/views/tree/TreeSolve";
 import {codeEditorSolve} from "@/views/editor/codeEditor/CodeEditorSolve";
-import {ElMessage} from "element-plus";
 import {outputSolve} from "@/views/output/OutputSolve";
 import {diagramSolve} from "@/views/diagram/DiagramSolve";
+
+// 将字符串转换为 ViewType 枚举
+export function toViewType(value: string): ViewType {
+  const key = (value || '').trim().toUpperCase()
+  switch (key) {
+    case 'ALL':
+      return ViewType.ALL
+    case 'ACTION':
+      return ViewType.ACTION
+    case 'STATE':
+      return ViewType.STATE
+    case 'STRUCTURE':
+      return ViewType.STRUCTURE
+    default:
+      return ViewType.GENERAL
+  }
+}
 
 // 项目基本信息接口
 export interface ProjectInfo {
@@ -51,7 +69,7 @@ export interface Image {
   timestamp: number     // 生成时间戳
   filePath: string      // 关联文件路径
   struPath: string      // 结构路径数组
-  viewType: string      // 视图类型
+  viewType: ViewType      // 视图类型
   svgData: string       // SVG 字符串
 }
 
@@ -622,7 +640,7 @@ export const fileSolve = defineStore('file', {
      * @param svgData - SVG数据
      * @param id - 图片id
      */
-    async addImage(filePath: string, struPath: string, viewType: string, svgData: string, id?: string) {
+    async addImage(filePath: string, struPath: string, viewType: ViewType, svgData: string, id?: string) {
       const image: Image = {
         id: id?id: crypto.randomUUID(),
         timestamp: Date.now(),
@@ -640,7 +658,7 @@ export const fileSolve = defineStore('file', {
     // 删除图片
     async deleteImage(id: string) {
       this.images = this.images.filter(image => image.id !== id)
-      await changeProjectDiagram({action: 'delete', projectId: this.currentProject?.id, diagramId: id})
+      await changeProjectDiagram({action: 'delete', projectId: this.currentProject?.id, diagramId: id, viewType: ViewType.GENERAL})
     },
 
     // 获取图片菜单
@@ -662,6 +680,7 @@ export const fileSolve = defineStore('file', {
           img => img.id === id)
       if (image) return image
     },
+  
     
     // 清理缓存
     clearFileCache(path: string) {

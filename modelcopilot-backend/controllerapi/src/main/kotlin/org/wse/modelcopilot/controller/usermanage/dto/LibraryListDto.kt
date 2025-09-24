@@ -7,8 +7,8 @@ package org.wse.modelcopilot.controller.usermanage.dto
  * @property alive 库文件是否激活
  */
 data class LibraryListItem (
-    val id: String = "id",
-    val name: String = "name",
+    val id: String,
+    val name: String,
     val alive: Boolean = false
 )
 

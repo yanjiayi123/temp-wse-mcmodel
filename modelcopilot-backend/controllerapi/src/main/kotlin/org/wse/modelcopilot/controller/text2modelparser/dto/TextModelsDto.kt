@@ -1,5 +1,7 @@
 package org.wse.modelcopilot.controller.text2modelparser.dto
 
+import org.wse.modelcopilot.db.tables.ViewType
+
 /**
  * 树图接口的请求体
  * @property files 文件列表，包含所有需要解析的文件(解析单个文件或部分结构时第一个文件为目标文件)
@@ -9,4 +11,4 @@ package org.wse.modelcopilot.controller.text2modelparser.dto
 class TextModelsDto (
     var files: List<TextModelDto> = listOf(),
     var struPath: String = "",
-    var viewType: String = "general")
+    var viewType: ViewType = ViewType.GENERAL)

@@ -1,9 +1,9 @@
-package org.wse.modelcopilot.user.actions
+package org.wse.modelcopilot.db.actions
 
 import com.mongodb.client.MongoCollection
 import com.mongodb.client.model.Filters
 import org.bson.types.ObjectId
-import org.wse.modelcopilot.user.tables.Feedback
+import org.wse.modelcopilot.db.tables.Feedback
 
 class FeedbackDao(private val collection: MongoCollection<Feedback>) {
     fun addFeedback(feedback: Feedback) {

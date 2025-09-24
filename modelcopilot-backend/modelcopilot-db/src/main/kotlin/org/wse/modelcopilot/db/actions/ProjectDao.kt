@@ -1,14 +1,14 @@
-package org.wse.modelcopilot.user.actions
+package org.wse.modelcopilot.db.actions
 
 import com.mongodb.client.model.Filters
 import org.bson.types.ObjectId
-import org.wse.modelcopilot.user.tables.Project
+import org.wse.modelcopilot.db.tables.Project
 import com.mongodb.client.MongoCollection
 import java.time.Instant
 import com.mongodb.client.model.Updates
 import com.mongodb.client.model.UpdateOptions
-import org.wse.modelcopilot.user.tables.ProjectNode
-import org.wse.modelcopilot.user.tables.Diagram
+import org.wse.modelcopilot.db.tables.ProjectNode
+import org.wse.modelcopilot.db.tables.Diagram
 
 class ProjectDao(
     private val collection: MongoCollection<Project>
@@ -39,7 +39,7 @@ class ProjectDao(
     } catch (e: Exception) {
         Result.failure(e)
     }
-    
+
     /**
      * 处理项目数据中缺失的字段，确保向后兼容
      * @param project 项目对象
@@ -48,13 +48,9 @@ class ProjectDao(
     private fun handleMissingFields(project: Project): Project {
         val updatedDiagrams = project.diagrams.map { diagram ->
             // 如果viewType为null，设置为默认值
-            if (diagram.viewType == null) {
-                diagram.copy(viewType = "")
-            } else {
-                diagram
-            }
+            diagram
         }.toMutableList()
-        
+
         return project.copy(diagrams = updatedDiagrams)
     }
 

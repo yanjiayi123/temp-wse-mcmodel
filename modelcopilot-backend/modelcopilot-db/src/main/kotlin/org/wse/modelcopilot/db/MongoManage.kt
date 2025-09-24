@@ -78,21 +78,8 @@ object MongoManager {
 
         initCollection(FEEDBACK_COLLECTION) {}
         
-        // 执行数据库迁移
-        runDatabaseMigration()
-    }
-    
-    /**
-     * 执行数据库迁移
-     */
-    private fun runDatabaseMigration() {
-        try {
-            // 检查是否需要迁移
-            MongoMigration.runAllMigrations()
-        } catch (e: Exception) {
-            logger.info("数据库迁移过程中发生错误: ${e.message}")
-            // 不抛出异常，避免影响应用启动
-        }
+        // 执行数据库更新
+        MongoMigration.migrateDiagramViewType()
     }
 
     private fun initCollection(collectionName: String, indexConfig: (MongoCollection<Document>) -> Unit) {

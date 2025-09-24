@@ -4,20 +4,28 @@ import org.bson.Document
 import org.slf4j.LoggerFactory
 
 /**
- * 数据库迁移工具类
- * 用于处理数据库结构变更，如新增字段等
+ * 数据库迁移工具类，仅在处理数据库结构变更时使用，修改方法内容后即可运行时自动更新已有数据库
  */
 object MongoMigration {
     private val logger = LoggerFactory.getLogger(MongoMigration::class.java)
     /**
-     * 为现有的Diagram文档添加viewType字段
-     * 如果viewType字段不存在，则设置为默认值
+     * 为现有的Diagram文档修改viewType字段类型
      */
-    private fun migrateDiagramViewType() {
+    fun migrateDiagramViewType() {
         val collection = MongoManager.database.getCollection("Project")
-        val docs = collection.find().toList()
         val valid = setOf("GENERAL","STATE","ACTION","STRUCTURE","ALL")
-
+        // 进行简单的是否需要更新的检查
+        val documents = collection.find().limit(5).toList()
+        for (document in documents) {
+            val diagrams = document.getList("diagrams", Document::class.java) ?: continue
+            for (diagram in diagrams) {
+                if (diagram.getString("viewType") in valid) {
+                    return
+                }
+            }
+        }
+        // 开始更新
+        val docs = collection.find().toList()
         var migrated = 0
         for (doc in docs) {
             val diagrams = doc.getList("diagrams", org.bson.Document::class.java) ?: continue
@@ -42,41 +50,5 @@ object MongoMigration {
                 migrated++
             }
         }
-    }
-    
-    /**
-     * 执行所有迁移
-     */
-    fun runAllMigrations() {
-        println("开始执行数据库迁移...")
-        
-        try {
-            migrateDiagramViewType()
-            println("所有迁移执行完成")
-        } catch (e: Exception) {
-            println("迁移过程中发生错误: ${e.message}")
-            e.printStackTrace()
-        }
-    }
-    
-    /**
-     * 检查数据库是否需要迁移
-     * @return 是否需要迁移
-     */
-    fun needsMigration(): Boolean {
-        val collection = MongoManager.database.getCollection("Project")
-        val documents = collection.find().limit(10).toList() // 只检查前10个文档
-        
-        for (document in documents) {
-            val diagrams = document.getList("diagrams", Document::class.java) ?: continue
-            
-            for (diagram in diagrams) {
-                if (!diagram.containsKey("viewType")) {
-                    return true
-                }
-            }
-        }
-        
-        return false
     }
 }

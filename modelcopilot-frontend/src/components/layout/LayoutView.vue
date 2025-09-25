@@ -25,10 +25,13 @@ const mainHeight = `calc(100vh - ${layout.menuHeight}px)`
         <TreeView />
       </div>
       <!-- 树图右侧拖动条(收缩状态触发disabled禁止高亮) -->
-      <div class="drag-handle horizontal" :class="{ disabled: !layout.isTreeExpanded }"
+      <div class="drag-handle horizontal" :class="{ disabled: (layout.treeWidth == 0||layout.ediOutWidth == 0) }"
            @mousedown="layout.startDrag($event, 'tree')">
-        <button class="collapse-button" @click="layout.toggleTreePanel">
-          {{ layout.isTreeExpanded ? '◀' : '▶' }}
+        <button v-if="layout.ediOutWidth > 0" class="collapse-button" @click="layout.treeLarger()" :style="{ transform: 'translateX(50%)' }">
+          {{ '▶' }}
+        </button>
+        <button class="collapse-button" @click="layout.treeSmaller()" :style="{ transform: 'translateX(-50%)' }">
+          {{ '◀' }}
         </button>
       </div>
       <!-- 中间代码输出区域 -->
@@ -38,10 +41,13 @@ const mainHeight = `calc(100vh - ${layout.menuHeight}px)`
         </div>
 
         <!-- 输出区拖动条(收缩状态触发disabled禁止高亮) -->
-        <div class="drag-handle vertical" :class="{ disabled: !layout.isOutputExpanded }"
+        <div v-if="layout.ediOutWidth > 0" class="drag-handle vertical" :class="{ disabled: (layout.editorHeight == 0||layout.editorHeight == 100) }"
              @mousedown="layout.startDrag($event, 'output')">
-          <button class="collapse-button" @click="layout.toggleOutputPanel">
-            {{ layout.isOutputExpanded ? '▼' : '▲' }}
+          <button class="collapse-button" @click="layout.outputLarger()" :style="{ transform: 'translateY(-50%)' }" >
+            {{ '▲' }}
+          </button>
+          <button class="collapse-button" @click="layout.outputSmaller()" :style="{ transform: 'translateY(50%)' }" >
+            {{ '▼' }}
           </button>
         </div>
 
@@ -50,10 +56,13 @@ const mainHeight = `calc(100vh - ${layout.menuHeight}px)`
         </div>
       </div>
       <!-- 图片栏拖动条 -->
-      <div class="drag-handle horizontal" :class="{ disabled: !layout.isDiagramExpanded }"
+      <div class="drag-handle horizontal" :class="{ disabled: (layout.diagramWidth == 0 || layout.ediOutWidth == 0) }"
            @mousedown="layout.startDrag($event, 'diagram')">
-        <button class="collapse-button" @click="layout.toggleDiagramPanel">
-          {{ layout.isDiagramExpanded ? '▶' : '◀' }}
+        <button v-if="layout.ediOutWidth > 0" class="collapse-button" @click="layout.diagramLarger()" :style="{ transform: 'translateX(-50%)' }">
+          {{ '◀' }}
+        </button>
+        <button class="collapse-button" @click="layout.diagramSmaller()" :style="{ transform: 'translateX(50%)' }">
+          {{ '▶' }}
         </button>
       </div>
       <!-- 右侧图表面板 -->
@@ -95,6 +104,9 @@ const mainHeight = `calc(100vh - ${layout.menuHeight}px)`
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+  transition: background-color 0.2s;
+
   /* 左右拖动条 */
   &.horizontal {
     width: 4px;
@@ -112,14 +124,54 @@ const mainHeight = `calc(100vh - ${layout.menuHeight}px)`
     }
   }
 }
+
 /* 伸展缩进按钮 */
 .collapse-button {
+  position: absolute;
   border: none;
   background: #fff;
-  border-radius: 3px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
   cursor: pointer;
-  font-size: 8px;
-  &:hover { background: #e0e0e0; }
+  font-size: 14px;
+  padding: 8px 12px;
+  color: #606266;
+  transition: all 0.2s ease;
+  z-index: 10;
+  opacity: 0.2;
+
+  /* 水平拖动条的按钮样式 */
+  .horizontal & {
+    top: 50%;
+    transform: translateY(-50%);
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* 垂直拖动条的按钮样式 */
+  .vertical & {
+    font-size: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &:hover {
+    background: #e6e6e6;
+    color: #409EFF;
+    opacity: 1;
+  }
+
+  &:active {
+    background: #d9d9d9;
+    opacity: 1;
+  }
 }
 </style>

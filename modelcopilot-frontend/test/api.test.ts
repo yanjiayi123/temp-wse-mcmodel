@@ -1,11 +1,12 @@
-import { type TextModelsDto, type TreeDto } from '../src/views/menu/api';
+import {type TextModelsDto, type TreeDto, ViewType} from '../src/views/menu/api';
 
 // 公共测试数据
 const mockTextModelsDto: TextModelsDto = {
   files: [
     { path: 'src/main.sysml', content: 'package main {}' }
   ],
-  struPath: 'main'
+  struPath: 'main',
+  viewType: ViewType.GENERAL
 };
 
 const mockTreeDto: TreeDto = {
@@ -14,6 +15,7 @@ const mockTreeDto: TreeDto = {
     imageData: 'base64',
     imageFilePath: 'src/main.sysml',
     imageStruPath: 'main',
+    viewType: ViewType.GENERAL,
   }],
   root: {
     name: 'main',

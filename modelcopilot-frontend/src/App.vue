@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import LayoutView from '@/components/layout/LayoutView.vue'
+import { RouterView } from 'vue-router'
 </script>
 
 <template>
-  <div><LayoutView /></div>
+  <RouterView />
 </template>
 
 <style scoped>

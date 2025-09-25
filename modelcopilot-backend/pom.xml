@@ -20,6 +20,7 @@
         <module>diagram-base</module>
         <module>model2diagram-generator</module>
         <module>controllerapi</module>
+        <module>modelcopilot-db</module>
     </modules>
 
     <issueManagement>
@@ -96,8 +97,17 @@
         <antlr4.version>4.13.2</antlr4.version>
         <plantuml.version>1.2024.8</plantuml.version>
         <jsoup.version>1.18.1</jsoup.version>
+        <kotlinPoet.version>1.13.2</kotlinPoet.version>
+        <plantuml.version>1.2024.8</plantuml.version>
+        <jsoup.version>1.18.1</jsoup.version>
         <gson.version>2.11.0</gson.version>
         <junit.version>4.13.2</junit.version>
+        <mongodb.driver.version>4.11.0</mongodb.driver.version>
+        <jaxb.version>4.0.2</jaxb.version>
+        <jaxb2-kotlin.version>0.4.0</jaxb2-kotlin.version>
+        <junit.version>4.13.2</junit.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <kotlin.version>1.8.22</kotlin.version>
     </properties>
 
 
@@ -126,17 +136,20 @@
                 <artifactId>modelcopilot-model2diagram-generator</artifactId>
                 <version>${project.version}</version>
             </dependency>
-
             <dependency>
                 <groupId>org.wse.modelcopilot</groupId>
                 <artifactId>modelcopilot-diagram-base</artifactId>
                 <version>${project.version}</version>
             </dependency>
-
+            <dependency>
+                <groupId>org.wse.modelcopilot</groupId>
+                <artifactId>modelcopilot-db</artifactId>
+                <version>${project.version}</version>
+            </dependency>
             <dependency>
                 <groupId>org.wse.modelcopilot</groupId>
                 <artifactId>modelcopilot-controllerapi</artifactId>
-                <version>1.0-SNAPSHOT</version>
+                <version>${project.version}</version>
             </dependency>
 
             <!-- Kotlin -->
@@ -193,6 +206,12 @@
                 <version>${antlr4.version}</version>
             </dependency>
 
+            <!-- Used for code generate -->
+            <dependency>
+                <groupId>com.squareup</groupId>
+                <artifactId>kotlinpoet</artifactId>
+                <version>${kotlinPoet.version}</version>
+            </dependency>
 
             <!-- Used for model2diagramgenerator for showing diagram based on the constructed models -->
             <dependency>
@@ -214,6 +233,12 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot</artifactId>
                 <version>${springboot.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter</artifactId>
+                <version>${springboot.version}</version>
+                <scope>provided</scope>
             </dependency>
             <dependency>
                 <groupId>org.springframework.boot</groupId>
@@ -241,6 +266,11 @@
                 <scope>test</scope>
                 <version>${springboot.version}</version>
             </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-starter-log4j2</artifactId>
+                <version>${springboot.version}</version>
+            </dependency>
 
             <dependency>
                 <groupId>org.springdoc</groupId>
@@ -255,6 +285,19 @@
                 <version>${gson.version}</version>
             </dependency>
 
+            <!-- JAXB -->
+            <dependency>
+                <groupId>jakarta.xml.bind</groupId>
+                <artifactId>jakarta.xml.bind-api</artifactId>
+                <version>${jaxb.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>org.glassfish.jaxb</groupId>
+                <artifactId>jaxb-runtime</artifactId>
+                <version>${jaxb.version}</version>
+                <scope>runtime</scope>
+            </dependency>
 
             <!-- test dependencies -->
             <dependency>
@@ -298,6 +341,29 @@
                 <artifactId>junit-vintage-engine</artifactId>
                 <version>${junit.jupiter.version}</version>
                 <scope>test</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>org.mongodb</groupId>
+                <artifactId>mongodb-driver-kotlin-coroutine</artifactId>
+                <version>${mongodb.driver.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mongodb</groupId>
+                <artifactId>mongodb-driver-sync</artifactId>
+                <version>${mongodb.driver.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.mongodb</groupId>
+                <artifactId>bson-kotlin</artifactId>
+                <version>${mongodb.driver.version}</version>
+            </dependency>
+
+            <!-- Used for mongdb connection -->
+            <dependency>
+                <groupId>com.typesafe</groupId>
+                <artifactId>config</artifactId>
+                <version>1.4.3</version>
             </dependency>
 
         </dependencies>
@@ -392,6 +458,7 @@
                                     <sourceDir>${project.basedir}/src/main/kotlin</sourceDir>
                                     <sourceDir>${project.basedir}/src/main/java</sourceDir>
                                     <sourceDir>${project.basedir}/target/generated-sources/antlr4</sourceDir>
+                                    <sourceDir>${project.basedir}/target/generated-sources/jaxb</sourceDir>
                                 </sourceDirs>
                             </configuration>
                         </execution>
@@ -584,6 +651,22 @@
                         </execution>
                     </executions>
                 </plugin>
+
+                <!-- JAXB2 Code Generator -->
+                <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>jaxb2-maven-plugin</artifactId>
+                    <version>3.1.0</version>
+                    <executions>
+                        <execution>
+                            <id>xjc</id>
+                            <goals>
+                                <goal>xjc</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                </plugin>
+
 
             </plugins>
         </pluginManagement>

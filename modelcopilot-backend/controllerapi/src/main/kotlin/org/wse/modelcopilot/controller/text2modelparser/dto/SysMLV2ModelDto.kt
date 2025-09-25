@@ -6,6 +6,8 @@ package org.wse.modelcopilot.controller.text2modelparser.dto
  * @property type 节点类型 (sysml中的类别)
  * @property children 子节点列表
  * @property filePath 该节点所属文件的路径
+ * @property lineNumber 行号
+ * @property columnNumber 列号
  */
 class SysMLV2ModelDto(
     var filePath: String,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { toRaw, computed } from 'vue'
+import { toRaw, computed, onMounted, ref, onUnmounted } from 'vue'
 import CodeEditorView from '@/views/editor/codeEditor/CodeEditorView.vue'
 import { codeEditorSolve } from '@/views/editor/codeEditor/CodeEditorSolve'
 import { menuSolve } from '@/views/menu/MenuSolve'
@@ -13,6 +13,100 @@ const menuStore = menuSolve();
 const fileStore = fileSolve();
 const treeStore = treeSolve();
 
+// 右键菜单状态
+const contextMenuVisible = ref(false);
+const contextMenuPosition = ref({ x: 0, y: 0 });
+const contextMenuTarget = ref<TreeNode | null>(null);
+
+// 显示右键菜单
+const showContextMenu = (e: MouseEvent, node: TreeNode) => {
+  e.preventDefault();
+  contextMenuTarget.value = node;
+  contextMenuPosition.value = { x: e.clientX, y: e.clientY };
+  contextMenuVisible.value = true;
+};
+
+// 关闭右键菜单
+const closeContextMenu = () => {
+  contextMenuVisible.value = false;
+  contextMenuTarget.value = null;
+};
+
+// 处理右键菜单操作
+const handleContextMenuAction = (action: string) => {
+  if (!contextMenuTarget.value) return;
+  
+  switch (action) {
+    case 'close':
+      closeFile(contextMenuTarget.value);
+      break;
+    case 'closeOthers':
+      closeOtherFiles(contextMenuTarget.value);
+      break;
+    case 'closeAll':
+      closeAllFiles();
+      break;
+  }
+  closeContextMenu();
+};
+
+// 关闭其他文件
+const closeOtherFiles = async (keepNode: TreeNode) => {
+  // 只保留要保留的文件
+  codeEditorStore.$patch(state => {
+    state.openedFilesNode = state.openedFilesNode.filter(node => node.path === keepNode.path);
+  });
+  
+  // 如果当前文件不是要保留的文件，切换到保留的文件
+  if (codeEditorStore.filePath !== keepNode.path) {
+    codeEditorStore.saveTimer = null;
+    await codeEditorStore.disposeEditor();
+    treeStore.handleDirectoryClick(keepNode);
+  }
+};
+
+// 关闭所有文件
+const closeAllFiles = async () => {
+  // 直接清空所有文件，避免逐个关闭时的数组修改问题
+  const allFiles = [...codeEditorStore.openedFilesNode];
+  
+  // 先清空数组
+  codeEditorStore.$patch(state => {
+    state.openedFilesNode = [];
+  });
+  
+  // 清理编辑器
+  codeEditorStore.saveTimer = null;
+  await codeEditorStore.disposeEditor();
+  
+  // 重置状态
+  codeEditorStore.setFile('', '', null);
+  fileStore.setCurrentFile('');
+  treeStore.closeCurrentFile();
+};
+
+// 处理滚轮事件
+onMounted(() => {
+  const tabsScroll = document.querySelector('.tabs-scroll');
+  if (tabsScroll) {
+    tabsScroll.addEventListener('wheel', (e: Event) => {
+      const wheelEvent = e as WheelEvent;
+      if (wheelEvent.deltaY !== 0) {
+        e.preventDefault(); // 阻止默认的垂直滚动
+        tabsScroll.scrollLeft += wheelEvent.deltaY; // 将垂直滚动转换为水平滚动
+      }
+    }, { passive: false }); // 添加passive: false以允许preventDefault
+  }
+  
+  // 添加点击外部关闭右键菜单
+  document.addEventListener('click', closeContextMenu);
+});
+
+// 组件卸载时移除事件监听器
+onUnmounted(() => {
+  document.removeEventListener('click', closeContextMenu);
+});
+
 // 关闭当前文件
 const closeFile = async (node: TreeNode) => {
   try {
@@ -22,7 +116,7 @@ const closeFile = async (node: TreeNode) => {
         .find(n => n.path === node.path); // 关键修改
     //console.log(realNode)
     if (realNode) {
-      await codeEditorStore.$patch(state => {
+      codeEditorStore.$patch(state => {
         state.openedFilesNode = state.openedFilesNode
             .filter(n => n.path !== realNode.path); // 使用实际引用
       });
@@ -62,7 +156,8 @@ const closeFile = async (node: TreeNode) => {
               :key="node.path"
               class="file-tab"
               :class="{ 'active': node.path === codeEditorStore.filePath }"
-              @click="treeStore.handleDirectoryClick(node)">
+              @click="treeStore.handleDirectoryClick(node)"
+              @contextmenu="showContextMenu($event, node)">
           >
             <span class="file-name">{{ node.name }}</span>
             <button class="close-button" @click.stop="closeFile(node)">×</button>
@@ -101,6 +196,18 @@ const closeFile = async (node: TreeNode) => {
     <!-- 编辑器内容区域 -->
     <div class="editor-content">
       <CodeEditorView/>
+    </div>
+    
+    <!-- 右键菜单 -->
+    <div
+      v-if="contextMenuVisible"
+      class="context-menu"
+      :style="{ left: `${contextMenuPosition.x}px`, top: `${contextMenuPosition.y}px` }"
+      @click="closeContextMenu"
+    >
+      <div class="menu-item" @click.stop="handleContextMenuAction('close')">Close</div>
+      <div class="menu-item" @click.stop="handleContextMenuAction('closeOthers')">Close Others</div>
+      <div class="menu-item" @click.stop="handleContextMenuAction('closeAll')">Close All</div>
     </div>
   </div>
 </template>
@@ -188,23 +295,38 @@ const closeFile = async (node: TreeNode) => {
 }
 
 .tabs-scroll {
-  cursor: pointer;
   display: flex;
-  gap: 1px;
+  gap: 4px;
   overflow-x: auto;
-  scrollbar-width: none; /* Firefox */
-  padding: 2px 0; /* 给滚动条留空间 */
-  mask-image: linear-gradient(
-      to right,
-      transparent,
-      black 20px,
-      black calc(100% - 60px),
-      transparent
-  ); /* 边缘渐变效果 */
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .tabs-scroll::-webkit-scrollbar {
-  display: none; /* Chrome/Safari */
+  display: none;
+}
+
+.context-menu {
+  position: fixed;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  min-width: 120px;
+}
+
+.menu-item {
+  padding: 8px 12px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #333;
+  transition: background-color 0.2s;
+}
+
+.menu-item:hover {
+  background-color: #f5f5f5;
 }
 
 .right-controls {

@@ -119,11 +119,11 @@ export const diagramSolve = defineStore('diagram', () => {
         return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(cleanedSVG)}`;
     }
 
-    function updateSVGData(newSVGData: string, newFilePath: string, newTimestamp: number) {
+    /*function updateSVGData(newSVGData: string, newFilePath: string, newTimestamp: number) {
         svgData.value = newSVGData;
         filePath.value = newFilePath;
         timestamp.value = newTimestamp;
-    }
+    }*/
 
     function zoomTo(newZoom: number, container?: HTMLElement | null) {
         console.log('Zooming to:', newZoom, container)
@@ -199,6 +199,21 @@ export const diagramSolve = defineStore('diagram', () => {
         imageOffset.value = { x: offsetX, y: offsetY }
     }
 
+    // 直接选择指定索引的图片
+    function selectImageByIndex(index: number) {
+        if (index >= 0 && index < imageList.value.length) {
+            currentIndex.value = index;
+            resetView();
+        }
+    }
+
+    // 清除所有图片
+    function clearAllImages() {
+        imageList.value = [];
+        currentIndex.value = 0;
+        resetView();
+    }
+
     return {
         // State
         zoomLevel,
@@ -228,12 +243,13 @@ export const diagramSolve = defineStore('diagram', () => {
         updateDragPosition,
         stopDrag,
         centerImage,
-        updateSVGData,
         previousImage,
         nextImage,
         updateImageList,
         initContainer,
         disposeContainer,
         resetView,
+        clearAllImages,
+        selectImageByIndex,
     }
 })

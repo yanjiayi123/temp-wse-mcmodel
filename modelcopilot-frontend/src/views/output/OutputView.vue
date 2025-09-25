@@ -141,7 +141,6 @@ const handleLocationOutput = (filePath: string, line: number) => {
 .tab-bar {
   position: sticky;
   top: 0;
-  z-index: 100;
   display: flex;
   background: #2d2d2d;
   border-bottom: 1px solid #333;

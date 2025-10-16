@@ -92,8 +92,7 @@ INV: 'inv';
 CROSSES: 'crosses';
 
 // Names
-UNRESTRICTED_NAME // 匹配单引号中任意字符
-    : '\'' (~['\\] | '\\' .)* '\'';
+NAME: [a-zA-Z_] [a-zA-Z0-9_]* | '\'' (~['\\] | '\\' .)* '\'';
 
 DECIMAL_VALUE: [0-9]+;
 
@@ -115,13 +114,13 @@ RBRACKET: ']';
 SEMI: ';';
 COMMA: ',';
 DOT: '.';
-AT: '@';
+AT_OP: '@';
 
 
 // Operators
 GT : '>';
 LT : '<';
-ASSIGN: '=';
+ASSIGN_OP: '=';
 DEFINED_BY: ':';
 DEFINE: ':=';
 SPECIALIZE: ':>';
@@ -139,5 +138,7 @@ NOT: '~';
 
 WS: [ \t\r\n\u000C]+ -> channel(HIDDEN);
 LINE_COMMENT: '//' ~[\r\n]*    -> channel(HIDDEN);
+
+ML_NOTE: '//*' .*? '*/' -> channel(HIDDEN);
 
 

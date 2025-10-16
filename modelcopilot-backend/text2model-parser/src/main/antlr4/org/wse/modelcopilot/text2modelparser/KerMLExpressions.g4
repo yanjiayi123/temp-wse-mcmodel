@@ -357,7 +357,7 @@ namedArgumentMember
     ;
 
 namedArgument
-    : parameterRedefinition ASSIGN argumentValue
+    : parameterRedefinition ASSIGN_OP argumentValue
     ;
 
 parameterRedefinition
@@ -411,18 +411,13 @@ literalInfinity
     : STAR
     ;
 
-name
-    : ID | UNRESTRICTED_NAME
+identification
+    : LT declaredShortName = NAME GT ( declaredName = NAME )?
+    | declaredName = NAME
     ;
-
-qualification
-        : ( name '::' )+
-        ;
 
 qualifiedName
-    : qualification? name
+    : ( NAME DOUBLE_COLON )* NAME
     ;
-
-
 
 

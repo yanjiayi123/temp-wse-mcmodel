@@ -94,6 +94,9 @@
         <junit.platform.version>1.7.2</junit.platform.version>
         <springboot.version>3.3.4</springboot.version>
         <springdoc.version>2.7.0</springdoc.version>
+        <slf4j.version>2.0.17</slf4j.version>
+        <kotlin-logging.version>7.0.7</kotlin-logging.version>
+        <logback.version>1.5.18</logback.version>
         <antlr4.version>4.13.2</antlr4.version>
         <plantuml.version>1.2024.8</plantuml.version>
         <jsoup.version>1.18.1</jsoup.version>
@@ -191,6 +194,24 @@
                         <artifactId>jackson-databind</artifactId>
                     </exclusion>
                 </exclusions>
+            </dependency>
+
+            <!-- 日志 -->
+            <!-- https://mvnrepository.com/artifact/org.slf4j/slf4j-api -->
+            <dependency>
+                <groupId>org.slf4j</groupId>
+                <artifactId>slf4j-api</artifactId>
+                <version>${slf4j.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.oshai</groupId>
+                <artifactId>kotlin-logging-jvm</artifactId>
+                <version>${kotlin-logging.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>ch.qos.logback</groupId>
+                <artifactId>logback-classic</artifactId>
+                <version>${logback.version}</version>
             </dependency>
 
             <!-- Used for text2modelparser for constructing models based on textual code -->

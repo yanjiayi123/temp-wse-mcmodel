@@ -17,25 +17,6 @@ rootNamespace
 
 /* ELEMENTS */
 
-/* Elements */
-
-identification
-    : LT declaredShortName = name GT ( declaredName = name )?
-    | declaredName = name
-    ;
-
-name
-    : ID | UNRESTRICTED_NAME
-    ;
-
-qualifiedName
-    : qualification? name
-    ;
-
-qualification
-    : ( name '::' )+
-    ;
-
 /* Relationships */
 
 relationshipBody
@@ -43,8 +24,8 @@ relationshipBody
     ;
 
 relationshipOwnedElement
-    : ownedRelatedElement += ownedRelatedElements
-    | ownedRelationship += ownedAnnotation
+    : ownedRelatedElements
+    | ownedAnnotation
     ;
 
 // rename ownedRelatedElement to ownedRelatedElements to avoid conflict
@@ -85,8 +66,8 @@ annotatingElement
 comment
     :
     ( COMMENT identification?
-      ( ABOUT ownedRelationship += annotation
-         ( COMMA ownedRelationship += annotation )* )?
+      ( ABOUT  annotation
+         ( COMMA  annotation )* )?
     )?
     ( LOCALE locale = STRING_VALUE )?
     body = REGULAR_COMMENT
@@ -122,10 +103,7 @@ namespaceDeclaration
 
 namespaceBody
     : SEMI
-    | LBRACE ( namespaceMember
-             | aliasMember
-             | importRule )*
-      RBRACE
+    | LBRACE namespaceBodyElement* RBRACE
     ;
 
 /* Namespace Bodies */
@@ -155,7 +133,7 @@ namespaceFeatureMember
 aliasMember
     :
     memberPrefix
-    ALIAS ( LT memberShortName = name GT )? ( memberName = name )?
+    ALIAS ( LT memberShortName = NAME GT )? ( memberName = NAME )?
     FOR qualifiedName
     relationshipBody
     ;
@@ -754,9 +732,9 @@ valuePart
 
 featureValue
     :
-	( ASSIGN
+	( ASSIGN_OP
 	| isInitial = DEFINE
-	| isDefault = DEFAULT ( ASSIGN | isInitial = DEFINE )?
+	| isDefault = DEFAULT ( ASSIGN_OP | isInitial = DEFINE )?
 	)
 	ownedRelatedElement += ownedExpression
     ;
@@ -864,7 +842,7 @@ connectorEndMember
 connectorEnd
     :
     ( ownedRelationship += ownedCrossingMultiplicityMember )?
-    ( declaredName = name referencesKeyword )?
+    ( declaredName = NAME referencesKeyword )?
     ownedReferenceSubsetting
     ;
 
@@ -886,10 +864,10 @@ bindingConnector
 bindingConnectorDeclaration
     : featureDeclaration
     (OF connectorEndMember
-    ASSIGN connectorEndMember)?
+    ASSIGN_OP connectorEndMember)?
     | isSufficient = ALL?
     (OF? connectorEndMember
-    ASSIGN connectorEndMember)?
+    ASSIGN_OP connectorEndMember)?
     ;
 
 /* Successions */
@@ -1089,7 +1067,7 @@ prefixMetadataFeature
 
 metadataFeature
     : (prefixMetadataMember)*
-    (AT|METADATA) metadataFeatureDeclaration
+    (AT_OP | METADATA) metadataFeatureDeclaration
     (ABOUT annotation
     (COMMA annotation)*
     )?

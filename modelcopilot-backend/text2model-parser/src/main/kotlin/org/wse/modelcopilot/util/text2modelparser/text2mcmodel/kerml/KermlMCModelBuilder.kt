@@ -5,7 +5,6 @@ import org.wse.modelcopilot.text2modelparser.KerMLParserBaseVisitor
 import org.wse.modelcopilot.text2modelparser.KerMLParserParser.*
 import org.wse.modelcopilot.util.text2modelparser.base.ParseContext
 import org.wse.modelcopilot.util.text2modelparser.mcmodel.*
-import org.wse.modelcopilot.util.text2modelparser.text2ast.mcmodel.*
 
 /// 对visit函数做一层封装，传入需要对其赋值的ast
 open class KermlMCModelBaseBuilder : KerMLParserBaseVisitor<MCElement>() {
@@ -167,15 +166,14 @@ class KermlMCModelBuilder (
     override fun visitNamespaceBodyElement(ctx: NamespaceBodyElementContext): MCElement {
         val namespace = currentElement() as MCNamespace
         ctx.children.forEach {
-            namespace.addMembership(visit(it) as MCRelationship)
+            namespace.addMembership(visit(it) as MCMembership)
         }
         return namespace
     }
 
     override fun visitMemberPrefix(ctx: MemberPrefixContext): MCElement {
-        val membership = currentElement() as MCRelationship
-        KermlTypeUtil.assertType(membership, "Membership")
-        membership.propertyList["visibility"] = ctx.visibilityIndicator()?.text ?: "public"
+        val membership = currentElement() as MCMembership
+        membership.visibility = Visibility.fromString(ctx.visibilityIndicator()?.text)
         return membership
     }
 
@@ -184,7 +182,7 @@ class KermlMCModelBuilder (
     }
 
     override fun visitNonFeatureMember(ctx: NonFeatureMemberContext): MCElement {
-        val owningMembership = MCRelationship(
+        val owningMembership = MCMembership(
             parseContext = parseContext,
             concreteElementName = "OwningMembership",
             cst = ctx
@@ -195,7 +193,7 @@ class KermlMCModelBuilder (
     }
 
     override fun visitNamespaceFeatureMember(ctx: NamespaceFeatureMemberContext): MCElement {
-        val owningMembership = MCRelationship(
+        val owningMembership = MCMembership(
             parseContext = parseContext,
             concreteElementName = "OwningMembership",
             cst = ctx
@@ -206,9 +204,8 @@ class KermlMCModelBuilder (
     }
 
     override fun visitAliasMember(ctx: AliasMemberContext): MCElement {
-        val alias = MCRelationship(
+        val alias = MCMembership(
             parseContext = parseContext,
-            concreteElementName = "Membership",
             cst = ctx
         )
         visit(ctx.memberPrefix(), alias)

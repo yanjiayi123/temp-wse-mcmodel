@@ -11,7 +11,7 @@ class MCAnnotation(
     parseContext: ParseContext,
     cst: ParserRuleContext,
     val annotatedElement: MCElement
-) : MCRelationship(parseContext, "Annotation", null, cst){
+) : MCRelationship(parseContext, "Annotation", cst){
 
     override fun dumpTree(prefix: String, isLast: Boolean): String {
         val builder = StringBuilder()

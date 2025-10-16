@@ -10,10 +10,10 @@ class MCNamespace(
     cst: ParserRuleContext,
     val isRoot: Boolean = false
 ) : MCElement(parseContext, concreteElementName, identification, cst) {
-    val memberships: MutableList<MCRelationship> = mutableListOf()
+    val memberships: MutableList<MCMembership> = mutableListOf()
 
-    fun addMembership(mcRelationship: MCRelationship) {
-        memberships.add(mcRelationship)
+    fun addMembership(mcMembership: MCMembership) {
+        memberships.add(mcMembership)
     }
 
     override fun dumpTree(prefix: String, isLast: Boolean): String {

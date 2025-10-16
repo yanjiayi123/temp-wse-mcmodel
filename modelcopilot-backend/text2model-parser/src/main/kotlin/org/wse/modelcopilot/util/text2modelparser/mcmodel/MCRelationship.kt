@@ -6,9 +6,8 @@ import org.wse.modelcopilot.util.text2modelparser.base.ParseContext
 open class MCRelationship(
     parseContext: ParseContext,
     concreteElementName: String = "Relationship",
-    identification: Identification? = null,
     cst: ParserRuleContext
-) : MCElement(parseContext, concreteElementName, identification, cst) {
+) : MCElement(parseContext, concreteElementName, null, cst) {
     var target: MCElement? = null
     val annotations: MutableList<MCAnnotatingElement> = mutableListOf()
 

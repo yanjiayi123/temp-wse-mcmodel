@@ -1,4 +1,4 @@
-package org.wse.modelcopilot.util.text2modelparser.text2mcmodel.kerml
+package org.wse.modelcopilot.util.text2modelparser.frontend.kerml
 
 import org.antlr.v4.runtime.tree.ParseTree
 import org.wse.modelcopilot.text2modelparser.KerMLParserBaseVisitor
@@ -142,8 +142,6 @@ class KermlMCModelBuilder (
             TODO()
         }
         visit(ctx.namespaceBody(), namespace)
-
-        parseContext.logger.info("namespace ${namespace.identification} created", this::class)
 
         return namespace
     }

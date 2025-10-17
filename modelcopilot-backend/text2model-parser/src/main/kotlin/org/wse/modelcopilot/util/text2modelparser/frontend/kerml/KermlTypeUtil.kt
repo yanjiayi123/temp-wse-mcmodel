@@ -1,4 +1,4 @@
-package org.wse.modelcopilot.util.text2modelparser.text2mcmodel.kerml
+package org.wse.modelcopilot.util.text2modelparser.frontend.kerml
 
 import org.wse.modelcopilot.util.text2modelparser.mcmodel.MCElement
 

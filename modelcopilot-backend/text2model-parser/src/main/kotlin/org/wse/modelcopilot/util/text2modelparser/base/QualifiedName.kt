@@ -1,4 +1,4 @@
-package org.wse.modelcopilot.util.text2modelparser.mcmodel
+package org.wse.modelcopilot.util.text2modelparser.base
 
 class QualifiedName (
     str: String

@@ -1,6 +1,11 @@
 package org.wse.modelcopilot.util.text2modelparser.mcmodel
 
+import com.google.protobuf.Any
+import com.google.protobuf.GeneratedMessage
 import org.antlr.v4.runtime.ParserRuleContext
+import org.wse.modelcopilot.text2modelparser.protobuf.MCAnnotatingElementPb
+import org.wse.modelcopilot.text2modelparser.protobuf.MCElementPb
+import org.wse.modelcopilot.text2modelparser.protobuf.MCRelationshipPb
 import org.wse.modelcopilot.util.text2modelparser.base.ParseContext
 
 open class MCRelationship(
@@ -27,5 +32,15 @@ open class MCRelationship(
             builder.append(target!!.dumpTree("$prefix  ", true))
         }
         return builder.toString()
+    }
+
+    override fun serialize(): GeneratedMessage {
+        return MCRelationshipPb.newBuilder()
+            .setElementID(elementID)
+            .setConcreteElementName(concreteElementName)
+            .setLocation(location.serialize())
+            .setTarget(Any.newBuilder().setValue(target!!.serialize().toByteString()).build())
+            .addAllAnnotations(annotations.map { it.serialize() as MCAnnotatingElementPb })
+            .build()
     }
 }

@@ -1,6 +1,10 @@
 package org.wse.modelcopilot.util.text2modelparser.mcmodel
 
+import com.google.protobuf.GeneratedMessage
 import org.antlr.v4.runtime.ParserRuleContext
+import org.wse.modelcopilot.text2modelparser.protobuf.MCAnnotatingElementPb
+import org.wse.modelcopilot.text2modelparser.protobuf.MCAnnotationPb
+import org.wse.modelcopilot.util.text2modelparser.base.Identification
 import org.wse.modelcopilot.util.text2modelparser.base.ParseContext
 
 class MCAnnotatingElement(
@@ -37,5 +41,23 @@ class MCAnnotatingElement(
         }
         builder.append(")\n")
         return builder.toString()
+    }
+
+    override fun serialize(): GeneratedMessage {
+        return MCAnnotatingElementPb.newBuilder()
+            .setElementID(elementID)
+            .setConcreteElementName(concreteElementName)
+            .setIdentification(identification?.toString() ?: "")
+            .setLocation(location.serialize())
+            .setType(when (annotationType) {
+                AnnotatingElementType.COMMENT -> MCAnnotatingElementPb.AnnotatingElementType.COMMENT
+                AnnotatingElementType.DOCUMENTATION -> MCAnnotatingElementPb.AnnotatingElementType.DOCUMENT
+                AnnotatingElementType.TEXTUAL_REPRESENTATION -> MCAnnotatingElementPb.AnnotatingElementType.TEXTUAL_REPRESENTATION
+            })
+            .setBody(body)
+            .setLocale(locale?:"")
+            .setLanguage(language?:"")
+            .addAllAnnotations(annotations.map { it.serialize() as MCAnnotationPb })
+            .build()
     }
 }

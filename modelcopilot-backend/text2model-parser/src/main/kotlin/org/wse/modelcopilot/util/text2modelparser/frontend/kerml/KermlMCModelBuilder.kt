@@ -3,7 +3,9 @@ package org.wse.modelcopilot.util.text2modelparser.frontend.kerml
 import org.antlr.v4.runtime.tree.ParseTree
 import org.wse.modelcopilot.text2modelparser.KerMLParserBaseVisitor
 import org.wse.modelcopilot.text2modelparser.KerMLParserParser.*
+import org.wse.modelcopilot.util.text2modelparser.base.Identification
 import org.wse.modelcopilot.util.text2modelparser.base.ParseContext
+import org.wse.modelcopilot.util.text2modelparser.base.QualifiedName
 import org.wse.modelcopilot.util.text2modelparser.mcmodel.*
 
 /// 对visit函数做一层封装，传入需要对其赋值的ast

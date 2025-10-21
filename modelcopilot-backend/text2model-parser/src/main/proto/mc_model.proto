@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+package protobuf;
+
+import "any.proto";
+
+option java_package = "org.wse.modelcopilot.text2modelparser.protobuf";
+option java_multiple_files = true;
+
+message MCElementPb {
+  string elementID = 1;
+  string concreteElementName = 2;
+  string identification = 3;
+  Location location = 4;
+}
+
+message MCNamespacePb {
+  string elementID = 1;
+  string concreteElementName = 2;
+  string identification = 3;
+  Location location = 4;
+  bool isRoot = 5;
+  repeated MCMembershipPb memberships = 6;
+}
+
+message MCRelationshipPb {
+  string elementID = 1;
+  string concreteElementName = 2;
+  Location location = 3;
+  repeated MCAnnotatingElementPb annotations = 4;
+  google.protobuf.Any target = 6;
+}
+
+message MCMembershipPb {
+  MCRelationshipPb super = 1;
+
+  enum Visibility {
+    PUBLIC = 0;
+    PROTECTED = 1;
+    PRIVATE = 2;
+  }
+
+  Visibility visibility = 6;
+}
+
+message MCAnnotatingElementPb {
+  string elementID = 1;
+  string concreteElementName = 2;
+  string identification = 3;
+  Location location = 4;
+
+  enum AnnotatingElementType {
+    COMMENT = 0;
+    DOCUMENT = 1;
+    TEXTUAL_REPRESENTATION = 2;
+  }
+
+  AnnotatingElementType type = 5;
+  string body = 6;
+  string locale = 7;
+  string language = 8;
+  repeated MCAnnotationPb annotations = 9;
+}
+
+message MCAnnotationPb {
+  string elementID = 1;
+  string concreteElementName = 2;
+  Location location = 3;
+  MCElementPb annotatedElement = 4;
+}
+
+message Location {
+  string fileName = 1;
+  int32 startLine = 2;
+  int32 startCol = 3;
+  int32 endLine = 4;
+  int32 endCol = 5;
+}
+
+message MCReferencePb {
+  string name = 1;
+  string type = 2;
+}

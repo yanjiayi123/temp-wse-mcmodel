@@ -19,6 +19,7 @@ class KermlFrontendPass(
 
     override fun run(input: TextualModel): MCElement {
         parseContext.logger.info("Parsing Kerml textual model to MCModel", this::class)
+
         val mcModels = mutableListOf<MCNamespace>() // 每个文件的rootNamespace MCElement
         input.files.forEach { file -> // 遍历所有textual model file 每个文件解析出一个rootNamespace
             // update context
@@ -43,6 +44,8 @@ class KermlFrontendPass(
         mcModels.drop(1).forEach {
             primaryNamespace.memberships.addAll(it.memberships)
         }
+
+        parseContext.logger.info("Generate MCModel completed", this::class)
         return primaryNamespace
     }
 }

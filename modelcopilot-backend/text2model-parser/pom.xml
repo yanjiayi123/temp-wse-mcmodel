@@ -60,13 +60,29 @@
             <version>1.0-SNAPSHOT</version>
         </dependency>
 
-
+        <!-- pb -->
+        <dependency>
+            <groupId>com.google.protobuf</groupId>
+            <artifactId>protobuf-java</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.google.protobuf</groupId>
+            <artifactId>protobuf-kotlin</artifactId>
+        </dependency>
 
     </dependencies>
 
     <build>
-        <plugins>
+        <!-- 检测操作系统 -->
+        <extensions>
+            <extension>
+                <groupId>kr.motd.maven</groupId>
+                <artifactId>os-maven-plugin</artifactId>
+                <version>1.7.0</version>
+            </extension>
+        </extensions>
 
+        <plugins>
             <plugin>
                 <artifactId>kotlin-maven-plugin</artifactId>
                 <groupId>org.jetbrains.kotlin</groupId>
@@ -113,7 +129,89 @@
                 <artifactId>antlr4-maven-plugin</artifactId>
             </plugin>
 
+            <!-- 编译protobuf -->
+            <!-- 先使用 antrun 插件在 generate-sources 阶段创建目录 因为protoc命令行不会创建路径-->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.1.0</version>
+                <executions>
+                    <execution>
+                        <id>create-protobuf-output-dir</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <!-- Ant 任务：创建目录 -->
+                                <mkdir dir="${project.build.directory}/generated-sources/protobuf"/>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- 调用protoc -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.3.0</version>
+                <executions>
+                    <execution>
+                        <id>generate-protobuf</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <!-- 动态选择 protoc 可执行文件 -->
+                            <executable>${protoc.cmd}</executable>
+
+                            <arguments>
+                                <!-- proto 源目录 -->
+                                <argument>-I=${project.basedir}/src/main/proto</argument>
+
+                                <!-- Java 输出目录 -->
+                                <argument>--java_out=${project.build.directory}/generated-sources/protobuf</argument>
+
+                                <argument>--kotlin_out=${project.build.directory}/generated-sources/protobuf</argument>
+
+                                <!-- 要编译的 proto 文件 -->
+                                <argument>${project.basedir}/src/main/proto/mc_model.proto</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
         </plugins>
     </build>
+
+    <!-- 用于选择 protoc -->
+    <profiles>
+        <profile>
+            <id>windows</id>
+            <activation>
+                <os>
+                    <family>Windows</family>
+                </os>
+            </activation>
+            <properties>
+                <protoc.cmd>${project.basedir}/tools/protoc.exe</protoc.cmd>
+            </properties>
+        </profile>
+
+        <profile>
+            <id>unix</id>
+            <activation>
+                <os>
+                    <family>unix</family>
+                </os>
+            </activation>
+            <properties>
+                <protoc.cmd>${project.basedir}/tools/protoc</protoc.cmd>
+            </properties>
+        </profile>
+    </profiles>
 
 </project>

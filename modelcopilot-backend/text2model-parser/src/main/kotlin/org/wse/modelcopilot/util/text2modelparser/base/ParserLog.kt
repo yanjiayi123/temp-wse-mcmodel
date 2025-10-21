@@ -2,7 +2,6 @@ package org.wse.modelcopilot.util.text2modelparser.base
 
 import io.github.oshai.kotlinlogging.KLogger
 import io.github.oshai.kotlinlogging.KotlinLogging
-import org.wse.modelcopilot.util.text2modelparser.mcmodel.Ref2TextualModel
 import java.lang.StackWalker.Option.RETAIN_CLASS_REFERENCE
 import kotlin.reflect.KClass
 

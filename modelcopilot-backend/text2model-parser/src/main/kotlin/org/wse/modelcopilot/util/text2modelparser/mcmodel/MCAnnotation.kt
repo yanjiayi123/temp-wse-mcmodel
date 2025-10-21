@@ -1,6 +1,9 @@
 package org.wse.modelcopilot.util.text2modelparser.mcmodel
 
+import com.google.protobuf.GeneratedMessage
 import org.antlr.v4.runtime.ParserRuleContext
+import org.wse.modelcopilot.text2modelparser.protobuf.MCAnnotationPb
+import org.wse.modelcopilot.text2modelparser.protobuf.MCElementPb
 import org.wse.modelcopilot.util.text2modelparser.base.ParseContext
 
 /**
@@ -23,4 +26,12 @@ class MCAnnotation(
         }
         return builder.toString()
     }
+
+    override fun serialize(): GeneratedMessage = MCAnnotationPb.newBuilder()
+        .setElementID(elementID)
+        .setConcreteElementName(concreteElementName)
+        .setLocation(location.serialize())
+        .setAnnotatedElement(annotatedElement.serialize() as MCElementPb)
+        .build()
+
 }

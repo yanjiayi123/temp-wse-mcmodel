@@ -104,6 +104,7 @@
         <plantuml.version>1.2024.8</plantuml.version>
         <jsoup.version>1.18.1</jsoup.version>
         <gson.version>2.11.0</gson.version>
+        <protobuf.version>4.33.0</protobuf.version>
         <junit.version>4.13.2</junit.version>
         <mongodb.driver.version>4.11.0</mongodb.driver.version>
         <jaxb.version>4.0.2</jaxb.version>
@@ -306,6 +307,18 @@
                 <version>${gson.version}</version>
             </dependency>
 
+            <!-- pb -->
+            <dependency>
+                <groupId>com.google.protobuf</groupId>
+                <artifactId>protobuf-java</artifactId>
+                <version>${protobuf.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.protobuf</groupId>
+                <artifactId>protobuf-kotlin</artifactId>
+                <version>${protobuf.version}</version>
+            </dependency>
+
             <!-- JAXB -->
             <dependency>
                 <groupId>jakarta.xml.bind</groupId>
@@ -479,7 +492,7 @@
                                     <sourceDir>${project.basedir}/src/main/kotlin</sourceDir>
                                     <sourceDir>${project.basedir}/src/main/java</sourceDir>
                                     <sourceDir>${project.basedir}/target/generated-sources/antlr4</sourceDir>
-                                    <sourceDir>${project.basedir}/target/generated-sources/jaxb</sourceDir>
+                                    <sourceDir>${project.basedir}/target/generated-sources/protobuf</sourceDir>
                                 </sourceDirs>
                             </configuration>
                         </execution>
